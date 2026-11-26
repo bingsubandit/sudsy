@@ -1,0 +1,15 @@
+id: no-wildcard-import
+message: "`import *` is not allowed in a template block; Mako cannot compile it"
+description: >-
+  Reports a `from x import *` in a `<% %>` or `<%! %>` block.
+why: >-
+  Mako reads the names a block uses to decide which ones it passes in from the context, and a
+  wildcard import hides them, so the compiler rejects the template.
+
+  To fix, import the names you use.
+example: "<%!\n    from os import *\n%>"
+severity: error
+category: correctness
+rule:
+  kind: PyBlock
+  regex: '(?m)^\s*from\s+\S+\s+import\s+\*'

@@ -177,7 +177,11 @@ impl Pairing {
                 return self.close(i, at, plain);
             }
             if b.arms.iter().any(|a| is(word, a)) {
-                return self.arm(i, word, at, plain);
+                // A word that is an arm of several blocks (`else`) belongs to the open one.
+                let open = (self.stack.last())
+                    .map(|o| o.block as usize)
+                    .filter(|&o| blocks[o].arms.iter().any(|a| is(word, a)));
+                return self.arm(open.unwrap_or(i), word, at, plain);
             }
         }
         plain
@@ -238,7 +242,7 @@ impl Pairing {
 mod tests {
     use super::*;
 
-    static BLOCKS: [Block; 3] = [
+    static BLOCKS: [Block; 4] = [
         Block {
             open: "if",
             arms: &["elseif", "else"],
@@ -247,6 +251,12 @@ mod tests {
         },
         Block::plain("foreach", "endforeach"),
         Block::plain("function", "endfunction"),
+        Block {
+            open: "while",
+            arms: &["else"],
+            last_arm: "else",
+            close: "endwhile",
+        },
     ];
 
     #[test]
@@ -325,6 +335,13 @@ mod tests {
         let (s, f) = run("foreach if set endforeach set");
         assert_eq!(s, "o0 o1 .2 c0 .0");
         assert_eq!(f, ["unclosed-block@1"]);
+    }
+
+    #[test]
+    fn an_arm_word_of_two_blocks_belongs_to_the_open_one() {
+        let (s, f) = run("if while else set endwhile else set endif");
+        assert_eq!(s, "o0 o1 a1 .2 c1 a0 .1 c0");
+        assert!(f.is_empty());
     }
 
     #[test]
