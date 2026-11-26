@@ -23,6 +23,7 @@ lang-batch.workspace = true
 lang-cmake.workspace = true
 lang-procfile.workspace = true
 lang-mako.workspace = true
+lang-rust.workspace = true
 lang-sql.workspace = true
 lang-kotlin.workspace = true
 lang-css.workspace = true

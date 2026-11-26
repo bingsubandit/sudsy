@@ -24,6 +24,7 @@ lang-procfile procfile
 lang-protobuf proto3 proto
 lang-python python
 lang-ruby ruby
+lang-rust rust
 lang-shell shellscript
 lang-sql sql
 lang-toml toml
