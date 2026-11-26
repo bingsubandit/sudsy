@@ -1,0 +1,12 @@
+vscode-languages: [rust]
+extensions: [rs]
+formatter: format::ROWS
+parse: parser::parse_file
+rules: "&[]"
+options:
+  - indent_size: 4
+  - line_width: 100
+  - indent_style
+  - final_newline: true
+  - end_of_line
+  - max_blank_lines: [1, "Largest number of blank lines kept between items and statements."]

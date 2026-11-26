@@ -28,8 +28,14 @@ name = "ra"
 path = "src/bin/ra.rs"
 required-features = ["ra"]
 
+[[bin]]
+name = "sudsy"
+path = "src/bin/sudsy.rs"
+required-features = ["sudsy"]
+
 [features]
 default = []
+sudsy = ["dep:lang-rust", "dep:core-syntax"]
 ts = ["dep:tree-sitter", "dep:tree-sitter-rust"]
 syn = ["dep:syn"]
 ra = ["dep:ra_ap_syntax"]
@@ -39,6 +45,8 @@ tree-sitter = { version = "0.27", optional = true }
 tree-sitter-rust = { version = "0.24", optional = true }
 syn = { version = "3", default-features = false, features = ["full", "parsing"], optional = true }
 ra_ap_syntax = { version = "=0.0.364", optional = true }
+lang-rust = { path = "../../crates/lang-rust", optional = true }
+core-syntax = { path = "../../crates/core-syntax", optional = true }
 
 # release with LTO, as the language step asks (docs/ai/architecture/adding-a-language.md)
 [profile.release]

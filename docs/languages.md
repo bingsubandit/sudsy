@@ -566,6 +566,17 @@ The status and the numbers of every language are in the generated table "Languag
   - `else if` to `elseif`, modifier order and import order are not rewritten.
 - **Reproduce (needs a source checkout):** `scripts/parity.sh format php-cs-fixer`, `scripts/parity.sh coverage phpstan`.
 
+## Rust
+
+<!-- generated:measured-rust -->
+- **Measured:** not measured.
+  - Format: Sudsy does not format the language.
+  - Lint: 30 rules, no reference tool to compare with.
+<!-- /generated -->
+- Files: `*.rs`.
+- **Formatter:** none yet; files stay as written. rustfmt is the reference.
+- **Linter:** none yet.
+
 ## Gradle
 
 <!-- generated:measured-gradle -->

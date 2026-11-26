@@ -434,6 +434,28 @@ impl<'a> Parser<'a> {
         }
     }
 
+    /// The `i`th real token is followed by the next one with nothing in between.
+    #[inline]
+    pub fn touches_next(&self, i: usize) -> bool {
+        i + 1 < self.real.len() && self.tok(i).end == self.tok(i + 1).start
+    }
+
+    /// Consumes the `count` real tokens from the current one as one token of `kind` (they must
+    /// touch: a language that lexes `>` `>` singly joins them into `>>` where it is an operator),
+    /// with the leading trivia of the first and the trailing trivia of the last.
+    pub fn bump_joined(&mut self, kind: SyntaxKind, count: usize) {
+        let last = self.pos + count - 1;
+        for i in self.leading[self.pos].clone() {
+            self.put(i);
+        }
+        let (start, end) = (self.tok(self.pos).start, self.tok(last).end);
+        self.builder.token(kind, &self.src[start..end]);
+        for i in self.trailing[last].clone() {
+            self.put(i);
+        }
+        self.pos += count;
+    }
+
     /// An error on the `i`th real token; see [`Parser::error_range`].
     #[inline]
     pub fn error_at(&mut self, i: usize, code: &str, message: impl Into<String>) {
@@ -508,11 +530,35 @@ impl<'a> Parser<'a> {
 
     /// The closer of `g` opened at real token `open`, or the unclosed error on the opener.
     pub fn close_group(&mut self, g: &Group, open: usize) {
-        if self.cur() == g.close {
+        self.close_at(open, g.close, g.unclosed.0, g.unclosed.1);
+    }
+
+    /// The `close` token, or the error `code` and `message` on the opener at real token `open`;
+    /// whether the closer was there.
+    pub fn close_at(&mut self, open: usize, close: SyntaxKind, code: &str, message: &str) -> bool {
+        let yes = self.cur() == close;
+        if yes {
             self.bump();
         } else {
-            self.error_at(open, g.unclosed.0, g.unclosed.1);
+            self.error_at(open, code, message);
         }
+        yes
+    }
+
+    /// After a list element that is followed by neither the separator nor the closer, `before` being
+    /// the position where the element started: an element that took no token ends the list at a `stop`
+    /// token (the enclosing group ends there) and else is one error token; an element followed by
+    /// something else lacks the `expected` separator. `false` when the list ends.
+    pub fn list_recover(&mut self, before: usize, stop: bool, expected: &str) -> bool {
+        if self.pos != before {
+            self.error("syntax-error", format!("expected {expected}"));
+        } else if stop {
+            return false;
+        } else {
+            self.error("syntax-error", "unexpected token");
+            self.bump_error();
+        }
+        true
     }
 
     /// An `ERROR` node of the current token.
@@ -760,5 +806,66 @@ mod helper_tests {
         let mut lx = Lexer::new("ab\r\ncd", 0);
         lx.eat_line();
         assert_eq!(lx.pos, 2);
+    }
+
+    #[test]
+    fn a_list_recovers_after_an_element_that_is_not_followed_by_its_separator() {
+        let token = |i| SyntaxKind::new(crate::kind::LanguageId::CORE, true, i);
+        let (x, eof) = (token(1), token(3));
+        let tok = |kind, start, end| Token { kind, start, end };
+        let tokens = vec![tok(x, 0, 1), tok(x, 1, 2), tok(eof, 2, 2)];
+        let mut p = Parser::new("ab", (tokens, Vec::new()), 0, eof);
+        p.start(SyntaxKind::ERROR);
+        // no progress, not at a stop: the token is one error and the list goes on
+        assert!(p.list_recover(0, false, "`,`"));
+        assert_eq!(p.pos, 1);
+        // no progress at a stop: the list ends and the token stays
+        assert!(!p.list_recover(1, true, "`,`"));
+        assert_eq!(p.pos, 1);
+        // progress: the separator is missing
+        assert!(p.list_recover(0, true, "`,`"));
+        assert_eq!(p.errors.len(), 2);
+        assert_eq!(p.errors[1].message, "expected `,`");
+    }
+
+    #[test]
+    fn touching_tokens_join_into_one_with_the_outer_trivia() {
+        let token = |i| SyntaxKind::new(crate::kind::LanguageId::CORE, true, i);
+        let (ws, gt, eof, joined) = (token(1), token(2), token(3), token(5));
+        let root = SyntaxKind::ERROR;
+        let src = " >>  > ";
+        let tok = |kind, start, end| Token { kind, start, end };
+        let tokens = vec![
+            tok(ws, 0, 1),
+            tok(gt, 1, 2),
+            tok(gt, 2, 3),
+            tok(ws, 3, 5),
+            tok(gt, 5, 6),
+            tok(ws, 6, 7),
+            tok(eof, 7, 7),
+        ];
+        let mut p = Parser::new(src, (tokens, Vec::new()), 1 << 1, eof);
+        assert!(p.touches_next(0) && !p.touches_next(1));
+        p.start(root);
+        p.bump_joined(joined, 2);
+        assert_eq!(p.pos, 2);
+        p.bump();
+        p.finish();
+        let tree = crate::SyntaxNode::new_root(p.builder.finish());
+        assert_eq!(crate::tree::print(&tree), src.trim_end().to_string() + " ");
+        let kinds: Vec<_> = tree
+            .children_with_tokens()
+            .map(|e| (e.kind(), e.to_string()))
+            .collect();
+        assert_eq!(
+            kinds,
+            [
+                (ws, " ".into()),
+                (joined, ">>".into()),
+                (ws, "  ".into()),
+                (gt, ">".into()),
+                (ws, " ".into())
+            ]
+        );
     }
 }
