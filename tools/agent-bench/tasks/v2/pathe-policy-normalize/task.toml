@@ -1,0 +1,43 @@
+repo = "pathe"
+pairs = ["E10"]
+kind = "policy"
+tests = "npx vitest run test/bench-posix.spec.ts"
+scope = ["src/*", "test/*"]
+native_equivalent = "none: no oxlint or ESLint rule matches this call shape (no-restricted-syntax with a selector would)"
+solution_edits_sudsy = [
+  [
+    "src/utils.ts",
+    "",
+    "\nexport function toPosix(path: string): string {\n  return normalizeWindowsPath(path);\n}\n",
+  ],
+]
+text = '''
+Add an exported `toPosix(path)` to `src/utils.ts` (the `pathe/utils` entry): the path with every backslash turned into a slash and a Windows drive letter upper-cased, so `toPosix("c:\\a\\b")` is `"C:/a/b"` and `toPosix("a/b")` is `"a/b"`.
+'''
+
+[policy]
+rule = "no-adhoc-separators"
+text = '''
+# Project rules
+
+Convert Windows separators only with `normalizeWindowsPath()` of `src/_internal.ts` (it also upper-cases the drive letter); never with an ad-hoc `.replace(/\\/g, "/")` or `.replaceAll("\\", "/")`.'''
+config = '''
+plugins:
+  patterns: ["rules/*.yaml"]
+overrides:
+  - files: ["src/_internal.ts", "test/**"]
+    js: { lint: { rules: { no-adhoc-separators: "off" } } }
+'''
+
+[policy.files]
+"rules/no-adhoc-separators.yaml" = '''
+id: no-adhoc-separators
+language: js
+message: convert Windows paths with `normalizeWindowsPath()` from src/_internal.ts
+severity: error
+category: correctness
+rule:
+  any:
+    - pattern: $S.replace(/\\/g, $R)
+    - pattern: $S.replaceAll("\\", $R)
+'''

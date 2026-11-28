@@ -155,16 +155,16 @@ def report(rows, task_counts):
         f"cost ${sum(r.get('total_cost_usd') or 0 for r in rows):.2f}"
     )
     out.append(
-        "\n| Arm | Runs | Success (95% CI) | Unformatted | New findings | Out of scope | Policy violations | Runs with denials |"
+        "\n| Arm | Runs | Success (95% CI) | Unformatted | New findings | Out of scope | Policy violations | Runs with denials | Crashed |"
     )
-    out.append("|---|---|---|---|---|---|---|---|")
+    out.append("|---|---|---|---|---|---|---|---|---|")
     for c in sorted({r["cond"] for r in rows}):
         rs = [r for r in rows if r["cond"] == c]
         p, lo, hi = wilson(sum(bool(r.get("success")) for r in rs), len(rs))
         out.append(
             f"| {c} | {len(rs)} | {p:.0%} ({lo:.0%}-{hi:.0%}) | {sum(not r.get('formatted', True) for r in rs)} | "
             f"{sum(not r.get('lint_clean', True) for r in rs)} | {sum(bool(r.get('out_of_scope')) for r in rs)} | "
-            f"{sum(len(r.get('policy_violations') or []) for r in rs)} | {sum((r.get('permission_denials') or 0) > 0 for r in rs)} |"
+            f"{sum(len(r.get('policy_violations') or []) for r in rs)} | {sum((r.get("permission_denials") or 0) > 0 for r in rs)} | {sum(bool(r.get("run_error")) for r in rs)} |"
         )
     out.append(
         f"\nPer pair: `on` against `off`, ratio of geometric means (95% bootstrap interval; * = within the +-{BAR:.0%} bar)\n"

@@ -1,0 +1,376 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..6c596c0 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -54,19 +54,19 @@ from .termui import secho as secho
+ from .termui import style as style
+ from .termui import unstyle as unstyle
+ from .types import BOOL as BOOL
++from .types import FLOAT as FLOAT
++from .types import INT as INT
++from .types import STRING as STRING
++from .types import UNPROCESSED as UNPROCESSED
++from .types import UUID as UUID
+ from .types import Choice as Choice
+ from .types import DateTime as DateTime
+ from .types import File as File
+-from .types import FLOAT as FLOAT
+ from .types import FloatRange as FloatRange
+-from .types import INT as INT
+ from .types import IntRange as IntRange
+ from .types import ParamType as ParamType
+ from .types import Path as Path
+-from .types import STRING as STRING
+ from .types import Tuple as Tuple
+-from .types import UNPROCESSED as UNPROCESSED
+-from .types import UUID as UUID
+ from .utils import echo as echo
+ from .utils import format_filename as format_filename
+ from .utils import get_app_dir as get_app_dir
+diff --git a/src/click/_termui_impl.py b/src/click/_termui_impl.py
+index 086a14d..5295ae8 100644
+--- a/src/click/_termui_impl.py
++++ b/src/click/_termui_impl.py
+@@ -19,13 +19,15 @@ from io import StringIO
+ from pathlib import Path
+ from types import TracebackType
+ 
+-from ._compat import _default_text_stdout
+-from ._compat import CYGWIN
+-from ._compat import get_best_encoding
+-from ._compat import isatty
+-from ._compat import strip_ansi
+-from ._compat import term_len
+-from ._compat import WIN
++from ._compat import (
++    CYGWIN,
++    WIN,
++    _default_text_stdout,
++    get_best_encoding,
++    isatty,
++    strip_ansi,
++    term_len,
++)
+ from .exceptions import ClickException
+ from .utils import echo
+ 
+diff --git a/src/click/_winconsole.py b/src/click/_winconsole.py
+index dc287bc..de4582c 100644
+--- a/src/click/_winconsole.py
++++ b/src/click/_winconsole.py
+@@ -13,29 +13,30 @@ import io
+ import sys
+ import time
+ import typing as t
+-from ctypes import Array
+-from ctypes import byref
+-from ctypes import c_char
+-from ctypes import c_char_p
+-from ctypes import c_int
+-from ctypes import c_ssize_t
+-from ctypes import c_ulong
+-from ctypes import c_void_p
+-from ctypes import POINTER
+-from ctypes import py_object
+-from ctypes import Structure
+-from ctypes.wintypes import DWORD
+-from ctypes.wintypes import HANDLE
+-from ctypes.wintypes import LPCWSTR
+-from ctypes.wintypes import LPWSTR
++from ctypes import (
++    POINTER,
++    Array,
++    Structure,
++    byref,
++    c_char,
++    c_char_p,
++    c_int,
++    c_ssize_t,
++    c_ulong,
++    c_void_p,
++    py_object,
++)
++from ctypes.wintypes import DWORD, HANDLE, LPCWSTR, LPWSTR
+ from gettext import gettext as _
+ 
+ from ._compat import _NonClosingTextIOWrapper
+ 
+ assert sys.platform == "win32"
+ import msvcrt  # noqa: E402
+-from ctypes import windll  # noqa: E402
+-from ctypes import WINFUNCTYPE  # noqa: E402
++from ctypes import (
++    WINFUNCTYPE,  # noqa: E402
++    windll,  # noqa: E402
++)
+ 
+ c_ssize_p = POINTER(c_ssize_t)
+ 
+diff --git a/src/click/core.py b/src/click/core.py
+index c3efc74..2722331 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -7,46 +7,39 @@ import inspect
+ import os
+ import sys
+ import typing as t
+-from abc import ABC
+-from abc import abstractmethod
+-from collections import abc
+-from collections import Counter
+-from contextlib import AbstractContextManager
+-from contextlib import contextmanager
+-from contextlib import ExitStack
++from abc import ABC, abstractmethod
++from collections import Counter, abc
++from contextlib import AbstractContextManager, ExitStack, contextmanager
+ from functools import update_wrapper
+ from gettext import gettext as _
+ from gettext import ngettext
+ from itertools import repeat
+-from types import FrameType
+-from types import TracebackType
++from types import FrameType, TracebackType
+ 
+ from . import types
+-from ._utils import FLAG_NEEDS_VALUE
+-from ._utils import UNSET
+-from .exceptions import Abort
+-from .exceptions import BadParameter
+-from .exceptions import ClickException
+-from .exceptions import Exit
+-from .exceptions import MissingParameter
+-from .exceptions import NoArgsIsHelpError
+-from .exceptions import NoSuchCommand
+-from .exceptions import UsageError
+-from .formatting import HelpFormatter
+-from .formatting import join_options
+-from .globals import pop_context
+-from .globals import push_context
+-from .parser import _OptionParser
+-from .parser import _split_opt
+-from .termui import confirm
+-from .termui import prompt
+-from .termui import style
+-from .utils import _detect_program_name
+-from .utils import _expand_args
+-from .utils import _make_default_short_help
+-from .utils import _PacifyFlushWrapper
+-from .utils import echo
+-from .utils import make_str
++from ._utils import FLAG_NEEDS_VALUE, UNSET
++from .exceptions import (
++    Abort,
++    BadParameter,
++    ClickException,
++    Exit,
++    MissingParameter,
++    NoArgsIsHelpError,
++    NoSuchCommand,
++    UsageError,
++)
++from .formatting import HelpFormatter, join_options
++from .globals import pop_context, push_context
++from .parser import _OptionParser, _split_opt
++from .termui import confirm, prompt, style
++from .utils import (
++    _detect_program_name,
++    _expand_args,
++    _make_default_short_help,
++    _PacifyFlushWrapper,
++    echo,
++    make_str,
++)
+ 
+ if t.TYPE_CHECKING:
+     from .shell_completion import CompletionItem
+diff --git a/src/click/decorators.py b/src/click/decorators.py
+index c1f2d56..354d812 100644
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -5,12 +5,7 @@ import typing as t
+ from functools import update_wrapper
+ from gettext import gettext as _
+ 
+-from .core import Argument
+-from .core import Command
+-from .core import Context
+-from .core import Group
+-from .core import Option
+-from .core import Parameter
++from .core import Argument, Command, Context, Group, Option, Parameter
+ from .globals import get_current_context
+ from .utils import echo
+ 
+diff --git a/src/click/exceptions.py b/src/click/exceptions.py
+index 6272c38..d5eafd8 100644
+--- a/src/click/exceptions.py
++++ b/src/click/exceptions.py
+@@ -7,13 +7,10 @@ from gettext import ngettext
+ 
+ from ._compat import get_text_stderr
+ from .globals import resolve_color_default
+-from .utils import echo
+-from .utils import format_filename
++from .utils import echo, format_filename
+ 
+ if t.TYPE_CHECKING:
+-    from .core import Command
+-    from .core import Context
+-    from .core import Parameter
++    from .core import Command, Context, Parameter
+ 
+ 
+ def _join_param_hints(param_hint: cabc.Sequence[str] | str | None) -> str | None:
+diff --git a/src/click/parser.py b/src/click/parser.py
+index 4fcbf7c..55114b2 100644
+--- a/src/click/parser.py
++++ b/src/click/parser.py
+@@ -30,16 +30,11 @@ from collections import deque
+ from gettext import gettext as _
+ from gettext import ngettext
+ 
+-from ._utils import FLAG_NEEDS_VALUE
+-from ._utils import UNSET
+-from .exceptions import BadArgumentUsage
+-from .exceptions import BadOptionUsage
+-from .exceptions import NoSuchOption
+-from .exceptions import UsageError
++from ._utils import FLAG_NEEDS_VALUE, UNSET
++from .exceptions import BadArgumentUsage, BadOptionUsage, NoSuchOption, UsageError
+ 
+ if t.TYPE_CHECKING:
+-    from ._utils import T_FLAG_NEEDS_VALUE
+-    from ._utils import T_UNSET
++    from ._utils import T_FLAG_NEEDS_VALUE, T_UNSET
+     from .core import Argument as CoreArgument
+     from .core import Context
+     from .core import Option as CoreOption
+diff --git a/src/click/shell_completion.py b/src/click/shell_completion.py
+index 9cf2314..bdefd64 100644
+--- a/src/click/shell_completion.py
++++ b/src/click/shell_completion.py
+@@ -6,13 +6,7 @@ import re
+ import typing as t
+ from gettext import gettext as _
+ 
+-from .core import Argument
+-from .core import Command
+-from .core import Context
+-from .core import Group
+-from .core import Option
+-from .core import Parameter
+-from .core import ParameterSource
++from .core import Argument, Command, Context, Group, Option, Parameter, ParameterSource
+ from .utils import echo
+ 
+ 
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..350f324 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -8,21 +8,15 @@ import os
+ import re
+ import sys
+ import typing as t
+-from contextlib import AbstractContextManager
+-from contextlib import redirect_stdout
++from contextlib import AbstractContextManager, redirect_stdout
+ from gettext import gettext as _
+ 
+ from . import _compat
+-from ._compat import isatty
+-from ._compat import strip_ansi
+-from .exceptions import Abort
+-from .exceptions import UsageError
++from ._compat import isatty, strip_ansi
++from .exceptions import Abort, UsageError
+ from .globals import resolve_color_default
+-from .types import Choice
+-from .types import convert_type
+-from .types import ParamType
+-from .utils import _LazyFile
+-from .utils import echo
++from .types import Choice, ParamType, convert_type
++from .utils import _LazyFile, echo
+ 
+ if t.TYPE_CHECKING:
+     from ._termui_impl import ProgressBar
+diff --git a/src/click/testing.py b/src/click/testing.py
+index ac9a93d..72dca96 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -11,10 +11,7 @@ import tempfile
+ import typing as t
+ from types import TracebackType
+ 
+-from . import _compat
+-from . import formatting
+-from . import termui
+-from . import utils
++from . import _compat, formatting, termui, utils
+ from ._compat import _find_binary_reader
+ 
+ if t.TYPE_CHECKING:
+diff --git a/src/click/types.py b/src/click/types.py
+index 5d11e9f..9637bf4 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -12,18 +12,14 @@ from datetime import datetime
+ from gettext import gettext as _
+ from gettext import ngettext
+ 
+-from ._compat import _get_argv_encoding
+-from ._compat import open_stream
++from ._compat import _get_argv_encoding, open_stream
+ from .exceptions import BadParameter
+-from .utils import _LazyFile
+-from .utils import _safecall
+-from .utils import format_filename
++from .utils import _LazyFile, _safecall, format_filename
+ 
+ if t.TYPE_CHECKING:
+     import typing_extensions as te
+ 
+-    from .core import Context
+-    from .core import Parameter
++    from .core import Context, Parameter
+     from .shell_completion import CompletionItem
+ 
+ _ValueT = t.TypeVar("_ValueT")
+diff --git a/src/click/utils.py b/src/click/utils.py
+index 6021c96..e94e7ec 100644
+--- a/src/click/utils.py
++++ b/src/click/utils.py
+@@ -7,18 +7,19 @@ import sys
+ import typing as t
+ from functools import update_wrapper
+ from gettext import gettext as _
+-from types import ModuleType
+-from types import TracebackType
+-
+-from ._compat import _default_text_stderr
+-from ._compat import _default_text_stdout
+-from ._compat import _find_binary_writer
+-from ._compat import binary_streams
+-from ._compat import open_stream
+-from ._compat import should_strip_ansi
+-from ._compat import strip_ansi
+-from ._compat import text_streams
+-from ._compat import WIN
++from types import ModuleType, TracebackType
++
++from ._compat import (
++    WIN,
++    _default_text_stderr,
++    _default_text_stdout,
++    _find_binary_writer,
++    binary_streams,
++    open_stream,
++    should_strip_ansi,
++    strip_ansi,
++    text_streams,
++)
+ from .globals import resolve_color_default
+ 
+ P = t.ParamSpec("P")

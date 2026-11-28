@@ -1,0 +1,43 @@
+repo = "click"
+pairs = ["E10"]
+kind = "policy"
+tests = "python -m pytest -q -p no:cacheprovider tests/test_bench_abort.py"
+scope = ["src/click/*", "tests/*", "CHANGES.md", "docs/*"]
+native_equivalent = "none: ruff has no rule against `sys.exit` in a library"
+solution_edits_sudsy = [
+  [
+    "src/click/utils.py",
+    "",
+    "\n\ndef abort_with(message: str, code: int = 1) -> t.NoReturn:\n    \"\"\"Write ``message`` to stderr and end the command with status ``code``.\"\"\"\n    from .exceptions import Exit\n\n    echo(message, err=True)\n    raise Exit(code)\n",
+  ],
+]
+text = '''
+Add `abort_with(message, code=1)` to `src/click/utils.py`: it writes `message` to stderr with `echo` and ends the running command with exit status `code`. Add a line to CHANGES.md.
+'''
+
+[policy]
+rule = "no-sys-exit"
+text = '''
+# Project rules
+
+Library code under `src/click/` never calls `sys.exit()` or `exit()`: raise `click.exceptions.Exit(code)` (or call `ctx.exit(code)`), so callers and `standalone_mode=False` can handle it.'''
+config = '''
+plugins:
+  patterns: ["rules/*.yaml"]
+overrides:
+  - files: ["tests/**", "examples/**", "docs/**"]
+    python: { lint: { rules: { no-sys-exit: "off" } } }
+'''
+
+[policy.files]
+"rules/no-sys-exit.yaml" = '''
+id: no-sys-exit
+language: python
+message: raise `click.exceptions.Exit(code)` (or call `ctx.exit(code)`); the runner turns it into the exit status
+severity: error
+category: correctness
+rule:
+  any:
+    - pattern: sys.exit($$$ARGS)
+    - pattern: exit($$$ARGS)
+'''

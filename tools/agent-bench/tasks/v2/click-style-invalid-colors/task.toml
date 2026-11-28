@@ -1,0 +1,10 @@
+repo = "click"
+pairs = ["E1", "E7", "E2", "B"]
+kind = "bugfix"
+commit = "07c909f"
+tests = "python -m pytest -q -p no:cacheprovider tests/test_utils/test_style.py"
+hidden = ["tests/test_utils/test_style.py"]
+scope = ["src/click/*", "tests/*", "CHANGES.md"]
+text = '''
+`click.style()` accepts invalid colours silently: `True` and `False` render as palette indices, `256` or an RGB tuple with an out-of-range part produce broken codes, and the 256-colour index `0` is ignored. Every invalid colour must raise `ValueError: Unknown color ...` (an unknown name too, which raised `TypeError`), and `fg=0` / `bg=0` must work. Document it on `style` (`versionchanged:: 8.5`) and in CHANGES.md.
+'''

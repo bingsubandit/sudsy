@@ -1,0 +1,47 @@
+diff --git a/tests/test_commands.py b/tests/test_commands.py
+index 81d600e..fdc7e22 100644
+--- a/tests/test_commands.py
++++ b/tests/test_commands.py
+@@ -534,7 +534,7 @@ def test_help_param_priority(runner):
+ 
+ 
+ def test_unprocessed_options(runner):
+-    @click.command(context_settings=dict(ignore_unknown_options=True))
++    @click.command(context_settings={"ignore_unknown_options": True})
+     @click.argument("args", nargs=-1, type=click.UNPROCESSED)
+     @click.option("--verbose", "-v", count=True)
+     def cli(verbose, args):
+diff --git a/tests/test_formatting.py b/tests/test_formatting.py
+index 4b0d5e2..9e2c1dc 100644
+--- a/tests/test_formatting.py
++++ b/tests/test_formatting.py
+@@ -235,7 +235,7 @@ def test_formatting_usage_error_no_help(runner):
+ 
+ 
+ def test_formatting_usage_custom_help(runner):
+-    @click.command(context_settings=dict(help_option_names=["--man"]))
++    @click.command(context_settings={"help_option_names": ["--man"]})
+     @click.argument("arg")
+     def cmd(arg):
+         click.echo(f"arg:{arg}")
+@@ -403,7 +403,7 @@ def test_removing_multiline_marker(runner):
+ 
+ 
+ def test_global_show_default(runner):
+-    @click.command(context_settings=dict(show_default=True))
++    @click.command(context_settings={"show_default": True})
+     @click.option("-f", "in_file", default="out.txt", help="Output file name")
+     def cli():
+         pass
+diff --git a/tests/test_normalization.py b/tests/test_normalization.py
+index 442b638..1634683 100644
+--- a/tests/test_normalization.py
++++ b/tests/test_normalization.py
+@@ -1,6 +1,6 @@
+ import click
+ 
+-CONTEXT_SETTINGS = dict(token_normalize_func=lambda x: x.lower())
++CONTEXT_SETTINGS = {"token_normalize_func": lambda x: x.lower()}
+ 
+ 
+ def test_option_normalization(runner):

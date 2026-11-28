@@ -1,0 +1,41 @@
+repo = "ufo"
+pairs = ["E10"]
+kind = "policy"
+tests = "npx vitest run test/bench-param.test.ts"
+scope = ["src/*", "test/*"]
+native_equivalent = "ESLint no-restricted-globals (encodeURIComponent) with an override for src/encoding.ts"
+solution_edits_sudsy = [
+  [
+    "src/utils.ts",
+    "",
+    "\nexport function withParam(input: string, key: string, value: string): string {\n  return withQuery(input, { [key]: value });\n}\n",
+  ],
+]
+text = '''
+Add an exported `withParam(input, key, value)` to `src/utils.ts`: the URL with one query parameter set to `value` (replacing an existing one, keeping the others), encoded the way `withQuery` encodes: `withParam("/a?x=1&y=2", "x", "3")` is `"/a?x=3&y=2"` and `withParam("/a", "q", "a b&c")` is `"/a?q=a+b%26c"`.
+'''
+
+[policy]
+rule = "no-encode-uri-component"
+text = '''
+# Project rules
+
+Outside `src/encoding.ts`, never call `encodeURIComponent`: use the encoders of `src/encoding.ts` (`encodeQueryValue`, `encodeQueryKey`, `encodeParam`, `encodePath`), which keep ufo's encoding consistent.'''
+config = '''
+plugins:
+  patterns: ["rules/*.yaml"]
+overrides:
+  - files: ["src/encoding.ts", "test/**"]
+    js: { lint: { rules: { no-encode-uri-component: "off" } } }
+'''
+
+[policy.files]
+"rules/no-encode-uri-component.yaml" = '''
+id: no-encode-uri-component
+language: js
+message: encode with the helpers of src/encoding.ts (`encodeQueryValue`, `encodeParam`, `encodePath`), not `encodeURIComponent`
+severity: error
+category: correctness
+rule:
+  pattern: encodeURIComponent($$$ARGS)
+'''

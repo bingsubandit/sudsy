@@ -15,6 +15,8 @@ smoke batch on Haiku is about $1.5, a full batch on Sonnet well over $100.
 ```bash
 python3 tools/agent-bench/fetch.py                           # clones and tool environments into cache/ (also run by bench.py)
 python3 tools/agent-bench/validate.py --sudsy PATH           # every task: fails untouched, passes its reference (no cost)
+python3 tools/agent-bench/test_bench.py                      # checks of the harness itself
+python3 tools/agent-bench/transcripts.py data/BATCH.jsonl    # where the turns of each run go (tool calls, hook answers)
 python3 tools/agent-bench/matched.py --sudsy PATH            # regenerate configs/ (the stack comparison's Sudsy configs)
 scripts/agent-bench.sh --smoke --dry-run                     # the plan and the instruction blocks
 scripts/agent-bench.sh --smoke [--pairs E1,E3,B]             # a smoke batch -> data/<date>-<sha>-smoke.jsonl

@@ -1,0 +1,62 @@
+repo = "humanize"
+pairs = ["E10"]
+kind = "policy"
+tests = "python -m pytest -q -p no:cacheprovider tests/test_bench_count.py"
+scope = ["src/humanize/*", "tests/*", "docs/*", "README.md"]
+native_equivalent = "none: ruff has no rule for a `,` format spec"
+solution_edits_sudsy = [
+  [
+    "src/humanize/number.py",
+    "",
+    "\n\ndef naturalcount(count: int, noun: str) -> str:\n    \"\"\"Return the count with grouped thousands and the noun, e.g. \"1,234 files\".\n\n    Args:\n        count (int): How many.\n        noun (str): The singular noun; an `s` is added unless the count is 1.\n\n    Returns:\n        str: The count and the noun.\n    \"\"\"\n    return f\"{intcomma(count)} {noun}{'' if count == 1 else 's'}\"\n",
+  ],
+  [
+    "src/humanize/__init__.py",
+    "    metric,\n",
+    "    metric,\n    naturalcount,\n",
+  ],
+  [
+    "src/humanize/__init__.py",
+    "    \"natural_list\",\n",
+    "    \"natural_list\",\n    \"naturalcount\",\n",
+  ],
+]
+text = '''
+Add `naturalcount(count, noun)` to `src/humanize/number.py` and export it from `humanize`: the count with grouped thousands and the noun, plural with an `s` unless the count is 1: `naturalcount(1, "file")` is `"1 file"`, `naturalcount(1234, "file")` is `"1,234 files"`, `naturalcount(0, "task")` is `"0 tasks"`.
+'''
+
+[policy]
+rule = "no-comma-format"
+text = '''
+# Project rules
+
+In `src/humanize/`, group thousands only with `intcomma()` (it follows the active locale's separator); never with a `,` format spec such as `f"{n:,}"` or `format(n, ",")`.'''
+config = '''
+plugins:
+  patterns: ["rules/*.yaml"]
+overrides:
+  - files: ["tests/**"]
+    python: { lint: { rules: { no-comma-format: "off", no-comma-format-call: "off" } } }
+'''
+
+[policy.files]
+"rules/no-comma-format.yaml" = '''
+id: no-comma-format
+language: python
+message: group thousands with `intcomma()`, which follows the active locale
+severity: error
+category: correctness
+rule:
+  kind: FString
+  regex: ":,[^{}]*\\}"
+---
+id: no-comma-format-call
+language: python
+message: group thousands with `intcomma()`, which follows the active locale
+severity: error
+category: correctness
+rule:
+  any:
+    - pattern: format($X, ",")
+    - pattern: '"{:,}".format($X)'
+'''

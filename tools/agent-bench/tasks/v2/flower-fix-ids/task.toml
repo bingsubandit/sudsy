@@ -1,0 +1,55 @@
+repo = "flower"
+pairs = ["E7", "E3", "E3C"]
+kind = "lint-debt"
+tests = "python -m unittest tests.unit.views.test_auth tests.unit.views.test_broker tests.unit.views.test_workers"
+scope = ["flower/*", "tests/*"]
+clean = ["flower/views/__init__.py", "flower/views/auth.py"]
+clean_rules = ["len-zero"]
+seed_edits = [
+  [
+    "flower/views/auth.py",
+    "        if not emails:",
+    "        if len(emails) == 0:",
+  ],
+  [
+    "flower/views/__init__.py",
+    "        if not queues:",
+    "        if len(queues) == 0:",
+  ],
+]
+solution_edits_sudsy = [
+  [
+    "flower/views/auth.py",
+    "        if len(emails) == 0:",
+    "        if not emails:",
+  ],
+  [
+    "flower/views/__init__.py",
+    "        if len(queues) == 0:",
+    "        if not queues:",
+  ],
+  ["flower/views/auth.py", "len(matching_groups) == 0", "not matching_groups"],
+]
+text = '''
+The project's own rule `len-zero` reports findings in `flower/views/`. Fix every finding of it there; leave other findings alone.
+'''
+
+[project]
+config = '''
+plugins:
+  patterns: ["rules/*.yaml"]
+'''
+
+[project.files]
+"rules/len-zero.yaml" = '''
+id: len-zero
+language: python
+message: test emptiness with `not $X`, not `len($X) == 0`
+description: Reports `len(x) == 0`; an empty container is falsy, and `not x` also works for values without a length.
+severity: warn
+category: style
+rule:
+  pattern: len($X) == 0
+fix: not $X
+fix-kind: suggestion
+'''

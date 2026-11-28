@@ -19,6 +19,7 @@ import subprocess
 import sys
 import threading
 import time
+import traceback
 
 import arms
 import fetch
@@ -122,7 +123,36 @@ def metrics(result):
     }
 
 
+def write_record(ctx, rec):
+    with WRITE:
+        with open(ctx["out"], "a", newline="\n") as f:
+            f.write(json.dumps(rec) + "\n")
+        ctx["spent"] += rec.get("total_cost_usd") or 0
+
+
 def run_one(job, ctx):
+    """One run; a run that crashes before its record is written (setup, a full disk, the verifier
+    harness) is recorded as failed with `run_error`, so no planned run disappears from the data."""
+    try:
+        return _run_one(job, ctx)
+    except Exception as e:  # noqa: BLE001 - recorded, then the batch goes on
+        task_id, cond, rep, order = job
+        rec = {
+            **ctx["batch_info"],
+            "task": task_id,
+            "cond": cond,
+            "rep": rep,
+            "order": order,
+            "pairs": load_task(ctx["version"], task_id).get("pairs", []),
+            "success": False,
+            "run_error": f"{type(e).__name__}: {e}"[:500],
+            "traceback": traceback.format_exc()[-1500:],
+        }
+        write_record(ctx, rec)
+        return rec
+
+
+def _run_one(job, ctx):
     task_id, cond, rep, order = job
     task = load_task(ctx["version"], task_id)
     run, meta = setup(ctx["version"], task_id, cond, rep, ctx["root"], ctx["sudsy"])
@@ -195,10 +225,7 @@ def run_one(job, ctx):
         # a full batch is thousands of runs: keep the transcript and the record, not the trees
         for d in (run, meta / "base", meta / "reference", meta / "hidden"):
             shutil.rmtree(d, ignore_errors=True)
-    with WRITE:
-        with open(ctx["out"], "a", newline="\n") as f:
-            f.write(json.dumps(rec) + "\n")
-        ctx["spent"] += rec.get("total_cost_usd") or 0
+    write_record(ctx, rec)
     return rec
 
 
@@ -341,11 +368,12 @@ def main():
                 r = f.result()
                 print(
                     f"{r['task']} {r['cond']} {r['rep']}: success={r.get('success')} turns={r.get('num_turns')} "
+                    f"{'CRASHED ' + r['run_error'] + ' ' if r.get('run_error') else ''}"
                     f"cost={r.get('total_cost_usd')} denials={r.get('permission_denials')}",
                     flush=True,
                 )
-            except Exception as e:  # noqa: BLE001
-                print(f"run failed: {e}", flush=True)
+            except Exception as e:  # noqa: BLE001 - only when even the failure record could not be written
+                print(f"run failed and not recorded: {e}", flush=True)
     print(f"done: ${ctx['spent']:.2f}; python3 {HERE / 'stats.py'} {ctx['out']}")
 
 

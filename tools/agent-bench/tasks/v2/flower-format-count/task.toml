@@ -1,0 +1,13 @@
+repo = "flower"
+pairs = ["E1", "E7", "E2"]
+kind = "bugfix"
+commit = "dacc4d6"
+tests = "python -m unittest tests.unit.utils.test_template tests.unit.views.test_workers"
+hidden = [
+  "tests/unit/utils/test_template.py",
+  "tests/unit/views/test_workers.py",
+]
+scope = ["flower/*", "tests/*"]
+text = '''
+Task counts on the workers pages have no thousands separators. Add `format_count(value)` to `flower/utils/template.py` (`141372` -> `"141,372"`, `None` -> `"0"`), make it available to the templates like the other formatters, and use it for the processed counts of the worker page and the counts of the workers table.
+'''

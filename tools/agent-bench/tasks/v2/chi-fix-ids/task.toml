@@ -1,0 +1,75 @@
+repo = "chi"
+pairs = ["E7", "E3", "E3C"]
+kind = "lint-debt"
+tests = "go test ./..."
+scope = ["*.go", "middleware/*.go"]
+clean = ["middleware/recoverer.go", "tree.go"]
+clean_rules = ["prefer-has-prefix", "prefer-not-has-prefix"]
+seed_edits = [
+  [
+    "middleware/recoverer.go",
+    "if strings.HasPrefix(stack[i], \"panic(\") {",
+    "if strings.Index(stack[i], \"panic(\") == 0 {",
+  ],
+  [
+    "middleware/recoverer.go",
+    "\tif strings.HasPrefix(line, \"\\t\") || strings.Contains(line, \".go:\") {",
+    "\tif strings.Index(line, \"\\t\") == 0 || strings.Contains(line, \".go:\") {",
+  ],
+  [
+    "tree.go",
+    "if xn == nil || !strings.HasPrefix(xsearch, xn.prefix) {",
+    "if xn == nil || strings.Index(xsearch, xn.prefix) != 0 {",
+  ],
+]
+solution_edits_sudsy = [
+  [
+    "middleware/recoverer.go",
+    "if strings.Index(stack[i], \"panic(\") == 0 {",
+    "if strings.HasPrefix(stack[i], \"panic(\") {",
+  ],
+  [
+    "middleware/recoverer.go",
+    "\tif strings.Index(line, \"\\t\") == 0 || strings.Contains(line, \".go:\") {",
+    "\tif strings.HasPrefix(line, \"\\t\") || strings.Contains(line, \".go:\") {",
+  ],
+  [
+    "tree.go",
+    "if xn == nil || strings.Index(xsearch, xn.prefix) != 0 {",
+    "if xn == nil || !strings.HasPrefix(xsearch, xn.prefix) {",
+  ],
+]
+text = '''
+The project's own rules `prefer-has-prefix`, `prefer-not-has-prefix` report findings in the router and `middleware/`. Fix every finding of them there; leave other findings alone.
+'''
+
+[project]
+config = '''
+plugins:
+  patterns: ["rules/*.yaml"]
+'''
+
+[project.files]
+"rules/has-prefix.yaml" = '''
+id: prefer-has-prefix
+language: go
+message: use `strings.HasPrefix($S, $X)`, not `strings.Index(...) == 0`
+description: Reports `strings.Index(s, x) == 0`, which scans the whole string to answer a prefix question.
+severity: warn
+category: performance
+rule:
+  pattern: strings.Index($S, $X) == 0
+fix: strings.HasPrefix($S, $X)
+fix-kind: suggestion
+---
+id: prefer-not-has-prefix
+language: go
+message: use `!strings.HasPrefix($S, $X)`, not `strings.Index(...) != 0`
+description: Reports `strings.Index(s, x) != 0`, which scans the whole string to answer a prefix question.
+severity: warn
+category: performance
+rule:
+  pattern: strings.Index($S, $X) != 0
+fix: "!strings.HasPrefix($S, $X)"
+fix-kind: suggestion
+'''

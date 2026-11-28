@@ -1,0 +1,14 @@
+repo = "flower"
+pairs = ["E1", "E7", "E2"]
+kind = "bugfix"
+commit = "1cdd8f4"
+tests = "python -m unittest tests.unit.test_inspector tests.unit.api.test_workers tests.unit.views.test_workers"
+hidden = [
+  "tests/unit/test_inspector.py",
+  "tests/unit/api/test_workers.py",
+  "tests/unit/views/test_workers.py",
+]
+scope = ["flower/*", "tests/*", "docs/*"]
+text = '''
+The inspector fetches every worker's active, scheduled, reserved and revoked task lists on each global refresh, and those lists can be huge. Fetch them only when one worker is inspected (`inspect(workername)`); the global refresh asks only for the other methods. The worker page must wait for an inspection when its cache lacks any method it shows. Rename `Inspector.methods` to `inspect_methods` and document the behaviour of `workername` in the API docs.
+'''

@@ -1,0 +1,33 @@
+diff --git a/src/click/_utils.py b/src/click/_utils.py
+index 3e5a5ef..9dbaa72 100644
+--- a/src/click/_utils.py
++++ b/src/click/_utils.py
+@@ -32,8 +32,8 @@ value but is not a flag option.
+ ``Option.consume_value`` uses this to prompt or use the ``flag_value``.
+ """
+ 
+-T_UNSET: t.TypeAlias = t.Literal[Sentinel.UNSET]
++type T_UNSET = t.Literal[Sentinel.UNSET]
+ """Type hint for the :data:`UNSET` sentinel value."""
+ 
+-T_FLAG_NEEDS_VALUE: t.TypeAlias = t.Literal[Sentinel.FLAG_NEEDS_VALUE]
++type T_FLAG_NEEDS_VALUE = t.Literal[Sentinel.FLAG_NEEDS_VALUE]
+ """Type hint for the :data:`FLAG_NEEDS_VALUE` sentinel value."""
+diff --git a/src/click/testing.py b/src/click/testing.py
+index ac9a93d..73b950f 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -23,10 +23,10 @@ if t.TYPE_CHECKING:
+     from .core import Command
+ 
+ if sys.platform == "win32":
+-    CaptureMode: t.TypeAlias = t.Literal["sys"]  # pyright: ignore[reportRedeclaration]
++    type CaptureMode = t.Literal["sys"]  # pyright: ignore[reportRedeclaration]
+ else:
+-    CaptureMode: t.TypeAlias = t.Literal["sys", "fd"]  # pyright: ignore[reportRedeclaration]
+-ExceptionInfo: t.TypeAlias = tuple[type[BaseException], BaseException, TracebackType]
++    type CaptureMode = t.Literal["sys", "fd"]  # pyright: ignore[reportRedeclaration]
++type ExceptionInfo = tuple[type[BaseException], BaseException, TracebackType]
+ 
+ # Translation table for EchoingStdin to print the bytes that end `<stdin>` in a
+ # terminal. Both are recognized on all platforms.
