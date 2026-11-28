@@ -22,6 +22,12 @@ Machine unless noted: AMD Ryzen 5 3600 (6 cores / 12 threads), 32 GB, Windows 11
 |---|---|
 | `sudsy hook post-edit` on one edited file (one line changed since `HEAD`, so its old text is linted too), a new process per run as Claude Code starts it; release, x86-64 Linux agent host (4 cores, load about 4.7), median / min of 11 | django-core-paginator.py (7.9 KB) 27 / 23 ms, mui-button.js (16.6 KB) 26 / 24 ms, hugo-page.go (25.3 KB) 36 / 30 ms, testing.md (6.9 KB) 26 / 25 ms; `sudsy --version` 5 / 4 ms. `sudsy lint FILE` of the same file is 58-69 / 53-57 ms, most likely the SARIF rule catalog its report builds for every format (roadmap small task) |
 
+## MCP server (`scripts/mcp-latency.sh`)
+| Path | Number |
+|---|---|
+| `sudsy mcp`: process start to the answer of `initialize` (a new process per run), then `tools/call check` of one file in one server; release, x86-64 Linux agent host (4 cores), median / min (11 starts, 21 calls) | start 2.5 / 2.0 ms; check django-core-paginator.py 41.0 / 39.3 ms, mui-button.js 42.7 / 42.0 ms, hugo-page.go 46.5 / 42.1 ms, testing.md 42.1 / 40.6 ms; `sudsy check FILE` as a process 53-58 ms (one run). Each call opens a new session, so the call costs the check minus process start |
+| SDK choice: a probe binary answering `initialize`, `ping`, `tools/list`, `tools/call`, the `rmcp` crate against an own JSON-RPC loop over `serde_json` | rmcp +2.4 MB and 68 crates; the own loop adds no crate (`crates/mcp`) |
+
 ## `sudsy init --yes`
 | Path | Number |
 |---|---|

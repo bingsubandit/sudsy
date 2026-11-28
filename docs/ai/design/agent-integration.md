@@ -186,9 +186,14 @@ tools there and stays in the matcher for older versions). Behaviour and latency:
 - Other agents with hooks get their own event names behind the same command once their protocol is
   checked; the instructions-only setup keeps working everywhere.
 
-## Step 6: MCP server
+## Step 6: MCP server (built)
 
-The tools an agent decides to call; the automatic part stays in hooks.
+The tools an agent decides to call; the automatic part stays in hooks. Built as below, with these
+choices: an own JSON-RPC loop (rmcp added 2.4 MB and 68 crates for the same methods), a new session
+per call instead of one long-lived database (a call costs the check minus process start, about
+40 ms on one file; numbers.md), the commands moved from `cli` into a `commands` crate both front
+ends call. `search` and `test_rule` are tools only (no `sudsy search` yet). Behaviour:
+[config/cli.md](../config/cli.md#mcp-server).
 - `sudsy mcp`: an MCP server on stdio over one long-lived database, like the LSP, so repeated calls
   are incremental. A subcommand of the one `sudsy` binary, its code in a crate `crates/mcp` linked
   into the CLI the way `lsp` is (no second binary or release). SDK: measure the `rmcp` crate against a

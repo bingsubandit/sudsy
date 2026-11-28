@@ -23,7 +23,8 @@ A Rust core owns everything language-neutral; each language contributes a provid
 | `provider-api` | `LanguageProvider`, out-of-process proxy, protocol types, `format_file`, test harness |
 | <!-- generated:crates -->`lang-batch`, `lang-csharp`, `lang-cpp`, `lang-cmake`, `lang-css`, `lang-dockerfile`, `lang-editorconfig`, `lang-gitignore`, `lang-go`, `lang-gradle`, `lang-graphql`, `lang-hcl`, `lang-html`, `lang-ini`, `lang-json`, `lang-jupyter`, `lang-java`, `lang-js`, `lang-kotlin`, `lang-makefile`, `lang-mako`, `lang-markdown`, `lang-php`, `lang-powershell`, `lang-procfile`, `lang-protobuf`, `lang-python`, `lang-ruby`, `lang-sql`, `lang-shell`, `lang-toml`, `lang-xml`, `lang-github-actions`, `lang-yaml`<!-- /generated --> | Parser (JSON, YAML; JS/TS through oxc; TOML, XML and the rest through tree-sitter), formatter, rules, presets; C# adds the worker provider |
 | `languages` | Built-in provider list, option schemas, `Project` (config found from a directory, validated) |
-| `cli`, `lsp` | Front ends. `lsp` is a library; the server is `sudsy lsp` (one binary) |
+| `commands` | The commands on project files (lint, check, fix, rules, `--new`, pattern search, report formats) with an output sink, shared by `cli` and `mcp` |
+| `cli`, `lsp`, `mcp` | Front ends. `lsp` and `mcp` are libraries; the servers are `sudsy lsp` and `sudsy mcp` (one binary) |
 | `plugin-sdk` | Public crate for rule authors |
 
 Other: `xtask` (`cargo xtask codegen [--check]`: stage 1 writes the language glue from `lang.yaml` without compiling the languages; `xtask/full` is stage 2, [adding-a-language.md](adding-a-language.md)), `tools/perf-bench`, `tools/wire-bench`, `workers/csharp`, `grammars/`, `wit/rules.wit`, `editors/vscode`, `schemas/sudsy.schema.json` (generated).

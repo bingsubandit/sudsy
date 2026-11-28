@@ -228,7 +228,7 @@ impl Args<'_> {
     }
 
     /// `new`: true is `HEAD`, a string a revision.
-    fn new(&self) -> Result<Option<String>, Bad> {
+    fn base(&self) -> Result<Option<String>, Bad> {
         match self.0.get("new") {
             None | Some(Value::Null) | Some(Value::Bool(false)) => Ok(None),
             Some(Value::Bool(true)) => Ok(Some("HEAD".into())),
@@ -274,7 +274,7 @@ fn run(name: &str, args: &Args) -> Result<anyhow::Result<Reply>, Bad> {
     Ok(match name {
         "check" => {
             let lint = LintArgs {
-                report: report(args.paths()?, args.new()?),
+                report: report(args.paths()?, args.base()?),
                 rule: Vec::new(),
             };
             captured(|sink| commands::check::run(lint, sink))

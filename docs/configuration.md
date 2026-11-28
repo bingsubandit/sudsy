@@ -191,7 +191,7 @@ Plain JSON has no comments. Use `overrides` with `"off"` there.
 | `sudsy config print [file]` | Show resolved config and sources. | 0 |
 | `sudsy init [--preset <name>] [--from <tool>] [--force]` | In a terminal: ask (below), then write `sudsy.yaml`. Otherwise write a starter, or the migration of the `--from` tools. | 0 |
 | `sudsy init --yes [--languages a,b] [--vscode] [--ci] [--agents]` | The same questions with their defaults, also without a terminal; each flag answers its question. | 0 |
-| `sudsy init --agents` | Add a block that says how to run `sudsy check` and `sudsy fix` to `AGENTS.md` (`CLAUDE.md` when only that exists). Never written without the flag; a second run changes nothing. | 0 |
+| `sudsy init --agents` | Add a block that says how to run `sudsy check` and `sudsy fix` to `AGENTS.md` (`CLAUDE.md` when only that exists), the Claude Code hooks and the MCP server (`.mcp.json`). Never written without the flag; a second run changes nothing. | 0 |
 | `sudsy lsp` | Language server on stdio. | |
 
 Paths default to the current directory. `.gitignore` is honored, also outside a git checkout.
