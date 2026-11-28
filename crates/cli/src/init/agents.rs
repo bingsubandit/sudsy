@@ -20,6 +20,8 @@ Check: `sudsy check` (exit 1 on an error or an unformatted file). Each finding s
 Fix: `sudsy fix --unsafe` applies every safe and unsafe fix, unless one must be checked first; `sudsy fix --apply <id>,<id>` applies only the fixes named (suggestions too). Both then format and print what is left. Never edit by hand what `sudsy fix` does.
 
 Explain a rule: `sudsy rules <id>`. Silence one line: `sudsy-disable-next-line <id>` in a comment; change a level in `sudsy.yaml`.
+
+The MCP server `sudsy` (`.mcp.json`) offers the same as tools, and `search`: find code by its syntax (`console.log($$$ARGS)`), a grep that ignores spacing, comments and strings.
 ";
 
 /// The instruction files a repository can have, in the order `sudsy init` lists them.

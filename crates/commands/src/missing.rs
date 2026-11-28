@@ -17,7 +17,12 @@ pub fn skipped() -> bool {
 
 /// Drops the files of languages that are not installed and prints one stderr line per language,
 /// unless the config lists it as ignored.
-pub fn skip(db: &Database, project: &Project, paths: Vec<PathBuf>) -> Vec<PathBuf> {
+pub fn skip(
+    db: &Database,
+    project: &Project,
+    paths: Vec<PathBuf>,
+    sink: &crate::session::Sink,
+) -> Vec<PathBuf> {
     use core_config::Need;
     let needs = project.chain.needs();
     let mut checker = languages::installed::Checker::new(db.providers());
@@ -35,9 +40,9 @@ pub fn skip(db: &Database, project: &Project, paths: Vec<PathBuf>) -> Vec<PathBu
         })
         .collect();
     for (language, (why, count)) in &skipped {
-        eprintln!(
+        sink.message(format_args!(
             "warning: {count} {language} file(s) skipped: {why}; run `sudsy languages add {language}`"
-        );
+        ));
         SKIPPED.store(true, Ordering::Relaxed);
     }
     kept

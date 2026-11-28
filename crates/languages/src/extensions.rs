@@ -36,18 +36,7 @@ fn load_patterns(source: &str, providers: &[Box<dyn LanguageProvider>]) -> Resul
     static PATTERNS: std::sync::LazyLock<Mutex<HashMap<String, Loaded>>> =
         std::sync::LazyLock::new(Mutex::default);
     cached(&PATTERNS, source, || {
-        let snippets: Vec<(String, ProviderSnippets)> = providers
-            .iter()
-            .map(|p| (p.language().to_string(), ProviderSnippets(p.as_ref())))
-            .collect();
-        let rules = core_patterns::load(source, &|language| {
-            snippets
-                .iter()
-                .find(|(l, _)| l == language)
-                .map(|(_, s)| s as &dyn core_patterns::SnippetParser)
-        })
-        .map_err(|e| e.0)?;
-        Ok(rules
+        Ok(compile_patterns(source, providers)?
             .into_iter()
             .map(|(language, rule)| {
                 let language: &'static str = Box::leak(language.into_boxed_str());
@@ -55,6 +44,25 @@ fn load_patterns(source: &str, providers: &[Box<dyn LanguageProvider>]) -> Resul
             })
             .collect())
     })
+}
+
+/// The rules of a pattern rule file with their languages, compiled with the providers' snippet
+/// parsers; not cached, not leaked (a search or a rule being tried, not a project's rules).
+pub fn compile_patterns(
+    source: &str,
+    providers: &[Box<dyn LanguageProvider>],
+) -> Result<Vec<(String, core_patterns::PatternRule)>, String> {
+    let snippets: Vec<(String, ProviderSnippets)> = providers
+        .iter()
+        .map(|p| (p.language().to_string(), ProviderSnippets(p.as_ref())))
+        .collect();
+    core_patterns::load(source, &|language| {
+        snippets
+            .iter()
+            .find(|(l, _)| l == language)
+            .map(|(_, s)| s as &dyn core_patterns::SnippetParser)
+    })
+    .map_err(|e| e.0)
 }
 
 /// Plugins by their bytes, for the same reason as patterns: an unchanged plugin stays the same

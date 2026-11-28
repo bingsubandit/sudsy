@@ -21,10 +21,12 @@ mimalloc.workspace = true
 serde.workspace = true
 serde-saphyr.workspace = true
 serde_json.workspace = true
+commands.workspace = true
 core-config.workspace = true
 core-format.workspace = true
 languages.workspace = true
 lsp.workspace = true
+mcp.workspace = true
 core-incremental.workspace = true
 core-rules.workspace = true
 core-workspace.workspace = true
@@ -35,8 +37,8 @@ tempfile.workspace = true
 
 [features]
 default = ["static-grammars"]
-static-grammars = ["languages/static-grammars", "lsp/static-grammars"]
-pack-mode = ["languages/pack-mode", "lsp/pack-mode"]
+static-grammars = ["languages/static-grammars", "lsp/static-grammars", "commands/static-grammars", "mcp/static-grammars"]
+pack-mode = ["languages/pack-mode", "lsp/pack-mode", "commands/pack-mode", "mcp/pack-mode"]
 
 [dev-dependencies]
 insta.workspace = true

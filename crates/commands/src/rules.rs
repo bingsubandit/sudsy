@@ -14,10 +14,10 @@ pub struct RulesArgs {
     /// A rule id (explains it), an id of another tool such as `SA1005` or `truthy` (explains the
     /// rule that covers it), or text to search for in ids, descriptions and the ids of other
     /// tools. Lists every rule when omitted.
-    term: Option<String>,
+    pub term: Option<String>,
     /// Only the rules that apply to this language (shared rules included).
     #[arg(long)]
-    language: Option<String>,
+    pub language: Option<String>,
 }
 
 fn fix_text(meta: &RuleMeta) -> &'static str {
@@ -25,6 +25,12 @@ fn fix_text(meta: &RuleMeta) -> &'static str {
 }
 
 pub fn run(args: RulesArgs) -> Result<()> {
+    print!("{}", text(&args)?);
+    Ok(())
+}
+
+/// What `sudsy rules` prints for `args`.
+pub fn text(args: &RulesArgs) -> Result<String> {
     let providers = languages::providers();
     let project = languages::Project::load(&std::env::current_dir()?, &providers)?;
     let mut rules = languages::rules(&providers, &project.extensions);
@@ -36,10 +42,10 @@ pub fn run(args: RulesArgs) -> Result<()> {
     }
     let presets = languages::rule_presets(&providers);
     let mut out = String::new();
-    match args.term {
+    match &args.term {
         None => list(&mut out, &rules),
         Some(term) => {
-            let ids = resolve(&rules, &term);
+            let ids = resolve(&rules, term);
             if !ids.is_empty() {
                 for id in ids {
                     if !out.is_empty() {
@@ -53,13 +59,9 @@ pub fn run(args: RulesArgs) -> Result<()> {
                     );
                 }
             } else {
-                let found: Rules = rules
-                    .iter()
-                    .filter(|r| matches(r, &term))
-                    .cloned()
-                    .collect();
+                let found: Rules = rules.iter().filter(|r| matches(r, term)).cloned().collect();
                 if found.is_empty() {
-                    let hint = suggest(&term, rules.iter().map(|(_, r)| r.meta().id))
+                    let hint = suggest(term, rules.iter().map(|(_, r)| r.meta().id))
                         .map(|s| format!("; did you mean `{s}`?"))
                         .unwrap_or_default();
                     bail!("no rule matches `{term}`{hint}");
@@ -68,8 +70,7 @@ pub fn run(args: RulesArgs) -> Result<()> {
             }
         }
     }
-    print!("{out}");
-    Ok(())
+    Ok(out)
 }
 
 /// The rule with this id, else the rules that cover an upstream setting with this id.

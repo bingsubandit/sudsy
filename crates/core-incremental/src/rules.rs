@@ -304,6 +304,48 @@ fn lint_body(db: &dyn Db, file: File) -> Result<Linted, Failure> {
     })
 }
 
+/// The findings of `rules` alone on `file` at their default levels, syntax only (a rule that
+/// needs a semantic layer does not run), with no suppression comments applied: a pattern search
+/// or a rule being written. `None` when the file has syntax errors. Not a query: the rules are
+/// not an input.
+pub fn run_given(
+    db: &dyn Db,
+    file: File,
+    rules: &[&dyn core_rules::Rule],
+) -> Result<Option<Vec<Diagnostic>>, Failure> {
+    guarded(Stage::Lint, || {
+        let provider = provider_of(db, file)?;
+        let parsed = parse(db, file).as_ref().map_err(Clone::clone)?;
+        if !parsed.errors.is_empty() {
+            return Ok(None);
+        }
+        let active = activate(rules.iter().copied(), &BTreeMap::new(), |_| false)
+            .map_err(|e| Failure::new(Stage::Config, &e))?;
+        let (text, root) = (file.text(db), parsed.root());
+        let lines = LineIndex::new(text);
+        let version = parse_settings(db, file).and_then(|s| s.language_version);
+        let hooks = core_rules::WithVersion {
+            inner: provider.rule_hooks(),
+            version: version.as_deref(),
+        };
+        let context = FileContext {
+            path: file.path(db),
+            text,
+            root: &root,
+            grammar: provider.grammar(),
+            lines: &lines,
+            body_kinds: provider.body_kinds(),
+            hooks: &hooks,
+            embedded: &[],
+            cells: &[],
+            semantics: None,
+        };
+        Ok(Some(
+            run_rules_with(&context, &active, false, None).diagnostics,
+        ))
+    })
+}
+
 /// The project phase of the rules (`analysis: deep`): the facts of all `files` go to the rules of
 /// their language. The options are those of the first file of each language, since a project
 /// diagnostic belongs to no single file.

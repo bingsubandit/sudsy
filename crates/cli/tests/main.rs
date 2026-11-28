@@ -12,6 +12,7 @@ mod languages;
 mod layout;
 mod lint;
 mod lsp;
+mod mcp;
 mod nesting;
 mod new;
 mod patterns;

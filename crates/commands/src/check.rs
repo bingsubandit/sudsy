@@ -3,15 +3,16 @@
 //! output format carries it.
 
 use crate::lint::{LintArgs, collect, exit_code};
+use crate::session::Sink;
 use anyhow::{Result, anyhow};
 use core_incremental::{Stage, format, lint as lint_query};
 use core_rules::{Category, Diagnostic, FORMAT, Severity};
 use core_syntax::{TextRange, TextSize};
-use std::process::ExitCode;
+use std::sync::Arc;
 
-pub fn run(args: LintArgs) -> Result<ExitCode> {
+pub fn run(args: LintArgs, sink: Arc<Sink>) -> Result<u8> {
     let base = args.report.base()?;
-    let mut session = args.report.open()?;
+    let mut session = args.report.open(sink)?;
     let loaded = session.load_linted(|db, file| {
         lint_query(db, file);
         format(db, file);
@@ -45,7 +46,7 @@ pub fn run(args: LintArgs) -> Result<ExitCode> {
             }
             Err(failure) => {
                 collected.failed += 1;
-                crate::report::file_error(&entry.path, &failure.message);
+                session.sink.file_error(&entry.path, &failure.message);
             }
         }
     }

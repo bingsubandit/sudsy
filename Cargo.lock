@@ -404,6 +404,7 @@ version = "0.0.4"
 dependencies = [
  "anyhow",
  "clap",
+ "commands",
  "console",
  "core-config",
  "core-format",
@@ -418,6 +419,7 @@ dependencies = [
  "lang-csharp",
  "languages",
  "lsp",
+ "mcp",
  "mimalloc",
  "provider-api",
  "serde",
@@ -446,6 +448,24 @@ name = "colorchoice"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1d07550c9036bf2ae0c684c4297d503f838287c83c53686d05370d0e139ae570"
+
+[[package]]
+name = "commands"
+version = "0.0.4"
+dependencies = [
+ "anyhow",
+ "clap",
+ "core-config",
+ "core-incremental",
+ "core-patterns",
+ "core-rules",
+ "core-syntax",
+ "core-workspace",
+ "languages",
+ "provider-api",
+ "serde_json",
+ "tempfile",
+]
 
 [[package]]
 name = "compact_str"
@@ -2514,6 +2534,16 @@ dependencies = [
  "proc-macro-utils",
  "proc-macro2",
  "quote",
+]
+
+[[package]]
+name = "mcp"
+version = "0.0.4"
+dependencies = [
+ "anyhow",
+ "commands",
+ "languages",
+ "serde_json",
 ]
 
 [[package]]

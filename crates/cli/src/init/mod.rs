@@ -13,6 +13,7 @@ mod eslint;
 mod hooks;
 mod html;
 mod json_edit;
+mod mcp;
 mod out;
 mod plan;
 mod prettier;
@@ -141,7 +142,7 @@ pub fn run(args: InitArgs) -> Result<ExitCode> {
     Ok(ExitCode::SUCCESS)
 }
 
-/// The agent block and the Claude Code hooks.
+/// The agent block, the Claude Code hooks and the MCP server.
 fn add_agents() -> Result<()> {
     let dir = Path::new(".");
     match agents::add(dir)? {
@@ -150,9 +151,11 @@ fn add_agents() -> Result<()> {
     }
     let mut plan = Plan::default();
     hooks::add(dir, &mut plan);
+    mcp::add(dir, &mut plan);
     write(&plan, dir)?;
-    if !plan.files.is_empty() {
-        eprintln!("added the Sudsy hooks to {}", hooks::SETTINGS);
+    for file in &plan.files {
+        let name = file.path.strip_prefix(dir).unwrap_or(&file.path);
+        eprintln!("added to {}: {}", name.display(), file.note);
     }
     for note in &plan.notes {
         eprintln!("{note}");
@@ -327,7 +330,7 @@ fn write(plan: &Plan, dir: &Path) -> Result<()> {
                         })?;
                     std::io::Write::write_all(&mut file, f.text.as_bytes())?;
                 }
-                Action::Update => crate::atomic::write(&f.path, f.text.as_bytes())?,
+                Action::Update => commands::atomic::write(&f.path, f.text.as_bytes())?,
             }
             Ok(())
         })();

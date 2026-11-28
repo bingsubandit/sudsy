@@ -1,12 +1,86 @@
-//! What every command that works on files shares: the project, the database with its config and
-//! the files to process (discovered, filtered by the config's include and exclude).
+//! What every command that works on files shares: the project, the database with its config, the
+//! files to process (discovered, filtered by the config's include and exclude) and where the
+//! output goes.
 
 use anyhow::{Context, Result};
 use core_config::Depth;
 use core_incremental::{Database, File, open_projects, reads_index};
 use languages::{Project, providers};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
+
+/// Where a command's report (stdout) and messages (stderr) go: the terminal, or a buffer the MCP
+/// server returns to the agent.
+#[derive(Default)]
+pub struct Sink {
+    captured: Option<Mutex<Captured>>,
+    /// The missing-runtime message was shown in full once.
+    runtime_shown: AtomicBool,
+}
+
+/// The text a captured run wrote.
+#[derive(Clone, Debug, Default)]
+pub struct Captured {
+    pub report: String,
+    pub messages: String,
+}
+
+impl Sink {
+    pub fn terminal() -> Arc<Sink> {
+        Arc::new(Sink::default())
+    }
+
+    pub fn captured() -> Arc<Sink> {
+        Arc::new(Sink {
+            captured: Some(Mutex::default()),
+            ..Sink::default()
+        })
+    }
+
+    /// Report text (stdout).
+    pub fn report(&self, text: &str) {
+        match &self.captured {
+            Some(c) => c.lock().expect("sink").report.push_str(text),
+            None => print!("{text}"),
+        }
+    }
+
+    /// One message line (stderr).
+    pub fn message(&self, line: impl std::fmt::Display) {
+        match &self.captured {
+            Some(c) => {
+                let mut c = c.lock().expect("sink");
+                let _ = std::fmt::Write::write_fmt(&mut c.messages, format_args!("{line}\n"));
+            }
+            None => eprintln!("{line}"),
+        }
+    }
+
+    /// What a captured sink holds, emptied.
+    pub fn take(&self) -> Captured {
+        self.captured
+            .as_ref()
+            .map(|c| std::mem::take(&mut *c.lock().expect("sink")))
+            .unwrap_or_default()
+    }
+
+    /// `error: path: message` for a file that could not be processed. The missing-runtime message
+    /// is the same for every C# file, so it is shown in full once; later files only say they were
+    /// skipped.
+    pub fn file_error(&self, path: &str, message: &dyn std::fmt::Display) {
+        let message = message.to_string();
+        if message.starts_with(provider_api::RUNTIME_MISSING)
+            && self.runtime_shown.swap(true, Ordering::Relaxed)
+        {
+            self.message(format_args!(
+                "error: {path}: skipped (the .NET runtime is missing)"
+            ));
+        } else {
+            self.message(format_args!("error: {path}: {message}"));
+        }
+    }
+}
 
 pub struct Session {
     pub project: Project,
@@ -15,20 +89,14 @@ pub struct Session {
     pub paths: Vec<PathBuf>,
     /// The folders and files named on the command line (the working directory when none), absolute.
     roots: Vec<PathBuf>,
+    pub sink: Arc<Sink>,
 }
 
 impl Session {
     /// One database per run: the config is an input, and so is every file, created by the thread
     /// that reads it. `depth` is the command line's `--analysis`, which beats the config.
-    pub fn open(args: &[PathBuf], depth: Option<Depth>) -> Result<Session> {
-        let providers = providers();
-        let mut project = Project::load(&std::env::current_dir()?, &providers)?;
-        if let Some(depth) = depth {
-            project.chain = project.chain.clone().with_depth(depth);
-        }
-        let mut db = Database::new(providers);
-        db.set_config(Ok(project.chain.clone()));
-        db.set_extensions(project.extensions.clone());
+    pub fn open(args: &[PathBuf], depth: Option<Depth>, sink: Arc<Sink>) -> Result<Session> {
+        let (project, db) = database(depth)?;
         // The files semantic rules bind against: what was named on the command line, else the
         // working directory.
         let roots = if args.is_empty() {
@@ -44,7 +112,7 @@ impl Session {
             .filter(|path| db.supports(path))
             .collect();
         #[cfg(feature = "pack-mode")]
-        let paths = crate::missing::skip(&db, &project, paths);
+        let paths = crate::missing::skip(&db, &project, paths, &sink);
         let roots = roots
             .iter()
             .map(|r| std::path::absolute(r).unwrap_or_else(|_| r.clone()))
@@ -54,6 +122,7 @@ impl Session {
             db,
             paths,
             roots,
+            sink,
         })
     }
 
@@ -117,17 +186,31 @@ impl Session {
             }
             for ignored in &file.editorconfig(&self.db).ignored {
                 if seen.insert((ignored.file.clone(), ignored.line)) {
-                    eprintln!(
+                    self.sink.message(format_args!(
                         "warning: {}:{}: `{} = {}` is not supported by Sudsy and is ignored",
                         self.project.show(&ignored.file),
                         ignored.line,
                         ignored.key,
                         ignored.value
-                    );
+                    ));
                 }
             }
         }
     }
+}
+
+/// The project of the working directory and a database with its config and extensions, no file
+/// in it yet.
+pub fn database(depth: Option<Depth>) -> Result<(Project, Database)> {
+    let providers = providers();
+    let mut project = Project::load(&std::env::current_dir()?, &providers)?;
+    if let Some(depth) = depth {
+        project.chain = project.chain.clone().with_depth(depth);
+    }
+    let mut db = Database::new(providers);
+    db.set_config(Ok(project.chain.clone()));
+    db.set_extensions(project.extensions.clone());
+    Ok((project, db))
 }
 
 /// Reads one file into the database.

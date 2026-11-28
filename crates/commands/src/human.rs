@@ -98,6 +98,25 @@ fn source_line(out: &mut String, file: &FileDiagnostics, lines: &LineIndex, d: &
     }
 }
 
+/// A search match: `path:line: text of the line` (`search.rs`).
+pub(crate) fn match_line(
+    out: &mut String,
+    file: &FileDiagnostics,
+    lines: &LineIndex,
+    d: &Diagnostic,
+) {
+    let start = usize::from(d.range.start()).min(file.text.len());
+    let line = lines.line(d.range.start());
+    let (from, to) = lines.line_range(&file.text, line);
+    let text = file.text[from..to].trim_start();
+    let _ = write!(out, "{}:{}: ", clean(&file.path), line + 1);
+    excerpt(
+        out,
+        text,
+        (start - from).saturating_sub(to - from - text.len()),
+    );
+}
+
 /// What a fix does to the lines it touches: the edited line when it changes one line, else the
 /// old lines (`-`) and the new ones (`+`), at most [`SHOWN_LINES`] of each. Lines the edits leave
 /// as they were are not shown.

@@ -1,8 +1,8 @@
 //! `sudsy format [--check] [paths...]`
 
-use crate::session::Session;
 use anyhow::{Context, Result, anyhow};
 use clap::Args;
+use commands::session::{Session, Sink};
 use core_incremental::{Database, File, Stage, format};
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -32,7 +32,7 @@ enum Failed {
 }
 
 pub fn run(args: FormatArgs) -> Result<ExitCode> {
-    let session = Session::open(&args.paths, None)?;
+    let session = Session::open(&args.paths, None, Sink::terminal())?;
     let (db, project) = (&session.db, &session.project);
     let loaded = session.load_all(|db, file| {
         format(db, file);
@@ -54,7 +54,9 @@ pub fn run(args: FormatArgs) -> Result<ExitCode> {
             Err(Failed::Run(e)) => return Err(e),
             Err(Failed::File(e)) => {
                 summary.failed += 1;
-                crate::report::file_error(&project.show(path), &format!("{e:#}"));
+                session
+                    .sink
+                    .file_error(&project.show(path), &format!("{e:#}"));
             }
         }
     }
@@ -81,9 +83,9 @@ fn finish(db: &Database, file: Result<File>, check: bool) -> Result<bool, Failed
         return Ok(false);
     }
     if !check {
-        let bytes = crate::atomic::encode_like_file(file.path(db), output, file.had_bom(db))
+        let bytes = commands::atomic::encode_like_file(file.path(db), output, file.had_bom(db))
             .map_err(Failed::File)?;
-        crate::atomic::write(file.path(db), &bytes)
+        commands::atomic::write(file.path(db), &bytes)
             .context("writing the file")
             .map_err(Failed::File)?;
     }

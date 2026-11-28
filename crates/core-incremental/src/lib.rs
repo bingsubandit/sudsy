@@ -41,6 +41,6 @@ pub use queries::{
     FileOptions, Parsed, Selection, config, format, options, parse, parse_settings, selection,
 };
 pub use rules::{
-    LintSettings, Linted, layout, lint, lint_settings, project_diagnostics, semantics,
+    LintSettings, Linted, layout, lint, lint_settings, project_diagnostics, run_given, semantics,
 };
 pub use salsa::Cancelled;

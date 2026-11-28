@@ -4,7 +4,7 @@
 use crate::lint::{self, Collected, Report, ReportArgs, exit_code};
 use crate::new::{Base, Entry, keep_new};
 use crate::report::FileDiagnostics;
-use crate::session::{Session, load, par_map};
+use crate::session::{Session, Sink, load, par_map};
 use anyhow::{Context, Result, anyhow};
 use clap::Args;
 use core_incremental::{Database, File, Stage, fix_text, format, lint as lint_query, transient};
@@ -14,19 +14,19 @@ use core_rules::{Diagnostic, Fix, LineIndex};
 use languages::Project;
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
-use std::process::ExitCode;
+use std::sync::Arc;
 
 #[derive(Args)]
 pub struct FixArgs {
     #[command(flatten)]
-    report: ReportArgs,
+    pub report: ReportArgs,
     /// Also apply fixes that can change behavior or need a newer language version.
     #[arg(long = "unsafe", conflicts_with = "apply")]
-    allow_unsafe: bool,
+    pub allow_unsafe: bool,
     /// Apply exactly the fixes with these ids (comma-separated or repeated; the report prints them
     /// as `fix ID (kind)`), suggestions included, and no other fix.
     #[arg(long, value_delimiter = ',', value_name = "ID")]
-    apply: Vec<String>,
+    pub apply: Vec<String>,
 }
 
 /// Which fixes a run applies.
@@ -232,18 +232,18 @@ fn apply_all<'a>(session: &'a Session, mode: &Mode) -> Result<Applied<'a>> {
             Ok(fixed) => {
                 out.changed += usize::from(fixed.changed);
                 if let Some(rules) = &fixed.broke {
-                    eprintln!(
+                    session.sink.message(format_args!(
                         "warning: {}: fixes of {} would leave the file unparseable and were not applied",
                         fixed.path,
                         rules.join(", ")
-                    );
+                    ));
                 }
                 for id in &fixed.named.overlapping {
-                    eprintln!(
+                    session.sink.message(format_args!(
                         "warning: {}: fix {id} overlaps another named fix and was not applied; \
                          its id after this run is in the report",
                         fixed.path
-                    );
+                    ));
                 }
                 out.applied += fixed.named.applied;
                 out.found.extend(fixed.named.found);
@@ -257,7 +257,9 @@ fn apply_all<'a>(session: &'a Session, mode: &Mode) -> Result<Applied<'a>> {
             Err(Failed::Run(e)) => return Err(e),
             Err(Failed::File(e)) => {
                 out.collected.failed += 1;
-                crate::report::file_error(&project.show(path), &format!("{e:#}"));
+                session
+                    .sink
+                    .file_error(&project.show(path), &format!("{e:#}"));
             }
         }
     }
@@ -277,9 +279,9 @@ pub fn safe_new(session: &Session, base: &Base) -> Result<(Collected, usize)> {
     Ok((applied.collected, applied.changed))
 }
 
-pub fn run(args: FixArgs) -> Result<ExitCode> {
+pub fn run(args: FixArgs, sink: Arc<Sink>) -> Result<u8> {
     let base = args.report.base()?;
-    let session: Session = args.report.open()?;
+    let session: Session = args.report.open(sink)?;
     let wanted: Vec<String> = args
         .apply
         .iter()
@@ -300,9 +302,13 @@ pub fn run(args: FixArgs) -> Result<ExitCode> {
     };
     let mut applied = apply_all(&session, &mode)?;
     if matches!(mode, Mode::Ids(_)) {
-        eprintln!("{} fix(es) applied", applied.applied);
+        session
+            .sink
+            .message(format_args!("{} fix(es) applied", applied.applied));
     }
-    eprintln!("{} file(s) changed", applied.changed);
+    session
+        .sink
+        .message(format_args!("{} file(s) changed", applied.changed));
     if let Some(base) = &base {
         applied.keep_new(&session.db, base)?;
     }
@@ -321,13 +327,13 @@ pub fn run(args: FixArgs) -> Result<ExitCode> {
         return Ok(exit_code(collected));
     }
     let names: Vec<String> = unknown.iter().map(|id| format!("`{id}`")).collect();
-    eprintln!(
+    session.sink.message(format_args!(
         "error: no fix has the id{} {} (its line changed, or the fix is gone); {}",
         if names.len() > 1 { "s" } else { "" },
         names.join(", "),
         current_ids(&collected.files)
-    );
-    Ok(ExitCode::from(2))
+    ));
+    Ok(2)
 }
 
 /// The ids most to show after an unknown id.

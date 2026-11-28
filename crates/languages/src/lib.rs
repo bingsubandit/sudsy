@@ -9,7 +9,7 @@ mod extensions;
 pub mod installed;
 mod project;
 
-pub use extensions::load_extensions;
+pub use extensions::{compile_patterns, load_extensions};
 
 pub use project::{Project, ProjectError, describe_error};
 

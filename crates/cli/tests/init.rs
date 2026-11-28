@@ -172,6 +172,12 @@ fn agents_adds_one_block_to_the_instruction_file() {
             && settings.contains("hook stop\""),
         "{settings}"
     );
+    // And the MCP server, pinned when `sudsy` is not on the PATH (the test's environment).
+    let servers = fs::read_to_string(dir.join(".mcp.json")).unwrap();
+    let v: serde_json::Value = serde_json::from_str(&servers).unwrap();
+    let args = v["mcpServers"]["sudsy"]["args"].as_array().unwrap();
+    assert_eq!(args.last().unwrap(), "mcp", "{servers}");
+    assert!(!servers.contains("@latest"), "{servers}");
     // Again: unchanged.
     assert!(sudsy(dir, &["init", "--agents"]).status.success());
     assert_eq!(fs::read_to_string(dir.join("AGENTS.md")).unwrap(), once);
@@ -179,6 +185,7 @@ fn agents_adds_one_block_to_the_instruction_file() {
         fs::read_to_string(dir.join(".claude/settings.json")).unwrap(),
         settings
     );
+    assert_eq!(fs::read_to_string(dir.join(".mcp.json")).unwrap(), servers);
     // Only CLAUDE.md: that file, its text kept; the settings there are merged.
     let t = tempfile::tempdir().unwrap();
     fs::write(t.path().join("CLAUDE.md"), "# Mine\n").unwrap();

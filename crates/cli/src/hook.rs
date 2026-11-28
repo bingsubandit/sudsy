@@ -7,12 +7,12 @@
 //! - `stop` (Stop): safe fixes and the formatter on the files changed since `HEAD` and the
 //!   untracked ones, then their new findings; a stop the hook already turned back ends anyway.
 
-use crate::lint::{self, keep_new_of};
-use crate::new::Base;
-use crate::report::{self, FileDiagnostics, OutputFormat};
-use crate::session::Session;
 use anyhow::{Context, Result};
 use clap::{Args, ValueEnum};
+use commands::lint::{self, keep_new_of};
+use commands::new::Base;
+use commands::report::{self, FileDiagnostics, OutputFormat};
+use commands::session::{Session, Sink};
 use core_workspace::git::Repo;
 use serde::Deserialize;
 use std::io::Read;
@@ -118,7 +118,7 @@ fn stop(input: &Input) -> Result<ExitCode> {
     let Some(session) = handled(&base.worktree_files()?)? else {
         return Ok(ExitCode::SUCCESS);
     };
-    let (collected, changed) = crate::fix::safe_new(&session, &base)?;
+    let (collected, changed) = commands::fix::safe_new(&session, &base)?;
     let Some(text) = findings(&collected.files) else {
         return Ok(failed(collected.failed));
     };
@@ -143,7 +143,7 @@ fn handled(paths: &[PathBuf]) -> Result<Option<Session>> {
     if paths.is_empty() {
         return Ok(None);
     }
-    let mut session = Session::open(paths, None)?;
+    let mut session = Session::open(paths, None, Sink::terminal())?;
     let project = &session.project;
     session
         .paths

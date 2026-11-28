@@ -1,0 +1,28 @@
+[package]
+name = "commands"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+core-config.workspace = true
+core-incremental.workspace = true
+core-patterns.workspace = true
+core-rules.workspace = true
+core-syntax.workspace = true
+core-workspace.workspace = true
+languages.workspace = true
+provider-api.workspace = true
+
+[features]
+default = ["static-grammars"]
+static-grammars = ["languages/static-grammars"]
+pack-mode = ["languages/pack-mode"]
+
+[lints]
+workspace = true

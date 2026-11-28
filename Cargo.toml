@@ -132,7 +132,9 @@ core-packs = { path = "crates/core-packs" }
 core-treesitter = { path = "crates/core-treesitter" }
 core-syntax = { path = "crates/core-syntax" }
 languages = { path = "crates/languages", default-features = false }
+commands = { path = "crates/commands", default-features = false }
 lsp = { path = "crates/lsp", default-features = false }
+mcp = { path = "crates/mcp", default-features = false }
 provider-api = { path = "crates/provider-api" }
 
 [workspace.lints.rust]

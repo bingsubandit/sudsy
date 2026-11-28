@@ -3,7 +3,7 @@
 
 use crate::new::{Base, Entry, keep_new};
 use crate::report::{self, Catalog, FileDiagnostics, OutputFormat};
-use crate::session::Session;
+use crate::session::{Session, Sink};
 use anyhow::{Result, anyhow};
 use clap::{Args, ValueEnum};
 use core_config::Depth;
@@ -13,7 +13,7 @@ use core_incremental::{
 use core_rules::{SYNTAX_ERROR, Severity};
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::process::ExitCode;
+use std::sync::Arc;
 
 #[derive(Clone, Copy, Debug, ValueEnum)]
 pub enum Analysis {
@@ -120,8 +120,8 @@ pub fn keep_new_of(
 }
 
 impl ReportArgs {
-    pub fn open(&self) -> Result<Session> {
-        Session::open(&self.paths, self.analysis.map(Depth::from))
+    pub fn open(&self, sink: Arc<Sink>) -> Result<Session> {
+        Session::open(&self.paths, self.analysis.map(Depth::from), sink)
     }
 
     /// The revision of `--new`, checked before any file is read or written.
@@ -161,7 +161,9 @@ pub fn collect(session: &Session, loaded: &[anyhow::Result<File>]) -> Result<Col
             Ok(file) => *file,
             Err(e) => {
                 out.failed += 1;
-                eprintln!("error: {}: {e:#}", project.show(path));
+                session
+                    .sink
+                    .message(format_args!("error: {}: {e:#}", project.show(path)));
                 continue;
             }
         };
@@ -170,7 +172,9 @@ pub fn collect(session: &Session, loaded: &[anyhow::Result<File>]) -> Result<Col
                 if let Some(why) = &linted.semantics_unavailable
                     && warned.insert(why.clone())
                 {
-                    eprintln!("warning: semantic rules are skipped: {why}");
+                    session
+                        .sink
+                        .message(format_args!("warning: semantic rules are skipped: {why}"));
                 }
                 ok_files.push(file);
                 out.files.push(FileDiagnostics {
@@ -184,7 +188,9 @@ pub fn collect(session: &Session, loaded: &[anyhow::Result<File>]) -> Result<Col
             }
             Err(failure) => {
                 out.failed += 1;
-                report::file_error(&project.show(path), &failure.message);
+                session
+                    .sink
+                    .file_error(&project.show(path), &failure.message);
             }
         }
     }
@@ -259,12 +265,14 @@ pub fn catalog(session: &Session) -> Catalog {
 
 /// Prints the report on stdout and a one-line summary on stderr.
 pub fn print(session: &Session, report: &Report, files: &[FileDiagnostics]) {
-    print!(
-        "{}",
-        report::render(report.format, files, &catalog(session), report.collapse)
-    );
+    session.sink.report(&report::render(
+        report.format,
+        files,
+        &catalog(session),
+        report.collapse,
+    ));
     if let Some(line) = summary(files, report.new) {
-        eprintln!("{line}");
+        session.sink.message(line);
     }
 }
 
@@ -293,19 +301,17 @@ pub fn has_errors(files: &[FileDiagnostics]) -> bool {
 }
 
 /// Exit code of the commands that report: 2 when a file could not be processed, else 1 on errors.
-pub fn exit_code(collected: &Collected) -> ExitCode {
+pub fn exit_code(collected: &Collected) -> u8 {
     if collected.failed > 0 {
-        ExitCode::from(2)
-    } else if has_errors(&collected.files) {
-        ExitCode::from(1)
+        2
     } else {
-        ExitCode::SUCCESS
+        u8::from(has_errors(&collected.files))
     }
 }
 
-pub fn run(args: LintArgs) -> Result<ExitCode> {
+pub fn run(args: LintArgs, sink: Arc<Sink>) -> Result<u8> {
     let base = args.report.base()?;
-    let mut session = args.report.open()?;
+    let mut session = args.report.open(sink)?;
     let loaded = session.load_linted(|db, file| {
         lint(db, file);
     });
