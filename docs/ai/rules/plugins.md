@@ -14,7 +14,7 @@ plugin-sdk = { path = "...", features = ["testing"] }   # run rules natively wit
 ```rust
 plugin_sdk::export_plugin!(name: "team", rules: [("csharp", &NoDirectDateTime)]);
 ```
-Build: `cargo build --release --target wasm32-wasip2`, list the `.wasm` under `plugins: wasm:`. The rule id is `team/no-direct-datetime`. Complete example: `tests/plugins/sample` (node rule with options and fix, flow-graph body rule, project rule, plus a misbehaving rule for limit tests). A rule's language is `csharp`, `json`, `yaml` or `*`; names are letters, digits, `-`, `_`.
+Build: `cargo build --release --target wasm32-wasip2`, list the `.wasm` under `plugins: wasm:`. The rule id is `team/no-direct-datetime`. Complete example: `tests/plugins/sample` (node rule with options and fix, flow-graph body rule, project rule, plus a misbehaving rule for limit tests). A rule's language is the name of any language provider (`sudsy config print` and the unknown-language error list them) or `*` for all (`languages::load_extensions` refuses another name); names are letters, digits, `-`, `_`.
 
 ## Interface
 - One export `rules`: `info`, `check` (node, body, file scope), `layout`, `collect`, `finish` (project phases). The plugin needs no imports and cannot make the host do work.

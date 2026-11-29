@@ -9,8 +9,12 @@ use std::path::Path;
 
 pub const FILE: &str = ".claude/skills/sudsy/SKILL.md";
 
-/// The text of the skill file.
-pub const TEXT: &str = include_str!("skill.md");
+const TEMPLATE: &str = include_str!("skill.md");
+
+/// The text of the skill file: its links name the tag of this version.
+pub fn text() -> String {
+    TEMPLATE.replace("@VERSION@", env!("CARGO_PKG_VERSION"))
+}
 
 /// Adds the skill file to `plan`, or a note that it is there.
 pub fn add(dir: &Path, plan: &mut Plan) {
@@ -21,7 +25,7 @@ pub fn add(dir: &Path, plan: &mut Plan) {
             dir,
             plan,
             FILE,
-            TEXT.to_string(),
+            text(),
             "Claude Code skill: sudsy.yaml, suppressions, rules",
         );
     }

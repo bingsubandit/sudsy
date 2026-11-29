@@ -66,15 +66,15 @@ fix: logging.info($$$ARGS)
 fix-kind: unsafe # safe | unsafe (default) | suggestion
 ```
 
-- Conditions: `pattern`, `kind` (the grammar's node kind), `regex`, `inside`, `not-inside`, `has`, `not-has`, `all`, `any`, `not`; `constraints:` test what a metavariable captured. Unknown keys are errors. Reference: `docs/rules.md` of the Sudsy repository.
+- Conditions: `pattern`, `kind` (the grammar's node kind: `sudsy debug tree <file>` prints a file's syntax tree, any language, one node per line with its kind, byte range and token text), `regex`, `inside`, `not-inside`, `has`, `not-has`, `all`, `any`, `not`; `constraints:` test what a metavariable captured. Unknown keys are errors. Reference: [docs/rules.md](https://github.com/bingsubandit/sudsy/blob/v@VERSION@/docs/rules.md).
 - Test it without cargo or xtask: list the file under `plugins: patterns:`, write a small file with a hit and a near miss, run `sudsy check --rule team/no-print path/to/sample.py`. The report shows each finding with its fix; then `sudsy fix --apply <id>` on a copy shows the rewrite. With the MCP server, `test_rule` runs rule text on a `code` snippet before you save it.
 
 ## A WASM plugin rule
 
 Only when a pattern cannot say it: flow analysis (reachability, what a value can be at a point), counting or thresholds, logic across several nodes, rules over the whole project (collect in each file, report at the end), C# semantic facts. Otherwise write a pattern rule.
 
-- Interface: `wit/rules.wit` of the Sudsy repository (`sudsy:rules`, unstable until 1.0; a plugin built for another version is refused with a rebuild hint). The Rust SDK `plugin-sdk` is not on crates.io: a path dependency on a clone's `crates/plugin-sdk`. A plugin in another language needs only the WIT file.
-- `tests/plugins/sample` in the Sudsy repository is a complete plugin: a node rule with options and a fix, a flow-graph rule, a project rule, a layout rule. Copy it.
+- Interface: [wit/rules.wit](https://github.com/bingsubandit/sudsy/blob/v@VERSION@/wit/rules.wit) (`sudsy:rules`, unstable until 1.0; a plugin built for another version is refused with a rebuild hint). A plugin in another language needs only that file. The Rust SDK [crates/plugin-sdk](https://github.com/bingsubandit/sudsy/tree/v@VERSION@/crates/plugin-sdk) is not on crates.io: use it as a git dependency pinned to this Sudsy version, `plugin-sdk = { git = "https://github.com/bingsubandit/sudsy", tag = "v@VERSION@" }`.
+- [tests/plugins/sample](https://github.com/bingsubandit/sudsy/tree/v@VERSION@/tests/plugins/sample) is a complete plugin: a node rule with options and a fix, a flow-graph rule, a project rule, a layout rule. Copy it (its `Cargo.toml` has a path dependency; use the git one).
 - Build: `rustup target add wasm32-wasip2`, then `cargo build --release --target wasm32-wasip2` (`crate-type = ["cdylib"]`; the rule implements `Rule` and is exported with `plugin_sdk::export_plugin!(name: "team", rules: [("json", &NoDebugFlag)])`). The rule id is `<name>/<rule id>`.
 - Register it like any rule: levels and options under `lint.rules`, in the section of the rule's language:
 
@@ -86,5 +86,5 @@ json:
       team/no-debug-flag: { level: error, options: { key: debug } }
 ```
 
-- Test natively with `plugin-sdk = { path = "...", features = ["testing"] }` as a dev-dependency: `expect` (source with `//^^^ rule-id` markers under the lines that must be reported), `fix_with`, `lint_with` run the rule without building Wasm. Then once end to end: `sudsy check --rule team/no-debug-flag sample.json`.
+- Test natively with the dev-dependency `plugin-sdk = { git = "https://github.com/bingsubandit/sudsy", tag = "v@VERSION@", features = ["testing"] }`: `expect` (source with `//^^^ rule-id` markers under the lines that must be reported), `fix_with`, `lint_with` run the rule without building Wasm. Then once end to end: `sudsy check --rule team/no-debug-flag sample.json`.
 - A sandboxed rule has no files, network or environment, about 10 s per call and 64 MiB. A trap or an error disables the whole plugin for the run with one diagnostic at the file start.

@@ -28,6 +28,20 @@ fn debug_parse_prints_the_tree_and_checks_the_round_trip() {
 }
 
 #[test]
+fn debug_tree_prints_the_kinds_of_any_language() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("a.py");
+    std::fs::write(&file, "print(1)\n").unwrap();
+    let out = sudsy().args(["debug", "tree"]).arg(&file).output().unwrap();
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(out.status.success(), "{text}");
+    assert!(
+        text.contains("ExprCall 0..9") && text.contains("Name 0..5 \"print\""),
+        "{text}"
+    );
+}
+
+#[test]
 fn debug_parse_rejects_other_languages() {
     let out = sudsy().args(["debug", "parse", "a.json"]).output().unwrap();
     assert!(!out.status.success());

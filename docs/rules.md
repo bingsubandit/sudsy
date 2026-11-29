@@ -172,7 +172,7 @@ impl Rule for NoDebugFlag {
 plugin_sdk::export_plugin!(name: "team", rules: [("json", &NoDebugFlag)]);
 ```
 
-The rule id is `<plugin name>/<rule id>`: here `team/no-debug-flag`. A rule's language is `json`, `yaml`, `csharp` or `*` for all.
+The rule id is `<plugin name>/<rule id>`: here `team/no-debug-flag`. A rule's language is a language name (`json`, `python`, `csharp`, ...) or `*` for all.
 
 The full sample, with options, fixes, flow-graph rules and project rules, is `tests/plugins/sample` in the repository. More: [ai/rules/plugins.md](ai/rules/plugins.md).
 

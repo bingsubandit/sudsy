@@ -39,6 +39,7 @@ Per language against the bar in [CLAUDE.md](../../CLAUDE.md) (format 85-90% iden
 Not ranked: INI, EditorConfig and `.gitignore` have no reference tool. Measured by a re-run on this host: JS, CSS, HTML, Vue, Svelte, Java, Python, Shell, Protobuf, Terraform, TOML, SQL, Kotlin, PHP, JSON, YAML, XML, PowerShell, Markdown and the lint shares of JSON, YAML, GraphQL, StyleCop, PSScriptAnalyzer, SCSS and Less; recorded and not re-run: the C# format share (the corpus differential needs the CSharpier baseline) and the other lint shares.
 
 ## Small tasks
+- The cli tests (`provider_api::testing::sample_plugin`) rewrite `tests/plugins/sample/Cargo.lock`: build the sample with `--locked`, or ignore the file, so a test run leaves the tree clean.
 - C# `preserve_single_line_blocks` width-aware (a one-line block that does not fit expands; [bugs.md](bugs.md)), then its default turns to `true` (sweep 3.6%).
 - `finish.yml` runs no Windows tests, so a Windows-only failure (the stop hook's verbatim `\\?\` paths) reaches main and is first seen in CI's `windows` job: run that job in finish too, or for changes to `core-workspace` and `cli`.
 - A one-file `sudsy lint` takes 54-69 ms against 23-36 ms for `sudsy hook post-edit` (`scripts/hook-latency.sh`), which lints it twice but skips `lint::print`; the likely cause is the SARIF rule catalog (every rule of every language) that `print` builds for every format: confirm, then build it only for `--format sarif`.

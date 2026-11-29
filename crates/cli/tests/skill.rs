@@ -165,3 +165,28 @@ fn the_plugin_snippet_registers_a_wasm_rule_with_level_and_options() {
     assert_eq!(out.status.code(), Some(1), "{}", text(&out.stderr));
     assert!(text(&out.stdout).contains("error[sample/no-debug-flag]"));
 }
+
+#[test]
+fn the_links_name_this_version_and_point_at_files_that_exist() {
+    let (_, skill) = with_skill();
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let tag = format!("v{}", env!("CARGO_PKG_VERSION"));
+    assert!(!skill.contains("@VERSION@"));
+    let mut paths = Vec::new();
+    for part in skill.split("https://github.com/bingsubandit/sudsy").skip(1) {
+        if let Some(rest) = part
+            .strip_prefix("/blob/")
+            .or_else(|| part.strip_prefix("/tree/"))
+        {
+            let path = rest.strip_prefix(&format!("{tag}/")).expect(rest);
+            paths.push(path.split(')').next().unwrap().to_string());
+        } else {
+            // The git dependency.
+            assert!(part.starts_with(&format!("\", tag = \"{tag}\"")), "{part}");
+        }
+    }
+    assert_eq!(paths.len(), 4, "{paths:?}");
+    for path in paths {
+        assert!(root.join(&path).exists(), "{path} moved: fix the skill");
+    }
+}
