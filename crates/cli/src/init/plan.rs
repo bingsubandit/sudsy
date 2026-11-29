@@ -2,7 +2,7 @@
 
 use super::out::{Conflict, Out, Report};
 use super::world::World;
-use super::{agents, editor, hooks, mcp};
+use super::{agents, editor, hooks, mcp, skill};
 use anyhow::Result;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -195,6 +195,7 @@ pub fn plan(
     if !a.agents.is_empty() {
         hooks::add(dir, &mut plan);
         mcp::add(dir, &mut plan);
+        skill::add(dir, &mut plan);
     }
     if a.vscode {
         let ids: Vec<&str> = world

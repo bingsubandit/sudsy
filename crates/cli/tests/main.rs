@@ -19,3 +19,4 @@ mod patterns;
 mod presets;
 mod report;
 mod semantic;
+mod skill;

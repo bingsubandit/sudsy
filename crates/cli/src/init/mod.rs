@@ -18,6 +18,7 @@ mod out;
 mod plan;
 mod prettier;
 mod prompt;
+mod skill;
 mod sources;
 mod stylecop;
 mod stylelint;
@@ -142,7 +143,7 @@ pub fn run(args: InitArgs) -> Result<ExitCode> {
     Ok(ExitCode::SUCCESS)
 }
 
-/// The agent block, the Claude Code hooks and the MCP server.
+/// The agent block, the Claude Code hooks, the MCP server and the skill.
 fn add_agents() -> Result<()> {
     let dir = Path::new(".");
     match agents::add(dir)? {
@@ -152,6 +153,7 @@ fn add_agents() -> Result<()> {
     let mut plan = Plan::default();
     hooks::add(dir, &mut plan);
     mcp::add(dir, &mut plan);
+    skill::add(dir, &mut plan);
     write(&plan, dir)?;
     for file in &plan.files {
         let name = file.path.strip_prefix(dir).unwrap_or(&file.path);
