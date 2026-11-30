@@ -661,7 +661,6 @@ impl<'a> FormatCtx<'a> {
         // The first token of the node, after the trivia in front of it, is nearly always the answer.
         let range = node.text_range();
         let mut cur = node.first_token();
-        let found = cur.is_some();
         while let Some(t) = cur {
             if !self.grammar.is_trivia(t.kind()) && !self.in_trivia_node(&t, node) {
                 return Some(t);
@@ -670,9 +669,7 @@ impl<'a> FormatCtx<'a> {
                 .next_token()
                 .filter(|n| range.contains_range(n.text_range()));
         }
-        if found {
-            return None;
-        }
+        // (`next_token` ends at a node with no token, a missing token's empty `ERROR` node: walk the tree)
         let mut walk = node.preorder_with_tokens();
         while let Some(event) = walk.next() {
             match event {
@@ -703,7 +700,25 @@ impl<'a> FormatCtx<'a> {
                 .prev_token()
                 .filter(|p| p.parent_ancestors().any(|a| a == *node));
         }
-        None
+        // (`prev_token` ends at a node with no token: walk the tree)
+        let mut last = None;
+        let mut walk = node.preorder_with_tokens();
+        while let Some(event) = walk.next() {
+            match event {
+                rowan::WalkEvent::Enter(SyntaxElement::Node(n))
+                    if self.grammar.is_trivia(n.kind()) =>
+                {
+                    walk.skip_subtree();
+                }
+                rowan::WalkEvent::Enter(SyntaxElement::Token(t))
+                    if !self.grammar.is_trivia(t.kind()) =>
+                {
+                    last = Some(t);
+                }
+                _ => {}
+            }
+        }
+        last
     }
 
     /// Is `t` inside a structured trivia node (a doc comment) below `node`?

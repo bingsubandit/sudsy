@@ -701,3 +701,12 @@ fn directive_before_the_comma_of_an_argument() {
         "class A { void M() { F(\n a\n#if !X\n , c\n#endif\n ); } }\n",
     );
 }
+
+/// An XML documentation comment that is never closed is a comment like any other (first-use 35).
+#[test]
+fn an_unclosed_doc_comment_formats() {
+    assert_formats(
+        &subject(&[]),
+        "class C {\n    /// <remarks>\n    void M() { }\n}\n",
+    );
+}
