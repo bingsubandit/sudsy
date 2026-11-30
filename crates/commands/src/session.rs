@@ -5,7 +5,8 @@
 use anyhow::{Context, Result};
 use core_config::Depth;
 use core_incremental::{
-    Database, File, Skipped, directory_scope, for_one_file, module_facts, open_projects, reads_index,
+    Database, File, Skipped, directory_scope, for_one_file, module_facts, open_projects,
+    reads_index,
 };
 use languages::{Project, providers};
 use std::path::{Path, PathBuf};
