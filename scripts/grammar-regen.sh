@@ -15,4 +15,15 @@ if [ "$(tree-sitter --version 2>/dev/null | awk '{print $2}')" != "$pin" ]; then
   cargo install tree-sitter-cli --locked --version "$pin"
 fi
 cd "$dir"
-tree-sitter generate
+# A fork of several grammars (tree-sitter-md: block and inline) keeps each in a subfolder.
+if [ -f grammar.js ]; then
+  tree-sitter generate
+else
+  for sub in */grammar.js; do
+    (cd "$(dirname "$sub")" && tree-sitter generate)
+  done
+fi
+# tree-sitter 0.25.10 emits `optimize ("O0")`; the earlier generator's `"jump-tables"` keeps the
+# lexer's switches table-driven (without it gcc compiles them as compare chains: +16% parse).
+find . -name parser.c -path '*/src/*' -exec \
+  sed -i 's|^#pragma GCC optimize ("O0")$|#pragma GCC optimize ("O0", "jump-tables")|' {} +

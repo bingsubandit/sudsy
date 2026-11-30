@@ -256,3 +256,20 @@ fn blocks_after_a_task_item_paragraph_keep_their_indent() {
         assert_eq!(problem(&s, md), None, "{md:?}");
     }
 }
+
+/// Inputs the parser refused or the safety check rejected (first-use sweep).
+#[test]
+fn parses_what_the_first_use_sweep_refused() {
+    for md in [
+        // An HTML block that ends at a blank line, in a list item, followed by more blank lines.
+        "- <b>\n\n\n\n",
+        // A backslash escape starts the text of a link, which a link definition cannot start with.
+        "[\\_a](b.md)\n",
+        // An unclosed `$` and an escaped one.
+        "see [$types](#\\$types).\n",
+        // The item ends before the closing fence line, which is not indented far enough.
+        "   -\n     ```\n     }\n    ```\n",
+    ] {
+        fmt(md);
+    }
+}
