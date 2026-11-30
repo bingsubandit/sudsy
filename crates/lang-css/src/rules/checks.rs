@@ -210,10 +210,10 @@ fn duplicate_imports(c: &Check, sheet: &SyntaxNode, ctx: &mut RuleContext<'_>) {
 
 /// `@import` comes before everything but `@charset`, `@layer` statements and other imports.
 fn import_position(c: &Check, at: &SyntaxNode, ctx: &mut RuleContext<'_>) {
-    // Sass takes an `@import` anywhere (Less does too, but stylelint reports it there).
+    // Sass and Less take an `@import` anywhere ("Less doesn't care where you put @import statements").
     if model::at_name(at) != "import"
         || at.parent().is_none_or(|p| p.kind() != k::STYLESHEET)
-        || super::table::dialect(ctx) == Some("scss")
+        || super::table::dialect(ctx).is_some()
     {
         return;
     }

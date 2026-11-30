@@ -46,6 +46,15 @@ pub fn split_number(s: &str) -> (String, &str) {
     (literals::number(&s[..i], style), &s[i..])
 }
 
+/// A number lexed right after a word token (`py0.5` is `py0` and `.5`) is a part of that word and
+/// stays as written: spelling it would change the word (`py00.5`).
+pub fn attached_to_word(t: &core_syntax::SyntaxToken) -> bool {
+    use crate::generated::kind as k;
+    matches!(t.kind(), k::NUMBER | k::PERCENTAGE | k::DIMENSION)
+        && t.prev_token()
+            .is_some_and(|p| matches!(p.kind(), k::IDENT | k::HASH | k::DIMENSION | k::NUMBER))
+}
+
 pub fn number(s: &str) -> String {
     split_number(s).0
 }

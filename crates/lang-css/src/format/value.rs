@@ -1016,6 +1016,9 @@ impl Pr<'_, '_> {
 
     pub fn value_token(&self, t: &SyntaxToken) -> Doc {
         let s = t.text();
+        if text::attached_to_word(t) {
+            return doc::text(s);
+        }
         doc::text(match t.kind() {
             k::NUMBER => text::number(s),
             k::PERCENTAGE => text::percentage(s),

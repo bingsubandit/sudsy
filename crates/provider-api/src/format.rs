@@ -354,6 +354,42 @@ fn rule_rewrite(
     Some(core_rules::fixes::apply(text, &chosen))
 }
 
+/// The output of a format parsed again under `symbols`: its tree, or the first syntax error.
+fn reparse_output(
+    provider: &dyn LanguageProvider,
+    file: &SourceFile,
+    symbols: &[String],
+    text: &str,
+) -> Result<SyntaxNode, String> {
+    // Not `..file.clone()`: that would copy the whole source text just to replace it.
+    let again = SourceFile {
+        id: file.id.clone(),
+        version: file.version + 1,
+        text: text.to_string(),
+        had_bom: file.had_bom,
+        language_version: file.language_version.clone(),
+        preprocessor_symbols: symbols.to_vec(),
+        for_format: file.for_format,
+    };
+    let result = provider.parse(&again).map_err(|e| e.to_string())?;
+    match result.errors.first() {
+        Some(e) => Err(format!("{}: {}", position_str(text, e), e.message)),
+        None => Ok(result.tree),
+    }
+}
+
+/// The guarantee of every build, release too: an output that does not parse is refused.
+pub fn output_parses(
+    provider: &dyn LanguageProvider,
+    file: &SourceFile,
+    symbols: &[String],
+    text: &str,
+) -> Result<(), FormatError> {
+    reparse_output(provider, file, symbols, text)
+        .map(drop)
+        .map_err(|e| FormatError::Safety(format!("the output does not parse: {e}")))
+}
+
 /// Formats a tree that has no syntax errors and checks the output against it. Code that the
 /// parse leaves out (inactive `#if` branches) is formatted from other parses when the provider
 /// asks for that (see [`core_format::NodeFormatter::merge_variants`]); every parse it used checks the result.
@@ -371,30 +407,13 @@ fn format_checked(
     let output = format_tree(&parsed.tree, &cx)?;
     core_format::count_copied_through(&cx, &parsed.tree);
     let check = |symbols: &[String], tree: &SyntaxNode, text: &str| {
-        let reparse = |text: &str| {
-            // Not `..file.clone()`: that would copy the whole source text just to replace it.
-            let again = SourceFile {
-                id: file.id.clone(),
-                version: file.version + 1,
-                text: text.to_string(),
-                had_bom: file.had_bom,
-                language_version: file.language_version.clone(),
-                preprocessor_symbols: symbols.to_vec(),
-                for_format: file.for_format,
-            };
-            let result = provider.parse(&again).map_err(|e| e.to_string())?;
-            match result.errors.first() {
-                Some(e) => Err(format!("{}: {}", position_str(text, e), e.message)),
-                None => Ok(result.tree),
-            }
-        };
         safety::verify_with(
             grammar,
             provider.formatter(),
             options,
             tree,
             text,
-            reparse,
+            |t| reparse_output(provider, file, symbols, t),
             embedder,
         )
     };
@@ -423,9 +442,12 @@ fn format_checked(
             return Ok(text);
         }
     }
-    // Release builds trust the formatter; tests and the corpus runs keep checking it.
+    // Every build refuses an output that does not parse; tests and the corpus runs also compare
+    // it with the input.
     if cfg!(debug_assertions) {
         check(&file.preprocessor_symbols, &parsed.tree, &output)?;
+    } else {
+        output_parses(provider, file, &file.preprocessor_symbols, &output)?;
     }
     Ok(output)
 }

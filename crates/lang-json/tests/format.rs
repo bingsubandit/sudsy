@@ -359,3 +359,14 @@ fn the_default_collapse_is_opening_break() {
         "{\n  \"a\": [1, 2],\n  \"b\": {\n    \"c\": 1\n  }\n}\n"
     );
 }
+
+/// Every build, release too, refuses an output that does not parse (`output_parses`, the check
+/// that `format_checked` runs without the tree comparison).
+#[test]
+fn an_output_that_does_not_parse_is_refused() {
+    let provider = lang_json::provider();
+    let file = provider_api::SourceFile::new("a.json", 1, "{}");
+    assert!(provider_api::format::output_parses(&provider, &file, &[], "{}").is_ok());
+    let err = provider_api::format::output_parses(&provider, &file, &[], "{\"a\": }").unwrap_err();
+    assert!(err.to_string().contains("the output does not parse"), "{err}");
+}
