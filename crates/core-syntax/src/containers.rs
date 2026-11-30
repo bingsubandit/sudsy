@@ -95,7 +95,11 @@ impl Containers<'_> {
     /// Absolute column where the content of a container starts.
     pub fn content_col(&self, n: &SyntaxNode) -> usize {
         let marker = self.row(n).and_then(|r| n.token(r.marker));
-        marker.map_or(0, |t| end(&t) - self.line_start(start(&t)))
+        marker.map_or(0, |t| {
+            // A marker alone on its line: the content starts one column after it.
+            let bare = self.src[end(&t)..].starts_with(['\n', '\r']) || end(&t) == self.src.len();
+            end(&t) - self.line_start(start(&t)) + usize::from(bare)
+        })
     }
 
     /// The containers around `node`, outermost first.
