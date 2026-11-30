@@ -1172,7 +1172,6 @@
       why: "only tool found; native; syntax-tree hints; syntactic rules"
     }
 - language: Helm templates
-  so: 9.7
   note: "*.yaml, *.yml and *.tpl under templates/; evidence in docs/ai/design/helm.md"
   parser: ~1.2 # tree-sitter: tree-sitter-go-template 06b2fd2 (grammar 0.19.5, not on crates.io; built from the repository); measured, recommended with the YAML host as embedded regions; hand-written over template_actions is the alternative (docs/ai/design/helm.md)
   format:
