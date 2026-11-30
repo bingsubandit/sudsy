@@ -1,6 +1,6 @@
 {
-  "description": "A true polyglot formatter and linter for 37 languages: one binary and one config file in place of Prettier, ESLint, ruff and more",
-  "headline": "Ready for 32 languages, early support for 5 more.",
+  "description": "A true polyglot formatter and linter for 38 languages: one binary and one config file in place of Prettier, ESLint, ruff and more",
+  "headline": "Ready for 32 languages, early support for 6 more.",
   "keywords": [
     "formatter",
     "linter",

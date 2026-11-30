@@ -16,7 +16,6 @@
   },
   "categories": ["Formatters", "Linters"],
   "keywords": [
-    "JSON",
     "CSS",
     "HTML",
     "C",
@@ -27,6 +26,7 @@
     "Gradle",
     "GraphQL",
     "HCL",
+    "Helm template",
     "Java",
     "JavaScript",
     "TypeScript",
@@ -68,6 +68,7 @@
     "onLanguage:graphql",
     "onLanguage:terraform",
     "onLanguage:hcl",
+    "onLanguage:helm",
     "onLanguage:ini",
     "onLanguage:java",
     "onLanguage:javascript",
