@@ -55,7 +55,7 @@ Loaded from our tree. Core schema (`yes`, `on`, `0b1`, `1_000` are strings), tag
 Long plain/quoted scalars and comments are not re-wrapped; properties split over lines with a comment between them print as written; trailing blanks at a block scalar's end and a `keep` scalar's blank lines at EOF survive only via the printer's protected output length; files whose flow closing bracket sits at its key's column are rejected as the spec requires.
 
 ## Conformance
-yaml-test-suite `data` branch at `6ad3d2c` (`tests/conformance/fetch-yaml-corpus.sh`), `cargo test --profile corpus -p lang-yaml --test integration -- --ignored conformance::`: 308 valid cases parse, round-trip and satisfy the attachment rule; 94 error cases error; 279/279 with `in.json` have an equal data model; all valid cases format with every check, also under each single option value and two combined sets.
+yaml-test-suite `data` branch at `6ad3d2c` (`tests/conformance/fetch-yaml-corpus.sh`), `cargo test --profile corpus -p lang-yaml --test integration -- --ignored conformance::`: 308 valid cases parse, round-trip and satisfy the attachment rule; 93 error cases error (QB6E, a quoted scalar continued in column 0, is read as libyaml does); 279/279 with `in.json` have an equal data model; all valid cases format with every check, also under each single option value and two combined sets.
 
 ## Where yamllint is wrong
 Findings of yamllint on Sudsy's output that YAML requires (named in `tests/parity/yamllint/differences.yaml`):

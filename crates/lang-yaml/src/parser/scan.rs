@@ -437,9 +437,8 @@ impl Parser<'_> {
         multiline
     }
 
-    /// At a line break inside a quoted scalar at `i`: skips blank lines. The next line's
-    /// indentation must reach `min_col` and it must not be a document marker. Returns the
-    /// position of its first non-blank character.
+    /// At a line break inside a quoted scalar at `i`: skips blank lines. The next line must not
+    /// be a document marker. Returns the position of its first non-blank character.
     fn quoted_newline(&mut self, mut i: usize) -> R<usize> {
         loop {
             i = self.skip_break(i);
@@ -465,10 +464,8 @@ impl Parser<'_> {
                     "a document marker inside a quoted scalar",
                 );
             }
-            if spaces < self.min_col {
-                self.pos = i;
-                return self.fail("bad-indentation", "bad indentation of a quoted scalar line");
-            }
+            // The spec wants the continuation indented; libyaml, and the files written for it,
+            // accept any indentation, so a line in column 0 is read.
             return Ok(i);
         }
     }

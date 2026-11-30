@@ -357,3 +357,9 @@ fn the_defaults_indent_sequences_and_prefer_double_quotes() {
         "k:\n  - \"x\"\n  - \"y\"\n  - 'it\"s'\n  - \"it's\"\n"
     );
 }
+
+/// libyaml reads a quoted continuation in column 0, so the files written for it parse.
+#[test]
+fn a_quoted_scalar_continued_in_column_zero_is_read() {
+    assert_eq!(fmt("a:\n  b: 'x\ny'\n", &[]), "a:\n  b: \"x\n    y\"\n");
+}
