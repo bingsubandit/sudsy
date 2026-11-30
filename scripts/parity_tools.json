@@ -3586,6 +3586,16 @@
         }
       ]
     },
+    "helm": {
+      "fetch": ["tests/conformance/fetch-helm-corpus.sh"],
+      "place": "templates",
+      "corpus": [
+        {
+          "dir": "tests/conformance/corpus/helm",
+          "glob": ["templates/**/*.yaml", "templates/**/*.yml", "templates/**/*.tpl"]
+        }
+      ]
+    },
     "mako": {
       "fetch": ["tests/conformance/fetch-mako-corpus.sh"],
       "corpus": [{ "dir": "tests/conformance/corpus/mako", "glob": ["*.mako"] }]
