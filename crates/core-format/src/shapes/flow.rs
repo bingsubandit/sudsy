@@ -553,6 +553,22 @@ impl Flow<'_> {
                                 Some(at.saturating_sub(base(&els[0])?))
                             })
                             .flatten();
+                        // The line behind a directive inside a bracketed list is indented one level
+                        // at least, as the items of the list are.
+                        let delta = match delta {
+                            Some(d)
+                                if self.source_hang
+                                    && bracketed_first
+                                    && d < tab
+                                    && !matches!(b.text(), ")" | "]" | "}")
+                                    && p.as_node().is_some_and(|n| {
+                                        cx.grammar.has_tag(n.kind(), "directive")
+                                    }) =>
+                            {
+                                Some(tab)
+                            }
+                            d => d,
+                        };
                         // A line behind a comment that starts where the statement starts is a
                         // continuation of it.
                         let delta = match delta {

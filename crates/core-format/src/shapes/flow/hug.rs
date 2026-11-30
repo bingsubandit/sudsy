@@ -224,7 +224,10 @@ impl Flow<'_> {
             } else {
                 self.between(cx, &a, &b)
             };
-            if sep.as_ref().is_some_and(Doc::will_break) {
+            let packs = i > 1
+                && cx.options.flag(core_config::opt::WRAP_LINES, true)
+                && self.packs(cx, &a, &b, sep.as_ref());
+            if packs || sep.as_ref().is_some_and(Doc::will_break) {
                 widest = widest.max(line.saturating_sub(tail));
                 line = 0;
             } else {
@@ -342,6 +345,25 @@ impl Flow<'_> {
         Some(widest)
     }
 
+    /// May a line break stand between the items before `a` and `b` where the list is packed: behind
+    /// a comma, the source breaks or blanks there, and no comment or blank line in the source ends the line.
+    fn packs(
+        &self,
+        cx: &FormatCtx<'_>,
+        a: &core_syntax::SyntaxToken,
+        b: &core_syntax::SyntaxToken,
+        sep: Option<&Doc>,
+    ) -> bool {
+        let g = cx.grammar;
+        a.text() == ","
+            && sep.is_some_and(|s| s.will_break() || s.flat_width() == Some(1))
+            && comments::trailing_comments(g, a)
+                .iter()
+                .all(|c| c.kind == comments::CommentKind::Block)
+            && comments::leading_comments(g, b).is_empty()
+            && comments::blank_lines_before(g, b) == 0
+    }
+
     /// The list with its first item on the line of the bracket and the lines the source breaks
     /// under the column after the bracket; `None` where a comment keeps the first item off that line.
     pub(super) fn hugged(
@@ -359,22 +381,38 @@ impl Flow<'_> {
         {
             return None;
         }
+        // The items are packed per line when the style wraps; a line comment or a comment line
+        // between two items still ends the line.
+        let refill = cx.options.flag(core_config::opt::WRAP_LINES, true);
+        let mut parts = Vec::new();
         let mut inner = vec![self.spaced(cx, &open, &head, false).unwrap_or(Doc::Nil)];
         let mut prev = open;
         for i in 1..n - 1 {
             let b = first(cx, &els[i])?;
             if i > 1 {
-                inner.extend(self.between(cx, &prev, &b));
+                let sep = self.between(cx, &prev, &b);
+                if refill && self.packs(cx, &prev, &b, sep.as_ref()) {
+                    parts.push(doc::concat(std::mem::take(&mut inner)));
+                    parts.push(doc::line());
+                } else {
+                    inner.extend(sep);
+                }
             }
             inner.push(docs[i].clone());
             prev = last(cx, &els[i])?;
         }
+        parts.push(doc::concat(inner));
+        let body = if parts.len() == 1 {
+            parts.remove(0)
+        } else {
+            doc::fill(parts)
+        };
         let close = first(cx, &els[n - 1])?;
         Some(doc::align(
             doc::ALIGN_FROM_LINE,
             doc::concat(vec![
                 docs[0].clone(),
-                doc::align(doc::ALIGN_TO_COLUMN, doc::concat(inner)),
+                doc::align(doc::ALIGN_TO_COLUMN, body),
                 self.between(cx, &prev, &close).unwrap_or(Doc::Nil),
                 docs[n - 1].clone(),
             ]),

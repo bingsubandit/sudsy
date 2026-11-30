@@ -1487,3 +1487,21 @@ fn a_function_name_behind_a_comment_stands_at_the_declaration_indent() {
         "struct S {\n  int // c\n  f(int a) {\n    return 1;\n  }\n  int // c\n  g(int a);\n  int // c\n      v;\n};\ntemplate <class T>\nvoid // c\nh(T a);\n"
     );
 }
+
+/// A comment before a `case` that the source writes deeper than the label stays at the indent of the
+/// switch body; one written at the label goes with it.
+#[test]
+fn a_comment_written_deeper_than_its_case_stays_at_the_body_indent() {
+    let src = "void f() {\n  switch (x) {\n      // a\n    case 1:\n      break;\n    // b\n    case 2:\n      break;\n  }\n}\n";
+    assert_eq!(
+        fmt(src),
+        "void f() {\n  switch (x) {\n    // a\n  case 1:\n    break;\n  // b\n  case 2:\n    break;\n  }\n}\n"
+    );
+}
+
+/// The line behind a directive inside a braced list is indented one level, as the items of the list are.
+#[test]
+fn the_line_behind_a_directive_in_a_braced_list_is_indented() {
+    let src = "unsigned a[] = {\n#include <x.h>\n~0U};\n";
+    assert_eq!(fmt(src), "unsigned a[] = {\n#include <x.h>\n  ~0U};\n");
+}
