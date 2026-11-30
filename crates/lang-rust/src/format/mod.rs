@@ -32,6 +32,26 @@ impl NodeFormatter for RustFormatter {
         ROWS.rows()
     }
 
+    fn rewrite_source(
+        &self,
+        tree: &SyntaxNode,
+        text: &str,
+        grammar: &core_syntax::Grammar,
+        options: &core_config::ResolvedOptions,
+    ) -> Option<String> {
+        let compare = match style_edition(options) {
+            StyleEdition::One => core_rules::imports::Compare::Segments,
+            StyleEdition::Two => core_rules::imports::Compare::SegmentsVersion,
+        };
+        let order = core_rules::imports::Order {
+            keep_comments: true,
+            blank_splits: true,
+            sort_lists: true,
+            ..core_rules::imports::Order::new(compare, &["*"])
+        };
+        core_rules::imports::sort_source(tree, text, grammar, &order)
+    }
+
     fn comment_style(&self, _: &core_config::ResolvedOptions) -> CommentStyle {
         CommentStyle {
             trailing_counts_after: &[";", ")", "]", "}", ","],

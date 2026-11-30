@@ -60,14 +60,26 @@ fn skipped(kind: core_syntax::SyntaxKind, g: &Grammar) -> bool {
     g.is_trivia(kind) || g.has_tag(kind, "separator")
 }
 
+/// Does a blank line stand between the code of two statements?
+fn blank_between(a: &SyntaxNode, b: &SyntaxNode, source: &str, g: &Grammar) -> bool {
+    let from = usize::from(crate::tree::significant_range(a, g).end());
+    let to = usize::from(code_start(b, g));
+    source.get(from..to).is_some_and(|t| {
+        let lines: Vec<&str> = t.split('\n').collect();
+        lines.len() > 2 && lines[1..lines.len() - 1].iter().any(|l| l.trim().is_empty())
+    })
+}
+
 /// Is `item` the first of a run of import statements (the node before it, with only trivia
-/// between, is not one)?
-pub fn starts_run(item: &SyntaxNode, g: &Grammar) -> bool {
+/// between, is not one)? With `split` (the source), a blank line ends a run.
+pub fn starts_run(item: &SyntaxNode, g: &Grammar, split: Option<&str>) -> bool {
     let mut prev = item.prev_sibling_or_token();
     while let Some(p) = prev {
         match &p {
             SyntaxElement::Token(t) if skipped(t.kind(), g) => prev = p.prev_sibling_or_token(),
-            SyntaxElement::Node(n) => return !is_import(n, g),
+            SyntaxElement::Node(n) => {
+                return !is_import(n, g) || split.is_some_and(|s| blank_between(n, item, s, g));
+            }
             _ => return true,
         }
     }
@@ -82,19 +94,33 @@ pub fn is_import(node: &SyntaxNode, g: &Grammar) -> bool {
             .is_some_and(|c| c.text_range() == node.text_range() && is_import(&c, g))
 }
 
-/// The run of import statements that starts at `first`.
-pub fn run(first: &SyntaxNode, g: &Grammar) -> Vec<SyntaxNode> {
+/// The run of import statements that starts at `first` (with `split`, the source, up to a blank
+/// line).
+pub fn run(first: &SyntaxNode, g: &Grammar, split: Option<&str>) -> Vec<SyntaxNode> {
     let mut out = vec![first.clone()];
     let mut next = first.next_sibling_or_token();
     while let Some(n) = next {
         match &n {
             SyntaxElement::Token(t) if skipped(t.kind(), g) => {}
-            SyntaxElement::Node(node) if is_import(node, g) => out.push(node.clone()),
+            SyntaxElement::Node(node) if is_import(node, g) => {
+                if split.is_some_and(|s| out.last().is_some_and(|l| blank_between(l, node, s, g))) {
+                    break;
+                }
+                out.push(node.clone());
+            }
             _ => break,
         }
         next = n.next_sibling_or_token();
     }
     out
+}
+
+/// Is the token inside a part of the statement that takes no part in its order (an attribute, a
+/// visibility)?
+fn in_affix(t: &core_syntax::SyntaxToken, node: &SyntaxNode, g: &Grammar) -> bool {
+    t.parent_ancestors()
+        .take_while(|a| a != node)
+        .any(|a| g.has_tag(a.kind(), "import-affix"))
 }
 
 fn is_word(list: &[String], w: &str) -> bool {
@@ -124,7 +150,18 @@ fn split<'a, 'b>(words: &'b [&'a str]) -> Vec<&'b [&'a str]> {
 /// A name and its alias, split at the word `list` names (before or after the name).
 fn alias_of(words: &[&str], g: &Grammar) -> (String, Option<String>) {
     let s = g.imports();
-    let at = |list: &[String]| words.iter().position(|w| is_word(list, w));
+    // (an alias word inside brackets belongs to a nested name: `use a::{b as c}`)
+    let at = |list: &[String]| {
+        let mut depth = 0i32;
+        words.iter().position(|w| {
+            match *w {
+                "{" | "(" | "[" => depth += 1,
+                "}" | ")" | "]" => depth -= 1,
+                _ => {}
+            }
+            depth == 0 && is_word(list, w)
+        })
+    };
     if let Some(i) = at(&s.alias_before) {
         return (words[i + 1..].concat(), Some(words[..i].concat()));
     }
@@ -140,7 +177,7 @@ pub fn read(node: &SyntaxNode, source: &str, g: &Grammar) -> Vec<Entry> {
     let words: Vec<&str> = node
         .descendants_with_tokens()
         .filter_map(|e| e.into_token())
-        .filter(|t| !t.text_range().is_empty() && is_code(t, g))
+        .filter(|t| !t.text_range().is_empty() && is_code(t, g) && !in_affix(t, node, g))
         .map(|t| &source[t.text_range()])
         .collect();
     let (mut at, mut modifiers) = (0, Vec::new());

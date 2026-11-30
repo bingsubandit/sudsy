@@ -14,10 +14,17 @@ fn parity_dump() {
     let (mut bytes, mut time) = (0usize, std::time::Duration::ZERO);
     for line in list.lines() {
         let mut it = line.splitn(3, '\t');
-        let (i, _ed, path) = (it.next().unwrap(), it.next().unwrap(), it.next().unwrap());
+        let (i, ed, path) = (it.next().unwrap(), it.next().unwrap(), it.next().unwrap());
         let Ok(text) = std::fs::read_to_string(path) else {
             continue;
         };
+        let mut options = options.clone();
+        if ed == "2024" {
+            options.set(
+                core_config::opt::STYLE_EDITION,
+                core_config::OptionValue::String("two".into()),
+            );
+        }
         let file = SourceFile::new("a.rs", 1, &text);
         let t = std::time::Instant::now();
         let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -45,7 +52,12 @@ fn tree_dump() {
         for e in n.children_with_tokens() {
             match e {
                 SyntaxElement::Node(c) => walk(&c, d + 1, g),
-                SyntaxElement::Token(t) if g.is_trivia(t.kind()) || t.text().is_empty() => {}
+                SyntaxElement::Token(t) if t.text().is_empty() => {}
+                SyntaxElement::Token(t) if g.is_trivia(t.kind()) => {
+                    if std::env::var("RP_TRIVIA").is_ok() {
+                        println!("{}~{:?}", "  ".repeat(d + 1), t.text())
+                    }
+                }
                 SyntaxElement::Token(t) => println!("{}{:?}", "  ".repeat(d + 1), t.text()),
             }
         }

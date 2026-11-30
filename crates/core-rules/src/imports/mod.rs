@@ -21,6 +21,7 @@ pub mod entry;
 mod layout;
 mod misplaced;
 mod order;
+mod segments;
 
 use crate::tree::{code_start, entry_range, reorder_edits, significant_range};
 use crate::{Family, Params, Rule, RuleContext, RuleMeta};
@@ -187,10 +188,10 @@ impl<L: ImportLang> Rule for Imports<L> {
             return;
         }
         let first = entry::item(node);
-        if !entry::starts_run(&first, g) {
+        if !entry::starts_run(&first, g, None) {
             return;
         }
-        let run = entry::run(&first, g);
+        let run = entry::run(&first, g, None);
         // Each cell of a program run piece by piece holds its own blocks.
         let cell = |n: &SyntaxNode| crate::cell_of(ctx.file.cells, n, g);
         for run in run.chunk_by(|a, b| cell(a) == cell(b)) {

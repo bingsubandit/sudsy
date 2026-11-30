@@ -19,4 +19,5 @@ Hand-written lexer and parser (`crates/lang-rust/src/lexer.rs`, `parser/`) on th
 | `final_newline` | bool | `true` | End the file with a newline. |
 | `end_of_line` | `auto`, `lf`, `crlf` | `auto` | Line break style of the output: `lf`, `crlf`, or `auto` to keep the file's first line break. |
 | `max_blank_lines` | int 0-10 | `1` | Largest number of blank lines kept between items and statements. |
+| `style_edition` | `one`, `two` | `one` | The edition of rustfmt's style: `one` (editions 2015 to 2021) orders names in a `use` by snake case, camel case, screaming case; `two` (edition 2024) orders them by code points with digit runs as numbers. |
 <!-- /generated -->

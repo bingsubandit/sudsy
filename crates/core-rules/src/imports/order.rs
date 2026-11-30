@@ -21,6 +21,10 @@ pub enum Compare {
     CultureIgnoreCase,
     /// Digit runs as numbers, without regard to case first.
     Natural,
+    /// `::` segments: `self`, `super`, `crate`, snake case, camel case, screaming case, `*`, lists.
+    Segments,
+    /// As `Segments`, but names by code points with digit runs as numbers.
+    SegmentsVersion,
 }
 
 /// Where the blank lines of the written list go.
@@ -67,6 +71,10 @@ pub struct Order {
     /// Comments between the statements: kept with the statement below (the list is rewritten
     /// around them), or the list is left alone.
     pub keep_comments: bool,
+    /// A blank line ends a list: statements are sorted within the lists the blank lines make.
+    pub blank_splits: bool,
+    /// The items of a `{...}` list inside a path are sorted too (a node tagged `import-list`).
+    pub sort_lists: bool,
 }
 
 impl Order {
@@ -85,6 +93,8 @@ impl Order {
             dedup: false,
             separate: Separate::None,
             keep_comments: false,
+            blank_splits: false,
+            sort_lists: false,
         }
     }
 
@@ -237,6 +247,8 @@ pub fn compare(a: &str, b: &str, how: Compare) -> Ordering {
         Compare::Ordinal => a.cmp(b),
         Compare::Culture => culture(a, b, true),
         Compare::CultureIgnoreCase => culture(a, b, false),
+        Compare::Segments => super::segments::compare(a, b, true),
+        Compare::SegmentsVersion => super::segments::compare(a, b, false),
         Compare::Natural => crate::sorting::natural(&a.to_lowercase(), &b.to_lowercase())
             .then_with(|| crate::sorting::natural(a, b)),
     }

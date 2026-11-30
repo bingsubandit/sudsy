@@ -19616,6 +19616,15 @@
                     "maximum": 10,
                     "minimum": 0,
                     "type": "integer"
+                  },
+                  "style_edition": {
+                    "default": "one",
+                    "description": "The edition of rustfmt's style: `one` (editions 2015 to 2021) orders names in a `use` by snake case, camel case, screaming case; `two` (edition 2024) orders them by code points with digit runs as numbers.",
+                    "enum": [
+                      "one",
+                      "two"
+                    ],
+                    "type": "string"
                   }
                 },
                 "type": "object"
@@ -21286,6 +21295,15 @@
               "maximum": 10,
               "minimum": 0,
               "type": "integer"
+            },
+            "style_edition": {
+              "default": "one",
+              "description": "The edition of rustfmt's style: `one` (editions 2015 to 2021) orders names in a `use` by snake case, camel case, screaming case; `two` (edition 2024) orders them by code points with digit runs as numbers.",
+              "enum": [
+                "one",
+                "two"
+              ],
+              "type": "string"
             }
           },
           "type": "object"

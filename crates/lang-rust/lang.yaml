@@ -11,3 +11,7 @@ options:
   - end_of_line
   - max_blank_lines:
       [1, "Largest number of blank lines kept between items and statements."]
+  - style_edition:
+      values: [one, two]
+      default: one
+      doc: "The edition of rustfmt's style: `one` (editions 2015 to 2021) orders names in a `use` by snake case, camel case, screaming case; `two` (edition 2024) orders them by code points with digit runs as numbers."
