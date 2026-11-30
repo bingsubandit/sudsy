@@ -72,9 +72,11 @@ fn run_files(session: &Session, rules: &[(String, PatternRule)]) -> Found {
             }
             Ok((_, Some(_))) => {}
             Ok((_, None)) => out.unparsed += 1,
+            Err(e) if session.note_skipped(path, &e) => {}
             Err(e) => session.sink.file_error(&project.show(path), &e),
         }
     }
+    session.report_skipped();
     out
 }
 

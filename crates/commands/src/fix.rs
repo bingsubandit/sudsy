@@ -256,13 +256,16 @@ fn apply_all<'a>(session: &'a Session, mode: &Mode) -> Result<Applied<'a>> {
             }
             Err(Failed::Run(e)) => return Err(e),
             Err(Failed::File(e)) => {
-                out.collected.failed += 1;
-                session
-                    .sink
-                    .file_error(&project.show(path), &format!("{e:#}"));
+                if !session.note_skipped(path, &e) {
+                    out.collected.failed += 1;
+                    session
+                        .sink
+                        .file_error(&project.show(path), &format!("{e:#}"));
+                }
             }
         }
     }
+    session.report_skipped();
     Ok(out)
 }
 

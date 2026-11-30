@@ -348,6 +348,7 @@ fn provider(name: &str, v: &Value) -> String {
     } else {
         format!("{body}.with_snippet_contexts(&[{}])", contexts.join(", "))
     };
+    let body = format!("{body}{}{}", without_names(v), with_foreign(v));
     let (statics, with) = symbols(v);
     let with = with_embedded_rules(with, v);
     let statics = format!("{statics}{}", format_rows(name, v));
@@ -409,15 +410,44 @@ fn with_embedded_rules(with: &str, v: &Value) -> String {
     format!("{with}.with_embedded_rules(&[{languages}])")
 }
 
-fn adapter_provider(name: &str, v: &Value) -> String {
-    let hooks = text(v, "hooks", "core_rules::DEFAULT_HOOKS");
-    // `exclude-names`: file names (patterns) that the extensions and names do not claim.
+/// `exclude-names`: file names (patterns) that the extensions and names do not claim.
+fn without_names(v: &Value) -> String {
     let excluded = list(v, "exclude-names");
-    let without = if excluded.is_empty() {
+    if excluded.is_empty() {
         String::new()
     } else {
         format!(".without(&{excluded:?})")
+    }
+}
+
+/// `foreign`: the kinds of foreign file of the language, `{kind, reason, match: [regex]}` rows
+/// (`LanguageProvider::foreign`).
+fn with_foreign(v: &Value) -> String {
+    let Some(rows) = v.get("foreign").and_then(Value::as_array) else {
+        return String::new();
     };
+    let rows: Vec<String> = rows
+        .iter()
+        .map(|r| {
+            let patterns = list(r, "match");
+            assert!(
+                !patterns.is_empty(),
+                "foreign row {r:?} has no `match` patterns"
+            );
+            format!(
+                "({:?}, {:?}, &{patterns:?})",
+                text(r, "kind", ""),
+                text(r, "reason", "")
+            )
+        })
+        .collect();
+    format!(".with_foreign(&[{}])", rows.join(", "))
+}
+
+fn adapter_provider(name: &str, v: &Value) -> String {
+    let hooks = text(v, "hooks", "core_rules::DEFAULT_HOOKS");
+    let without = without_names(v);
+    let foreign = with_foreign(v);
     let strings = |key| {
         format!("{:?}", list(v, key))
             .replace('[', "")
@@ -434,7 +464,7 @@ fn adapter_provider(name: &str, v: &Value) -> String {
     let with = with_embedded_rules(&with, v);
     let statics = format!("{statics}{}", format_rows(name, v));
     format!(
-        "// Generated from lang.yaml by `cargo xtask codegen`.\nuse core_syntax::grammars;\nuse provider_api::{{ParserProvider, ParserSpec}};\n\ncore_syntax::include_generated!();\n\n{statics}#[rustfmt::skip]\npub fn provider() -> ParserProvider {{\n    ParserProvider::new(ParserSpec {{ crate_name: env!(\"CARGO_PKG_NAME\"), grammar: grammars::{}, extensions: &[{}], file_names: &[{}], schema: option_schema(), formatter: &{}, hooks: &{hooks}, rules: {}, pattern_files: provider_api::pattern_files!(), families: {} }}, {}){without}{with}\n}}\n",
+        "// Generated from lang.yaml by `cargo xtask codegen`.\nuse core_syntax::grammars;\nuse provider_api::{{ParserProvider, ParserSpec}};\n\ncore_syntax::include_generated!();\n\n{statics}#[rustfmt::skip]\npub fn provider() -> ParserProvider {{\n    ParserProvider::new(ParserSpec {{ crate_name: env!(\"CARGO_PKG_NAME\"), grammar: grammars::{}, extensions: &[{}], file_names: &[{}], schema: option_schema(), formatter: &{}, hooks: &{hooks}, rules: {}, pattern_files: provider_api::pattern_files!(), families: {} }}, {}){without}{foreign}{with}\n}}\n",
         name.to_uppercase(),
         strings("extensions"),
         strings("file-names"),

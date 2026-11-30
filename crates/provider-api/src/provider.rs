@@ -73,6 +73,12 @@ pub trait LanguageProvider: Send + Sync {
         &[]
     }
 
+    /// The kinds of foreign file (another dialect, a template) of the language, left untouched
+    /// when they match and do not parse.
+    fn foreign(&self) -> &[crate::Foreign] {
+        &[]
+    }
+
     /// [`rules`](Self::rules) without the built-in pattern files, which cannot lay out: what
     /// `format` consults, so that formatting reads no rule file.
     fn rust_rules(&self) -> &'static [&'static dyn Rule] {

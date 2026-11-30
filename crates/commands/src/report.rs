@@ -1,6 +1,7 @@
 //! Output formats for diagnostics: human-readable (`human.rs`), JSON, SARIF and GitHub Actions
 //! annotations. Rendering is a pure function of the diagnostics, so the formats are snapshot-tested.
 
+use crate::session::Skip;
 use clap::ValueEnum;
 use core_rules::fix_ids::fix_ids;
 use core_rules::{Diagnostic, LineIndex, Severity};
@@ -63,11 +64,12 @@ pub fn render(
     files: &[FileDiagnostics],
     catalog: &Catalog,
     collapse: bool,
+    skipped: &[Skip],
 ) -> String {
     match format {
         OutputFormat::Human => crate::human::human(files, collapse),
         OutputFormat::Concise => crate::human::concise(files),
-        OutputFormat::Json => json_report(files),
+        OutputFormat::Json => json_report(files, skipped),
         OutputFormat::Sarif => sarif(files, catalog),
         OutputFormat::Github => github(files),
     }
@@ -109,7 +111,7 @@ fn location(file: &FileDiagnostics, lines: &LineIndex, range: TextRange) -> Valu
     })
 }
 
-fn json_report(files: &[FileDiagnostics]) -> String {
+fn json_report(files: &[FileDiagnostics], skipped: &[Skip]) -> String {
     let mut diagnostics = Vec::new();
     for file in files {
         let lines = LineIndex::new(&file.text);
@@ -161,6 +163,10 @@ fn json_report(files: &[FileDiagnostics]) -> String {
         "version": 1,
         "summary": { "errors": errors, "warnings": warnings },
         "diagnostics": diagnostics,
+        "skipped": skipped
+            .iter()
+            .map(|s| json!({ "path": s.path, "kind": s.kind, "reason": s.reason }))
+            .collect::<Vec<_>>(),
     });
     serde_json::to_string_pretty(&report).expect("a JSON value serializes") + "\n"
 }

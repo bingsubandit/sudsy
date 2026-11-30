@@ -56,6 +56,11 @@ pub fn provider() -> ParserProvider {
         let templates = dialect.starts_with("template");
         parser::parse_with(&f.text, Mode::Html, templates, dialect != "template-open")
     })
+    .with_foreign(&[(
+        "template",
+        "template syntax is not supported",
+        &[r"\{%", r"\{\{"],
+    )])
 }
 
 /// `.vue` single-file components.
