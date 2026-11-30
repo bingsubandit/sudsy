@@ -3,3 +3,4 @@
 mod commonmark;
 mod markdown;
 mod rule_fixtures;
+mod zdump;
