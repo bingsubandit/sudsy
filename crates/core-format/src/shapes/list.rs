@@ -5,7 +5,7 @@
 
 use super::{
     BlankRule, container, container_between, dangling_comments, gap, render_slots,
-    separator_comments, tabular,
+    directives_before_separator, separator_comments, tabular,
 };
 use crate::FormatCtx;
 use crate::comments;
@@ -501,6 +501,17 @@ fn list_of(
                 t.text() == style.separator
                     || (matches!(t.text(), ";" | ",") && matches!(style.separator, ";" | ","))
             });
+        let directives = if i == last || own_sep {
+            Vec::new()
+        } else {
+            directives_before_separator(cx, &items[i])
+        };
+        for d in &directives {
+            inner.push(crate::context::comment_doc_in(d, &cx.comment_style));
+        }
+        if !directives.is_empty() {
+            inner.push(doc::hardline());
+        }
         inner.push(match (i == last, trailing) {
             _ if own_sep => Doc::Nil,
             (false, _) => sep.clone(),
@@ -519,7 +530,7 @@ fn list_of(
         {
             inner.push(std::mem::replace(d, Doc::Nil));
         }
-        inner.push(separator_comments(cx, &items[i]));
+        inner.push(separator_comments(cx, &items[i], !directives.is_empty()));
     }
     let blank_before_close = style.keep_blank_before_end_comments
         && !dangling.is_empty()

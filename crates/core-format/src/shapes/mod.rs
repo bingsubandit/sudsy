@@ -607,10 +607,28 @@ pub(crate) fn gap(
     doc::concat(parts)
 }
 
+/// The preprocessor directives in front of the separator after `item` (`a` `#if X` `, b` `#endif`):
+/// the separator stays after them, on its own line, since it belongs to the conditional text and
+/// a directive must start a line.
+pub(crate) fn directives_before_separator(cx: &FormatCtx<'_>, item: &Rendered) -> Vec<Comment> {
+    match item.sep.as_ref() {
+        Some(sep) if !item.hole => comments::leading_comments(cx.grammar, sep)
+            .into_iter()
+            .filter(|c| c.kind == CommentKind::Directive)
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
 /// Comments owned by the separator token after `item`, printed like trailing comments of the
-/// item. Once a line comment is on the line, anything further must go on its own line, or it
-/// would become part of that comment.
-pub(crate) fn separator_comments(cx: &FormatCtx<'_>, item: &Rendered) -> Doc {
+/// item (not the directives of [`directives_before_separator`], when `directives_placed`). Once a
+/// line comment is on the line, anything further must go on its own line, or it would become part
+/// of that comment.
+pub(crate) fn separator_comments(
+    cx: &FormatCtx<'_>,
+    item: &Rendered,
+    directives_placed: bool,
+) -> Doc {
     let Some(sep) = item.sep.as_ref() else {
         return Doc::Nil;
     };
@@ -620,6 +638,9 @@ pub(crate) fn separator_comments(cx: &FormatCtx<'_>, item: &Rendered) -> Doc {
     } else {
         comments::leading_comments(g, sep)
     };
+    let leading = leading
+        .into_iter()
+        .filter(|c| !(directives_placed && c.kind == CommentKind::Directive));
     let own: Vec<Comment> = leading
         .into_iter()
         .chain(comments::trailing_comments(g, sep))

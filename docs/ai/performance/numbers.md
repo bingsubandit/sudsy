@@ -97,7 +97,7 @@ Machine unless noted: AMD Ryzen 5 3600 (6 cores / 12 threads), 32 GB, Windows 11
 
 `format` writing 1500 small JSON files that all change (`scripts/bench-write.sh`, NTFS): 0.9 s with `fs::write`, 3.4 s with the temp file + fsync + rename of `format`/`fix` (about 1.7 ms per rewritten file, all of it the sync); files that do not change are not written, so check mode and clean trees are unaffected.
 
-Time is linear in file size (guards: `core-format/tests/scaling.rs`, `tools/perf-bench/tests/scaling.rs`). Remaining cost is spread over phases: layout is ~7 allocations per node (rowan red nodes), parse is mostly rowan's node builder. Release builds skip the safety check (a re-parse and tree compare, about a third of a debug run; `perf-bench` phases still time it). Allocator: mimalloc gives 1.3-1.4x over the system allocator.
+Time is linear in file size (guards: `core-format/tests/scaling.rs`, `tools/perf-bench/tests/scaling.rs`). Remaining cost is spread over phases: layout is ~7 allocations per node (rowan red nodes), parse is mostly rowan's node builder. Release builds skip the tree compare of the safety check (a re-parse and tree compare, about a third of a debug run; `perf-bench` phases still time it) but re-parse the output. Allocator: mimalloc gives 1.3-1.4x over the system allocator.
 
 ## Speed against other tools
 

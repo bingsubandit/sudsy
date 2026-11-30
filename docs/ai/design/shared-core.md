@@ -134,7 +134,7 @@ Kept as they are: oxc, ruff, Roslyn, mago, ruby-prism; tree-sitter for Bash, Mar
 1. **A parity ratchet may fall by 2 points while its language is ported onto the kit.** Before the next language starts it is back at its count before the port, or at 90% of the real-world files.
 2. **Rules replace the reference tools; they do not mirror them.** What counts is that a team that switches loses no check: every problem ESLint, ruff or another reference tool reports on the corpus is reported by the mapped Sudsy rule. Position, message and the choice among several equally valid reports may differ, and such a difference is a named `choice`, not a gap. The binder therefore has no per-tool switch.
 3. **A new brace language has a budget of 3,000 hand-written lines to "usable"**; passing it needs a review.
-4. **Release builds do not run the safety check.** It stays in debug builds, tests and the `corpus` profile.
+4. **Release builds run only the re-parse of the safety check:** an output that does not parse is refused in every build. The tree comparison stays in debug builds, tests and the `corpus` profile.
 5. **New languages go on while L1 runs**: parser comparison and step 1, with roles from the start. Formatter steps wait for L1's result.
 6. **A language's lint is complete by function, not by mirroring output.** It is usable when, with the Sudsy preset that mirrors the reference tool's default or recommended rule set, on real-world code at least 85% of that set's findings are reported by the mapped Sudsy rule in the same file (M4); Sudsy's own defaults keep the bug-only policy of [config/sudsy-yaml.md](../config/sudsy-yaml.md). Rules outside that set do not count toward usable; they stay `planned` entries.
 
