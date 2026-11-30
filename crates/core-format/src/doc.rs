@@ -484,6 +484,18 @@ impl Doc {
             Doc::Indent(d) => Doc::Indent(Box::new(d.strip(groups, reserves))),
             Doc::Align(n, d) => Doc::Align(n, Box::new(d.strip(groups, reserves))),
             Doc::LineSuffix(d) => Doc::LineSuffix(Box::new(d.strip(groups, reserves))),
+            // The outer group of a hugged argument was made broken by the layout, not by the source.
+            Doc::Label(l, d) if l == HUGGED => match *d {
+                Doc::Group(g) if groups => {
+                    let broken = g.broken;
+                    let Doc::Group(mut g) = Doc::Group(g).strip(true, reserves) else {
+                        unreachable!("a group stays a group")
+                    };
+                    g.broken = broken;
+                    Doc::Label(l, Box::new(Doc::Group(g)))
+                }
+                d => Doc::Label(l, Box::new(d.strip(groups, reserves))),
+            },
             Doc::Label(l, d) => Doc::Label(l, Box::new(d.strip(groups, reserves))),
             Doc::IndentIfBreak(id, d) => {
                 Doc::IndentIfBreak(id, Box::new(d.strip(groups, reserves)))
@@ -830,6 +842,9 @@ pub const PAD: &str = "pad";
 pub fn pad(n: usize) -> Doc {
     label(PAD, text(" ".repeat(n)))
 }
+
+/// The tag of the broken group of a hugged argument: [`Doc::unforced`] keeps it broken.
+pub const HUGGED: &str = "hugged-argument";
 
 /// See [`Doc::Label`].
 pub fn label(tag: &'static str, d: Doc) -> Doc {

@@ -217,11 +217,14 @@ pub(crate) fn rewrite(
                     inserts.push((usize::from(last.text_range().end()), Some(")")));
                 }
             }
-            // `x()\n// c\n;` is `x();` with the comment after it (also for `break`, `continue`, `debugger`).
+            // `x()\n// c\n;` is `x();` with the comment after it (also for `break`, `continue`, `debugger`, declarations, `return`, `throw`).
             k::EXPRESSION_STATEMENT
             | k::BREAK_STATEMENT
             | k::CONTINUE_STATEMENT
-            | k::DEBUGGER_STATEMENT => {
+            | k::DEBUGGER_STATEMENT
+            | k::VARIABLE_DECLARATION
+            | k::RETURN_STATEMENT
+            | k::THROW_STATEMENT => {
                 let semi = node
                     .children_with_tokens()
                     .filter_map(|e| e.into_token())

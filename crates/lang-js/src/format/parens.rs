@@ -29,6 +29,10 @@ impl ParenHooks for Hooks {
         needs_parens(cx, node)
     }
 
+    fn leads_own_lines(&self, _cx: &FormatCtx<'_>, child: &SyntaxNode) -> bool {
+        super::ast::is_jsx(child.kind())
+    }
+
     /// A type cast (`/** @type {T} */ (x)`) ties the pair to its expression.
     fn tied(&self, cx: &FormatCtx<'_>, open: &SyntaxToken) -> bool {
         core_format::comments::leading_comments(cx.grammar, open)

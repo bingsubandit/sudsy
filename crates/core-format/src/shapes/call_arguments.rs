@@ -366,6 +366,16 @@ impl Args {
         doc::group_broken(self.wrapped(doc::line(), doc::line()))
     }
 
+    /// The width of the line that closes a hugged first argument: its `}`, the other arguments
+    /// flat and the `)`. `None` when one of them cannot be flat.
+    fn closing_line_width(&self) -> Option<usize> {
+        let mut width = 1 + self.close.flat_width()?;
+        for i in 1..self.docs.len() {
+            width += self.seps[i - 1].flat_width()? + 1 + self.docs[i].flat_width()?;
+        }
+        Some(width)
+    }
+
     /// The candidates with the argument `at` hugged, tried flat: the separators are spaces.
     fn candidate(&self, at: usize, expanded: &Doc, broken: bool) -> Doc {
         let mut parts = vec![self.open.clone()];
@@ -373,7 +383,7 @@ impl Args {
             parts.push(if i != at {
                 self.docs[i].clone()
             } else if broken {
-                doc::group_broken(expanded.clone())
+                doc::label(doc::HUGGED, doc::group_broken(expanded.clone()))
             } else {
                 expanded.clone()
             });
@@ -416,7 +426,7 @@ impl Args {
         if self.forced(plan) {
             return self.broken_out();
         }
-        if let Some((at, _)) = plan.hug {
+        if let Some((at, first)) = plan.hug {
             let whole = matches!(expanded, Expanded::Whole);
             let expanded = match expanded {
                 Expanded::Same | Expanded::Whole => self.docs[at].clone(),
@@ -432,13 +442,23 @@ impl Args {
                 states.push(hugged);
             }
             states.push(self.broken_out());
+            let mut layouts = doc::conditional_group(states);
+            // The arguments after a hugged first one stand on its closing line: when that line is
+            // too wide they would break there, and the next format (which sees them broken) lays
+            // every argument out on a line of its own. Decide that at once.
+            if first
+                && at == 0
+                && let Some(width) = self.closing_line_width()
+            {
+                layouts = doc::fits_below(0, width, layouts, self.broken_out());
+            }
             return doc::concat(vec![
                 if self.will_break() {
                     doc::break_parent()
                 } else {
                     Doc::Nil
                 },
-                doc::conditional_group(states),
+                layouts,
             ]);
         }
         let contents = self.wrapped(doc::softline(), doc::softline());

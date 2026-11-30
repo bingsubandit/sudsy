@@ -1774,7 +1774,6 @@
         "--output-format",
         "json",
         "--exit-zero",
-        "--ignore-noqa",
         "--target-version",
         "py314"
       ],
@@ -1809,7 +1808,6 @@
           "--output-format",
           "json",
           "--exit-zero",
-          "--ignore-noqa",
           "--target-version",
           "py314",
           "{files}"
