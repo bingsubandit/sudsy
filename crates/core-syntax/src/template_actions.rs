@@ -115,6 +115,7 @@ impl Actions {
     }
 
     /// The first word of the action `inner`, after the trim marker.
+    #[inline]
     pub fn first_word<'a>(&self, inner: &'a str) -> &'a str {
         let inner = inner.trim_start_matches(self.trim).trim_start();
         inner
