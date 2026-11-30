@@ -37,7 +37,22 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
                 ..Style::default()
             },
         ),
-        k::TUPLE_FIELD_LIST | k::PARAM_LIST | k::GENERIC_PARAMS | k::USE_TREE_LIST => {
+        k::USE_TREE_LIST => {
+            // (a list with a list inside has one item per line, any other fills the lines)
+            let nested = node
+                .children()
+                .any(|c| c.descendants().any(|d| d.kind() == k::USE_TREE_LIST));
+            list::list(
+                cx,
+                &kids(cx, node),
+                &Style {
+                    vertical: nested,
+                    mixed: !nested,
+                    ..Style::default()
+                },
+            )
+        }
+        k::TUPLE_FIELD_LIST | k::PARAM_LIST | k::GENERIC_PARAMS => {
             list::list(cx, &kids(cx, node), &Style::default())
         }
         k::WHERE_CLAUSE => where_clause(cx, node),

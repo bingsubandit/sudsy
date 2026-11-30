@@ -18,6 +18,8 @@ pub(super) struct Style {
     pub no_trailing: bool,
     /// A list of one item keeps its comma (`(a,)`).
     pub single: bool,
+    /// As many items on a line as fit when the list breaks.
+    pub mixed: bool,
 }
 
 /// An item of a list: its elements and the comma after it.
@@ -82,8 +84,45 @@ pub(super) fn body(
     style: &Style,
     sep: Doc,
 ) -> Doc {
-    let mut parts = Vec::new();
+    let mut cells: Vec<Doc> = Vec::new();
     for (n, (i, d)) in items.iter().zip(docs).enumerate() {
+        let mut cell = vec![d.clone()];
+        let more = n + 1 < items.len();
+        let rest = i.els.first().is_some_and(|e| is_tok(e, ".."));
+        if !more && (rest || (style.single && items.len() == 1)) {
+            if style.single && items.len() == 1 {
+                cell.push(doc::lit(","));
+            }
+            cells.push(doc::concat(cell));
+            continue;
+        }
+        match (&i.comma, more) {
+            (Some(c), _) if more || !style.no_trailing => {
+                if more {
+                    cell.push(tok(cx, c));
+                } else {
+                    cell.push(doc::if_break(tok(cx, c), doc::nil()));
+                }
+            }
+            (None, false) if !style.no_trailing => {
+                cell.push(doc::if_break(doc::lit(","), doc::nil()));
+            }
+            _ => {}
+        }
+        cells.push(doc::concat(cell));
+    }
+    if style.mixed {
+        let mut parts = Vec::new();
+        for (n, c) in cells.into_iter().enumerate() {
+            if n > 0 {
+                parts.push(sep.clone());
+            }
+            parts.push(c);
+        }
+        return doc::fill(parts);
+    }
+    let mut parts = Vec::new();
+    for (n, (i, c)) in items.iter().zip(cells).enumerate() {
         if n > 0 {
             parts.push(sep.clone());
             if style.vertical
@@ -95,28 +134,7 @@ pub(super) fn body(
                 parts.push(doc::hardline());
             }
         }
-        parts.push(d.clone());
-        let more = n + 1 < items.len();
-        let rest = i.els.first().is_some_and(|e| is_tok(e, ".."));
-        if !more && (rest || (style.single && items.len() == 1)) {
-            if style.single && items.len() == 1 {
-                parts.push(doc::lit(","));
-            }
-            continue;
-        }
-        match (&i.comma, more) {
-            (Some(c), _) if more || !style.no_trailing => {
-                if more {
-                    parts.push(tok(cx, c));
-                } else {
-                    parts.push(doc::if_break(tok(cx, c), doc::nil()));
-                }
-            }
-            (None, false) if !style.no_trailing => {
-                parts.push(doc::if_break(doc::lit(","), doc::nil()));
-            }
-            _ => {}
-        }
+        parts.push(c);
     }
     doc::concat(parts)
 }

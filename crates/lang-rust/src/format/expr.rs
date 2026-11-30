@@ -42,7 +42,7 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
             },
         ),
         k::TUPLE_EXPR | k::ARRAY_EXPR | k::TUPLE_TYPE | k::TUPLE_PAT | k::SLICE_PAT => {
-            list::list(
+            let l = list::list(
                 cx,
                 &kids(cx, node),
                 &Style {
@@ -51,10 +51,25 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
                     cap: CALL_WIDTH,
                     ..Style::default()
                 },
-            )
+            );
+            if matches!(node.kind(), k::TUPLE_EXPR | k::ARRAY_EXPR) {
+                l
+            } else {
+                alone(l)
+            }
         }
-        k::GENERIC_ARGS => list::list(cx, &kids(cx, node), &Style::default()),
+        k::GENERIC_ARGS => alone(list::list(cx, &kids(cx, node), &Style::default())),
         _ => return None,
+    })
+}
+
+/// A pattern or a type is laid out for itself: it breaks only when it does not fit on its line
+/// without what follows.
+fn alone(r: R) -> R {
+    let d = r?;
+    Ok(match (d.flat_width(), d.clone().try_flattened()) {
+        (Some(w), Some(flat)) => doc::fits_at_cursor_line(w, flat, d),
+        _ => d,
     })
 }
 
@@ -530,6 +545,7 @@ fn chain(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
             take += 1;
         }
     }
+    let all_links = docs.len();
     let docs = &docs[take..];
     let n = docs.len();
     if n == 0 {
@@ -583,7 +599,7 @@ fn chain(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
                 doc::concat(flats),
             ),
         ]);
-        let inner = if n > 1 { doc::cap(CHAIN_WIDTH, inner) } else { inner };
+        let inner = if all_links > 1 { doc::cap(CHAIN_WIDTH, inner) } else { inner };
         return Ok(doc::group_with_id(id, inner));
     }
     if n == 1 {
