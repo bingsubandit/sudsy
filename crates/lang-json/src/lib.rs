@@ -73,7 +73,9 @@ pub fn provider() -> ParserProvider {
         pattern_files: provider_api::pattern_files!(),
         families: &[core_rules::regex_source::FAMILY],
     };
-    ParserProvider::new(spec, parse_file).with_matchers(MATCHERS.clone())
+    ParserProvider::new(spec, parse_file)
+        .with_matchers(MATCHERS.clone())
+        .with_string_quotes(b"\"")
 }
 
 /// The dialect a file is parsed as: the one chosen in `file.language_version` (set from the

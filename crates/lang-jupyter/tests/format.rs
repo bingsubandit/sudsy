@@ -117,3 +117,10 @@ fn a_kernelspec_without_a_language_is_not_python() {
         .replace("{\"language\": \"python\"}", "{\"name\": \"python3\"}");
     assert_eq!(formatted(&text), text);
 }
+
+#[test]
+fn brackets_inside_output_strings_do_not_count_as_nesting() {
+    let output = format!("[\"{}\"]", "[".repeat(2000));
+    let text = notebook("python", &cell("code", &output));
+    assert_eq!(formatted(&text), text);
+}

@@ -43,6 +43,13 @@ pub trait LanguageProvider: Send + Sync {
         &[]
     }
 
+    /// The quote bytes of the strings of the format that hold no structure, whose brackets the
+    /// nesting guard does not count when its plain count is over the limit (JSON: `"`); empty:
+    /// every bracket counts.
+    fn string_quotes(&self) -> &'static [u8] {
+        &[]
+    }
+
     /// The rules of the embedded language `language` that run in its `no-lint` regions of this
     /// host, each at its level (the user's config of that language sets another); empty: none.
     fn embedded_rules(&self, language: &str) -> &[(&'static str, core_config::Level)] {

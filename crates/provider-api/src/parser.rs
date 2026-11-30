@@ -56,6 +56,7 @@ pub struct ParserProvider {
     embedded_rules: EmbeddedRules,
     /// The code at key paths of a data file.
     key_embeds: Option<&'static core_rules::embed_keys::KeyEmbeds>,
+    string_quotes: &'static [u8],
     symbols: Option<&'static core_semantics::symbols::SymbolLang>,
 }
 
@@ -104,6 +105,7 @@ impl ParserProvider {
             format_hosts: &[],
             embedded_rules: &[],
             key_embeds: None,
+            string_quotes: &[],
             symbols: None,
         }
     }
@@ -131,6 +133,12 @@ impl ParserProvider {
     /// (`core_patterns::SnippetParser::contexts`).
     pub fn with_snippet_contexts(self, contexts: &'static [(&'static str, &'static str)]) -> Self {
         self.parse.set_contexts(contexts);
+        self
+    }
+
+    /// The quote bytes of the strings that nest nothing ([`LanguageProvider::string_quotes`]).
+    pub fn with_string_quotes(mut self, quotes: &'static [u8]) -> Self {
+        self.string_quotes = quotes;
         self
     }
 
@@ -222,6 +230,10 @@ impl LanguageProvider for ParserProvider {
 
     fn format_hosts(&self) -> &[&'static str] {
         self.format_hosts
+    }
+
+    fn string_quotes(&self) -> &'static [u8] {
+        self.string_quotes
     }
 
     fn embedded_rules(&self, language: &str) -> &[(&'static str, core_config::Level)] {

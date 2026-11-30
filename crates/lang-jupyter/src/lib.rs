@@ -73,4 +73,5 @@ pub fn provider() -> ParserProvider {
     ParserProvider::new(spec, lang_json::parse_file)
         .with_dialect("jupyter", "json")
         .with_key_embeds(&CELLS)
+        .with_string_quotes(b"\"")
 }

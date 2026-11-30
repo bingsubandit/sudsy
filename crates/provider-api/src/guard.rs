@@ -32,6 +32,43 @@ pub const MAX_NESTING: usize = 1000;
 /// opens)`). Only a block that could pass the limit is read byte by byte, from the last place
 /// the depth was known exactly.
 pub fn check_nesting(text: &str) -> Result<(), String> {
+    check_nesting_outside(text, &[])
+}
+
+/// [`check_nesting`] that, when the plain count is over the limit, counts again without the
+/// brackets inside strings quoted by one of `quotes` (a backslash escapes the next byte): a JSON
+/// notebook holds long outputs of `[` in its strings.
+pub fn check_nesting_outside(text: &str, quotes: &[u8]) -> Result<(), String> {
+    match plain_nesting(text) {
+        Err(_) if !quotes.is_empty() => structural_nesting(text, quotes),
+        found => found,
+    }
+}
+
+/// The count of [`check_nesting_outside`] that skips strings.
+fn structural_nesting(text: &str, quotes: &[u8]) -> Result<(), String> {
+    let (mut depth, mut quote, mut escaped) = (0usize, None, false);
+    for (i, &b) in text.as_bytes().iter().enumerate() {
+        match (quote, b) {
+            (Some(_), _) if escaped => escaped = false,
+            (Some(_), b'\\') => escaped = true,
+            (Some(q), _) if b == q => quote = None,
+            (Some(_), _) => {}
+            (None, _) if quotes.contains(&b) => quote = Some(b),
+            (None, b'(' | b'[' | b'{') => depth += 1,
+            (None, b')' | b']' | b'}') => depth = depth.saturating_sub(1),
+            _ => {}
+        }
+        if depth > MAX_NESTING {
+            return Err(format!(
+                "nesting is deeper than {MAX_NESTING} levels (at byte {i})"
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn plain_nesting(text: &str) -> Result<(), String> {
     const BLOCK: usize = 128;
     let bytes = text.as_bytes();
     let (mut bound, mut known_at, mut known) = (0usize, 0usize, 0usize);
@@ -75,7 +112,8 @@ pub fn parse(
     provider: &dyn LanguageProvider,
     file: &SourceFile,
 ) -> Result<ParseResult, ProviderError> {
-    check_nesting(&file.text).map_err(ProviderError::Unparsable)?;
+    check_nesting_outside(&file.text, provider.string_quotes())
+        .map_err(ProviderError::Unparsable)?;
     match catch(|| provider.parse(file)) {
         Ok(result) => result,
         Err(message) => Err(ProviderError::Unparsable(message)),
@@ -143,6 +181,19 @@ mod tests {
             "{mb:.1} MB in {best:?}: {:.0} MB/s",
             mb / best.as_secs_f64()
         );
+    }
+
+    #[test]
+    fn quoted_brackets_do_not_count_where_strings_are_declared() {
+        let text = format!(
+            "{{\"o\": \"{}\\\"{}\", \"a\": [1]}}",
+            "[".repeat(2000),
+            "(".repeat(10)
+        );
+        assert!(check_nesting(&text).is_err());
+        assert!(check_nesting_outside(&text, b"\"").is_ok());
+        let deep = format!("\"x\"{}", "[".repeat(MAX_NESTING + 1));
+        assert!(check_nesting_outside(&deep, b"\"").is_err());
     }
 
     #[test]
