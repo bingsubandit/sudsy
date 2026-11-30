@@ -150,6 +150,17 @@ fn bash_the_upstream_grammar_rejects() {
     );
 }
 
+/// A redirect before the command word: a here-string followed by arguments, a here-document
+/// operator in front of the command.
+#[test]
+fn redirects_before_the_command() {
+    assert_eq!(fmt("jq <<<\"$j\"  'x'\n"), "jq <<<\"$j\" 'x'\n");
+    assert_eq!(
+        fmt("<< EOF  cat > f\nhi\nEOF\n"),
+        "<< EOF cat >f\nhi\nEOF\n"
+    );
+}
+
 /// Formats with the options of the `shfmt` preset.
 #[track_caller]
 fn shfmt_style(input: &str) -> String {

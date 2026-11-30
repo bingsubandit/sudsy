@@ -1528,7 +1528,7 @@
       }
     },
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
         {
@@ -1845,6 +1845,10 @@
       "multiple": false,
       "required": false,
       "types": [
+        {
+          "type": "heredoc_redirect",
+          "named": true
+        },
         {
           "type": "herestring_redirect",
           "named": true

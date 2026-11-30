@@ -195,6 +195,7 @@ module.exports = grammar({
       ),
       field('redirect', repeat1($._redirect)),
       $.herestring_redirect,
+      $.heredoc_redirect, // `<<EOF cat > f`: the redirect stands before the command
     ))),
 
     for_statement: $ => seq(
@@ -570,7 +571,10 @@ module.exports = grammar({
       field('right', $._statement),
     ),
 
-    _heredoc_command: $ => repeat1(field('argument', $._literal)),
+    _heredoc_command: $ => seq(
+      repeat1(field('argument', $._literal)),
+      repeat(field('redirect', $._redirect)),
+    ),
 
     _heredoc_body: $ => seq(
       $.heredoc_body,
@@ -595,7 +599,7 @@ module.exports = grammar({
     herestring_redirect: $ => prec.left(seq(
       field('descriptor', optional($.file_descriptor)),
       '<<<',
-      $._literal,
+      repeat1($._literal), // words after the first are arguments of the command (`jq <<<"$j" x`)
     )),
 
     _redirect: $ => choice($.file_redirect, $.herestring_redirect),

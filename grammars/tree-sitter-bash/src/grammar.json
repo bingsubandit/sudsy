@@ -322,6 +322,10 @@
             {
               "type": "SYMBOL",
               "name": "herestring_redirect"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "heredoc_redirect"
             }
           ]
         }
@@ -2859,15 +2863,31 @@
       ]
     },
     "_heredoc_command": {
-      "type": "REPEAT1",
-      "content": {
-        "type": "FIELD",
-        "name": "argument",
-        "content": {
-          "type": "SYMBOL",
-          "name": "_literal"
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "REPEAT1",
+          "content": {
+            "type": "FIELD",
+            "name": "argument",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_literal"
+            }
+          }
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "FIELD",
+            "name": "redirect",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_redirect"
+            }
+          }
         }
-      }
+      ]
     },
     "_heredoc_body": {
       "type": "SEQ",
@@ -2960,8 +2980,11 @@
             "value": "<<<"
           },
           {
-            "type": "SYMBOL",
-            "name": "_literal"
+            "type": "REPEAT1",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_literal"
+            }
           }
         ]
       }

@@ -891,7 +891,6 @@ impl P<'_> {
         // `GENERATED ALWAYS AS IDENTITY (START WITH 1)`.
         if word
             && up == "IDENTITY"
-            && self.d == super::Dialect::Postgres
             && self.is_t(1, T::LParen)
             && self.prev_word().as_deref() == Some("AS")
         {
