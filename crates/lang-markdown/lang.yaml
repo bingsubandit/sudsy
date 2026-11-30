@@ -1,7 +1,6 @@
 vscode-languages: [markdown]
 grammar-crate: tree-sitter-md
-grammar-version: "0.5"
-grammar-default-features: false
+grammar-path: grammars/tree-sitter-md
 inline-language-const: INLINE_LANGUAGE
 extensions: [md, markdown]
 formatter: MarkdownFormatter
