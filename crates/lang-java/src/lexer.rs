@@ -8,6 +8,7 @@
 //! concept: source-lexer
 
 use crate::generated::kind as k;
+use core_syntax::number::{NumberSpec, scan_number};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 #[repr(u8)]
@@ -457,52 +458,16 @@ fn token(src: &str, i: usize, errors: &mut Vec<(u32, u32, &'static str)>) -> (T,
 
 /// An integer or floating-point literal of any base, with its suffix.
 fn number(b: &[u8], i: usize) -> (T, usize) {
-    let at = |k: usize| b.get(k).copied().unwrap_or(0);
-    let digits = |mut k: usize, ok: fn(u8) -> bool| {
-        while ok(at(k)) || at(k) == b'_' {
-            k += 1;
-        }
-        k
+    const SPEC: NumberSpec = NumberSpec {
+        hex: b"xX",
+        other_radix: b"bBoO",
+        hex_float: true,
+        dot_follow: b"eEfFdD",
+        name_start: |c| c.is_ascii_alphabetic() || c == b'_' || c == b'$' || c >= 0x80,
+        suffix: |c| matches!(c, b'l' | b'L' | b'f' | b'F' | b'd' | b'D'),
+        suffix_max: 1,
     };
-    let dec: fn(u8) -> bool = |c| c.is_ascii_digit();
-    let hex: fn(u8) -> bool = |c| c.is_ascii_hexdigit();
-    let mut k = i;
-    if at(k) == b'0' && matches!(at(k + 1), b'x' | b'X') {
-        k = digits(k + 2, hex);
-        if at(k) == b'.' && (at(k + 1).is_ascii_hexdigit() || matches!(at(k + 1), b'p' | b'P')) {
-            k = digits(k + 1, hex);
-        }
-        if matches!(at(k), b'p' | b'P') {
-            k += 1;
-            if matches!(at(k), b'+' | b'-') {
-                k += 1;
-            }
-            k = digits(k, dec);
-        }
-    } else if at(k) == b'0' && matches!(at(k + 1), b'b' | b'B' | b'o' | b'O') {
-        k = digits(k + 2, dec);
-    } else {
-        k = digits(k, dec);
-        if at(k) == b'.' && at(k + 1) != b'.' {
-            let next = at(k + 1);
-            if next.is_ascii_digit()
-                || matches!(next, b'e' | b'E' | b'f' | b'F' | b'd' | b'D')
-                || !(next.is_ascii_alphabetic() || next == b'_' || next == b'$' || next >= 0x80)
-            {
-                k = digits(k + 1, dec);
-            }
-        }
-        if matches!(at(k), b'e' | b'E')
-            && (at(k + 1).is_ascii_digit()
-                || (matches!(at(k + 1), b'+' | b'-') && at(k + 2).is_ascii_digit()))
-        {
-            k = digits(k + 2, dec);
-        }
-    }
-    if matches!(at(k), b'l' | b'L' | b'f' | b'F' | b'd' | b'D') {
-        k += 1;
-    }
-    (T::NumberLit, k - i)
+    (T::NumberLit, scan_number(b, i, &SPEC).0 - i)
 }
 
 /// A string literal, a text block or a character literal, scanned by the kind's `string` row; one

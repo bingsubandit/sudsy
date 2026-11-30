@@ -65,9 +65,6 @@
       why: "only tool found; needs the Swift toolchain and its own runtime"
     }
 - language: Rust
-  gh: 401012
-  so: 18.2
-  parser: ~1.2 # ra_ap_syntax =0.0.364 behind an adapter (33 crates, exact pin); measured, recommended; tree-sitter-rust 0.24 is the alternative (docs/ai/design/rust.md)
   format:
     {
       tool: "rustfmt",

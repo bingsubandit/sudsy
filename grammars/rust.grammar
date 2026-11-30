@@ -1,0 +1,244 @@
+// Rust (editions 2015 to 2024), parsed by the hand-written parser of crates/lang-rust. A name, a literal, a lifetime and a
+// path of one name stand as bare tokens where an expression, a type or a pattern is expected (`Path` holds a longer path);
+// the keywords are tokens of their own kind, the weak ones (`async`, `await`, `dyn`, `union`, `auto`, `default`,
+// `macro_rules`, `try`, `raw`, `safe`) are `Identifier`s that the parser reads by text. `<` `>` `&` `|` are single tokens; the
+// parser joins them with what touches them (`<<`, `>>=`, `&&`, `||`, `>=`) into one `Operator` token.
+// Format: see crates/core-syntax/src/grammar/mod.rs. Bodies are loose: they name the parts, not every order.
+
+language rust 33 "Rust"
+// Binary operators, loosest first: `precedence <level> <assoc> "op"...` (core_syntax::Assoc).
+precedence 1 left "||"
+precedence 2 left "&&"
+precedence 3 none "==" "!=" "<" ">" "<=" ">="
+precedence 4 left "|"
+precedence 5 left "^"
+precedence 6 left "&"
+precedence 7 left "<<" ">>"
+precedence 8 left "+" "-"
+precedence 9 left "*" "/" "%"
+precedence 10 left "as"
+comments line "//" block "/*" "*/"
+trivia Comment line "//" first "#!" block "/*" "*/" nested
+suppress disable-next-line "sudsy-disable-next-line"
+suppress disable-line "sudsy-disable-line"
+suppress disable "sudsy-disable"
+suppress enable "sudsy-enable"
+suppress disable-file "sudsy-disable-file"
+suppress ignore "sudsy-ignore"
+suppress ignore-start "rustfmt::skip"
+
+token Whitespace #trivia #whitespace
+token Newline #trivia #newline
+// `//` and `/* */` (nested); a shebang line at the start of the file too.
+token Comment #trivia #comment #indentable
+// `///`, `//!`, `/** */` and `/*! */`.
+token DocComment #trivia #comment #indentable
+
+// A name, a raw name (`r#type`) and the weak keywords.
+token Identifier #operand #type-token
+token Lifetime #type-token
+token Underscore "_" #operand #type-token
+token Integer #literal #operand
+token Float #literal #operand
+// `"..."`, `b"..."` and `c"..."`.
+token String #literal #string #operand
+string String quote "\"" prefix "bc" escape "\\" continuation unknown invalid map "n" 10 "r" 13 "t" 9 "0" 0 "\\" 92 "'" 39 "\"" 34 hex "x" 2
+// `'a'` and `b'a'`.
+token Char #literal #operand
+// `r"..."`, `r#"..."#`, `br"..."`, `cr"..."`.
+token RawString #literal #operand
+token Boolean #literal #operand
+
+token As "as" #keyword #operator
+token Break "break" #keyword
+token Const "const" #keyword
+token Continue "continue" #keyword
+token Crate "crate" #keyword #operand #type-token
+token Else "else" #keyword
+token Enum "enum" #keyword
+token Extern "extern" #keyword
+token Fn "fn" #keyword
+token For "for" #keyword
+token If "if" #keyword
+token Impl "impl" #keyword
+token In "in" #keyword
+token Let "let" #keyword
+token Loop "loop" #keyword
+token Match "match" #keyword
+token Mod "mod" #keyword
+token Move "move" #keyword
+token Mut "mut" #keyword
+token Pub "pub" #keyword
+token Ref "ref" #keyword
+token Return "return" #keyword
+token SelfValue "self" #keyword #operand #type-token
+token SelfType "Self" #keyword #operand #type-token
+token Static "static" #keyword
+token Struct "struct" #keyword
+token Super "super" #keyword #operand #type-token
+token Trait "trait" #keyword
+token Type "type" #keyword
+token Unsafe "unsafe" #keyword
+token Use "use" #keyword
+token Where "where" #keyword
+token While "while" #keyword
+
+token LBrace "{" #punctuation
+token RBrace "}" #punctuation
+token LParen "(" #punctuation #glue
+token RParen ")" #punctuation #close
+token LBracket "[" #punctuation #glue
+token RBracket "]" #punctuation
+token Lt "<" #punctuation #operator
+token Gt ">" #punctuation #operator
+token Amp "&" #punctuation #operator
+token Pipe "|" #punctuation #operator
+token Semi ";" #punctuation #stray
+token Comma "," #punctuation #separator #glue
+token Dot "." #punctuation
+token DotDot ".." #punctuation #operator
+token DotDotDot "..." #punctuation #operator
+token DotDotEq "..=" #punctuation #operator
+token Colon ":" #punctuation
+token ColonColon "::" #punctuation
+token Arrow "->" #punctuation
+token FatArrow "=>" #punctuation
+token Pound "#" #punctuation
+token Dollar "$" #punctuation
+token Question "?" #punctuation
+token At "@" #punctuation
+token Bang "!" #punctuation #operator
+token Tilde "~" #punctuation
+token Assign "=" #punctuation #operator
+// Every other operator, joined ones (`<<`, `>>=`, `&&`, `||`, `>=`, `<=`, `&=`, `|=`) and the assignment operators included.
+token Operator #punctuation #operator
+
+token Eof
+token Unknown #error
+
+node SourceFile #opaque = items:#child* Eof
+// `#[...]` and `#![...]`.
+node Attr #child #opaque = #child*
+node Visibility #child #opaque = #child*
+node Abi #child #opaque = #child*
+
+// Items.
+node FnItem #child #opaque = #child*
+node StructItem #child #opaque = #child*
+node EnumItem #child #opaque = #child*
+node UnionItem #child #opaque = #child*
+node TraitItem #child #opaque = #child*
+node TraitAlias #child #opaque = #child*
+node ImplItem #child #opaque = #child*
+node ModItem #child #opaque = #child*
+node UseItem #child #opaque = #child*
+node UseTree #child #opaque = #child*
+node UseTreeList #child #opaque = #child*
+node ExternCrate #child #opaque = #child*
+node ExternBlock #child #opaque = #child*
+node ConstItem #child #opaque = #child*
+node StaticItem #child #opaque = #child*
+node TypeAlias #child #opaque = #child*
+node MacroRules #child #opaque = #child*
+node MacroDef #child #opaque = #child*
+node ItemList #child #opaque = #child*
+node AssocItemList #child #opaque = #child*
+node ExternItemList #child #opaque = #child*
+node VariantList #child #opaque = #child*
+node Variant #child #opaque = #child*
+node RecordFieldList #child #opaque = #child*
+node RecordField #child #opaque = #child*
+node TupleFieldList #child #opaque = #child*
+node TupleField #child #opaque = #child*
+node ParamList #child #opaque = #child*
+node Param #child #opaque = #child*
+node SelfParam #child #opaque = #child*
+node RetType #child #opaque = #child*
+node GenericParams #child #opaque = #child*
+node LifetimeParam #child #opaque = #child*
+node TypeParam #child #opaque = #child*
+node ConstParam #child #opaque = #child*
+node WhereClause #child #opaque = #child*
+node WherePred #child #opaque = #child*
+node TypeBounds #child #opaque = #child*
+node TypeBound #child #opaque = #child*
+
+// Paths and types.
+node Path #child #opaque = #child*
+node GenericArgs #child #opaque = #child*
+node ParenArgs #child #opaque = #child*
+node AssocTypeArg #child #opaque = #child*
+node QPath #child #opaque = #child*
+node RefType #child #opaque = #child*
+node PtrType #child #opaque = #child*
+node SliceType #child #opaque = #child*
+node ArrayType #child #opaque = #child*
+node TupleType #child #opaque = #child*
+node ParenType #child #opaque = #child*
+node FnPtrType #child #opaque = #child*
+node ImplTraitType #child #opaque = #child*
+node DynTraitType #child #opaque = #child*
+node ForType #child #opaque = #child*
+node NeverType #child #opaque = #child*
+node MacroType #child #opaque = #child*
+
+// Patterns.
+node IdentPat #child #opaque = #child*
+node RefPat #child #opaque = #child*
+node TuplePat #child #opaque = #child*
+node SlicePat #child #opaque = #child*
+node TupleStructPat #child #opaque = #child*
+node RecordPat #child #opaque = #child*
+node RecordPatFieldList #child #opaque = #child*
+node RecordPatField #child #opaque = #child*
+node OrPat #child #opaque = #child*
+node RangePat #child #opaque = #child*
+node RestPat #child #opaque = #child*
+node ParenPat #child #opaque = #child*
+node BoxPat #child #opaque = #child*
+node ConstBlockPat #child #opaque = #child*
+node MacroPat #child #opaque = #child*
+
+// Statements and expressions.
+node Block #child #opaque = #child*
+node LetStmt #child #opaque = #child*
+node LetElse #child #opaque = #child*
+node ExprStmt #child #opaque = #child*
+node BinaryExpr #child #opaque = #child*
+node UnaryExpr #child #opaque = #child*
+node RefExpr #child #opaque = #child*
+node CastExpr #child #opaque = #child*
+node AssignExpr #child #opaque = #child*
+node RangeExpr #child #opaque = #child*
+node CallExpr #child #opaque = #child*
+node MethodCallExpr #child #opaque = #child*
+node FieldExpr #child #opaque = #child*
+node IndexExpr #child #opaque = #child*
+node TryExpr #child #opaque = #child*
+node AwaitExpr #child #opaque = #child*
+node ParenExpr #child #opaque = #child*
+node TupleExpr #child #opaque = #child*
+node ArrayExpr #child #opaque = #child*
+node StructExpr #child #opaque = #child*
+node RecordExprFieldList #child #opaque = #child*
+node RecordExprField #child #opaque = #child*
+node ArgList #child #opaque = #child*
+node IfExpr #child #opaque = #child*
+node MatchExpr #child #opaque = #child*
+node MatchArmList #child #opaque = #child*
+node MatchArm #child #opaque = #child*
+node MatchGuard #child #opaque = #child*
+node WhileExpr #child #opaque = #child*
+node LoopExpr #child #opaque = #child*
+node ForExpr #child #opaque = #child*
+node ClosureExpr #child #opaque = #child*
+node ClosureParams #child #opaque = #child*
+node ReturnExpr #child #opaque = #child*
+node BreakExpr #child #opaque = #child*
+node ContinueExpr #child #opaque = #child*
+node YieldExpr #child #opaque = #child*
+node LetExpr #child #opaque = #child*
+node BoxExpr #child #opaque = #child*
+node Label #child #opaque = #child*
+node MacroCall #child #opaque = #child*
+node TokenTree #child #opaque = #child*

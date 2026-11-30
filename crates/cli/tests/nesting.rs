@@ -33,6 +33,7 @@ const NESTED: &[(&str, &str, &str, &str, &str)] = &[
     ("powershell", "a.ps1", "$x = ", "(", ")"),
     ("protobuf", "a.proto", "message A ", "{", "}"),
     ("python", "a.py", "x = ", "(", ")"),
+    ("rust", "a.rs", "fn f() { ", "(", ")"),
     ("ruby", "a.rb", "x = ", "(", ")"),
     ("shell", "a.sh", "x=", "$(", ")"),
     ("sql", "a.sql", "select ", "(", ")"),

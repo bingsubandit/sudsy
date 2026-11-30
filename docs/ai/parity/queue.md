@@ -24,8 +24,8 @@ New languages (`xtask/full/languages.yaml`). Score of a plan = 4 x 85 x Demand x
 
 | Language | Demand | Parser | Lint | Format | Both | Suggestion | Notes |
 |---|---|---|---|---|---|---|---|
+| Rust | 0.38 | 0 (paid) | 3.47~ | 0.50~ | 1.98~ | lint: lint clippy with types | estimate: pick only to measure it |
 | Helm templates | 0.28~ | ~1.2 | 0.20~ | 2.41~ | 1.65~ | format: format none found | *.yaml, *.yml and *.tpl under templates/; evidence in docs/ai/design/helm.md; estimate: pick only to measure it |
-| Rust | 0.38 | ~1.2 | 1.80~ | 0.26~ | 1.36~ | lint: lint clippy with types | estimate: pick only to measure it |
 | XSLT | 0.16~ | ~0.2 | 1.80~ | - | - | lint: lint none found | the XML row formats it; no XSLT linter found; estimate: pick only to measure it |
 | Assembly | 0.24 | ~1.2 | 1.66~ | 0.83~ | 1.76~ | both: lint none found + format asmfmt | estimate: pick only to measure it |
 | Blade | 0.25~ | ~1.2 | 1.34~ | 1.18~ | 1.68~ | both: lint tlint + format blade-formatter | estimate: pick only to measure it |
