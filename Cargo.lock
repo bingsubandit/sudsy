@@ -1923,6 +1923,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "lang-helm"
+version = "0.0.4"
+dependencies = [
+ "core-config",
+ "core-format",
+ "core-packs",
+ "core-rules",
+ "core-syntax",
+ "core-treesitter",
+ "provider-api",
+ "tree-sitter-gotmpl",
+]
+
+[[package]]
 name = "lang-html"
 version = "0.0.4"
 dependencies = [
@@ -2264,6 +2278,7 @@ dependencies = [
  "lang-gradle",
  "lang-graphql",
  "lang-hcl",
+ "lang-helm",
  "lang-html",
  "lang-ini",
  "lang-java",
@@ -2969,6 +2984,7 @@ dependencies = [
  "tree-sitter-bash",
  "tree-sitter-containerfile",
  "tree-sitter-go",
+ "tree-sitter-gotmpl",
  "tree-sitter-graphql",
  "tree-sitter-groovy",
  "tree-sitter-hcl",
@@ -4299,6 +4315,14 @@ dependencies = [
 [[package]]
 name = "tree-sitter-go"
 version = "0.25.0"
+dependencies = [
+ "cc",
+ "tree-sitter-language",
+]
+
+[[package]]
+name = "tree-sitter-gotmpl"
+version = "0.19.5"
 dependencies = [
  "cc",
  "tree-sitter-language",

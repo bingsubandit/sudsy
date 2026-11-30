@@ -83,6 +83,8 @@ pub fn resolve<'a>(
                 FilePattern::FileNames(names) if plain => {
                     names.iter().any(|n| *n == name || *n == file)
                 }
+                // A path pattern (`.git/info/exclude`, `templates/**/*.yaml`) names no plain extension.
+                FilePattern::FileName(n) if plain && n.contains('/') => false,
                 FilePattern::FileName(n) if plain && !n.contains('/') => {
                     match n.strip_suffix('*') {
                         Some(prefix) => name.starts_with(prefix) || file.starts_with(prefix),
