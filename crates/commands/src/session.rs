@@ -5,7 +5,8 @@
 use anyhow::{Context, Result};
 use core_config::Depth;
 use core_incremental::{
-    Database, File, directory_scope, for_one_file, module_facts, open_projects, reads_index,
+    Database, File, Skipped, directory_scope, for_one_file, module_facts, open_projects,
+    reads_index,
 };
 use languages::{Project, providers};
 use std::path::{Path, PathBuf};
@@ -92,6 +93,17 @@ pub struct Session {
     /// The folders and files named on the command line (the working directory when none), absolute.
     roots: Vec<PathBuf>,
     pub sink: Arc<Sink>,
+    /// The files left untouched because they are of another dialect or a template language.
+    skipped: Mutex<Vec<Skip>>,
+}
+
+/// A file left untouched ([`core_incremental::Skipped`]).
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Skip {
+    pub kind: &'static str,
+    pub reason: &'static str,
+    /// As printed: relative to the working directory, with `/`.
+    pub path: String,
 }
 
 impl Session {
@@ -140,7 +152,43 @@ impl Session {
             paths,
             roots,
             sink,
+            skipped: Mutex::default(),
         })
+    }
+
+    /// Whether `error` (of reading `path`) says the file is of a foreign dialect: it is then
+    /// listed in [`Session::skipped`], and is no failure.
+    pub fn note_skipped(&self, path: &Path, error: &anyhow::Error) -> bool {
+        let Some(s) = error.downcast_ref::<Skipped>() else {
+            return false;
+        };
+        self.skipped.lock().expect("skipped").push(Skip {
+            kind: s.kind,
+            reason: s.reason,
+            path: self.project.show(path),
+        });
+        true
+    }
+
+    /// The skipped files, in path order within each kind.
+    pub fn skipped(&self) -> Vec<Skip> {
+        let mut all = self.skipped.lock().expect("skipped").clone();
+        all.sort();
+        all
+    }
+
+    /// One stderr line per kind of skipped file: `841 Flow files skipped (Flow is not supported)`.
+    pub fn report_skipped(&self) {
+        let all = self.skipped();
+        for group in all.chunk_by(|a, b| (a.kind, a.reason) == (b.kind, b.reason)) {
+            let n = group.len();
+            self.sink.message(format_args!(
+                "{n} {} file{} skipped ({})",
+                group[0].kind,
+                if n == 1 { "" } else { "s" },
+                group[0].reason
+            ));
+        }
     }
 
     /// Reads every file into the database and runs `warm` on it, in parallel; the results of the
@@ -244,13 +292,11 @@ pub fn database(depth: Option<Depth>) -> Result<(Project, Database)> {
 /// Reads one file into the database.
 pub fn load(db: &Database, project: &Project, path: &Path) -> Result<File> {
     let bytes = std::fs::read(path).context("reading the file")?;
-    Ok(File::from_bytes(
-        db,
-        path.to_path_buf(),
-        project.show(path),
-        1,
-        bytes,
-    )?)
+    let file = File::from_bytes(db, path.to_path_buf(), project.show(path), 1, bytes)?;
+    match core_incremental::skipped(db, file) {
+        Some(skipped) => Err(skipped.into()),
+        None => Ok(file),
+    }
 }
 
 /// Runs `work` on every path on all cores. Inputs are only ever created, never set, while the

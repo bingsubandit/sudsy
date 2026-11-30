@@ -57,7 +57,13 @@ pub struct ParserProvider {
     /// The code at key paths of a data file.
     key_embeds: Option<&'static core_rules::embed_keys::KeyEmbeds>,
     symbols: Option<&'static core_semantics::symbols::SymbolLang>,
+    foreign_rows: &'static [ForeignRow],
+    /// Built from `foreign_rows` by the first file that needs them.
+    foreign: std::sync::OnceLock<Vec<crate::Foreign>>,
 }
+
+/// One foreign kind as data: `(kind, reason, patterns)` ([`LanguageProvider::foreign`]).
+pub type ForeignRow = (&'static str, &'static str, &'static [&'static str]);
 
 /// The rules of each embedded language run in its `no-lint` regions, with their levels.
 pub type EmbeddedRules = &'static [(&'static str, &'static [(&'static str, core_config::Level)])];
@@ -79,6 +85,7 @@ impl ParserProvider {
                 .chain(spec.file_names.iter().map(|n| FileMatcher {
                     pattern: FilePattern::FileName((*n).into()),
                     dialect: None,
+                    except: &[],
                 }))
                 .collect(),
             schema: spec.schema,
@@ -105,7 +112,16 @@ impl ParserProvider {
             embedded_rules: &[],
             key_embeds: None,
             symbols: None,
+            foreign_rows: &[],
+            foreign: std::sync::OnceLock::new(),
         }
+    }
+
+    /// The foreign kinds of the language: `(kind, reason, patterns)`
+    /// ([`LanguageProvider::foreign`]).
+    pub fn with_foreign(mut self, rows: &'static [ForeignRow]) -> Self {
+        self.foreign_rows = rows;
+        self
     }
 
     /// The parse of a file for formatting ([`SourceFile::for_format`]) differs from the plain one.
@@ -155,11 +171,9 @@ impl ParserProvider {
 
     /// The matchers of the spec's extensions and file names leave out the files whose name matches
     /// one of `names` (`*.h.cmake`: templates of other languages).
-    pub fn without(mut self, names: &[&str]) -> Self {
+    pub fn without(mut self, names: &'static [&'static str]) -> Self {
         for m in &mut self.matchers {
-            let pattern = Box::new(m.pattern.clone());
-            let except = names.iter().map(|n| n.to_string()).collect();
-            m.pattern = FilePattern::Except { pattern, except };
+            m.except = names;
         }
         self
     }
@@ -175,6 +189,14 @@ impl ParserProvider {
 impl LanguageProvider for ParserProvider {
     fn snippet_contexts(&self) -> &[(&'static str, &'static str)] {
         self.parse.snippet_contexts()
+    }
+
+    fn foreign(&self) -> &[crate::Foreign] {
+        self.foreign.get_or_init(|| {
+            (self.foreign_rows.iter())
+                .map(|&(kind, reason, patterns)| crate::Foreign::new(kind, reason, patterns))
+                .collect()
+        })
     }
 
     fn id(&self) -> LanguageId {

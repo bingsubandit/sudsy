@@ -72,9 +72,11 @@ fn run_files(session: &Session, rules: &[(String, PatternRule)]) -> Found {
             }
             Ok((_, Some(_))) => {}
             Ok((_, None)) => out.unparsed += 1,
+            Err(e) if session.note_skipped(path, &e) => {}
             Err(e) => session.sink.file_error(&project.show(path), &e),
         }
     }
+    session.report_skipped();
     out
 }
 
@@ -131,7 +133,6 @@ fn example_path(provider: &dyn LanguageProvider) -> Option<String> {
         match p {
             FilePattern::Extension(ext) => Some(format!("snippet.{ext}")),
             FilePattern::FileName(n) if !n.contains(['*', '/']) => Some(n.clone()),
-            FilePattern::Except { pattern, .. } => name(pattern),
             _ => None,
         }
     }

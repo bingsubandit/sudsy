@@ -19,8 +19,8 @@ pub fn run(args: LintArgs, sink: Arc<Sink>) -> Result<u8> {
     });
     let mut collected = collect(&session, &loaded)?;
     let db = &session.db;
-    for (entry, file) in collected.files.iter_mut().zip(&loaded) {
-        let Ok(file) = file else { continue };
+    let files = loaded.iter().filter_map(|f| f.as_ref().ok());
+    for (entry, file) in collected.files.iter_mut().zip(files) {
         // A file that does not parse is reported by `lint`; it has nothing to format.
         if lint_query(db, *file).as_ref().is_ok_and(|l| !l.parses) {
             continue;

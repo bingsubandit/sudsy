@@ -17,6 +17,7 @@ mod embedded;
 mod failure;
 mod file_symbols;
 mod fixing;
+mod foreign;
 mod index;
 mod index_view;
 mod inputs;
@@ -32,6 +33,7 @@ pub use db::{Database, Db, EventHook, Providers};
 pub use failure::{Failure, Stage};
 pub use file_symbols::symbols;
 pub use fixing::{fix_text, transient};
+pub use foreign::{Skipped, skipped};
 pub use index::{Answer, Found, Index};
 pub use inputs::{
     ConfigFile, ExtensionSet, File, Project, ProjectEntry, Projects, WorkspaceRevision,

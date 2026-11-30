@@ -38,6 +38,7 @@ static MATCHERS: LazyLock<Vec<FileMatcher>> = LazyLock::new(|| {
     let matcher = |pattern, dialect: &str| FileMatcher {
         pattern,
         dialect: Some(dialect.into()),
+        except: &[],
     };
     let ext = |e: &str| FilePattern::Extension(e.into());
     vec![

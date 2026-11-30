@@ -160,10 +160,12 @@ pub fn collect(session: &Session, loaded: &[anyhow::Result<File>]) -> Result<Col
         let file = match file {
             Ok(file) => *file,
             Err(e) => {
-                out.failed += 1;
-                session
-                    .sink
-                    .message(format_args!("error: {}: {e:#}", project.show(path)));
+                if !session.note_skipped(path, e) {
+                    out.failed += 1;
+                    session
+                        .sink
+                        .message(format_args!("error: {}: {e:#}", project.show(path)));
+                }
                 continue;
             }
         };
@@ -196,6 +198,7 @@ pub fn collect(session: &Session, loaded: &[anyhow::Result<File>]) -> Result<Col
             }
         }
     }
+    session.report_skipped();
     let project_wide =
         project_diagnostics(db, &ok_files).map_err(|failure| anyhow!("{}", failure.message))?;
     for (path, diagnostic) in project_wide {
@@ -277,6 +280,7 @@ pub fn print(session: &Session, report: &Report, files: &[FileDiagnostics]) {
         files,
         &catalog(session),
         report.collapse,
+        &session.skipped(),
     ));
     if let Some(line) = summary(files, report.new) {
         session.sink.message(line);

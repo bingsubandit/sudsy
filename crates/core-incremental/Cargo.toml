@@ -15,6 +15,7 @@ core-rules.workspace = true
 core-syntax.workspace = true
 provider-api.workspace = true
 salsa.workspace = true
+thiserror.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true

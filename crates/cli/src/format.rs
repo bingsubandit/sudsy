@@ -58,13 +58,16 @@ pub fn run(args: FormatArgs) -> Result<ExitCode> {
             }
             Err(Failed::Run(e)) => return Err(e),
             Err(Failed::File(e)) => {
-                summary.failed += 1;
-                session
-                    .sink
-                    .file_error(&project.show(path), &format!("{e:#}"));
+                if !session.note_skipped(path, &e) {
+                    summary.failed += 1;
+                    session
+                        .sink
+                        .file_error(&project.show(path), &format!("{e:#}"));
+                }
             }
         }
     }
+    session.report_skipped();
     report(&summary, args.check);
     Ok(if summary.failed > 0 {
         ExitCode::from(2)

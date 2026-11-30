@@ -4,6 +4,10 @@ grammar-path: grammars/tree-sitter-ini
 extensions: [ini, cfg]
 file-names: [.gitconfig, .gitmodules]
 formatter: IniFormatter
+foreign:
+  - kind: non-INI
+    reason: the file is not INI
+    match: ['(?m)^[A-Za-z_][\w.-]*[ \t]+[^\s=:;#]']
 dev-deps: [insta]
 options:
   - final_newline: true

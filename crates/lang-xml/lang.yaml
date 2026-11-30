@@ -35,6 +35,7 @@ extensions:
     uxml
   ]
 formatter: XmlFormatter
+exclude-names: [".mvn/maven.config", ".mvn/jvm.config"]
 validate: validate::validate
 deps: [rowan]
 dev-deps: [regex]
