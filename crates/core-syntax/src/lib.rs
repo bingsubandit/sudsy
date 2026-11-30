@@ -30,6 +30,7 @@ pub mod grammar;
 pub mod grammars;
 pub mod key_value_lines;
 pub mod kind;
+pub mod number;
 pub mod parse;
 pub mod regex;
 pub mod roles;

@@ -41,6 +41,7 @@ Not ranked: INI, EditorConfig and `.gitignore` have no reference tool. Measured 
 
 ## Small tasks
 
+- Move the number scans of the lang-css, lang-json and lang-sql lexers onto the shared scanner (`core_syntax::number::scan_number`, a `NumberSpec` of facts).
 - Other tools' suppressions still unread ([rules/engine.md](rules/engine.md#suppressions)): comments that apply to the next statement (shellcheck `# shellcheck disable=`, hadolint `# hadolint ignore=`, RuboCop `disable-next` is read as the next line), attribute and annotation forms (`@Suppress`, `@SuppressWarnings("checkstyle:..")`, `[SuppressMessage]`, PSScriptAnalyzer), C# `#pragma warning disable`, ktlint, biome and eslint-plugin-jsonc (forms unverified), and the ESLint comments in the HTML templates of Vue, Svelte and Angular.
 - The cli tests (`provider_api::testing::sample_plugin`) rewrite `tests/plugins/sample/Cargo.lock`: build the sample with `--locked`, or ignore the file, so a test run leaves the tree clean.
 - C# `preserve_single_line_blocks` width-aware (a one-line block that does not fit expands; [bugs.md](bugs.md)), then its default turns to `true` (sweep 3.6%).

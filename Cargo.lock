@@ -2167,6 +2167,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "lang-rust"
+version = "0.0.4"
+dependencies = [
+ "core-config",
+ "core-format",
+ "core-rules",
+ "core-syntax",
+ "provider-api",
+]
+
+[[package]]
 name = "lang-shell"
 version = "0.0.4"
 dependencies = [
@@ -2280,6 +2291,7 @@ dependencies = [
  "lang-protobuf",
  "lang-python",
  "lang-ruby",
+ "lang-rust",
  "lang-shell",
  "lang-sql",
  "lang-toml",
