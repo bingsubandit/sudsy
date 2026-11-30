@@ -78,7 +78,7 @@ jobs:
       # A run of named tools writes the landing samples: print what changed (the log is the way out).
       - name: written samples
         if: ${{ always() && inputs.tools != '' }}
-        run: git --no-pager diff --no-color -- tests/parity
+        run: git --no-pager diff --no-color -- tests/parity; grep -h "MISS .*no-invalid-position-at-import-rule" target/parity/last.log | sed "s/^/IMPORTMISS /"
 
   # The corpora of the landing check, cached for the gate of every branch (a branch reads the default branch's caches).
   landing-corpus:
