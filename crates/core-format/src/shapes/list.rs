@@ -4,8 +4,8 @@
 //! reads: tag:delimited-list, option:initializer_expand
 
 use super::{
-    BlankRule, container, container_between, dangling_comments, gap, render_slots,
-    directives_before_separator, separator_comments, tabular,
+    BlankRule, container, container_between, dangling_comments, directives_before_separator, gap,
+    render_slots, separator_comments, tabular,
 };
 use crate::FormatCtx;
 use crate::comments;

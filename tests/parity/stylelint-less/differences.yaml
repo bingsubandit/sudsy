@@ -1,4 +1,5 @@
 differences:
+  less-import-anywhere: "choice  the tool reports an `@import` after the `@type: ...;` variables at the top of every Semantic-UI definition as misplaced; Less takes an `@import` anywhere (\"Less doesn't care where you put @import statements\", lesscss.org/features/#import-atrules-feature) and lessc 4.9 compiles all 46 files"
   less-spaced-variable: "choice  the tool reads `@name : value` (a space before the colon) as an unknown at-rule, it is a variable; lessc 4.9 compiles all 46 files (Semantic-UI definitions: only the import of theme.config fails to resolve)"
 files:
   css/Semantic-UI/src/definitions/collections/breadcrumb.less stylelint-less:at-rule-no-unknown 15: less-spaced-variable
@@ -93,8 +94,127 @@ files:
   css/Semantic-UI/src/definitions/views/item.less stylelint-less:at-rule-no-unknown 16: less-spaced-variable
   css/Semantic-UI/src/definitions/views/statistic.less stylelint-less:at-rule-no-unknown 15: less-spaced-variable
   css/Semantic-UI/src/definitions/views/statistic.less stylelint-less:at-rule-no-unknown 16: less-spaced-variable
+  css/Semantic-UI/src/definitions/collections/breadcrumb.less stylelint-less:no-invalid-position-at-import-rule 18: less-import-anywhere
+  css/Semantic-UI/src/definitions/collections/form.less stylelint-less:no-invalid-position-at-import-rule 18: less-import-anywhere
+  css/Semantic-UI/src/definitions/collections/grid.less stylelint-less:no-invalid-position-at-import-rule 18: less-import-anywhere
+  css/Semantic-UI/src/definitions/collections/menu.less stylelint-less:no-invalid-position-at-import-rule 20: less-import-anywhere
+  css/Semantic-UI/src/definitions/collections/message.less stylelint-less:no-invalid-position-at-import-rule 18: less-import-anywhere
+  css/Semantic-UI/src/definitions/collections/table.less stylelint-less:no-invalid-position-at-import-rule 19: less-import-anywhere
+  css/Semantic-UI/src/definitions/elements/button.less stylelint-less:no-invalid-position-at-import-rule 18: less-import-anywhere
+  css/Semantic-UI/src/definitions/elements/container.less stylelint-less:no-invalid-position-at-import-rule 18: less-import-anywhere
+  css/Semantic-UI/src/definitions/elements/divider.less stylelint-less:no-invalid-position-at-import-rule 18: less-import-anywhere
+  css/Semantic-UI/src/definitions/elements/flag.less stylelint-less:no-invalid-position-at-import-rule 19: less-import-anywhere
+  css/Semantic-UI/src/definitions/elements/header.less stylelint-less:no-invalid-position-at-import-rule 19: less-import-anywhere
+  css/Semantic-UI/src/definitions/elements/icon.less stylelint-less:no-invalid-position-at-import-rule 19: less-import-anywhere
+  css/Semantic-UI/src/definitions/elements/image.less stylelint-less:no-invalid-position-at-import-rule 19: less-import-anywhere
+  css/Semantic-UI/src/definitions/elements/input.less stylelint-less:no-invalid-position-at-import-rule 18: less-import-anywhere
+  css/Semantic-UI/src/definitions/elements/label.less stylelint-less:no-invalid-position-at-import-rule 19: less-import-anywhere
+  css/Semantic-UI/src/definitions/elements/list.less stylelint-less:no-invalid-position-at-import-rule 18: less-import-anywhere
+  css/Semantic-UI/src/definitions/elements/loader.less stylelint-less:no-invalid-position-at-import-rule 17: less-import-anywhere
+  css/Semantic-UI/src/definitions/elements/placeholder.less stylelint-less:no-invalid-position-at-import-rule 17: less-import-anywhere
+  css/Semantic-UI/src/definitions/elements/rail.less stylelint-less:no-invalid-position-at-import-rule 18: less-import-anywhere
+  css/Semantic-UI/src/definitions/elements/reveal.less stylelint-less:no-invalid-position-at-import-rule 18: less-import-anywhere
+  css/Semantic-UI/src/definitions/elements/segment.less stylelint-less:no-invalid-position-at-import-rule 18: less-import-anywhere
+  css/Semantic-UI/src/definitions/elements/step.less stylelint-less:no-invalid-position-at-import-rule 23: less-import-anywhere
+  css/Semantic-UI/src/definitions/globals/reset.less stylelint-less:no-invalid-position-at-import-rule 18: less-import-anywhere
+  css/Semantic-UI/src/definitions/globals/site.less stylelint-less:no-invalid-position-at-import-rule 19: less-import-anywhere
+  css/Semantic-UI/src/definitions/modules/accordion.less stylelint-less:no-invalid-position-at-import-rule 18: less-import-anywhere
+  css/Semantic-UI/src/definitions/modules/checkbox.less stylelint-less:no-invalid-position-at-import-rule 18: less-import-anywhere
+  css/Semantic-UI/src/definitions/modules/dimmer.less stylelint-less:no-invalid-position-at-import-rule 18: less-import-anywhere
+  css/Semantic-UI/src/definitions/modules/dropdown.less stylelint-less:no-invalid-position-at-import-rule 19: less-import-anywhere
+  css/Semantic-UI/src/definitions/modules/embed.less stylelint-less:no-invalid-position-at-import-rule 19: less-import-anywhere
+  css/Semantic-UI/src/definitions/modules/modal.less stylelint-less:no-invalid-position-at-import-rule 19: less-import-anywhere
+  css/Semantic-UI/src/definitions/modules/nag.less stylelint-less:no-invalid-position-at-import-rule 19: less-import-anywhere
+  css/Semantic-UI/src/definitions/modules/popup.less stylelint-less:no-invalid-position-at-import-rule 19: less-import-anywhere
+  css/Semantic-UI/src/definitions/modules/progress.less stylelint-less:no-invalid-position-at-import-rule 19: less-import-anywhere
+  css/Semantic-UI/src/definitions/modules/rating.less stylelint-less:no-invalid-position-at-import-rule 19: less-import-anywhere
+  css/Semantic-UI/src/definitions/modules/search.less stylelint-less:no-invalid-position-at-import-rule 19: less-import-anywhere
+  css/Semantic-UI/src/definitions/modules/shape.less stylelint-less:no-invalid-position-at-import-rule 20: less-import-anywhere
+  css/Semantic-UI/src/definitions/modules/sidebar.less stylelint-less:no-invalid-position-at-import-rule 20: less-import-anywhere
+  css/Semantic-UI/src/definitions/modules/sticky.less stylelint-less:no-invalid-position-at-import-rule 19: less-import-anywhere
+  css/Semantic-UI/src/definitions/modules/tab.less stylelint-less:no-invalid-position-at-import-rule 19: less-import-anywhere
+  css/Semantic-UI/src/definitions/modules/transition.less stylelint-less:no-invalid-position-at-import-rule 19: less-import-anywhere
+  css/Semantic-UI/src/definitions/views/ad.less stylelint-less:no-invalid-position-at-import-rule 19: less-import-anywhere
+  css/Semantic-UI/src/definitions/views/card.less stylelint-less:no-invalid-position-at-import-rule 18: less-import-anywhere
+  css/Semantic-UI/src/definitions/views/comment.less stylelint-less:no-invalid-position-at-import-rule 19: less-import-anywhere
+  css/Semantic-UI/src/definitions/views/feed.less stylelint-less:no-invalid-position-at-import-rule 18: less-import-anywhere
+  css/Semantic-UI/src/definitions/views/item.less stylelint-less:no-invalid-position-at-import-rule 18: less-import-anywhere
+  css/Semantic-UI/src/definitions/views/statistic.less stylelint-less:no-invalid-position-at-import-rule 18: less-import-anywhere
+  css/ant-design/components/alert/style/index.less stylelint-less:no-invalid-position-at-import-rule 155: less-import-anywhere
+  css/ant-design/components/anchor/style/index.less stylelint-less:no-invalid-position-at-import-rule 86: less-import-anywhere
+  css/ant-design/components/avatar/style/index.less stylelint-less:no-invalid-position-at-import-rule 69: less-import-anywhere
+  css/ant-design/components/avatar/style/index.less stylelint-less:no-invalid-position-at-import-rule 70: less-import-anywhere
+  css/ant-design/components/back-top/style/index.less stylelint-less:no-invalid-position-at-import-rule 49: less-import-anywhere
+  css/ant-design/components/badge/style/index.less stylelint-less:no-invalid-position-at-import-rule 280: less-import-anywhere
+  css/ant-design/components/badge/style/index.less stylelint-less:no-invalid-position-at-import-rule 281: less-import-anywhere
+  css/ant-design/components/breadcrumb/style/index.less stylelint-less:no-invalid-position-at-import-rule 64: less-import-anywhere
+  css/ant-design/components/button/style/index.less stylelint-less:no-invalid-position-at-import-rule 292: less-import-anywhere
+  css/ant-design/components/button/style/index.less stylelint-less:no-invalid-position-at-import-rule 293: less-import-anywhere
+  css/ant-design/components/calendar/style/index.less stylelint-less:no-invalid-position-at-import-rule 196: less-import-anywhere
+  css/ant-design/components/card/style/index.less stylelint-less:no-invalid-position-at-import-rule 277: less-import-anywhere
+  css/ant-design/components/carousel/style/index.less stylelint-less:no-invalid-position-at-import-rule 304: less-import-anywhere
+  css/ant-design/components/cascader/style/index.less stylelint-less:no-invalid-position-at-import-rule 108: less-import-anywhere
+  css/ant-design/components/collapse/style/index.less stylelint-less:no-invalid-position-at-import-rule 174: less-import-anywhere
+  css/ant-design/components/comment/style/index.less stylelint-less:no-invalid-position-at-import-rule 105: less-import-anywhere
+  css/ant-design/components/date-picker/style/index.less stylelint-less:no-invalid-position-at-import-rule 364: less-import-anywhere
+  css/ant-design/components/date-picker/style/index.less stylelint-less:no-invalid-position-at-import-rule 365: less-import-anywhere
+  css/ant-design/components/descriptions/style/index.less stylelint-less:no-invalid-position-at-import-rule 179: less-import-anywhere
+  css/ant-design/components/divider/style/index.less stylelint-less:no-invalid-position-at-import-rule 133: less-import-anywhere
+  css/ant-design/components/dropdown/style/index.less stylelint-less:no-invalid-position-at-import-rule 389: less-import-anywhere
+  css/ant-design/components/empty/style/index.less stylelint-less:no-invalid-position-at-import-rule 151: less-import-anywhere
+  css/ant-design/components/form/style/index.less stylelint-less:no-invalid-position-at-import-rule 332: less-import-anywhere
+  css/ant-design/components/grid/style/index.less stylelint-less:no-invalid-position-at-import-rule 124: less-import-anywhere
+  css/ant-design/components/input-number/style/index.less stylelint-less:no-invalid-position-at-import-rule 243: less-import-anywhere
+  css/ant-design/components/input/style/index.less stylelint-less:no-invalid-position-at-import-rule 86: less-import-anywhere
+  css/ant-design/components/input/style/index.less stylelint-less:no-invalid-position-at-import-rule 87: less-import-anywhere
+  css/ant-design/components/input/style/index.less stylelint-less:no-invalid-position-at-import-rule 88: less-import-anywhere
+  css/ant-design/components/layout/style/index.less stylelint-less:no-invalid-position-at-import-rule 144: less-import-anywhere
+  css/ant-design/components/layout/style/index.less stylelint-less:no-invalid-position-at-import-rule 145: less-import-anywhere
+  css/ant-design/components/list/style/index.less stylelint-less:no-invalid-position-at-import-rule 247: less-import-anywhere
+  css/ant-design/components/list/style/index.less stylelint-less:no-invalid-position-at-import-rule 248: less-import-anywhere
+  css/ant-design/components/list/style/index.less stylelint-less:no-invalid-position-at-import-rule 249: less-import-anywhere
+  css/ant-design/components/mentions/style/index.less stylelint-less:no-invalid-position-at-import-rule 179: less-import-anywhere
+  css/ant-design/components/menu/style/index.less stylelint-less:no-invalid-position-at-import-rule 699: less-import-anywhere
+  css/ant-design/components/menu/style/index.less stylelint-less:no-invalid-position-at-import-rule 700: less-import-anywhere
+  css/ant-design/components/menu/style/index.less stylelint-less:no-invalid-position-at-import-rule 701: less-import-anywhere
+  css/ant-design/components/message/style/index.less stylelint-less:no-invalid-position-at-import-rule 74: less-import-anywhere
+  css/ant-design/components/notification/style/index.less stylelint-less:no-invalid-position-at-import-rule 206: less-import-anywhere
+  css/ant-design/components/notification/style/index.less stylelint-less:no-invalid-position-at-import-rule 207: less-import-anywhere
+  css/ant-design/components/page-header/style/index.less stylelint-less:no-invalid-position-at-import-rule 122: less-import-anywhere
+  css/ant-design/components/pagination/style/index.less stylelint-less:no-invalid-position-at-import-rule 472: less-import-anywhere
+  css/ant-design/components/popover/style/index.less stylelint-less:no-invalid-position-at-import-rule 263: less-import-anywhere
+  css/ant-design/components/progress/style/index.less stylelint-less:no-invalid-position-at-import-rule 210: less-import-anywhere
+  css/ant-design/components/radio/style/index.less stylelint-less:no-invalid-position-at-import-rule 371: less-import-anywhere
+  css/ant-design/components/rate/style/index.less stylelint-less:no-invalid-position-at-import-rule 91: less-import-anywhere
+  css/ant-design/components/result/style/index.less stylelint-less:no-invalid-position-at-import-rule 75: less-import-anywhere
+  css/ant-design/components/segmented/style/index.less stylelint-less:no-invalid-position-at-import-rule 122: less-import-anywhere
+  css/ant-design/components/select/style/index.less stylelint-less:no-invalid-position-at-import-rule 333: less-import-anywhere
+  css/ant-design/components/skeleton/style/index.less stylelint-less:no-invalid-position-at-import-rule 290: less-import-anywhere
+  css/ant-design/components/slider/style/index.less stylelint-less:no-invalid-position-at-import-rule 215: less-import-anywhere
+  css/ant-design/components/space/style/index.less stylelint-less:no-invalid-position-at-import-rule 39: less-import-anywhere
+  css/ant-design/components/space/style/index.less stylelint-less:no-invalid-position-at-import-rule 40: less-import-anywhere
+  css/ant-design/components/spin/style/index.less stylelint-less:no-invalid-position-at-import-rule 220: less-import-anywhere
+  css/ant-design/components/statistic/style/index.less stylelint-less:no-invalid-position-at-import-rule 44: less-import-anywhere
+  css/ant-design/components/steps/style/index.less stylelint-less:no-invalid-position-at-import-rule 248: less-import-anywhere
+  css/ant-design/components/steps/style/index.less stylelint-less:no-invalid-position-at-import-rule 249: less-import-anywhere
+  css/ant-design/components/steps/style/index.less stylelint-less:no-invalid-position-at-import-rule 250: less-import-anywhere
+  css/ant-design/components/steps/style/index.less stylelint-less:no-invalid-position-at-import-rule 251: less-import-anywhere
+  css/ant-design/components/steps/style/index.less stylelint-less:no-invalid-position-at-import-rule 252: less-import-anywhere
+  css/ant-design/components/steps/style/index.less stylelint-less:no-invalid-position-at-import-rule 253: less-import-anywhere
+  css/ant-design/components/steps/style/index.less stylelint-less:no-invalid-position-at-import-rule 254: less-import-anywhere
+  css/ant-design/components/steps/style/index.less stylelint-less:no-invalid-position-at-import-rule 255: less-import-anywhere
+  css/ant-design/components/switch/style/index.less stylelint-less:no-invalid-position-at-import-rule 154: less-import-anywhere
+  css/ant-design/components/table/style/index.less stylelint-less:no-invalid-position-at-import-rule 762: less-import-anywhere
+  css/ant-design/components/table/style/index.less stylelint-less:no-invalid-position-at-import-rule 763: less-import-anywhere
+  css/ant-design/components/tag/style/index.less stylelint-less:no-invalid-position-at-import-rule 129: less-import-anywhere
+  css/ant-design/components/timeline/style/index.less stylelint-less:no-invalid-position-at-import-rule 185: less-import-anywhere
+  css/ant-design/components/tooltip/style/index.less stylelint-less:no-invalid-position-at-import-rule 224: less-import-anywhere
+  css/ant-design/components/transfer/style/index.less stylelint-less:no-invalid-position-at-import-rule 222: less-import-anywhere
+  css/ant-design/components/typography/style/index.less stylelint-less:no-invalid-position-at-import-rule 314: less-import-anywhere
+  css/ant-design/components/upload/style/index.less stylelint-less:no-invalid-position-at-import-rule 565: less-import-anywhere
 intentional:
   less-spaced-variable: tool-wrong
+  less-import-anywhere: tool-wrong
 target: 85.4
 measured: {covered: 8494, total: 9947, main: ''}  # of the target; `main`: the origin/main commit the measured tree is based on
 missed:  # rule -> findings that count as missing, layout left after `sudsy format` included; covered + these = total (COVERAGE_WRITE=1 scripts/parity.sh coverage <tool> writes both)

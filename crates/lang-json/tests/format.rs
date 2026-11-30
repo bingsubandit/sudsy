@@ -368,5 +368,8 @@ fn an_output_that_does_not_parse_is_refused() {
     let file = provider_api::SourceFile::new("a.json", 1, "{}");
     assert!(provider_api::format::output_parses(&provider, &file, &[], "{}").is_ok());
     let err = provider_api::format::output_parses(&provider, &file, &[], "{\"a\": }").unwrap_err();
-    assert!(err.to_string().contains("the output does not parse"), "{err}");
+    assert!(
+        err.to_string().contains("the output does not parse"),
+        "{err}"
+    );
 }
