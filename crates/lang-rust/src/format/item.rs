@@ -120,7 +120,7 @@ fn head(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     head_els(cx, &els, inline_attrs)
 }
 
-fn head_els(cx: &FormatCtx<'_>, els: &[SyntaxElement], inline_attrs: bool) -> R {
+pub(super) fn head_els(cx: &FormatCtx<'_>, els: &[SyntaxElement], inline_attrs: bool) -> R {
     let mut parts = Vec::new();
     let mut prev: Option<SyntaxToken> = None;
     let mut force: Option<Doc> = None;

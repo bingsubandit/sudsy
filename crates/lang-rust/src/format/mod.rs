@@ -35,8 +35,6 @@ impl NodeFormatter for RustFormatter {
     fn comment_style(&self, _: &core_config::ResolvedOptions) -> CommentStyle {
         CommentStyle {
             trailing_counts_after: &[";", ")", "]", "}", ","],
-            attach_docs: true,
-            attach_comments: true,
             ..CommentStyle::default()
         }
     }
@@ -46,11 +44,44 @@ impl NodeFormatter for RustFormatter {
         node: &SyntaxNode,
         cx: &FormatCtx<'_>,
     ) -> Result<Option<Doc>, FormatError> {
-        item::rule(cx, node)
+        // The comments in front of a node that starts with a group go in front of the group.
+        let held = if starts_group(node.kind()) {
+            cx.first_token(node).filter(|t| !cx.is_held_leading(t))
+        } else {
+            None
+        };
+        if let Some(t) = &held {
+            cx.hold_leading(t);
+        }
+        let d = item::rule(cx, node)
             .or_else(|| expr::rule(cx, node))
-            .unwrap_or_else(|| generic(cx, node))
-            .map(Some)
+            .unwrap_or_else(|| generic(cx, node))?;
+        Ok(Some(match held {
+            Some(t) => doc::concat(vec![cx.held_leading(&t), d]),
+            None => d,
+        }))
     }
+}
+
+fn starts_group(kind: core_syntax::SyntaxKind) -> bool {
+    matches!(
+        kind,
+        k::METHOD_CALL_EXPR
+            | k::FIELD_EXPR
+            | k::TRY_EXPR
+            | k::AWAIT_EXPR
+            | k::BINARY_EXPR
+            | k::LET_STMT
+            | k::ASSIGN_EXPR
+            | k::ARG_LIST
+            | k::PARAM_LIST
+            | k::FN_ITEM
+            | k::CONST_ITEM
+            | k::STATIC_ITEM
+            | k::TYPE_ALIAS
+            | k::IF_EXPR
+            | k::CLOSURE_EXPR
+    )
 }
 
 pub(super) use core_format::seq::{first, kids, last};
@@ -77,7 +108,7 @@ pub(super) fn seq(cx: &FormatCtx<'_>, els: &[SyntaxElement]) -> R {
 }
 
 pub(super) fn generic(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
-    seq(cx, &kids(cx, node))
+    item::head_els(cx, &kids(cx, node), false)
 }
 
 /// One level of indentation.

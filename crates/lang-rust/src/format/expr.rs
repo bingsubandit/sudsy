@@ -16,8 +16,8 @@ const SHORT_PARENT: usize = 4;
 
 pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
     Some(match node.kind() {
-        k::BLOCK => item::braced(cx, node),
-        k::TOKEN_TREE => Ok(shapes::verbatim(cx, node)),
+        k::BLOCK => block_expr(cx, node),
+        k::TOKEN_TREE => token_tree(cx, node),
         k::LET_STMT => let_stmt(cx, node),
         k::ARG_LIST => args(cx, node),
         k::METHOD_CALL_EXPR | k::FIELD_EXPR | k::TRY_EXPR | k::AWAIT_EXPR => chain(cx, node),
@@ -28,12 +28,16 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
         k::MATCH_ARM => match_arm(cx, node),
         k::CLOSURE_EXPR => closure(cx, node).map(|c| c.plain),
         k::CLOSURE_PARAMS => closure_params(cx, node),
-        k::RECORD_EXPR_FIELD_LIST => list::list(
+        k::RECORD_EXPR_FIELD_LIST | k::RECORD_PAT_FIELD_LIST => list::list(
             cx,
             &kids(cx, node),
             &Style {
                 pad: true,
-                cap: STRUCT_WIDTH,
+                cap: if node.kind() == k::RECORD_EXPR_FIELD_LIST {
+                    STRUCT_WIDTH
+                } else {
+                    0
+                },
                 ..Style::default()
             },
         ),
@@ -42,7 +46,8 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
                 cx,
                 &kids(cx, node),
                 &Style {
-                    single: node.kind() != k::ARRAY_EXPR && node.kind() != k::SLICE_PAT,
+                    single: !matches!(node.kind(), k::ARRAY_EXPR | k::SLICE_PAT)
+                        && !node.parent().is_some_and(|p| p.kind() == k::TUPLE_STRUCT_PAT),
                     cap: CALL_WIDTH,
                     ..Style::default()
                 },
@@ -78,20 +83,26 @@ pub(super) fn assign(cx: &FormatCtx<'_>, lhs: Doc, op: &str, rhs: &SyntaxElement
     let Some(w) = r.flat_width() else {
         return Ok(same);
     };
-    Ok(doc::conditional_group(vec![
-        same.clone(),
+    let id = doc::new_group_id();
+    Ok(doc::group_with_id(
+        id,
         doc::concat(vec![
-            lhs,
-            doc::text(format!(" {op}")),
-            doc::break_parent(),
-            doc::fits_below(
-                1,
-                w,
-                ind(doc::concat(vec![doc::hardline(), r.clone()])),
-                doc::concat(vec![doc::lit(" "), r]),
+            lhs.clone(),
+            doc::if_break_in(
+                id,
+                doc::concat(vec![
+                    doc::text(format!(" {op}")),
+                    doc::fits_below(
+                        1,
+                        w,
+                        ind(doc::concat(vec![doc::line(), r.clone()])),
+                        doc::concat(vec![doc::lit(" "), r.clone()]),
+                    ),
+                ]),
+                doc::concat(vec![doc::text(format!(" {op} ")), r]),
             ),
         ]),
-    ]))
+    ))
 }
 
 fn let_stmt(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
@@ -404,26 +415,99 @@ fn chain(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
         return Ok(doc::concat(std::iter::once(parent).chain(docs).collect()));
     }
     let short = parent.flat_width().is_some_and(|w| w <= SHORT_PARENT);
-    let id = doc::new_group_id();
     let n = docs.len();
-    let mut prefix = vec![parent];
+    if n == 1 {
+        return Ok(doc::concat(vec![parent, docs[0].clone()]));
+    }
+    let hug = docs[n - 1].flat_width().is_none();
+    let upto = if hug { n - 1 } else { n };
     let mut rest = Vec::new();
-    for (i, d) in docs[..n - 1].iter().enumerate() {
+    for (i, d) in docs[..upto].iter().enumerate() {
         if !(i == 0 && short) {
             rest.push(doc::softline());
         }
         rest.push(d.clone());
     }
-    prefix.push(ind(doc::concat(rest)));
-    let group = doc::group_with_id(id, doc::cap(CHAIN_WIDTH, doc::concat(prefix)));
-    let last = docs[n - 1].clone();
-    let lead = if n == 1 {
-        doc::nil()
-    } else {
-        doc::if_break_in(id, doc::hardline(), doc::nil())
-    };
+    let id = doc::new_group_id();
+    let prefix = doc::concat(vec![parent, ind(doc::concat(rest))]);
+    let group = doc::group_with_id(id, doc::cap(CHAIN_WIDTH, prefix));
+    if !hug {
+        return Ok(group);
+    }
     Ok(doc::concat(vec![
         group,
-        doc::indent_if_break(id, doc::concat(vec![lead, last])),
+        doc::indent_if_break(
+            id,
+            doc::concat(vec![
+                doc::if_break_in(id, doc::hardline(), doc::nil()),
+                docs[n - 1].clone(),
+            ]),
+        ),
     ]))
+}
+
+/// `unsafe { .. }`, `async move { .. }`, `'a: { .. }`: the words, then the braces.
+fn block_expr(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
+    let els = kids(cx, node);
+    let Some(open) = els.iter().position(|e| is_tok(e, "{")) else {
+        return item::braced(cx, node);
+    };
+    if open == 0 {
+        return item::braced(cx, node);
+    }
+    let (Some(SyntaxElement::Token(o)), Some(SyntaxElement::Token(c))) =
+        (els.get(open), els.last())
+    else {
+        return generic(cx, node);
+    };
+    let style = shapes::BlockStyle {
+        max_blank_lines: 1,
+        ..shapes::BlockStyle::default()
+    };
+    Ok(doc::concat(vec![
+        seq(cx, &els[..open])?,
+        doc::lit(" "),
+        shapes::block_between(cx, node, o, c, &style)?,
+    ]))
+}
+
+/// The tokens of a macro call or attribute: on one line, a blank after each comma and none before
+/// it, the other blanks as the source has them; a tree on several lines or with comments stays.
+fn token_tree(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
+    let attr = node.parent().is_some_and(|p| p.kind() == k::ATTR);
+    let call = node.parent().is_some_and(|p| p.kind() == k::MACRO_CALL);
+    let text = node.text().to_string();
+    let braces = text.starts_with('{');
+    if (!attr && !call) || text.contains('\n') || braces || node.descendants_with_tokens().any(|e| {
+        matches!(&e, SyntaxElement::Token(t) if cx.grammar.has_tag(t.kind(), "comment"))
+    }) {
+        return Ok(shapes::verbatim(cx, node));
+    }
+    let mut out = String::new();
+    let mut prev: Option<SyntaxToken> = None;
+    fn walk(cx: &FormatCtx<'_>, n: &SyntaxNode, attr: bool, out: &mut String, prev: &mut Option<SyntaxToken>) {
+        for e in n.children_with_tokens() {
+            match e {
+                SyntaxElement::Node(c) => walk(cx, &c, attr, out, prev),
+                SyntaxElement::Token(t) => {
+                    if cx.grammar.is_trivia(t.kind()) || t.text().is_empty() {
+                        continue;
+                    }
+                    if let Some(p) = prev.as_ref() {
+                        let closes = matches!(t.text(), ")" | "]" | ",");
+                        let opens = matches!(p.text(), "(" | "[");
+                        let eq = attr && (t.text() == "=" || p.text() == "=");
+                        let gap = p.text_range().end() != t.text_range().start();
+                        if !closes && !opens && (gap || p.text() == "," || eq) {
+                            out.push(' ');
+                        }
+                    }
+                    out.push_str(t.text());
+                    *prev = Some(t);
+                }
+            }
+        }
+    }
+    walk(cx, node, attr, &mut out, &mut prev);
+    Ok(doc::text(out))
 }
