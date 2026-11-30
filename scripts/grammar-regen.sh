@@ -23,3 +23,9 @@ else
     (cd "$(dirname "$sub")" && tree-sitter generate)
   done
 fi
+# tree-sitter 0.25.10 emits `optimize ("O0")`; the earlier generator's `"jump-tables"` keeps the
+# lexer's switches table-driven (without it gcc compiles them as compare chains: +16% parse).
+if [ "$lang" = md ]; then
+  sed -i 's|^#pragma GCC optimize ("O0")$|#pragma GCC optimize ("O0", "jump-tables")|' \
+    tree-sitter-markdown/src/parser.c tree-sitter-markdown-inline/src/parser.c
+fi

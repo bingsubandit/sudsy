@@ -8,3 +8,5 @@ Changes (valid Markdown the upstream grammar rejects):
 - Block `grammar.js` `_line` and `conflicts`: a backslash escape is part of a line, so a paragraph starting with a link whose text starts with an escape (`[\_a](b.md)`) is not read as a failed link definition label.
 - Block `grammar.js` `build_html_block` for kinds 6 and 7 (they end at a blank line): `_close_block` comes before the break of that blank line, so a container that matches the next blank line (`- <b>` and two blank lines) does not swallow the `_block_close`.
 - Inline `src/scanner.c` `parse_leaf_delimiter`: looking for the closing `$` of a math span skips a backslash escape (`[$a](#\$a)`); without it the span opened and the token for its end was missing.
+
+Generated `parser.c` files carry `#pragma GCC optimize ("O0", "jump-tables")`: tree-sitter 0.25.10 emits `("O0")` alone, which cost +16% parse instructions in the bench (x86 gcc); `scripts/grammar-regen.sh md` puts the option back.
