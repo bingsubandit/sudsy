@@ -4,6 +4,7 @@
 mod builtin;
 mod config;
 mod debug;
+mod foreign;
 mod format;
 mod hook;
 mod init;
