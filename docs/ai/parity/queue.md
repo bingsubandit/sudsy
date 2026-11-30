@@ -839,7 +839,7 @@ Lint: target 94.8% (12023 of 12686, 663 missed, measured on 7514c1f3); rules by 
 
 ## stylelint-less
 
-Lint: target 85.4% (8494 of 9947, 1453 missed, measured on ); rules by missed findings:
+Lint: target 85.2% (8376 of 9829, 1453 missed, measured on ); rules by missed findings:
 1. `declaration-property-value-no-unknown` (806 missed)
 2. `selector-pseudo-element-colon-notation` (156 missed)
 3. `media-query-no-invalid` (121 missed)

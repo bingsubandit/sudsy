@@ -692,3 +692,12 @@ fn the_defaults_add_commas_and_close_the_paren_after_the_last_item() {
         "class C\n{\n    enum E\n    {\n        A,\n        B,\n    }\n    void LongMethodName(\n        int parameterNumberOne,\n        int parameterNumberTwo,\n        int parameterNumberThree,\n        int parameterNumberFour) { }\n}\n"
     );
 }
+
+/// A directive in front of an argument's comma stays on its own line (`a #if X , b #endif`).
+#[test]
+fn directive_before_the_comma_of_an_argument() {
+    assert_formats(
+        &subject(&[]),
+        "class A { void M() { F(\n a\n#if !X\n , c\n#endif\n ); } }\n",
+    );
+}

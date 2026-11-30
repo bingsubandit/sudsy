@@ -501,6 +501,13 @@ fn list_of(
                 t.text() == style.separator
                     || (matches!(t.text(), ";" | ",") && matches!(style.separator, ";" | ","))
             });
+        let (directives, after_sep) = separator_comments(cx, &items[i], i != last && !own_sep);
+        for d in &directives {
+            inner.push(crate::context::comment_doc_in(d, &cx.comment_style));
+        }
+        if !directives.is_empty() {
+            inner.push(doc::hardline());
+        }
         inner.push(match (i == last, trailing) {
             _ if own_sep => Doc::Nil,
             (false, _) => sep.clone(),
@@ -519,7 +526,7 @@ fn list_of(
         {
             inner.push(std::mem::replace(d, Doc::Nil));
         }
-        inner.push(separator_comments(cx, &items[i]));
+        inner.push(after_sep);
     }
     let blank_before_close = style.keep_blank_before_end_comments
         && !dangling.is_empty()

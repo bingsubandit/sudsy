@@ -56,5 +56,6 @@ Where Sudsy differs from stylelint-less by design:
 
 <!-- generated:differences:stylelint-less -->
 
+- `less-import-anywhere`: the tool reports an `@import` after the `@type: ...;` variables at the top of every Semantic-UI definition as misplaced; Less takes an `@import` anywhere ("Less doesn't care where you put @import statements", lesscss.org/features/#import-atrules-feature) and lessc 4.9 compiles all 46 files
 - `less-spaced-variable`: the tool reads `@name : value` (a space before the colon) as an unknown at-rule, it is a variable; lessc 4.9 compiles all 46 files (Semantic-UI definitions: only the import of theme.config fails to resolve)
 <!-- /generated -->

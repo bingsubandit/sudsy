@@ -77,7 +77,7 @@ The status and the numbers of every language are in the generated table "Languag
   - Format, Prettier: 92% of the files identical (494 of 533 files).
   - Lint, stylelint: 94% of its findings also reported (12,023 of 12,686 findings).
   - Lint, stylelint-scss: 89% of its findings also reported (1,818 of 2,022 findings).
-  - Lint, stylelint-less: 85% of its findings also reported (8,494 of 9,947 findings).
+  - Lint, stylelint-less: 85% of its findings also reported (8,376 of 9,829 findings).
 <!-- /generated -->
 
 - Config section: `css` (also `scss`, `less`).

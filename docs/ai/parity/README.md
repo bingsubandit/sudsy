@@ -69,7 +69,7 @@ The clang-format run does not compare line wrapping (the `wrap_compare` `note` o
 | sqlfluff | 90.2% | `bede0bee` | 97 | 47 | 0 | 31 | 0 | 0 | 19 | 31 |
 | stylecop | 87.3% | `e98263ba` | 197 | 126 | 10 | 1 | 39 | 21 | 0 | 1 |
 | stylelint | 94.8% | `7514c1f3` | 150 | 90 | 11 | 45 | 0 | 0 | 4 | 45 |
-| stylelint-less | 85.4% | `` | 6 | 0 | 0 | 5 | 0 | 0 | 1 | 5 |
+| stylelint-less | 85.2% | `` | 6 | 0 | 0 | 5 | 0 | 0 | 1 | 5 |
 | stylelint-scss | 89.9% | `7514c1f3` | 71 | 16 | 2 | 52 | 0 | 0 | 1 | 52 |
 | taplo | - | - | 23 | 11 | 7 | 0 | 0 | 0 | 5 | 0 |
 | terraform | - | - | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 0 |

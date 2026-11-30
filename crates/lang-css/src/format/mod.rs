@@ -120,6 +120,9 @@ impl NodeFormatter for CssFormatter {
 /// the spelling of numbers, quotes and the space inside `url()`.
 fn normalized(t: &SyntaxToken) -> Cow<'_, str> {
     let s = t.text();
+    if text::attached_to_word(t) {
+        return s.into();
+    }
     match t.kind() {
         k::NUMBER => text::number(s).into(),
         k::PERCENTAGE => text::percentage(s).into(),

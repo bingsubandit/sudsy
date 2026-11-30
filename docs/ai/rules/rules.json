@@ -5599,18 +5599,20 @@
     {
       "category": "correctness",
       "default_level": "warn",
-      "description": "Reports an `@import` that comes after a rule that is not `@charset`, `@layer` or another `@import`. Not reported in SCSS, which takes an `@import` anywhere.",
+      "description": "Reports an `@import` that comes after a rule that is not `@charset`, `@layer` or another `@import`. Not reported in SCSS and Less, which take an `@import` anywhere.",
       "example": {
         "config": null,
         "fixed": null,
-        "input": ".a { color: red }\n@import \"a\";\n",
+        "input": "@charset \"utf-8\";\n@import \"a.css\";\n@import url(a.css);\n@import \"a.css\" screen;\n@layer base;\n@import \"b.css\";\na { color: red }\n@import \"c.css\";\n",
         "language": "css",
-        "other_lines": [],
+        "other_lines": [
+          3
+        ],
         "spans": [
           {
             "column": 1,
-            "length": 12,
-            "line": 2
+            "length": 16,
+            "line": 8
           }
         ]
       },

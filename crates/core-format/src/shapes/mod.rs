@@ -609,10 +609,16 @@ pub(crate) fn gap(
 
 /// Comments owned by the separator token after `item`, printed like trailing comments of the
 /// item. Once a line comment is on the line, anything further must go on its own line, or it
-/// would become part of that comment.
-pub(crate) fn separator_comments(cx: &FormatCtx<'_>, item: &Rendered) -> Doc {
+/// would become part of that comment. With `split`, the preprocessor directives in front of the
+/// separator (`a` `#if X` `, b` `#endif`) are returned apart: the separator belongs to the
+/// conditional text and stays after them, on a line of its own, since a directive must start a line.
+pub(crate) fn separator_comments(
+    cx: &FormatCtx<'_>,
+    item: &Rendered,
+    split: bool,
+) -> (Vec<Comment>, Doc) {
     let Some(sep) = item.sep.as_ref() else {
-        return Doc::Nil;
+        return (Vec::new(), Doc::Nil);
     };
     let g = cx.grammar;
     let leading = if item.hole {
@@ -620,12 +626,19 @@ pub(crate) fn separator_comments(cx: &FormatCtx<'_>, item: &Rendered) -> Doc {
     } else {
         comments::leading_comments(g, sep)
     };
+    let (directives, leading): (Vec<Comment>, Vec<Comment>) = if split {
+        leading
+            .into_iter()
+            .partition(|c| c.kind == CommentKind::Directive)
+    } else {
+        (Vec::new(), leading)
+    };
     let own: Vec<Comment> = leading
         .into_iter()
         .chain(comments::trailing_comments(g, sep))
         .collect();
     if own.is_empty() {
-        return Doc::Nil;
+        return (directives, Doc::Nil);
     }
     let mut line_comment_open = item.last_token(cx).is_some_and(|last| {
         comments::trailing_comments(g, &last)
@@ -645,7 +658,7 @@ pub(crate) fn separator_comments(cx: &FormatCtx<'_>, item: &Rendered) -> Doc {
             line_comment_open = c.kind == CommentKind::Line;
         }
     }
-    doc::concat(parts)
+    (directives, doc::concat(parts))
 }
 
 /// Comments in front of a closing delimiter, each on its own line inside the container. Blank

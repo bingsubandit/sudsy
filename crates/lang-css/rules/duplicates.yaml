@@ -88,7 +88,7 @@ params: { check: import-position }
 message: "@import must come before every other rule except @charset and @layer"
 description: >-
   Reports an `@import` that comes after a rule that is not `@charset`, `@layer` or another
-  `@import`. Not reported in SCSS, which takes an `@import` anywhere.
+  `@import`. Not reported in SCSS and Less, which take an `@import` anywhere.
 why: >-
   CSS ignores an `@import` that is not at the top of the stylesheet, so the file it names is never
   loaded and the styles silently are missing. There is no error in the browser.

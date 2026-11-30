@@ -418,6 +418,17 @@ fn exponent_after_a_dot_and_attribute_value_case() {
     }
 }
 
+/// `py0.5` lexes as `py0` and `.5`: the number stays attached as written, at every format.
+#[test]
+fn number_attached_to_a_word_stays() {
+    for input in [
+        "a {\n  --x: py0.5 text-0.875em;\n}\n",
+        "a {\n  --x: p1.50 b-.5;\n}\n",
+    ] {
+        assert_eq!(format_with("a.css", input, &[]), input, "{input}");
+    }
+}
+
 #[test]
 fn options() {
     let single = [("single_quote", OptionValue::Bool(true))];
