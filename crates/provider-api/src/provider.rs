@@ -210,16 +210,16 @@ impl FilePattern {
 
 /// A file name pattern (`Name`, `prefix*`, `*suffix`, or a path tail with `/`) against a path.
 fn name_matches(n: &str, path: &Path) -> bool {
-    if let Some((dir, extension)) = n.split_once("/**/*.") {
-        return path
-            .extension()
-            .is_some_and(|x| x.eq_ignore_ascii_case(extension))
-            && path
-                .ancestors()
-                .skip(1)
-                .any(|a| a.file_name().is_some_and(|d| d == dir));
-    }
     if n.contains('/') {
+        if let Some((dir, extension)) = n.split_once("/**/*.") {
+            return path
+                .extension()
+                .is_some_and(|x| x.eq_ignore_ascii_case(extension))
+                && path
+                    .ancestors()
+                    .skip(1)
+                    .any(|a| a.file_name().is_some_and(|d| d == dir));
+        }
         return path.ends_with(n);
     }
     path.file_name().is_some_and(|x| match n.strip_suffix('*') {
