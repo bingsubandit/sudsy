@@ -70,6 +70,7 @@ jobs:
         env:
           CMD: ${{ matrix.cmd }}
           COVERAGE_WRITE: ${{ inputs.tools != '' && '1' || '' }}
+          COVERAGE_MISSES: "1"
         run: |
           # $CMD is a script and its arguments
           # sudsy-disable-next-line quote-variable
