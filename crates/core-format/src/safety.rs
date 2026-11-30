@@ -184,7 +184,9 @@ impl<'a> Iterator for Events<'a> {
                     if class == Class::Comment {
                         self.comments.push(t.text().into());
                     }
-                    if transparent {
+                    // (a transparent node hides its punctuation and words, not an operand: `x` is
+                    // the same operand with or without a block around it)
+                    if transparent && !(class == Class::Compared && self.g.has_tag(kind, "operand")) {
                         continue;
                     }
                     match class {
@@ -442,6 +444,9 @@ pub fn verify_with(
     reparse: impl FnOnce(&str) -> Result<SyntaxNode, String>,
     embedder: Option<&dyn crate::Embedder>,
 ) -> Result<(), FormatError> {
+    if std::env::var("RP_DEBUG").is_ok() {
+        eprintln!("{after}");
+    }
     let after_tree = reparse(after)
         .map_err(|e| FormatError::Safety(format!("the output does not parse: {e}")))?;
     let as_line = options.get(core_config::opt::SINGLE_BLOCK_COMMENT_AS_LINE)

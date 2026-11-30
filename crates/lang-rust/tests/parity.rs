@@ -18,6 +18,7 @@ fn parity_dump() {
         let Ok(text) = std::fs::read_to_string(path) else {
             continue;
         };
+        let text = text.trim_start_matches('\u{feff}').to_string();
         let mut options = options.clone();
         if ed == "2024" {
             options.set(
@@ -65,4 +66,18 @@ fn tree_dump() {
     let text = std::fs::read_to_string(std::env::var("RP_FILE").unwrap()).unwrap();
     let p = lang_rust::parse(&text);
     walk(&p.tree, 0, core_syntax::grammars::RUST.get());
+}
+
+/// Prints the formatted `$RP_FILE`.
+#[test]
+#[ignore]
+fn fmt_one() {
+    let p = lang_rust::provider();
+    let options = p.option_schema().defaults();
+    let text = std::fs::read_to_string(std::env::var("RP_FILE").unwrap()).unwrap();
+    let file = SourceFile::new("a.rs", 1, text.trim_start_matches('\u{feff}'));
+    match format_file(&p, &file, &options, &core_format::DirectiveTable::default()) {
+        Ok(s) => print!("{s}"),
+        Err(e) => println!("ERROR {e}"),
+    }
 }

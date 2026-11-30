@@ -11,7 +11,9 @@ use core_syntax::SyntaxKind;
 const CALL_WIDTH: usize = 60;
 const STRUCT_WIDTH: usize = 18;
 const CHAIN_WIDTH: usize = 60;
-/// The longest parent of a chain whose first call stays on its line.
+/// `single_line_if_else_max_width` and `single_line_let_else_max_width`.
+const IF_ELSE_WIDTH: usize = 50;
+/// The longest parent (with the links it keeps) of a statement's chain whose first call stays on its line.
 const SHORT_PARENT: usize = 4;
 
 pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
@@ -19,6 +21,8 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
         k::BLOCK => block_expr(cx, node),
         k::TOKEN_TREE => token_tree(cx, node),
         k::LET_STMT => let_stmt(cx, node),
+        k::EXPR_STMT => expr_stmt(cx, node),
+        k::RET_TYPE => generic(cx, node).map(|d| d.clone().try_flattened().unwrap_or(d)),
         k::ARG_LIST => args(cx, node),
         k::METHOD_CALL_EXPR | k::FIELD_EXPR | k::TRY_EXPR | k::AWAIT_EXPR => chain(cx, node),
         k::BINARY_EXPR => binary(cx, node),
@@ -33,11 +37,7 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
             &kids(cx, node),
             &Style {
                 pad: true,
-                cap: if node.kind() == k::RECORD_EXPR_FIELD_LIST {
-                    STRUCT_WIDTH
-                } else {
-                    0
-                },
+                cap: STRUCT_WIDTH,
                 ..Style::default()
             },
         ),
@@ -84,10 +84,10 @@ pub(super) fn assign(cx: &FormatCtx<'_>, lhs: Doc, op: &str, rhs: &SyntaxElement
         return Ok(same);
     };
     let id = doc::new_group_id();
-    Ok(doc::group_with_id(
-        id,
-        doc::concat(vec![
-            lhs.clone(),
+    Ok(doc::concat(vec![
+        lhs,
+        doc::group_with_id(
+            id,
             doc::if_break_in(
                 id,
                 doc::concat(vec![
@@ -101,21 +101,51 @@ pub(super) fn assign(cx: &FormatCtx<'_>, lhs: Doc, op: &str, rhs: &SyntaxElement
                 ]),
                 doc::concat(vec![doc::text(format!(" {op} ")), r]),
             ),
-        ]),
-    ))
+        ),
+    ]))
 }
 
 fn let_stmt(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
-    let els = kids(cx, node);
+    let all = kids(cx, node);
+    let na = all.iter().take_while(|e| e.kind() == k::ATTR).count();
+    if na > 0 {
+        return Ok(doc::concat(vec![
+            item::head_els(cx, &all[..na], false)?,
+            doc::hardline(),
+            let_rest(cx, &all[na..])?,
+        ]));
+    }
+    let_rest(cx, &all)
+}
+
+fn let_rest(cx: &FormatCtx<'_>, els: &[SyntaxElement]) -> R {
     let Some(eq) = els.iter().position(|e| is_tok(e, "=")) else {
-        return seq(cx, &els);
+        return seq(cx, els);
     };
     let end = els.len() - usize::from(els.last().is_some_and(|e| is_tok(e, ";")));
     if eq + 1 >= end {
-        return seq(cx, &els);
+        return seq(cx, els);
     }
     let lhs = seq(cx, &els[..eq])?;
     let mut d = assign(cx, lhs, "=", &els[eq + 1])?;
+    let flat = els
+        .iter()
+        .position(|e| e.kind() == k::LET_ELSE)
+        .and_then(|le| {
+            let SyntaxElement::Node(l) = &els[le] else {
+                return None;
+            };
+            let lk = kids(cx, l);
+            let [w, SyntaxElement::Node(b)] = lk.as_slice() else {
+                return None;
+            };
+            let body = simple_block(cx, b)?;
+            let head = seq(cx, &els[..le]).ok()?;
+            let tail = els[le + 1..].iter().map(|e| el(cx, e)).collect::<Result<Vec<_>, _>>().ok()?;
+            Some(doc::concat(
+                [vec![head, doc::lit(" "), el(cx, w).ok()?, doc::lit(" "), body], tail].concat(),
+            ))
+        });
     let mut parts = Vec::new();
     for e in &els[eq + 2..] {
         if !is_tok(e, ";") {
@@ -126,7 +156,45 @@ fn let_stmt(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     if !parts.is_empty() {
         d = doc::concat(vec![d, doc::concat(parts)]);
     }
+    if let Some(f) = flat {
+        return Ok(doc::conditional_group(vec![doc::cap(IF_ELSE_WIDTH, f), d]));
+    }
     Ok(d)
+}
+
+/// `return`, `break` and `continue` at the end of a block get their `;` unless the block is on
+/// one line.
+fn expr_stmt(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
+    let d = generic(cx, node)?;
+    let ks = kids(cx, node);
+    let [SyntaxElement::Node(e)] = ks.as_slice() else {
+        return Ok(d);
+    };
+    if matches!(e.kind(), k::RETURN_EXPR | k::BREAK_EXPR | k::CONTINUE_EXPR) {
+        return Ok(doc::concat(vec![d, doc::if_break(doc::lit(";"), doc::nil())]));
+    }
+    Ok(d)
+}
+
+/// A block of one expression without comments, on one line: `{ expr }`.
+fn simple_block(cx: &FormatCtx<'_>, block: &SyntaxNode) -> Option<Doc> {
+    let all = kids(cx, block);
+    let from = all.iter().position(|e| is_tok(e, "{"))?;
+    let [o, SyntaxElement::Node(st), c] = &all[from..] else {
+        return None;
+    };
+    if !is_tok(o, "{") || !is_tok(c, "}") || st.kind() != k::EXPR_STMT || kids(cx, st).len() != 1 {
+        return None;
+    }
+    let comment = block.descendants_with_tokens().any(|e| {
+        matches!(&e, SyntaxElement::Token(t) if cx.grammar.has_tag(t.kind(), "comment"))
+    });
+    if comment {
+        return None;
+    }
+    let d = cx.format(st).ok()?;
+    d.flat_width()?;
+    Some(doc::concat(vec![doc::lit("{ "), d, doc::lit(" }")]))
 }
 
 fn assign_expr(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
@@ -199,6 +267,31 @@ fn binary(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
 
 /// `if cond {`: the brace moves to a line of its own when the condition does not fit on one line.
 fn if_expr(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
+    let d = if_layout(cx, node)?;
+    let els = kids(cx, node);
+    let sub = !node.parent().is_some_and(|p| p.kind() == k::EXPR_STMT);
+    if let (true, [i, c, SyntaxElement::Node(a), e, SyntaxElement::Node(b)]) = (sub, els.as_slice())
+        && is_tok(i, "if")
+        && is_tok(e, "else")
+        && a.kind() == k::BLOCK
+        && b.kind() == k::BLOCK
+        && let (Some(x), Some(y)) = (simple_block(cx, a), simple_block(cx, b))
+        && let Some(cond) = el(cx, c).ok().filter(|d| d.flat_width().is_some())
+    {
+        let flat = doc::concat(vec![
+            doc::lit("if "),
+            cond,
+            doc::lit(" "),
+            x,
+            doc::lit(" else "),
+            y,
+        ]);
+        return Ok(doc::conditional_group(vec![doc::cap(IF_ELSE_WIDTH, flat), d]));
+    }
+    Ok(d)
+}
+
+fn if_layout(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     let els = kids(cx, node);
     let mut parts = Vec::new();
     let mut i = 0;
@@ -402,7 +495,7 @@ fn chain(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
                 els.extend(tries.drain(..).rev());
                 links.push(Link {
                     els,
-                    call: n.kind() == k::METHOD_CALL_EXPR,
+                    call: matches!(n.kind(), k::METHOD_CALL_EXPR | k::AWAIT_EXPR),
                 });
                 let next = inner.clone();
                 cur = next;
@@ -424,34 +517,113 @@ fn chain(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     if calls == 0 || links.is_empty() {
         return Ok(doc::concat(std::iter::once(parent).chain(docs).collect()));
     }
-    let short = parent.flat_width().is_some_and(|w| w <= SHORT_PARENT);
+    // A short parent of a statement keeps the first links (rustfmt: the parent is at most one
+    // indent wide, counting what the links add).
+    let stmt = node.parent().is_some_and(|p| p.kind() == k::EXPR_STMT);
+    let mut take = 0;
+    let mut parent = parent;
+    if stmt {
+        let mut w = parent.flat_width().unwrap_or(usize::MAX);
+        while take < docs.len() && w <= SHORT_PARENT {
+            w = w.saturating_add(docs[take].flat_width().unwrap_or(usize::MAX));
+            parent = doc::concat(vec![parent, docs[take].clone()]);
+            take += 1;
+        }
+    }
+    let docs = &docs[take..];
     let n = docs.len();
+    if n == 0 {
+        return Ok(parent);
+    }
+    // A parent that spans lines (a call, a block, a literal) gets the links on lines of its own at
+    // its indentation.
+    let pid = doc::new_group_id();
+    let pw = parent.flat_width().unwrap_or(0);
+    let parent = doc::group_with_id(pid, parent);
+    let broken = doc::concat(
+        docs.iter()
+            .flat_map(|d| [doc::line(), d.clone()])
+            .collect(),
+    );
+    let flats: Option<Vec<Doc>> = docs.iter().map(|d| d.clone().try_flattened()).collect();
+    let widths: Option<Vec<usize>> = flats
+        .as_ref()
+        .and_then(|f| f.iter().map(Doc::flat_width).collect());
+    // Links that are all one line: on the line of the parent when they fit (within the chain
+    // width), else one per line when each fits, else the last one runs over the lines.
+    if let (Some(flats), Some(ws)) = (flats, widths) {
+        let maxw = ws.iter().copied().max().unwrap_or(0);
+        let prefix_w: usize = ws[..n - 1].iter().sum();
+        let overflow_ok = n == 1 || pw + prefix_w + docs[n - 1].head_width() <= CHAIN_WIDTH;
+        let lines = |ds: &[Doc]| {
+            ind(doc::concat(
+                ds.iter()
+                    .flat_map(|d| [doc::hardline(), d.clone()])
+                    .collect(),
+            ))
+        };
+        let otherwise = if overflow_ok {
+            doc::concat(
+                flats[..n - 1]
+                    .iter()
+                    .cloned()
+                    .chain(std::iter::once(docs[n - 1].clone()))
+                    .collect(),
+            )
+        } else {
+            lines(docs)
+        };
+        let z = doc::fits_below(1, maxw, lines(&flats), otherwise);
+        let id = doc::new_group_id();
+        let inner = doc::concat(vec![
+            parent,
+            doc::if_break_in(
+                id,
+                doc::if_break_in(pid, broken, z),
+                doc::concat(flats),
+            ),
+        ]);
+        let inner = if n > 1 { doc::cap(CHAIN_WIDTH, inner) } else { inner };
+        return Ok(doc::group_with_id(id, inner));
+    }
     if n == 1 {
-        return Ok(doc::concat(vec![parent, docs[0].clone()]));
+        return Ok(doc::concat(vec![
+            parent,
+            doc::if_break_in(
+                pid,
+                doc::concat(vec![doc::line(), docs[0].clone()]),
+                docs[0].clone(),
+            ),
+        ]));
     }
     let hug = docs[n - 1].flat_width().is_none();
     let upto = if hug { n - 1 } else { n };
     let mut rest = Vec::new();
-    for (i, d) in docs[..upto].iter().enumerate() {
-        if !(i == 0 && short) {
-            rest.push(doc::softline());
-        }
+    for d in &docs[..upto] {
+        rest.push(doc::softline());
         rest.push(d.clone());
     }
     let id = doc::new_group_id();
-    let prefix = doc::concat(vec![parent, ind(doc::concat(rest))]);
+    let prefix = doc::concat(vec![
+        parent,
+        doc::if_break_in(pid, broken, ind(doc::concat(rest))),
+    ]);
     let group = doc::group_with_id(id, doc::cap(CHAIN_WIDTH, prefix));
     if !hug {
         return Ok(group);
     }
     Ok(doc::concat(vec![
         group,
-        doc::indent_if_break(
-            id,
-            doc::concat(vec![
-                doc::if_break_in(id, doc::hardline(), doc::nil()),
-                docs[n - 1].clone(),
-            ]),
+        doc::if_break_in(
+            pid,
+            doc::nil(),
+            doc::indent_if_break(
+                id,
+                doc::concat(vec![
+                    doc::if_break_in(id, doc::hardline(), doc::nil()),
+                    docs[n - 1].clone(),
+                ]),
+            ),
         ),
     ]))
 }
@@ -474,11 +646,19 @@ fn block_expr(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
         max_blank_lines: 1,
         ..shapes::BlockStyle::default()
     };
-    Ok(doc::concat(vec![
-        seq(cx, &els[..open])?,
+    let head = seq(cx, &els[..open])?;
+    let normal = doc::concat(vec![
+        head.clone(),
         doc::lit(" "),
         shapes::block_between(cx, node, o, c, &style)?,
-    ]))
+    ]);
+    Ok(match simple_block(cx, node) {
+        Some(b) => doc::conditional_group(vec![
+            doc::concat(vec![head, doc::lit(" "), b]),
+            normal,
+        ]),
+        None => normal,
+    })
 }
 
 /// The tokens of a macro call or attribute: on one line, a blank after each comma and none before

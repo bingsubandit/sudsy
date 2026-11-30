@@ -151,7 +151,8 @@ pub(super) fn list_with(
         doc::softline()
     };
     let inner = body(cx, &its, &docs, style, doc::line());
-    let inner = if style.cap > 0 {
+    // (a single item has the rest of the line: rustfmt's one-argument rule)
+    let inner = if style.cap > 0 && !(its.len() == 1 && !style.pad) {
         doc::cap(style.cap, inner)
     } else {
         inner
@@ -180,10 +181,13 @@ pub(super) fn list_with(
         });
         hug.push(doc::lit(" "));
     }
-    hug.push(last_doc);
+    let mut flat = hug.clone();
+    flat.push(docs[n - 1].clone());
+    flat.push(close_d.clone());
+    hug.push(doc::group_broken(last_doc));
     hug.push(close_d);
     Ok(doc::conditional_group(vec![
-        expanded.clone(),
+        doc::concat(flat),
         doc::concat(hug),
         expanded,
     ]))

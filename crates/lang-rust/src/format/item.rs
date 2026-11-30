@@ -102,6 +102,19 @@ fn head(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
         node.kind(),
         k::PARAM | k::SELF_PARAM | k::TYPE_PARAM | k::LIFETIME_PARAM | k::CONST_PARAM
     );
+    let na = els.iter().take_while(|e| e.kind() == k::ATTR).count();
+    if na > 0 && na < els.len() && !inline_attrs {
+        let (attrs, rest) = els.split_at(na);
+        return Ok(doc::concat(vec![
+            head_els(cx, attrs, false)?,
+            doc::hardline(),
+            head_rest(cx, rest, inline_attrs)?,
+        ]));
+    }
+    head_rest(cx, &els, inline_attrs)
+}
+
+fn head_rest(cx: &FormatCtx<'_>, els: &[SyntaxElement], inline_attrs: bool) -> R {
     if let Some(eq) = els.iter().position(|e| is_tok(e, "=")) {
         let rest = &els[eq + 1..];
         let (value, tail) = match rest.split_last() {
@@ -117,7 +130,7 @@ fn head(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
             return Ok(d);
         }
     }
-    head_els(cx, &els, inline_attrs)
+    head_els(cx, els, inline_attrs)
 }
 
 pub(super) fn head_els(cx: &FormatCtx<'_>, els: &[SyntaxElement], inline_attrs: bool) -> R {
