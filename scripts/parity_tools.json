@@ -3590,6 +3590,17 @@
       "fetch": ["tests/conformance/fetch-mako-corpus.sh"],
       "corpus": [{ "dir": "tests/conformance/corpus/mako", "glob": ["*.mako"] }]
     }
+    "dockerfile": {"fetch": ["tests/conformance/fetch-dockerfile-corpus.sh", "tests/conformance/fetch-dockerfile-evidence-corpus.sh"], "corpus": [{"dir": "tests/conformance/corpus/dockerfile", "glob": ["Dockerfile", "Dockerfile.*", "*.Dockerfile", "*.dockerfile"]}, {"dir": "tests/conformance/corpus/dockerfile-evidence", "glob": ["Dockerfile", "Dockerfile.*", "*.Dockerfile", "*.dockerfile"]}]},
+    "makefile": {"fetch": ["tests/conformance/fetch-makefile-corpus.sh", "tests/conformance/fetch-makefile-evidence-corpus.sh"], "corpus": [{"dir": "tests/conformance/corpus/makefile", "glob": ["Makefile", "makefile", "GNUmakefile", "*.mk", "*.mak"]}, {"dir": "tests/conformance/corpus/makefile-evidence", "glob": ["Makefile", "makefile", "GNUmakefile", "*.mk", "*.mak"]}]},
+    "batchfile": {"fetch": ["tests/conformance/fetch-batchfile-corpus.sh"], "corpus": [{"dir": "tests/conformance/corpus/batchfile", "glob": ["*.bat", "*.cmd"]}]},
+    "gradle": {"fetch": ["tests/conformance/fetch-gradle-corpus.sh"], "corpus": [{"dir": "tests/conformance/corpus/gradle", "glob": ["*.gradle"]}]},
+    "procfile": {"fetch": ["tests/conformance/fetch-procfile-corpus.sh"], "corpus": [{"dir": "tests/conformance/corpus/procfile", "glob": ["Procfile", "Procfile.*"]}]},
+    "helm": {"fetch": ["tests/conformance/fetch-helm-corpus.sh"], "place": "templates", "corpus": [{"dir": "tests/conformance/corpus/helm", "glob": ["templates/**/*.yaml", "templates/**/*.yml", "templates/**/*.tpl"]}]},
+    "github-actions": {"fetch": ["tests/conformance/fetch-github-actions-corpus.sh"], "place": ".github/workflows", "corpus": [{"dir": "tests/conformance/corpus/github-actions", "glob": ["*.yml", "*.yaml"]}]},
+    "ini": {"fetch": ["tests/conformance/fetch-ini-corpus.sh"], "corpus": [{"dir": "tests/conformance/corpus/ini", "glob": ["*.ini", "*.cfg"]}]},
+    "editorconfig": {"fetch": ["tests/conformance/fetch-editorconfig-corpus.sh"], "as": ".editorconfig", "corpus": [{"dir": "tests/conformance/corpus/editorconfig", "glob": ["*.editorconfig"]}]},
+    "gitignore": {"fetch": ["tests/conformance/fetch-gitignore-corpus.sh"], "corpus": [{"dir": "tests/conformance/corpus/gitignore", "glob": [".gitignore", ".dockerignore"]}]},
+    "mako": {"fetch": ["tests/conformance/fetch-mako-corpus.sh"], "corpus": [{"dir": "tests/conformance/corpus/mako", "glob": ["*.mako"]}]}
   },
   "speed": {
     "biome-js": {
