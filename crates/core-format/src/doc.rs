@@ -76,6 +76,9 @@ pub enum Doc {
     Shared(Arc<SharedDoc>),
     /// Prints as its contents; a parent's layout code reads the tag with [`Doc::label_of`].
     Label(&'static str, Box<Doc>),
+    /// Prints as its contents; printed flat, the contents must be at most this many columns wide
+    /// on one line, or the group around it does not fit (rustfmt's `fn_call_width`).
+    Cap(usize, Box<Doc>),
     /// A hard line when a line suffix is pending, else nothing: what follows must not move before
     /// the comment (it does not break the enclosing groups).
     LineSuffixBoundary,
@@ -174,6 +177,7 @@ impl Doc {
             Doc::Indent(d)
             | Doc::Align(_, d)
             | Doc::Label(_, d)
+            | Doc::Cap(_, d)
             | Doc::IndentIfBreak(_, d)
             | Doc::LineSuffix(d) => d.has_break_point(),
             Doc::IfBreak { broken, flat, .. } => broken.has_break_point() || flat.has_break_point(),
@@ -208,7 +212,7 @@ impl Doc {
                 }
                 g.contents.flat_width()?
             }
-            Doc::Indent(d) | Doc::Align(_, d) | Doc::Label(_, d) | Doc::IndentIfBreak(_, d) => {
+            Doc::Indent(d) | Doc::Align(_, d) | Doc::Label(_, d) | Doc::Cap(_, d) | Doc::IndentIfBreak(_, d) => {
                 d.flat_width()?
             }
             Doc::IfBreak { flat, .. } => flat.flat_width()?,
@@ -233,7 +237,7 @@ impl Doc {
                 Doc::Line | Doc::SoftLine | Doc::HardLine => true,
                 Doc::Concat(ps) => ps.iter().any(|p| walk(p, w)),
                 Doc::Group(g) => walk(&g.contents, w),
-                Doc::Indent(d) | Doc::Align(_, d) | Doc::Label(_, d) | Doc::IndentIfBreak(_, d) => {
+                Doc::Indent(d) | Doc::Align(_, d) | Doc::Label(_, d) | Doc::Cap(_, d) | Doc::IndentIfBreak(_, d) => {
                     walk(d, w)
                 }
                 Doc::IfBreak { flat, .. } => walk(flat, w),
@@ -262,7 +266,7 @@ impl Doc {
                     *w += 1;
                     return true;
                 }
-                Doc::Indent(d) | Doc::Align(_, d) | Doc::Label(_, d) | Doc::IndentIfBreak(_, d) => {
+                Doc::Indent(d) | Doc::Align(_, d) | Doc::Label(_, d) | Doc::Cap(_, d) | Doc::IndentIfBreak(_, d) => {
                     return walk(d, w);
                 }
                 Doc::IfBreak { flat, .. } => return walk(flat, w),
@@ -345,7 +349,7 @@ impl Doc {
                     ps.iter().for_each(|p| walk(p, w, widest, lines));
                 }
                 Doc::Group(g) => walk(&g.contents, w, widest, lines),
-                Doc::Indent(d) | Doc::Align(_, d) | Doc::Label(_, d) | Doc::IndentIfBreak(_, d) => {
+                Doc::Indent(d) | Doc::Align(_, d) | Doc::Label(_, d) | Doc::Cap(_, d) | Doc::IndentIfBreak(_, d) => {
                     walk(d, w, widest, lines);
                 }
                 Doc::IfBreak { flat, .. } => walk(flat, w, widest, lines),
@@ -370,7 +374,7 @@ impl Doc {
                 Doc::HardLine | Doc::LineStart(_) => *w = 0,
                 Doc::Concat(ps) | Doc::Fill(ps) => ps.iter().for_each(|p| walk(p, w)),
                 Doc::Group(g) => walk(&g.contents, w),
-                Doc::Indent(d) | Doc::Align(_, d) | Doc::Label(_, d) | Doc::IndentIfBreak(_, d) => {
+                Doc::Indent(d) | Doc::Align(_, d) | Doc::Label(_, d) | Doc::Cap(_, d) | Doc::IndentIfBreak(_, d) => {
                     walk(d, w);
                 }
                 Doc::IfBreak { flat, .. } => walk(flat, w),
@@ -393,7 +397,7 @@ impl Doc {
             Doc::Concat(ps) | Doc::Fill(ps) => {
                 Doc::Concat(ps.into_iter().map(Doc::flattened).collect())
             }
-            Doc::Indent(d) | Doc::Align(_, d) | Doc::Label(_, d) | Doc::IndentIfBreak(_, d) => {
+            Doc::Indent(d) | Doc::Align(_, d) | Doc::Label(_, d) | Doc::Cap(_, d) | Doc::IndentIfBreak(_, d) => {
                 d.flattened()
             }
             Doc::Shared(s) => s.doc.clone().flattened(),
@@ -429,7 +433,7 @@ impl Doc {
                 ),
                 Doc::Group(g) if !g.broken => g.contents.try_flattened()?,
                 Doc::Group(_) => return None,
-                Doc::Indent(d) | Doc::Align(_, d) | Doc::Label(_, d) | Doc::IndentIfBreak(_, d) => {
+                Doc::Indent(d) | Doc::Align(_, d) | Doc::Label(_, d) | Doc::Cap(_, d) | Doc::IndentIfBreak(_, d) => {
                     d.try_flattened()?
                 }
                 Doc::IfBreak { flat, .. } => flat.try_flattened()?,
@@ -497,6 +501,7 @@ impl Doc {
                 d => Doc::Label(l, Box::new(d.strip(groups, reserves))),
             },
             Doc::Label(l, d) => Doc::Label(l, Box::new(d.strip(groups, reserves))),
+            Doc::Cap(n, d) => Doc::Cap(n, Box::new(d.strip(groups, reserves))),
             Doc::IndentIfBreak(id, d) => {
                 Doc::IndentIfBreak(id, Box::new(d.strip(groups, reserves)))
             }
@@ -553,6 +558,7 @@ impl Doc {
                 | Doc::Align(_, d)
                 | Doc::LineSuffix(d)
                 | Doc::Label(_, d)
+                | Doc::Cap(_, d)
                 | Doc::IndentIfBreak(_, d) => pending.push(*d),
                 Doc::IfBreak { broken, flat, .. } => pending.extend([*broken, *flat]),
                 Doc::Concat(parts) | Doc::Fill(parts) => pending.extend(parts),
@@ -587,7 +593,7 @@ impl Doc {
             | Doc::SoftLine
             | Doc::LineSuffixBoundary => false,
             Doc::Shared(s) => s.forced,
-            Doc::Label(_, d) | Doc::IndentIfBreak(_, d) => d.propagate_breaks(),
+            Doc::Label(_, d) | Doc::Cap(_, d) | Doc::IndentIfBreak(_, d) => d.propagate_breaks(),
             Doc::Concat(parts) | Doc::Fill(parts) => parts
                 .iter_mut()
                 .fold(false, |forced, d| d.propagate_breaks() | forced),
@@ -845,6 +851,11 @@ pub fn pad(n: usize) -> Doc {
 
 /// The tag of the broken group of a hugged argument: [`Doc::unforced`] keeps it broken.
 pub const HUGGED: &str = "hugged-argument";
+
+/// See [`Doc::Cap`].
+pub fn cap(columns: usize, d: Doc) -> Doc {
+    Doc::Cap(columns, Box::new(d))
+}
 
 /// See [`Doc::Label`].
 pub fn label(tag: &'static str, d: Doc) -> Doc {
