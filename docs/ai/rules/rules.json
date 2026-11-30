@@ -13440,6 +13440,707 @@
       "why": "Go code is read with the conventions of the standard library, where `userID` and `ServeHTTP` are written the same everywhere. A name that follows another style stands out and makes grep and completion less predictable.\n\nTo fix, rename to mixed caps with initialisms in capitals: `userID`, not `user_id` or `userId`."
     },
     {
+      "category": "suspicious",
+      "default_level": "warn",
+      "description": "Reports `&` or `|` as the operator of the whole condition of an `if`, a `while` or a ternary.",
+      "example": {
+        "config": null,
+        "fixed": null,
+        "input": "if (a & b) { foo() }\nwhile (a | b) { foo() }\nprintln(a & b ? 1 : 2)\nif (a && b) { foo() }\nif ((flags & MASK) != 0) { foo() }\nprintln(a & b)\n",
+        "language": "gradle",
+        "other_lines": [],
+        "spans": [
+          {
+            "column": 7,
+            "length": 1,
+            "line": 1
+          },
+          {
+            "column": 10,
+            "length": 1,
+            "line": 2
+          },
+          {
+            "column": 11,
+            "length": 1,
+            "line": 3
+          }
+        ]
+      },
+      "fix": null,
+      "id": "no-bitwise-in-condition",
+      "languages": [
+        "gradle"
+      ],
+      "options": [],
+      "presets": [],
+      "upstream": [],
+      "why": "`a & b` evaluates both sides and returns an integer, where `a && b` short-circuits and returns a boolean. In a condition the bitwise form is nearly always a typo, and it breaks guards such as `x != null & x.y`.\n\nTo fix, use `&&` or `||`. CodeNarc: BitwiseOperatorInConditional."
+    },
+    {
+      "category": "style",
+      "default_level": "off",
+      "description": "Reports `buildDir` (also `$buildDir` and `${project.buildDir}` in a string).",
+      "example": {
+        "config": null,
+        "fixed": null,
+        "input": "println \"$buildDir/x\"\nprintln \"${project.buildDir}/y\"\nprintln buildDir\nprintln layout.buildDirectory\n",
+        "language": "gradle",
+        "other_lines": [],
+        "spans": [
+          {
+            "column": 9,
+            "length": 13,
+            "line": 1
+          },
+          {
+            "column": 9,
+            "length": 23,
+            "line": 2
+          },
+          {
+            "column": 9,
+            "length": 8,
+            "line": 3
+          }
+        ]
+      },
+      "fix": null,
+      "id": "no-build-dir",
+      "languages": [
+        "gradle"
+      ],
+      "options": [],
+      "presets": [
+        "gradle/modern"
+      ],
+      "upstream": [],
+      "why": "Gradle 8.3 deprecated `Project.buildDir` in favour of the lazy `layout.buildDirectory` property, which follows a changed build directory and works with the configuration cache.\n\nTo fix, use `layout.buildDirectory` (`layout.buildDirectory.dir('x')`, `.get().asFile`). Source: https://docs.gradle.org/8.3/userguide/upgrading_version_8.html"
+    },
+    {
+      "category": "cleanup",
+      "default_level": "off",
+      "description": "Reports `buildToolsVersion` in the `android` block.",
+      "example": {
+        "config": null,
+        "fixed": null,
+        "input": "android {\n    buildToolsVersion '30.0.3'\n    compileSdk 34\n}\n",
+        "language": "gradle",
+        "other_lines": [],
+        "spans": [
+          {
+            "column": 5,
+            "length": 17,
+            "line": 2
+          }
+        ]
+      },
+      "fix": null,
+      "id": "no-build-tools-version",
+      "languages": [
+        "gradle"
+      ],
+      "options": [],
+      "presets": [
+        "gradle/modern"
+      ],
+      "upstream": [],
+      "why": "Since Android Gradle plugin 3.0.0 the plugin uses a default build tools version it knows to work, and setting one only pins it to a version that must be installed on every machine.\n\nTo fix, remove the line, or keep it where the build needs a specific version. Source: https://developer.android.com/build/releases/past-releases/agp-3-0-0-release-notes"
+    },
+    {
+      "category": "suspicious",
+      "default_level": "warn",
+      "description": "Reports `assert` with a literal as the tested expression (`assert true`, `assert 1`, `assert 'x'`, `assert null`).",
+      "example": {
+        "config": null,
+        "fixed": null,
+        "input": "assert true\nassert false : 'never'\nassert 1\nassert 'text'\nassert x\nassert x == 1\n",
+        "language": "gradle",
+        "other_lines": [],
+        "spans": [
+          {
+            "column": 1,
+            "length": 11,
+            "line": 1
+          },
+          {
+            "column": 1,
+            "length": 22,
+            "line": 2
+          },
+          {
+            "column": 1,
+            "length": 8,
+            "line": 3
+          },
+          {
+            "column": 1,
+            "length": 13,
+            "line": 4
+          }
+        ]
+      },
+      "fix": null,
+      "id": "no-constant-assert",
+      "languages": [
+        "gradle"
+      ],
+      "options": [],
+      "presets": [],
+      "upstream": [],
+      "why": "An assertion of a constant checks nothing. `assert false` is a failure written as a no-op in production code and a leftover when it was meant to be a condition.\n\nTo fix, assert a real condition, or throw an exception. CodeNarc: ConstantAssertExpression."
+    },
+    {
+      "category": "style",
+      "default_level": "off",
+      "description": "Reports `sourceCompatibility` or `targetCompatibility` assigned at the top level of a script or in `allprojects {}` or `subprojects {}`, not in `java {}`.",
+      "example": {
+        "config": null,
+        "fixed": null,
+        "input": "sourceCompatibility = 1.8\njava {\n    targetCompatibility = JavaVersion.VERSION_17\n}\nsubprojects {\n    targetCompatibility = 1.8\n}\ncompileJava {\n    sourceCompatibility = '11'\n}\n",
+        "language": "gradle",
+        "other_lines": [],
+        "spans": [
+          {
+            "column": 1,
+            "length": 19,
+            "line": 1
+          },
+          {
+            "column": 5,
+            "length": 19,
+            "line": 6
+          }
+        ]
+      },
+      "fix": null,
+      "id": "no-convention-java-compatibility",
+      "languages": [
+        "gradle"
+      ],
+      "options": [],
+      "presets": [
+        "gradle/modern"
+      ],
+      "upstream": [],
+      "why": "Gradle 8.2 deprecated the project properties that the Java plugin's convention exposed (`sourceCompatibility`, `targetCompatibility`), and Gradle 9 removes them. The properties of a compile task (`compileJava { sourceCompatibility = ... }`) are a different thing and are not reported.\n\nTo fix, write `java { sourceCompatibility = JavaVersion.VERSION_17 }`, or use a toolchain. Source: https://docs.gradle.org/8.2/userguide/upgrading_version_8.html"
+    },
+    {
+      "category": "suspicious",
+      "default_level": "warn",
+      "description": "Reports the first statement after a `return`, `throw`, `break` or `continue` in the same block.",
+      "example": {
+        "config": null,
+        "fixed": null,
+        "input": "def f() {\n    return 1\n    println 'x'\n}\ndef g() {\n    if (a) return 1\n    throw new X();\n}\ndef h() {\n    foo()\n    return 2\n}\n",
+        "language": "gradle",
+        "other_lines": [],
+        "spans": [
+          {
+            "column": 5,
+            "length": 11,
+            "line": 3
+          }
+        ]
+      },
+      "fix": null,
+      "id": "no-dead-code",
+      "languages": [
+        "gradle"
+      ],
+      "options": [],
+      "presets": [],
+      "upstream": [],
+      "why": "Control never gets past a jump, so the code behind it is a leftover of an edit or a misplaced statement, and a reader takes it for code that runs.\n\nTo fix, remove the code, or move the jump behind it. CodeNarc: DeadCode."
+    },
+    {
+      "category": "style",
+      "default_level": "off",
+      "description": "Reports `compileSdkVersion`, `minSdkVersion` and `targetSdkVersion` in the `android` block.",
+      "example": {
+        "config": null,
+        "fixed": null,
+        "input": "ext {\n    compileSdkVersion = 28\n}\nproject.ext {\n    targetSdkVersion = 28\n}\nandroid {\n    compileSdkVersion 28\n    defaultConfig {\n        minSdkVersion(21)\n        targetSdk 34\n    }\n}\n",
+        "language": "gradle",
+        "other_lines": [],
+        "spans": [
+          {
+            "column": 5,
+            "length": 17,
+            "line": 8
+          },
+          {
+            "column": 9,
+            "length": 13,
+            "line": 10
+          }
+        ]
+      },
+      "fix": null,
+      "id": "no-deprecated-sdk-version",
+      "languages": [
+        "gradle"
+      ],
+      "options": [],
+      "presets": [
+        "gradle/modern"
+      ],
+      "upstream": [],
+      "why": "Android Gradle plugin 7.0 added `compileSdk`, `minSdk` and `targetSdk` and deprecated the `...Version` methods, which take the same value. The old names keep working until the plugin removes them, and fail on a plugin older than 7.0 that lacks the new ones.\n\nTo fix, write `compileSdk 34`, `minSdk 21` or `targetSdk 34`. Source: https://developer.android.com/reference/tools/gradle-api/8.0/com/android/build/api/dsl/CommonExtension"
+    },
+    {
+      "category": "suspicious",
+      "default_level": "off",
+      "description": "Reports a dependency version that ends in `+` or is `latest.release` or `latest.integration`.",
+      "example": {
+        "config": null,
+        "fixed": null,
+        "input": "dependencies {\n    implementation 'a:b:1.+'\n    implementation \"c:d:latest.release\"\n    implementation 'e:f:1.2.3'\n    implementation 'g:h:+'\n}\n",
+        "language": "gradle",
+        "other_lines": [],
+        "spans": [
+          {
+            "column": 20,
+            "length": 9,
+            "line": 2
+          },
+          {
+            "column": 20,
+            "length": 20,
+            "line": 3
+          },
+          {
+            "column": 20,
+            "length": 7,
+            "line": 5
+          }
+        ]
+      },
+      "fix": null,
+      "id": "no-dynamic-version",
+      "languages": [
+        "gradle"
+      ],
+      "options": [],
+      "presets": [
+        "gradle/modern"
+      ],
+      "upstream": [],
+      "why": "A dynamic version resolves to a different artifact when a new release appears, so the same commit builds differently from one day to the next, and a bad release breaks every build at once. Gradle caches the resolution for 24 hours only.\n\nTo fix, write a fixed version, or use dependency locking. Source: https://docs.gradle.org/current/userguide/dependency_versions.html"
+    },
+    {
+      "category": "suspicious",
+      "default_level": "warn",
+      "description": "Reports an `if` whose then-block is empty (no statement and no comment).",
+      "example": {
+        "config": null,
+        "fixed": null,
+        "input": "if (x) { }\nif (x) {\n    println 1\n}\nif (x) {\n    // kept on purpose\n}\nif (x) println 1 else { }\n",
+        "language": "gradle",
+        "other_lines": [],
+        "spans": [
+          {
+            "column": 1,
+            "length": 2,
+            "line": 1
+          }
+        ]
+      },
+      "fix": null,
+      "id": "no-empty-if",
+      "languages": [
+        "gradle"
+      ],
+      "options": [],
+      "presets": [],
+      "upstream": [],
+      "why": "An empty body is a forgotten statement or a leftover of an edit; the condition is evaluated for nothing.\n\nTo fix, write the body, or remove the `if`. CodeNarc: EmptyIfStatement."
+    },
+    {
+      "category": "correctness",
+      "default_level": "off",
+      "description": "Reports a map entry or named argument whose key is a double-quoted string with an interpolation (`[\"$a\": 1]`).",
+      "example": {
+        "config": null,
+        "fixed": null,
+        "input": "println([\"$a\": 1])\nfoo(\"k$a\": 1)\nprintln([\"a\": 1, ('$a'): 2])\nprintln([a: \"$b\"])\n",
+        "language": "gradle",
+        "other_lines": [],
+        "spans": [
+          {
+            "column": 10,
+            "length": 7,
+            "line": 1
+          },
+          {
+            "column": 5,
+            "length": 8,
+            "line": 2
+          }
+        ]
+      },
+      "fix": null,
+      "id": "no-gstring-map-key",
+      "languages": [
+        "gradle"
+      ],
+      "options": [],
+      "presets": [
+        "gradle/modern"
+      ],
+      "upstream": [],
+      "why": "A GString and a String with the same text have different hash codes, so `map[\"a\"]` does not find the entry stored with the key `\"$x\"` even when `x` is `a`.\n\nTo fix, call `.toString()` on the key, or write the key as a plain string. CodeNarc: GStringAsMapKey."
+    },
+    {
+      "category": "correctness",
+      "default_level": "off",
+      "description": "Reports a single-quoted or triple-single-quoted string that holds `${...}`.",
+      "example": {
+        "config": null,
+        "fixed": null,
+        "input": "println '${x}'\nprintln '''a ${x}'''\nprintln \"${x}\"\nprintln '$x and {x}'\n",
+        "language": "gradle",
+        "other_lines": [],
+        "spans": [
+          {
+            "column": 9,
+            "length": 6,
+            "line": 1
+          },
+          {
+            "column": 9,
+            "length": 12,
+            "line": 2
+          }
+        ]
+      },
+      "fix": null,
+      "id": "no-interpolation-in-single-quotes",
+      "languages": [
+        "gradle"
+      ],
+      "options": [],
+      "presets": [
+        "gradle/modern"
+      ],
+      "upstream": [],
+      "why": "Groovy interpolates `${x}` only in double-quoted, triple-double-quoted and slashy strings. In a single-quoted string the text stays `${x}` literally, which is almost never what a build script means (a path or a version that is never filled in).\n\nTo fix, use double quotes, or remove the `$`. CodeNarc: GStringExpressionWithinString."
+    },
+    {
+      "category": "correctness",
+      "default_level": "warn",
+      "description": "Reports `jcenter()` in a repository list.",
+      "example": {
+        "config": null,
+        "fixed": null,
+        "input": "repositories {\n    jcenter()\n    mavenCentral()\n}\n",
+        "language": "gradle",
+        "other_lines": [],
+        "spans": [
+          {
+            "column": 5,
+            "length": 7,
+            "line": 2
+          }
+        ]
+      },
+      "fix": null,
+      "id": "no-jcenter",
+      "languages": [
+        "gradle"
+      ],
+      "options": [],
+      "presets": [],
+      "upstream": [],
+      "why": "JFrog sunset JCenter: it has been read-only since 2021 and artifacts published after that are not there. Gradle deprecated `jcenter()` in 6.x and warns on every build.\n\nTo fix, use `mavenCentral()` (or `gradlePluginPortal()` for plugins). Source: https://blog.gradle.org/jcenter-shutdown"
+    },
+    {
+      "category": "style",
+      "default_level": "off",
+      "description": "Reports `apply plugin: 'id'` at the top level of a script.",
+      "example": {
+        "config": null,
+        "fixed": null,
+        "input": "apply plugin: 'java'\napply from: 'other.gradle'\nplugins { id 'java' }\nsubprojects {\n    apply plugin: 'checkstyle'\n}\n",
+        "language": "gradle",
+        "other_lines": [],
+        "spans": [
+          {
+            "column": 1,
+            "length": 5,
+            "line": 1
+          }
+        ]
+      },
+      "fix": null,
+      "id": "no-legacy-apply-plugin",
+      "languages": [
+        "gradle"
+      ],
+      "options": [],
+      "presets": [
+        "gradle/modern"
+      ],
+      "upstream": [],
+      "why": "The `plugins {}` block is the recommended way to apply a plugin: Gradle resolves and caches the plugin before the script runs, the IDE can read the plugin's types, and the version is declared in one place. `apply plugin:` still works, so this is a style rule for builds that moved on.\n\nTo fix, move the plugin to `plugins { id 'x' }`. A script that applies a plugin inside `allprojects {}`, `subprojects {}` or a `project(...)` block cannot use `plugins {}` and is not reported. Source: https://docs.gradle.org/current/userguide/plugins_intro.html"
+    },
+    {
+      "category": "style",
+      "default_level": "off",
+      "description": "Reports the `lintOptions` block of the `android` block.",
+      "example": {
+        "config": null,
+        "fixed": null,
+        "input": "android {\n    lintOptions {\n        abortOnError false\n    }\n    lint {\n        abortOnError false\n    }\n}\n",
+        "language": "gradle",
+        "other_lines": [],
+        "spans": [
+          {
+            "column": 5,
+            "length": 11,
+            "line": 2
+          }
+        ]
+      },
+      "fix": null,
+      "id": "no-lint-options",
+      "languages": [
+        "gradle"
+      ],
+      "options": [],
+      "presets": [
+        "gradle/modern"
+      ],
+      "upstream": [],
+      "why": "Android Gradle plugin 7.0 renamed `lintOptions` to `lint` (`LintOptions` is deprecated, and the block is removed in a later plugin version).\n\nTo fix, rename the block to `lint`. Source: https://developer.android.com/reference/tools/gradle-api/8.0/com/android/build/api/dsl/CommonExtension"
+    },
+    {
+      "category": "correctness",
+      "default_level": "warn",
+      "description": "Reports an assignment to `mainClassName`.",
+      "example": {
+        "config": null,
+        "fixed": null,
+        "input": "mainClassName = 'x.Main'\next {\n    mainClassName = 'x.Main'\n}\napplication {\n    mainClass = 'x.Main'\n}\n",
+        "language": "gradle",
+        "other_lines": [],
+        "spans": [
+          {
+            "column": 1,
+            "length": 13,
+            "line": 1
+          }
+        ]
+      },
+      "fix": null,
+      "id": "no-main-class-name",
+      "languages": [
+        "gradle"
+      ],
+      "options": [],
+      "presets": [],
+      "upstream": [],
+      "why": "Gradle 6.4 deprecated the `mainClassName` property of the `application` plugin in favour of `mainClass`, and Gradle 8.0 removed it (upgrade guide for 8.0).\n\nTo fix, write `application { mainClass = 'x.Main' }`. Source: https://docs.gradle.org/8.0/userguide/upgrading_version_7.html"
+    },
+    {
+      "category": "correctness",
+      "default_level": "warn",
+      "description": "Reports `baseName`, `classifier`, `appendix` or `archiveName` set in a `jar`, `war`, `zip`, `tar` or `ear` task.",
+      "example": {
+        "config": null,
+        "fixed": null,
+        "input": "jar {\n    baseName = 'x'\n    classifier 'sources'\n    archiveBaseName = 'x'\n}\npublishing {\n    publications {\n        main(MavenPublication) {\n            artifact(sourcesJar) { classifier 'sources' }\n        }\n    }\n}\n",
+        "language": "gradle",
+        "other_lines": [],
+        "spans": [
+          {
+            "column": 5,
+            "length": 8,
+            "line": 2
+          },
+          {
+            "column": 5,
+            "length": 10,
+            "line": 3
+          }
+        ]
+      },
+      "fix": null,
+      "id": "no-removed-archive-property",
+      "languages": [
+        "gradle"
+      ],
+      "options": [],
+      "presets": [],
+      "upstream": [],
+      "why": "Gradle 5.1 deprecated the plain properties of archive tasks and Gradle 8.0 removed them (upgrade guide for 8.0, \"Removed deprecated archive task properties\"): the build fails with `Could not set unknown property 'baseName'`.\n\nTo fix, use `archiveBaseName`, `archiveClassifier`, `archiveAppendix` and `archiveFileName`. Source: https://docs.gradle.org/8.0/userguide/upgrading_version_7.html"
+    },
+    {
+      "category": "correctness",
+      "default_level": "warn",
+      "description": "Reports a dependency declared on `compile`, `testCompile`, `runtime` or `testRuntime`.",
+      "example": {
+        "config": null,
+        "fixed": null,
+        "input": "dependencies {\n    compile 'a:b:1'\n    testCompile(\"c:d:2\")\n    runtime project(':x')\n    implementation 'a:b:1'\n    implementation projects.runtime\n    testRuntimeOnly 'e:f:3'\n}\nconfigurations {\n    compile.exclude module: 'x'\n}\n",
+        "language": "gradle",
+        "other_lines": [],
+        "spans": [
+          {
+            "column": 5,
+            "length": 7,
+            "line": 2
+          },
+          {
+            "column": 5,
+            "length": 11,
+            "line": 3
+          }
+        ]
+      },
+      "fix": null,
+      "id": "no-removed-configuration",
+      "languages": [
+        "gradle"
+      ],
+      "options": [],
+      "presets": [],
+      "upstream": [],
+      "why": "Gradle 6.0 deprecated these configurations and Gradle 7.0 removed them (upgrade guide for 7.0, \"Removal of the compile, runtime, testCompile and testRuntime configurations\"). A build that uses them fails on Gradle 7 and later with `Could not find method compile()`.\n\nTo fix, move the dependency to `implementation` (or `api` for a library's public types), `runtimeOnly`, `testImplementation` or `testRuntimeOnly`. Source: https://docs.gradle.org/7.0/userguide/upgrading_version_6.html"
+    },
+    {
+      "category": "style",
+      "default_level": "off",
+      "description": "Reports a call of `tasks.create`.",
+      "example": {
+        "config": null,
+        "fixed": null,
+        "input": "tasks.create('a') { }\ntasks.register('b') { }\nfoo(tasks.create('d'))\nproject.tasks.create 'c', Jar\n",
+        "language": "gradle",
+        "other_lines": [],
+        "spans": [
+          {
+            "column": 1,
+            "length": 5,
+            "line": 1
+          },
+          {
+            "column": 1,
+            "length": 7,
+            "line": 4
+          }
+        ]
+      },
+      "fix": null,
+      "id": "no-task-create",
+      "languages": [
+        "gradle"
+      ],
+      "options": [],
+      "presets": [
+        "gradle/modern"
+      ],
+      "upstream": [],
+      "why": "`tasks.create` creates and configures the task on every build, also when nothing runs it; `tasks.register` defers both until the task is needed (task configuration avoidance), which shortens configuration time on large builds.\n\nTo fix, use `tasks.register('name') { ... }`. Code that needs the task object right away (it passes the result to another call) keeps `create`. Source: https://docs.gradle.org/current/userguide/task_configuration_avoidance.html"
+    },
+    {
+      "category": "correctness",
+      "default_level": "warn",
+      "description": "Reports `uploadArchives` and `apply plugin: 'maven'`.",
+      "example": {
+        "config": null,
+        "fixed": null,
+        "input": "apply plugin: 'maven'\napply plugin: 'java'\nuploadArchives {\n    repositories {}\n}\n",
+        "language": "gradle",
+        "other_lines": [],
+        "spans": [
+          {
+            "column": 1,
+            "length": 5,
+            "line": 1
+          },
+          {
+            "column": 1,
+            "length": 14,
+            "line": 3
+          }
+        ]
+      },
+      "fix": null,
+      "id": "no-upload-archives",
+      "languages": [
+        "gradle"
+      ],
+      "options": [],
+      "presets": [],
+      "upstream": [],
+      "why": "The `maven` plugin and its `uploadArchives` task were deprecated in Gradle 6.x and removed in Gradle 7.0 (upgrade guide for 7.0, \"Removal of the legacy maven plugin\"). The build fails on Gradle 7 and later.\n\nTo fix, apply `maven-publish` and declare a publication. Source: https://docs.gradle.org/7.0/userguide/upgrading_version_6.html"
+    },
+    {
+      "category": "cleanup",
+      "default_level": "warn",
+      "description": "Reports an import whose name the script never uses (a use in a GString counts).",
+      "example": {
+        "config": null,
+        "fixed": null,
+        "input": "import java.util.List\nimport foo.Bar as B\nimport a.b.*\nimport static x.Y.z\nimport u.V\nprintln u.V\n",
+        "language": "gradle",
+        "other_lines": [],
+        "spans": [
+          {
+            "column": 1,
+            "length": 21,
+            "line": 1
+          },
+          {
+            "column": 1,
+            "length": 19,
+            "line": 2
+          },
+          {
+            "column": 1,
+            "length": 19,
+            "line": 4
+          }
+        ]
+      },
+      "fix": null,
+      "id": "unused-import",
+      "languages": [
+        "gradle",
+        "java",
+        "kotlin",
+        "python"
+      ],
+      "options": [],
+      "presets": [
+        "kotlin/ktlint",
+        "python/ruff"
+      ],
+      "upstream": [
+        {
+          "id": "UnusedImports",
+          "note": "Names in Javadoc count as used; no option to turn that off.",
+          "partial": true,
+          "tool": "checkstyle",
+          "url": "https://checkstyle.org/checks/imports/unusedimports.html#UnusedImports"
+        },
+        {
+          "id": "no-unused-imports",
+          "partial": false,
+          "tool": "ktlint",
+          "url": "https://ktlint.github.io/ktlint/1.8.0/rules/standard/#no-unused-imports"
+        },
+        {
+          "id": "F401",
+          "partial": false,
+          "tool": "ruff",
+          "url": "https://docs.astral.sh/ruff/rules/F401/"
+        }
+      ],
+      "why": "An unused import is noise and keeps a dependency on a class that nothing needs.\n\nTo fix, remove the import."
+    },
+    {
       "category": "style",
       "default_level": "off",
       "description": "Reports a name that does not follow the style set for what it names: operations, fragments, variables, fields, arguments, types, enum values and directives. `PascalCase` and `camelCase` allow letters and digits only, `snake_case` and `UPPER_CASE` forbid the other case; leading underscores are ignored. No fix: renaming changes the schema or the queries that use it.",
@@ -15234,64 +15935,6 @@
         }
       ],
       "why": "A fixed form (`TODO:`) lets people and tools find the open items by one search. A variant spelled differently is not found.\n\nTo fix, write `TODO:`."
-    },
-    {
-      "category": "cleanup",
-      "default_level": "off",
-      "description": "Reports an import whose name the file does not use. Imports with `*` are not checked, and a name in a doc comment counts as a use where the language has doc comments. No fix: removing an import can change which declaration a name means.",
-      "example": {
-        "config": null,
-        "fixed": null,
-        "input": "import java.util.List;\nimport java.util.Map;\nimport java.util.Set;\nimport java.io.*;\nimport static java.lang.Math.max;\nimport static java.lang.Math.min;\n\n/** Uses {@link Set}. */\nclass A {\n  List<String> xs;\n\n  int f() {\n    return max(1, 2);\n  }\n}\n",
-        "language": "java",
-        "other_lines": [],
-        "spans": [
-          {
-            "column": 1,
-            "length": 21,
-            "line": 2
-          },
-          {
-            "column": 1,
-            "length": 33,
-            "line": 6
-          }
-        ]
-      },
-      "fix": null,
-      "id": "unused-import",
-      "languages": [
-        "java",
-        "kotlin",
-        "python"
-      ],
-      "options": [],
-      "presets": [
-        "kotlin/ktlint",
-        "python/ruff"
-      ],
-      "upstream": [
-        {
-          "id": "UnusedImports",
-          "note": "Names in Javadoc count as used; no option to turn that off.",
-          "partial": true,
-          "tool": "checkstyle",
-          "url": "https://checkstyle.org/checks/imports/unusedimports.html#UnusedImports"
-        },
-        {
-          "id": "no-unused-imports",
-          "partial": false,
-          "tool": "ktlint",
-          "url": "https://ktlint.github.io/ktlint/1.8.0/rules/standard/#no-unused-imports"
-        },
-        {
-          "id": "F401",
-          "partial": false,
-          "tool": "ruff",
-          "url": "https://docs.astral.sh/ruff/rules/F401/"
-        }
-      ],
-      "why": "An import that nothing uses is dead code. It misleads the reader about what the file depends on, and where an import runs the module, as in Python, it still costs the time to load it and fails where the module is not installed.\n\nTo fix, remove the import."
     },
     {
       "category": "cleanup",
@@ -47316,19 +47959,19 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "function F {\n    $unused = 1\n    $read = 2\n    \"$read\"\n    $member = @{}\n    $member.x = 1\n    $list = @(1)\n    $list[0] = 2\n    $a, $b = 1, 2\n    $script:s = 1\n    $ErrorActionPreference = 'Stop'\n    $count = 1\n    $count++\n    $block = 1\n    $f = { $block }\n    & $f\n    $Mixed = 1\n    \"$mixed\"\n    ${with space} = 1\n    ${with space}\n    $q = 1\n    $script:t = $q\n    $splat = @{}\n    Get-Item @splat\n    $u = 1\n}\n",
-        "language": "powershell",
+        "input": "def unused = 1\ndef (a, b) = [1, 2]\ndef used = 2\nprintln \"$used $a\"\ndef inGString = 3\nprintln \"${inGString}\"\n",
+        "language": "gradle",
         "other_lines": [],
         "spans": [
           {
             "column": 5,
-            "length": 7,
-            "line": 2
+            "length": 6,
+            "line": 1
           },
           {
-            "column": 5,
-            "length": 2,
-            "line": 25
+            "column": 9,
+            "length": 1,
+            "line": 2
           }
         ]
       },
@@ -47336,6 +47979,7 @@
       "id": "unused-variable",
       "languages": [
         "csharp",
+        "gradle",
         "js",
         "powershell",
         "python",

@@ -1302,6 +1302,7 @@ module.exports = grammar({
       prec.dynamic(1, seq(
         repeat($.annotation),
         optional('final'),
+        optional('var'),
         field('type', $._type),
         $._initialized_declarator,
         repeat(seq(',', $._initialized_declarator)),

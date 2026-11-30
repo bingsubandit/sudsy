@@ -1,0 +1,8 @@
+mainClassName = 'x.Main'
+^^^^^^^^^^^^^ no-main-class-name
+ext {
+    mainClassName = 'x.Main'
+}
+application {
+    mainClass = 'x.Main'
+}

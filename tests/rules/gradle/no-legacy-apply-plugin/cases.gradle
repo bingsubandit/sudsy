@@ -1,0 +1,7 @@
+apply plugin: 'java'
+^^^^^ no-legacy-apply-plugin
+apply from: 'other.gradle'
+plugins { id 'java' }
+subprojects {
+    apply plugin: 'checkstyle'
+}

@@ -99,7 +99,7 @@ Each number is measured on real-world code against the default rule set of the r
 | Batchfile | ░░░░░░░░░░ 0% stable · █████████░ 96% agreement · no reference tool | ████████░░ 85% Blinter | In progress |
 | C / C++ | ███████░░░ 72% clang-format | not measured clang-tidy | In progress |
 | PHP | ████████░░ 88% PHP-CS-Fixer | ███░░░░░░░ 36% PHPStan | In progress |
-| Gradle | ░░░░░░░░░░ 0% stable · ████████░░ 87% agreement · no reference tool | 30 rules · no reference tool | In progress |
+| Gradle | ░░░░░░░░░░ 0% stable · ████████░░ 87% agreement · no reference tool | 51 rules · ██████████ 100% checklist · █████████░ 99% precision · no reference tool | In progress |
 
 Notes: clang-format (C / C++): line wrapping is not compared. PHP-CS-Fixer (PHP): measured with the `@PER-CS` rule set (the default of PHP-CS-Fixer 3 is `@PSR12`, which `@PER-CS` contains).
 

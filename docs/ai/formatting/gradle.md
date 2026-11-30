@@ -10,6 +10,12 @@ Rows only (`format.rules`), written line by line: every line keeps its break and
 - Left as written: quotes, parentheses of a dependency declaration, blanks around binary operators, a trailing `;`, comment text, line width.
 - The rows are the decision table of [../design/gradle.md](../design/gradle.md): pooled held-out agreement 87.1%; the indent width (4 against 2 in 41% of occurrences) is the one row under 80% and the reason for the option. No reference formatter runs; Spotless greclipse is the comparison.
 
+## Lint
+No reference tool: the leg follows [../development/no-reference-tool.md](../development/no-reference-tool.md) section 4; entries, sources, yield and precision in [../design/gradle.md](../design/gradle.md#lint). Pattern files in `crates/lang-gradle/rules/` (`codenarc.yaml`, `removed-api.yaml`, `deprecated-api.yaml`, `dead-code.yaml`, `scope.yaml`) on the nodes the grammar names (`ImportDeclaration`, `LocalVariableDeclaration`, `IfStatement`, `AssertStatement`, `MethodInvocation`, `AssignmentExpression`, the jump statements); `scope.rows` gives the scope rules the declarations (imports, `def`, destructuring) and reads a `$name` or `${name}` inside a GString.
+- On by default: `unused-import`, `unused-variable`, `no-empty-if`, `no-bitwise-in-condition`, `no-constant-assert`, `no-dead-code` (CodeNarc), and the APIs Gradle removed: `no-removed-configuration`, `no-jcenter`, `no-removed-archive-property`, `no-main-class-name`, `no-upload-archives`.
+- Off by default, on in `preset:gradle/modern`: the deprecations that depend on the Gradle or Android plugin version (`no-legacy-apply-plugin`, `no-deprecated-sdk-version`, `no-build-tools-version`, `no-lint-options`, `no-convention-java-compatibility`, `no-build-dir`, `no-task-create`), `no-dynamic-version`, and the two rules under 90% precision (`no-interpolation-in-single-quotes`, `no-gstring-map-key`).
+- A file with a syntax error is not linted. Android lint and Nebula gradle-lint run inside a build and stay named partial sources.
+
 ## Conformance
 The ignored test `conformance` of `crates/lang-gradle/tests/gradle.rs` runs over the 6,481 files of `tests/conformance/fetch-gradle-corpus.sh`: round trip, meaning and idempotency hold on every file that parses; 39 files do not parse (stable 99.4%, ratchet in `tests/parity/stability/differences.yaml`). Agreement 87.1% (`tests/parity/gradle/differences.yaml`).
 

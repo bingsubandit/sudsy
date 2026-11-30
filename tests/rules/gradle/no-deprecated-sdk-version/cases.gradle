@@ -1,0 +1,15 @@
+ext {
+    compileSdkVersion = 28
+}
+project.ext {
+    targetSdkVersion = 28
+}
+android {
+    compileSdkVersion 28
+//  ^^^^^^^^^^^^^^^^^ no-deprecated-sdk-version
+    defaultConfig {
+        minSdkVersion(21)
+//      ^^^^^^^^^^^^^ no-deprecated-sdk-version
+        targetSdk 34
+    }
+}

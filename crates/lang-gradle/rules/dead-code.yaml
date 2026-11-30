@@ -1,0 +1,14 @@
+id: no-dead-code
+family: dead-code
+params: { containers: "Document,Block,Closure,SwitchCase", jumps: "ReturnStatement,ThrowStatement,BreakStatement,ContinueStatement" }
+message: "this code is never reached: it follows `return`, `throw`, `break` or `continue` in the same block"
+description: >-
+  Reports the first statement after a `return`, `throw`, `break` or `continue` in the same block.
+why: >-
+  Control never gets past a jump, so the code behind it is a leftover of an edit or a misplaced
+  statement, and a reader takes it for code that runs.
+
+  To fix, remove the code, or move the jump behind it. CodeNarc: DeadCode.
+example: "def f() {\n  return 1\n  println 'x'\n}"
+severity: warn
+category: suspicious

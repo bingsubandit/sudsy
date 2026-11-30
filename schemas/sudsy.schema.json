@@ -4405,6 +4405,10 @@
               "$ref": "#/definitions/rule",
               "description": "Reports `bind:value` on a checkbox or a radio button."
             },
+            "no-bitwise-in-condition": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports `&` or `|` as the operator of the whole condition of an `if`, a `while` or a ternary."
+            },
             "no-broad-catch": {
               "description": "Reports a `catch`, `except` or `rescue` clause that catches everything (a clause with no type, when the `bare` option is set) or one of the broad `types`, when it does not raise the error again and has no call that matches `handled`.",
               "oneOf": [
@@ -4449,6 +4453,14 @@
                 }
               ]
             },
+            "no-build-dir": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports `buildDir` (also `$buildDir` and `${project.buildDir}` in a string)."
+            },
+            "no-build-tools-version": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports `buildToolsVersion` in the `android` block."
+            },
             "no-case-declarations": {
               "$ref": "#/definitions/rule",
               "description": "Reports a `let`, `const`, `using`, function or class declared directly in a `case` or `default` clause."
@@ -4481,6 +4493,10 @@
               "$ref": "#/definitions/rule",
               "description": "Reports a write to a `const` variable after its declaration: an assignment, `++` or `--`, or a destructuring target (`[c] = [1]`)."
             },
+            "no-constant-assert": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports `assert` with a literal as the tested expression (`assert true`, `assert 1`, `assert 'x'`, `assert null`)."
+            },
             "no-constant-comparison": {
               "$ref": "#/definitions/rule",
               "description": "Reports an equality or a comparison whose two sides are both literals (`1 === 2`, `\"a\" < \"b\"`)."
@@ -4493,9 +4509,17 @@
               "$ref": "#/definitions/rule",
               "description": "Reports a control character (below U+0020) in the constant string given to `new Regex(...)` and the static methods of `Regex`, written raw or as an escape."
             },
+            "no-convention-java-compatibility": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports `sourceCompatibility` or `targetCompatibility` assigned at the top level of a script or in `allprojects {}` or `subprojects {}`, not in `java {}`."
+            },
             "no-copy-whole-stage": {
               "$ref": "#/definitions/rule",
               "description": "Reports a `COPY --from=stage / /`, which copies the whole file system of a stage to `/`."
+            },
+            "no-dead-code": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports the first statement after a `return`, `throw`, `break` or `continue` in the same block."
             },
             "no-debugger": {
               "description": "Reports a statement or a call that stops the program in a debugger: a `debugger;` statement, a call of one of the `calls` of the language (Python `breakpoint()`, `pdb.set_trace()`), or an import matching the option `imports`.",
@@ -4571,6 +4595,10 @@
             "no-deprecated-scope-attribute": {
               "$ref": "#/definitions/rule",
               "description": "Reports the `scope` attribute on a `<template>`."
+            },
+            "no-deprecated-sdk-version": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports `compileSdkVersion`, `minSdkVersion` and `targetSdkVersion` in the `android` block."
             },
             "no-deprecated-slot-attribute": {
               "$ref": "#/definitions/rule",
@@ -4723,6 +4751,10 @@
               "$ref": "#/definitions/rule",
               "description": "Reports a selector list that is already used by an earlier rule in the same block or file; the order of the selectors in the list does not matter (`b, a` repeats `a, b`)."
             },
+            "no-dynamic-version": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a dependency version that ends in `+` or is `latest.release` or `latest.integration`."
+            },
             "no-egrep": {
               "$ref": "#/definitions/rule",
               "description": "Reports a call of `egrep` or `fgrep`."
@@ -4870,6 +4902,10 @@
             "no-empty-file": {
               "$ref": "#/definitions/rule",
               "description": "Reports a `.kt` file with nothing in it but a package, imports and comments."
+            },
+            "no-empty-if": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports an `if` whose then-block is empty (no statement and no comment)."
             },
             "no-empty-keys": {
               "$ref": "#/definitions/rule",
@@ -5178,6 +5214,10 @@
               "$ref": "#/definitions/rule",
               "description": "Reports a variable in the `global:` scope, other than the special variables that PowerShell and its tools use (`$global:LASTEXITCODE`, `$global:ErrorActionPreference`, `$global:PSDefaultParameterValues` and so on)."
             },
+            "no-gstring-map-key": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a map entry or named argument whose key is a double-quoted string with an interpolation (`[\"$a\": 1]`)."
+            },
             "no-hard-tabs": {
               "description": "Reports a tab character in a line; a run of tabs is one report.",
               "oneOf": [
@@ -5257,6 +5297,10 @@
               "$ref": "#/definitions/rule",
               "description": "Reports a `RUN` that calls `ssh`, `vim`, `shutdown`, `service`, `ps`, `free`, `top`, `kill` or `mount`."
             },
+            "no-interpolation-in-single-quotes": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a single-quoted or triple-single-quoted string that holds `${...}`."
+            },
             "no-invalid-double-slash-comments": {
               "$ref": "#/definitions/rule",
               "description": "Reports a rule or declaration that starts with `//`."
@@ -5273,6 +5317,10 @@
               "$ref": "#/definitions/rule",
               "description": "Reports unusual whitespace characters: vertical tab, form feed, no-break space (U+00A0), the spaces and zero-width characters U+2000 to U+200B, line and paragraph separators, narrow no-break space, medium mathematical space, ideographic space, and a byte order mark that is not at the start of the file."
             },
+            "no-jcenter": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports `jcenter()` in a repository list."
+            },
             "no-late-at-sign": {
               "$ref": "#/definitions/rule",
               "description": "Reports an `@` in front of a command on any line but the first."
@@ -5280,6 +5328,14 @@
             "no-latest-tag": {
               "$ref": "#/definitions/rule",
               "description": "Reports a `FROM` whose image has the tag `latest` (`alpine:latest`)."
+            },
+            "no-legacy-apply-plugin": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports `apply plugin: 'id'` at the top level of a script."
+            },
+            "no-lint-options": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports the `lintOptions` block of the `android` block."
             },
             "no-lone-template": {
               "$ref": "#/definitions/rule",
@@ -5304,6 +5360,10 @@
             "no-magic-numbers": {
               "$ref": "#/definitions/rule",
               "description": "Reports a number of three or more digits written in a command, which is not one of the common values (powers of two, ports, a thousand, a day in seconds) the rule lists."
+            },
+            "no-main-class-name": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports an assignment to `mainClassName`."
             },
             "no-maintainer": {
               "$ref": "#/definitions/rule",
@@ -5515,6 +5575,14 @@
               "$ref": "#/definitions/rule",
               "description": "Reports every `#region` outside a block (a region inside a block is `no-region-in-body`'s), also in disabled `#if` branches."
             },
+            "no-removed-archive-property": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports `baseName`, `classifier`, `appendix` or `archiveName` set in a `jar`, `war`, `zip`, `tar` or `ear` task."
+            },
+            "no-removed-configuration": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a dependency declared on `compile`, `testCompile`, `runtime` or `testRuntime`."
+            },
             "no-require-imports": {
               "$ref": "#/definitions/rule",
               "description": "Reports a call of the global `require(...)` and an `import x = require(...)`."
@@ -5621,6 +5689,10 @@
             "no-target-blank": {
               "$ref": "#/definitions/rule",
               "description": "Reports a link to another site with `target=\"_blank\"` that does not have both `noopener` and `noreferrer` in its `rel`."
+            },
+            "no-task-create": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a call of `tasks.create`."
             },
             "no-textarea-mustache": {
               "$ref": "#/definitions/rule",
@@ -5768,6 +5840,10 @@
             "no-unused-anchors": {
               "$ref": "#/definitions/rule",
               "description": "Reports an anchor that no alias refers to."
+            },
+            "no-upload-archives": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports `uploadArchives` and `apply plugin: 'maven'`."
             },
             "no-use-v-else-with-v-for": {
               "$ref": "#/definitions/rule",
@@ -8606,7 +8682,7 @@
             },
             "unused-import": {
               "$ref": "#/definitions/rule",
-              "description": "Reports an import whose name the file does not use."
+              "description": "Reports an import whose name the script never uses (a use in a GString counts)."
             },
             "unused-local-variable": {
               "$ref": "#/definitions/rule",
@@ -11520,6 +11596,7 @@
           "preset:dockerfile/hadolint",
           "preset:github-actions/actionlint",
           "preset:go/revive",
+          "preset:gradle/modern",
           "preset:graphql/graphql-eslint-recommended",
           "preset:hcl/tflint-recommended",
           "preset:html/angular-eslint-recommended",

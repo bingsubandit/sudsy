@@ -36,6 +36,7 @@ concept content-model # users: html (shared)
 concept copy-from-own-stage # users: dockerfile
 concept copy-from-unknown-stage # users: dockerfile
 concept cyclic-needs # users: github-actions
+concept dead-code-after-jump # users: gradle (shared)
 concept debug-assert-message # users: csharp
 concept debug-fail-message # users: csharp
 concept declaration-checks # users: python

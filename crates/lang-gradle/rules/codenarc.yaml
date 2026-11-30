@@ -1,0 +1,89 @@
+id: no-interpolation-in-single-quotes
+message: "`${...}` in a single-quoted string is not interpolated: use double quotes"
+description: >-
+  Reports a single-quoted or triple-single-quoted string that holds `${...}`.
+why: >-
+  Groovy interpolates `${x}` only in double-quoted, triple-double-quoted and slashy strings. In a
+  single-quoted string the text stays `${x}` literally, which is almost never what a build script
+  means (a path or a version that is never filled in).
+
+  To fix, use double quotes, or remove the `$`. CodeNarc: GStringExpressionWithinString.
+example: "def s = '${x}'"
+severity: off
+category: correctness
+rule: { kind: Document }
+token: { kind: [String], deep: true, needs: '$', regex: '^''[^$]*[$]\{' }
+---
+id: no-gstring-map-key
+message: "a GString as a map key is looked up by its hash, which differs from the String's: use a plain string or `(expr)`"
+description: >-
+  Reports a map entry or named argument whose key is a double-quoted string with an interpolation
+  (`["$a": 1]`).
+why: >-
+  A GString and a String with the same text have different hash codes, so `map["a"]` does not find
+  the entry stored with the key `"$x"` even when `x` is `a`.
+
+  To fix, call `.toString()` on the key, or write the key as a plain string. CodeNarc: GStringAsMapKey.
+example: 'def m = ["$a": 1]'
+severity: off
+category: correctness
+rule:
+  any:
+    - { kind: MapEntry, regex: '^"(?:[^"\\$]|\\.)*[$](?:[^"\\]|\\.)*"\s*:' }
+    - { kind: NamedArgument, regex: '^"(?:[^"\\$]|\\.)*[$](?:[^"\\]|\\.)*"\s*:' }
+---
+id: no-empty-if
+message: "this `if` has an empty body"
+description: >-
+  Reports an `if` whose then-block is empty (no statement and no comment).
+why: >-
+  An empty body is a forgotten statement or a leftover of an edit; the condition is evaluated for
+  nothing.
+
+  To fix, write the body, or remove the `if`. CodeNarc: EmptyIfStatement.
+example: "if (x) { }"
+severity: warn
+category: suspicious
+rule:
+  kind: IfStatement
+  regex: '\)\s*\{\s*\}'
+  child: { kind: Block, nth: 1, empty: true }
+report-on: first-token
+---
+id: no-bitwise-in-condition
+message: "`$0` in a condition is a bitwise operator: did you mean `$0$0`?"
+description: >-
+  Reports `&` or `|` as the operator of the whole condition of an `if`, a `while` or a ternary.
+why: >-
+  `a & b` evaluates both sides and returns an integer, where `a && b` short-circuits and returns a
+  boolean. In a condition the bitwise form is nearly always a typo, and it breaks guards such as
+  `x != null & x.y`.
+
+  To fix, use `&&` or `||`. CodeNarc: BitwiseOperatorInConditional.
+example: "if (a & b) { }"
+severity: warn
+category: suspicious
+rule:
+  kind: BinaryExpression
+  any:
+    - { parent: { kind: IfStatement } }
+    - { parent: { kind: WhileStatement } }
+    - { parent: { kind: TernaryExpression }, nth: 1 }
+token: { kind: [Op], regex: '^[&|]$' }
+---
+id: no-constant-assert
+message: "this `assert` tests a constant: it always passes or always fails"
+description: >-
+  Reports `assert` with a literal as the tested expression (`assert true`, `assert 1`, `assert
+  'x'`, `assert null`).
+why: >-
+  An assertion of a constant checks nothing. `assert false` is a failure written as a no-op in
+  production code and a leftover when it was meant to be a condition.
+
+  To fix, assert a real condition, or throw an exception. CodeNarc: ConstantAssertExpression.
+example: "assert true"
+severity: warn
+category: suspicious
+rule:
+  kind: AssertStatement
+  regex: '^assert\s+(?:true|false|null|-?[0-9][\w.]*|''(?:[^''\\]|\\.)*''|"(?:[^"\\$]|\\.)*")\s*(?::|$)'

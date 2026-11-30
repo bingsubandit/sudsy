@@ -1,0 +1,9 @@
+dependencies {
+    implementation 'a:b:1.+'
+//                 ^^^^^^^^^ no-dynamic-version
+    implementation "c:d:latest.release"
+//                 ^^^^^^^^^^^^^^^^^^^^ no-dynamic-version
+    implementation 'e:f:1.2.3'
+    implementation 'g:h:+'
+//                 ^^^^^^^ no-dynamic-version
+}

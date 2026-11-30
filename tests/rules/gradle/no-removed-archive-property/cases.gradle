@@ -1,0 +1,14 @@
+jar {
+    baseName = 'x'
+//  ^^^^^^^^ no-removed-archive-property
+    classifier 'sources'
+//  ^^^^^^^^^^ no-removed-archive-property
+    archiveBaseName = 'x'
+}
+publishing {
+    publications {
+        main(MavenPublication) {
+            artifact(sourcesJar) { classifier 'sources' }
+        }
+    }
+}

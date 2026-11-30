@@ -13,3 +13,4 @@ Changes to `grammar.js` (command expressions of Gradle scripts that the upstream
 - `lambda_expression`: a Java-style lambda (`x -> x.y`, `(Configuration it) -> { ... }`), which Groovy 3 accepts; it conflicts with the first parameter of a closure, where the closure wins.
 
 Corpus (1,538 `.gradle` files of 43 projects, `docs/ai/design/gradle.md`): files without an error node 1,374 (89.3%) before, 1,516 (98.6%) after; of all 6,481 files 6,442 (99.4%) parse; probes failing 4 of 70 before, 1 after (`[*a, *: m]`). Speed 18.7 MB/s before, 12.7 MB/s after (more GLR conflicts). Not fixed: a spread in a list literal, a string-named method call over several lines, the 39 files that are templates (`<% %>`, `@x@`) or rare forms.
+- `local_variable_declaration`: a typed declaration may start with `var` (`var String x = y`, in Gradle settings scripts).

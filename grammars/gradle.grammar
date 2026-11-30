@@ -44,11 +44,11 @@ token Text
 token Eof
 token Unknown #error
 
-node Document
-node Closure
+node Document #scope
+node Closure #scope
 node ClosureParameters
-node Block
-node ClassBody
+node Block #scope
+node ClassBody #scope
 node EnumBody
 node SwitchBlock
 node ArgumentList
@@ -66,3 +66,16 @@ node ElvisExpression
 node RangeExpression
 node SpreadArguments
 node SwitchCase
+node ImportDeclaration
+node LocalVariableDeclaration
+node VariableDeclarator
+node IfStatement
+node WhileStatement
+node AssertStatement
+node MethodInvocation
+node AssignmentExpression
+node ReturnStatement
+node ThrowStatement
+node BreakStatement
+node ContinueStatement
+node MultiAssignmentDeclaration

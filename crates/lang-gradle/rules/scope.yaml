@@ -1,0 +1,28 @@
+id: unused-variable
+family: scope
+params: { check: unused-local-variable }
+message: "the local variable `{name}` is never read"
+description: >-
+  Reports a local variable (`def x = ...`) that the script never reads, also not in a GString
+  (`"$x"`, `"${x}"`).
+why: >-
+  A variable nobody reads is leftover from an edit, or a read that was misspelled.
+
+  To fix, remove it, or use it.
+example: "def unused = 1"
+severity: warn
+category: cleanup
+---
+id: unused-import
+family: scope
+params: { check: unused-import }
+message: "the import `{name}` is never used"
+description: >-
+  Reports an import whose name the script never uses (a use in a GString counts).
+why: >-
+  An unused import is noise and keeps a dependency on a class that nothing needs.
+
+  To fix, remove the import.
+example: "import java.util.List"
+severity: warn
+category: cleanup

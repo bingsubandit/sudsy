@@ -47,11 +47,34 @@ Pooled held-out agreement over the decided rows: 87.1% (mean of the rows' projec
 Recommendation: format leg per the no-reference path with greclipse as the comparison tool (its 4-space output is the reference for indent, wrapping and one-line closures), default 4 spaces, option indent width, quotes and parens as written; npm-groovy-lint is not the primary.
 
 ## Lint
-No tool reads Gradle semantics offline, so the leg follows no-reference-tool.md section 4. npm-groovy-lint default config (CodeNarc `recommended`, 80 s over the corpus): 353 findings of 27 rules in 131 files: JavaIoPackageAccess 210 (EJB-spec rule, noise in build scripts), UnusedVariable 24 (error), UnusedImport 24, CatchException 13, GStringExpressionWithinString 12 (a real bug: `'${x}'`), EmptyMethod 11, others 1 to 7 each; no finding is Gradle-specific. Real and cheap: UnusedImport, UnusedVariable, GStringExpressionWithinString, GStringAsMapKey, DeadCode, EmptyIfStatement, BitwiseOperatorInConditional, ConstantAssertExpression (about 70 findings); the rest is taste or noise (sample of 2 per rule read).
+No tool reads Gradle semantics offline, so the leg follows no-reference-tool.md section 4. npm-groovy-lint default config (CodeNarc `recommended`, 80 s over the corpus): 353 findings of 27 rules in 131 files; the rest of its findings are taste or noise (JavaIoPackageAccess 210, an EJB-spec rule). 21 rules are built: 13 from the Gradle upgrade guides and the Android Gradle plugin API, 8 from CodeNarc. Android lint and Nebula gradle-lint stay named partial sources (they run inside a build). Rule links below are from the upgrade guides, the Android DSL reference and the JCenter sunset notice, not re-fetched in this step; each rule's `why` names its replacement.
 
-Checklist candidates from the Gradle upgrade guides and the Android plugin API, yield on the corpus (`scripts/evidence_gradle_checks.py`; occurrences / files / projects): `apply plugin:` 869 / 388 / 34; Android `compileSdkVersion` family 481 / 176 / 10; `sourceCompatibility` outside `java {}` 266 / 111 / 25; `buildDir` 145 / 94 / 24; `buildToolsVersion` 136 / 136 / 6; dynamic versions 48 / 30 / 7; `lintOptions` 56 / 56 / 7; removed `compile`/`testCompile` 24 / 11 / 4; `jcenter()` 23 / 12 / 2; `tasks.create` 22 / 19 / 7; archive `baseName`/`classifier` 16 / 14 / 5; `mainClassName` 10 / 8 / 4; `uploadArchives` 1; http:// repository and `<<` tasks 0. Some need the Gradle version and are style (apply plugin, tasks.create). The checklist is not yet reviewed with sources and examples (lead checkpoint), the precision sample is not run.
+Zero-config (on by default) are the rules for APIs removed at least three years ago or a sunset service, and the CodeNarc bug rules. Deprecated-with-replacement APIs and rules that depend on the version in use are off by default and on in `preset:gradle/modern` (Gradle 8.3 or later, Android Gradle plugin 7.0 or later).
 
-Recommendation: lint leg with no reference tool: the checklist above plus the 8 CodeNarc rules that read the file; Android lint and Nebula named as partial sources, left out for needing a build.
+| Entry | Rule | Default | Fixture (`tests/rules/gradle/<rule>/cases.gradle`) | Source |
+|---|---|---|---|---|
+| `compile` / `testCompile` configurations | no-removed-configuration | on | good: `implementation`, `projects.runtime` | Gradle 7.0 upgrade guide, removed configurations |
+| `jcenter()` | no-jcenter | on | good: `mavenCentral()` | JCenter sunset notice, removed in Gradle 8 |
+| archive `baseName` / `classifier` | no-removed-archive-property | on | good: `archiveBaseName` | Gradle 7.0 upgrade guide, archive task properties |
+| `mainClassName` | no-main-class-name | on | good: `application { mainClass }`, `ext` | Gradle 8.0 upgrade guide |
+| `uploadArchives` | no-upload-archives | on | good: other task blocks | Gradle 7.0 upgrade guide, `maven` plugin removed |
+| `apply plugin:` | no-legacy-apply-plugin | preset | good: `plugins {}`, `apply from:` | Gradle plugins DSL guide |
+| `compileSdkVersion` family | no-deprecated-sdk-version | preset | good: `compileSdk`, `ext` | Android DSL reference, `compileSdk` |
+| `buildToolsVersion` | no-build-tools-version | preset | good: `compileSdk` | AGP 8.0 release notes |
+| `lintOptions` | no-lint-options | preset | good: `lint {}` | AGP 7.0 release notes |
+| `sourceCompatibility` outside `java {}` | no-convention-java-compatibility | preset | good: inside `java {}` | Gradle 8.2 upgrade guide, Java convention |
+| `buildDir` | no-build-dir | preset | good: `layout.buildDirectory` | Gradle 8.3 upgrade guide |
+| `tasks.create` | no-task-create | preset | good: `tasks.register` | Gradle task configuration avoidance |
+| dynamic versions | no-dynamic-version | preset | good: fixed version | Gradle dependency management, dynamic versions |
+| UnusedVariable, UnusedImport | unused-variable, unused-import | on | good: used names | CodeNarc |
+| EmptyIfStatement, BitwiseOperatorInConditional, ConstantAssertExpression, DeadCode | no-empty-if, no-bitwise-in-condition, no-constant-assert, no-dead-code | on | good: real bodies, `&&`, `assert x` | CodeNarc |
+| GStringExpressionWithinString, GStringAsMapKey | no-interpolation-in-single-quotes, no-gstring-map-key | preset | good: double quotes, plain key | CodeNarc |
+
+Yield on the capped corpus (1,538 files, 1,300 findings): no-legacy-apply-plugin 678, no-deprecated-sdk-version 165, no-build-dir 123, no-lint-options 56, no-dynamic-version 42, no-build-tools-version 33, no-jcenter 23, unused-import 21, unused-variable 20, no-convention-java-compatibility 18, no-removed-configuration 13, no-task-create 11, no-interpolation-in-single-quotes 8, no-main-class-name 8, no-gstring-map-key 2, no-constant-assert 1, no-removed-archive-property 1, no-upload-archives 1; no-dead-code, no-empty-if and no-bitwise-in-condition 0 (kept on the CodeNarc source). CodeNarc findings of the 8 rules on the same line in Sudsy: 51 of 69 (UnusedVariable 19 of 23, UnusedImport 21 of 24, GStringExpressionWithinString 8 of 12, GStringAsMapKey 2 of 2, ConstantAssert 1 of 1, DeadCode 0 of 1, EmptyIf 0 of 1, Bitwise 0 of 2); the misses are files with a syntax error (not linted), `bare` member-name reads, and CodeNarc quirks (a unary-plus statement as dead code, an `if` with only a comment).
+
+Ready bar: checklist 100% (21 of 21 entries have a rule and a fixture that reports the bad example and not the good one); precision 99% (388 of 392 sampled findings of the 16 rules on by default or on in the preset with a sample above 90%, judged by a reader that did not write the rules, `tests/parity/gradle/precision.md`); the two off-by-default CodeNarc string rules measured 0% (8 and 2 findings) and stay off by default.
+
+Named gaps: a file with a syntax error is not linted (76 `syntax-error` in 15 files); reads through member names (`org.gradle.internal.os.X`) do not count as uses of an import; `var Type name` was fixed in the grammar fork, other Groovy forms of declarators may still misparse; a flat `runtime project(...)` outside `dependencies {}` is not reported; `tasks.create` is reported at statement level only.
 
 ## Parser
 Decided and measured in [../formatting/gradle.md](../formatting/gradle.md#parser).

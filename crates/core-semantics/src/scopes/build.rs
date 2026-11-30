@@ -393,7 +393,7 @@ impl Binder<'_> {
             self.declare(name, range, &child);
         }
         if d.name_last
-            && let Some(child) = node.children().last()
+            && let Some(child) = node.children().last().or_else(|| Some(node.clone()))
             && (d.skip_token.is_empty()
                 || !own_parts(&node.green(), node.text_range().start())
                     .any(|(c, _)| matches!(c, NodeOrToken::Token(t) if t.text() == d.skip_token)))

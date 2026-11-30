@@ -1,0 +1,6 @@
+tasks.create('a') { }
+^^^^^ no-task-create
+tasks.register('b') { }
+foo(tasks.create('d'))
+project.tasks.create 'c', Jar
+^^^^^^^ no-task-create

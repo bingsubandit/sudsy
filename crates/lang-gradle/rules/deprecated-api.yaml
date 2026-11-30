@@ -1,0 +1,161 @@
+id: no-legacy-apply-plugin
+message: "use the `plugins {}` block instead of `apply plugin:`"
+description: >-
+  Reports `apply plugin: 'id'` at the top level of a script.
+why: >-
+  The `plugins {}` block is the recommended way to apply a plugin: Gradle resolves and caches the
+  plugin before the script runs, the IDE can read the plugin's types, and the version is declared
+  in one place. `apply plugin:` still works, so this is a style rule for builds that moved on.
+
+  To fix, move the plugin to `plugins { id 'x' }`. A script that applies a plugin inside
+  `allprojects {}`, `subprojects {}` or a `project(...)` block cannot use `plugins {}` and is not
+  reported.
+  Source: https://docs.gradle.org/current/userguide/plugins_intro.html
+example: "apply plugin: 'java'"
+severity: off
+category: style
+rule:
+  kind: CommandChain
+  regex: '^apply\s+plugin\s*:'
+  parent: { kind: Document }
+report-on: first-token
+---
+id: no-deprecated-sdk-version
+message: "the `...SdkVersion` form is replaced by `compileSdk`, `minSdk` and `targetSdk` in Android Gradle plugin 7.0"
+description: >-
+  Reports `compileSdkVersion`, `minSdkVersion` and `targetSdkVersion` in the `android` block.
+why: >-
+  Android Gradle plugin 7.0 added `compileSdk`, `minSdk` and `targetSdk` and deprecated the
+  `...Version` methods, which take the same value. The old names keep working until the plugin
+  removes them, and fail on a plugin older than 7.0 that lacks the new ones.
+
+  To fix, write `compileSdk 34`, `minSdk 21` or `targetSdk 34`.
+  Source: https://developer.android.com/reference/tools/gradle-api/8.0/com/android/build/api/dsl/CommonExtension
+example: "android {\n  compileSdkVersion 28\n}"
+severity: off
+category: style
+rule:
+  any:
+    - { kind: CommandChain, regex: '^(?:compileSdkVersion|minSdkVersion|targetSdkVersion)\b' }
+    - { kind: MethodInvocation, regex: '^(?:compileSdkVersion|minSdkVersion|targetSdkVersion)\s*\(' }
+    - { kind: AssignmentExpression, regex: '^(?:compileSdkVersion|minSdkVersion|targetSdkVersion)\s*=' }
+  not-inside: { any: [{ kind: CommandChain, regex: '^(?:project\.)?ext\s*\{' }, { kind: MethodInvocation, regex: '^(?:project\.)?ext\s*\{' }] }
+report-on: first-token
+---
+id: no-build-tools-version
+message: "`buildToolsVersion` is not needed: the Android Gradle plugin picks the version"
+description: >-
+  Reports `buildToolsVersion` in the `android` block.
+why: >-
+  Since Android Gradle plugin 3.0.0 the plugin uses a default build tools version it knows to work,
+  and setting one only pins it to a version that must be installed on every machine.
+
+  To fix, remove the line, or keep it where the build needs a specific version.
+  Source: https://developer.android.com/build/releases/past-releases/agp-3-0-0-release-notes
+example: "android {\n  buildToolsVersion '30.0.3'\n}"
+severity: off
+category: cleanup
+rule:
+  any:
+    - { kind: CommandChain, regex: '^buildToolsVersion\b' }
+    - { kind: MethodInvocation, regex: '^buildToolsVersion\s*\(' }
+    - { kind: AssignmentExpression, regex: '^buildToolsVersion\s*=' }
+  not-inside: { any: [{ kind: CommandChain, regex: '^(?:project\.)?ext\s*\{' }, { kind: MethodInvocation, regex: '^(?:project\.)?ext\s*\{' }] }
+report-on: first-token
+---
+id: no-lint-options
+message: "`lintOptions` is renamed `lint` in Android Gradle plugin 7.0"
+description: >-
+  Reports the `lintOptions` block of the `android` block.
+why: >-
+  Android Gradle plugin 7.0 renamed `lintOptions` to `lint` (`LintOptions` is deprecated, and the
+  block is removed in a later plugin version).
+
+  To fix, rename the block to `lint`.
+  Source: https://developer.android.com/reference/tools/gradle-api/8.0/com/android/build/api/dsl/CommonExtension
+example: "android {\n  lintOptions {\n    abortOnError false\n  }\n}"
+severity: off
+category: style
+rule:
+  any:
+    - { kind: CommandChain, regex: '^lintOptions\s*\{' }
+    - { kind: MethodInvocation, regex: '^lintOptions\s*[({]' }
+report-on: first-token
+---
+id: no-convention-java-compatibility
+message: "this convention property is deprecated since Gradle 8.2: set it in the `java {}` extension"
+description: >-
+  Reports `sourceCompatibility` or `targetCompatibility` assigned at the top level of a script or
+  in `allprojects {}` or `subprojects {}`, not in `java {}`.
+why: >-
+  Gradle 8.2 deprecated the project properties that the Java plugin's convention exposed
+  (`sourceCompatibility`, `targetCompatibility`), and Gradle 9 removes them. The properties of a
+  compile task (`compileJava { sourceCompatibility = ... }`) are a different thing and are not
+  reported.
+
+  To fix, write `java { sourceCompatibility = JavaVersion.VERSION_17 }`, or use a toolchain.
+  Source: https://docs.gradle.org/8.2/userguide/upgrading_version_8.html
+example: "sourceCompatibility = 1.8"
+severity: off
+category: style
+rule:
+  kind: AssignmentExpression
+  regex: '^(?:sourceCompatibility|targetCompatibility)\s*='
+  any:
+    - { parent: { kind: Document } }
+    - { parent: { kind: Closure, parent: { kind: CommandChain, regex: '^(?:allprojects|subprojects)\b' } } }
+report-on: first-token
+---
+id: no-build-dir
+message: "`buildDir` is deprecated since Gradle 8.3: use `layout.buildDirectory`"
+description: >-
+  Reports `buildDir` (also `$buildDir` and `${project.buildDir}` in a string).
+why: >-
+  Gradle 8.3 deprecated `Project.buildDir` in favour of the lazy `layout.buildDirectory` property,
+  which follows a changed build directory and works with the configuration cache.
+
+  To fix, use `layout.buildDirectory` (`layout.buildDirectory.dir('x')`, `.get().asFile`).
+  Source: https://docs.gradle.org/8.3/userguide/upgrading_version_8.html
+example: "def out = \"$buildDir/x\""
+severity: off
+category: style
+rule: { kind: Document }
+token: { kind: [Ident, String], deep: true, regex: '^buildDir$|[$]\{?(?:project\.)?buildDir\b' }
+---
+id: no-task-create
+message: "`tasks.create` configures the task eagerly: use `tasks.register`"
+description: >-
+  Reports a call of `tasks.create`.
+why: >-
+  `tasks.create` creates and configures the task on every build, also when nothing runs it;
+  `tasks.register` defers both until the task is needed (task configuration avoidance), which
+  shortens configuration time on large builds.
+
+  To fix, use `tasks.register('name') { ... }`. Code that needs the task object right away (it
+  passes the result to another call) keeps `create`.
+  Source: https://docs.gradle.org/current/userguide/task_configuration_avoidance.html
+example: "tasks.create('x') {}"
+severity: off
+category: style
+rule:
+  any:
+    - { kind: MethodInvocation, regex: '^(?:[\w.]+\.)?tasks\.create\s*\(', parent: { any: [{ kind: Document }, { kind: Closure }, { kind: Block }] } }
+    - { kind: CommandChain, regex: '^(?:[\w.]+\.)?tasks\.create\s', parent: { any: [{ kind: Document }, { kind: Closure }, { kind: Block }] } }
+report-on: first-token
+---
+id: no-dynamic-version
+message: "`$0` is a dynamic version: the build is not reproducible"
+description: >-
+  Reports a dependency version that ends in `+` or is `latest.release` or `latest.integration`.
+why: >-
+  A dynamic version resolves to a different artifact when a new release appears, so the same commit
+  builds differently from one day to the next, and a bad release breaks every build at once. Gradle
+  caches the resolution for 24 hours only.
+
+  To fix, write a fixed version, or use dependency locking.
+  Source: https://docs.gradle.org/current/userguide/dependency_versions.html
+example: "dependencies {\n  implementation 'a:b:1.+'\n}"
+severity: off
+category: suspicious
+rule: { kind: Document }
+token: { kind: [String], deep: true, needs: ':', regex: '^[''"][\w.\-]+:[\w.\-]+:(?:[\w.\-]*\+|latest\.(?:release|integration))(?::[\w.\-]+)?[''"]$' }

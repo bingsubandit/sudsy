@@ -1,0 +1,9 @@
+if (a & b) { foo() }
+//    ^ no-bitwise-in-condition
+while (a | b) { foo() }
+//       ^ no-bitwise-in-condition
+println(a & b ? 1 : 2)
+//        ^ no-bitwise-in-condition
+if (a && b) { foo() }
+if ((flags & MASK) != 0) { foo() }
+println(a & b)

@@ -1,0 +1,14 @@
+# Build scripts written for current Gradle (8.3 or later) and Android Gradle plugin (7.0 or later): the deprecated APIs, the style rules that depend on the version in use, and the two rules that are right only when the string is meant to be Groovy (`${}` in single quotes, a GString map key).
+gradle:
+  lint:
+    rules:
+      no-legacy-apply-plugin: warn
+      no-deprecated-sdk-version: warn
+      no-build-tools-version: warn
+      no-lint-options: warn
+      no-convention-java-compatibility: warn
+      no-build-dir: warn
+      no-task-create: warn
+      no-dynamic-version: warn
+      no-interpolation-in-single-quotes: warn
+      no-gstring-map-key: warn

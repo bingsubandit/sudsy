@@ -1,0 +1,9 @@
+import java.util.List
+^^^^^^^^^^^^^^^^^^^^^ unused-import
+import foo.Bar as B
+^^^^^^^^^^^^^^^^^^^ unused-import
+import a.b.*
+import static x.Y.z
+^^^^^^^^^^^^^^^^^^^ unused-import
+import u.V
+println u.V

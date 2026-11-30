@@ -1,0 +1,13 @@
+def f() {
+    return 1
+    println 'x'
+//  ^^^^^^^^^^^ no-dead-code
+}
+def g() {
+    if (a) return 1
+    throw new X();
+}
+def h() {
+    foo()
+    return 2
+}

@@ -3,6 +3,7 @@ grammar-crate: tree-sitter-groovy
 grammar-path: grammars/tree-sitter-groovy
 extensions: [gradle]
 formatter: FORMAT
+families: "&[core_rules::dead_code::FAMILY, scope::FAMILY]"
 composite:
   text: Text
   continuation: true
@@ -17,7 +18,7 @@ options:
   - end_of_line
   - max_blank_lines: [1, "Largest number of blank lines kept between lines."]
 mapping:
-  same: 'closure closure_parameters block class_body enum_body switch_block argument_list list_literal map_literal map_entry named_argument command_chain parenthesized_expression formal_parameters binary_expression unary_expression ternary_expression elvis_expression range_expression spread_arguments switch_case'
+  same: 'closure closure_parameters block class_body enum_body switch_block argument_list list_literal map_literal map_entry named_argument command_chain parenthesized_expression formal_parameters binary_expression unary_expression ternary_expression elvis_expression range_expression spread_arguments switch_case import_declaration local_variable_declaration variable_declarator if_statement while_statement assert_statement method_invocation assignment_expression return_statement throw_statement break_statement continue_statement multi_assignment_declaration'
   Document: source_file
   Comment: 'line_comment block_comment groovydoc_comment shebang'
   Ident: 'identifier type_identifier'
@@ -29,3 +30,4 @@ mapping:
   Dot: '. ?. ??. *. .& .@ ::'
   Open: '( [ { ?['
   Close: ') ] }'
+presets: [modern]

@@ -157,7 +157,8 @@ pub struct Declares {
     /// The name is in the first of these children that the node has (a function's `name`, an
     /// import's `asname` before its `name`), not in a binding node.
     pub names: &'static [Sel],
-    /// The name is the last name token under the last child node (the end of an import path or
+    /// The name is the last name token under the last child node, or of the node itself when it has
+    /// no child node (the end of an import path or
     /// its alias); none when the node has an own token with `skip_token`.
     pub name_last: bool,
     pub skip_token: &'static str,

@@ -1,0 +1,12 @@
+sourceCompatibility = 1.8
+^^^^^^^^^^^^^^^^^^^ no-convention-java-compatibility
+java {
+    targetCompatibility = JavaVersion.VERSION_17
+}
+subprojects {
+    targetCompatibility = 1.8
+//  ^^^^^^^^^^^^^^^^^^^ no-convention-java-compatibility
+}
+compileJava {
+    sourceCompatibility = '11'
+}

@@ -1,0 +1,7 @@
+println "$buildDir/x"
+//      ^^^^^^^^^^^^^ no-build-dir
+println "${project.buildDir}/y"
+//      ^^^^^^^^^^^^^^^^^^^^^^^ no-build-dir
+println buildDir
+//      ^^^^^^^^ no-build-dir
+println layout.buildDirectory

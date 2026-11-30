@@ -1,0 +1,11 @@
+// What Gradle (Groovy) says to the shared scope rules: names are bare tokens, so every name that is
+// not a declaration is a use (a `$name` in a GString is read by `expansions`). Format:
+// core_semantics::scopes::rows.
+names Ident
+bare
+docs "/**"
+
+ImportDeclaration inert declares=value|type|import name-last skip-token=".*"
+LocalVariableDeclaration declares=value|let
+VariableDeclarator token=first/declare
+MultiAssignmentDeclaration declares=value|let

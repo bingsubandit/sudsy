@@ -422,7 +422,7 @@ pub fn build(
         ("unused-variable", Some("unpacked")) => Check::UnusedUnpacked,
         (_, Some(mode)) => return Err(format!("param `mode`: unknown mode `{mode}`")),
         (name, None) => match name {
-            "unused-import" if lang.is_ordered() => Check::UnusedImport,
+            "unused-import" => Check::UnusedImport,
             "undefined-export" if lang.is_ordered() => Check::UndefinedExport,
             "undefined-variable" => Check::UndefinedVariable,
             "unused-variable" => Check::UnusedVariable,

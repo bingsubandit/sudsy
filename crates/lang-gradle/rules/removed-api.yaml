@@ -1,0 +1,105 @@
+id: no-removed-configuration
+message: "the configuration `$0` was removed in Gradle 7: use `implementation`, `api`, `runtimeOnly`, `testImplementation` or `testRuntimeOnly`"
+description: >-
+  Reports a dependency declared on `compile`, `testCompile`, `runtime` or `testRuntime`.
+why: >-
+  Gradle 6.0 deprecated these configurations and Gradle 7.0 removed them (upgrade guide for 7.0,
+  "Removal of the compile, runtime, testCompile and testRuntime configurations"). A build that
+  uses them fails on Gradle 7 and later with `Could not find method compile()`.
+
+  To fix, move the dependency to `implementation` (or `api` for a library's public types),
+  `runtimeOnly`, `testImplementation` or `testRuntimeOnly`.
+  Source: https://docs.gradle.org/7.0/userguide/upgrading_version_6.html
+example: "dependencies {\n  compile 'a:b:1'\n}"
+severity: warn
+category: correctness
+rule:
+  any:
+    - { kind: Closure, parent: { kind: CommandChain, regex: '^dependencies\b' } }
+    - { kind: CommandChain, regex: '^(?:compile|testCompile|runtime|testRuntime)\s', inside: { kind: CommandChain, regex: '^dependencies\b' } }
+    - { kind: MethodInvocation, regex: '^(?:compile|testCompile|runtime|testRuntime)\s*\(', inside: { kind: CommandChain, regex: '^dependencies\b' } }
+token: { kind: [Ident], regex: '^(?:compile|testCompile)$' }
+---
+id: no-jcenter
+message: "JCenter is shut down: use `mavenCentral()`"
+description: >-
+  Reports `jcenter()` in a repository list.
+why: >-
+  JFrog sunset JCenter: it has been read-only since 2021 and artifacts published after that are
+  not there. Gradle deprecated `jcenter()` in 6.x and warns on every build.
+
+  To fix, use `mavenCentral()` (or `gradlePluginPortal()` for plugins).
+  Source: https://blog.gradle.org/jcenter-shutdown
+example: "repositories {\n  jcenter()\n}"
+severity: warn
+category: correctness
+rule:
+  any:
+    - { kind: MethodInvocation, regex: '^jcenter\s*\(' }
+    - { kind: CommandChain, regex: '^jcenter\s*\{' }
+report-on: first-token
+---
+id: no-removed-archive-property
+message: "the archive task property `$0` was removed in Gradle 8: use `archiveBaseName`, `archiveClassifier`, `archiveAppendix` or `archiveFileName`"
+description: >-
+  Reports `baseName`, `classifier`, `appendix` or `archiveName` set in a `jar`, `war`, `zip`,
+  `tar` or `ear` task.
+why: >-
+  Gradle 5.1 deprecated the plain properties of archive tasks and Gradle 8.0 removed them (upgrade
+  guide for 8.0, "Removed deprecated archive task properties"): the build fails with `Could not
+  set unknown property 'baseName'`.
+
+  To fix, use `archiveBaseName`, `archiveClassifier`, `archiveAppendix` and `archiveFileName`.
+  Source: https://docs.gradle.org/8.0/userguide/upgrading_version_7.html
+example: "jar {\n  baseName = 'x'\n}"
+severity: warn
+category: correctness
+rule:
+  any:
+    - kind: AssignmentExpression
+      regex: '^(?:baseName|classifier|appendix|archiveName)\s*='
+      inside: { kind: CommandChain, regex: '^(?:jar|war|zip|tar|ear|(?:\w+)?[jJ]ar|task\s+\w+\s*\(\s*type\s*:\s*(?:Jar|War|Zip|Tar|Ear))\b' }
+    - kind: CommandChain
+      regex: '^(?:baseName|classifier|appendix|archiveName)\s+\S'
+      inside: { kind: CommandChain, regex: '^(?:jar|war|zip|tar|ear|(?:\w+)?[jJ]ar|task\s+\w+\s*\(\s*type\s*:\s*(?:Jar|War|Zip|Tar|Ear))\b' }
+token: { kind: [Ident], regex: '^(?:baseName|classifier|appendix|archiveName)$' }
+---
+id: no-main-class-name
+message: "`mainClassName` was removed in Gradle 8: use `application { mainClass = ... }`"
+description: >-
+  Reports an assignment to `mainClassName`.
+why: >-
+  Gradle 6.4 deprecated the `mainClassName` property of the `application` plugin in favour of
+  `mainClass`, and Gradle 8.0 removed it (upgrade guide for 8.0).
+
+  To fix, write `application { mainClass = 'x.Main' }`.
+  Source: https://docs.gradle.org/8.0/userguide/upgrading_version_7.html
+example: "mainClassName = 'x.Main'"
+severity: warn
+category: correctness
+rule:
+  kind: AssignmentExpression
+  regex: '^(?:[\w.]+\.)?mainClassName\s*='
+  not-inside: { any: [{ kind: CommandChain, regex: '^(?:project\.)?ext\s*\{' }, { kind: MethodInvocation, regex: '^(?:project\.)?ext\s*\{' }] }
+report-on: first-token
+---
+id: no-upload-archives
+message: "`uploadArchives` and the `maven` plugin were removed in Gradle 7: use `maven-publish`"
+description: >-
+  Reports `uploadArchives` and `apply plugin: 'maven'`.
+why: >-
+  The `maven` plugin and its `uploadArchives` task were deprecated in Gradle 6.x and removed in
+  Gradle 7.0 (upgrade guide for 7.0, "Removal of the legacy maven plugin"). The build fails on
+  Gradle 7 and later.
+
+  To fix, apply `maven-publish` and declare a publication.
+  Source: https://docs.gradle.org/7.0/userguide/upgrading_version_6.html
+example: "uploadArchives {\n  repositories {}\n}"
+severity: warn
+category: correctness
+rule:
+  any:
+    - { kind: CommandChain, regex: '^uploadArchives\b' }
+    - { kind: MethodInvocation, regex: '^uploadArchives\s*[({]' }
+    - { kind: CommandChain, regex: '^apply\s+plugin\s*:\s*[''"]maven[''"]' }
+report-on: first-token

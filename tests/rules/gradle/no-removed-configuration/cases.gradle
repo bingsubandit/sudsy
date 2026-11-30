@@ -1,0 +1,13 @@
+dependencies {
+    compile 'a:b:1'
+//  ^^^^^^^ no-removed-configuration
+    testCompile("c:d:2")
+//  ^^^^^^^^^^^ no-removed-configuration
+    runtime project(':x')
+    implementation 'a:b:1'
+    implementation projects.runtime
+    testRuntimeOnly 'e:f:3'
+}
+configurations {
+    compile.exclude module: 'x'
+}

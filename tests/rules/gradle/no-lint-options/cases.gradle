@@ -1,0 +1,9 @@
+android {
+    lintOptions {
+//  ^^^^^^^^^^^ no-lint-options
+        abortOnError false
+    }
+    lint {
+        abortOnError false
+    }
+}

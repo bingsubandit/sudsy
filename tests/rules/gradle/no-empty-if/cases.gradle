@@ -1,0 +1,9 @@
+if (x) { }
+^^ no-empty-if
+if (x) {
+    println 1
+}
+if (x) {
+    // kept on purpose
+}
+if (x) println 1 else { }

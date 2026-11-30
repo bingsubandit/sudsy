@@ -1,0 +1,7 @@
+apply plugin: 'maven'
+^^^^^ no-upload-archives
+apply plugin: 'java'
+uploadArchives {
+^^^^^^^^^^^^^^ no-upload-archives
+    repositories {}
+}

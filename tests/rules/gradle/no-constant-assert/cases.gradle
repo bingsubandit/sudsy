@@ -1,0 +1,10 @@
+assert true
+^^^^^^^^^^^ no-constant-assert
+assert false : 'never'
+^^^^^^^^^^^^^^^^^^^^^^ no-constant-assert
+assert 1
+^^^^^^^^ no-constant-assert
+assert 'text'
+^^^^^^^^^^^^^ no-constant-assert
+assert x
+assert x == 1

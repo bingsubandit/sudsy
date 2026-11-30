@@ -1,0 +1,8 @@
+def unused = 1
+//  ^^^^^^ unused-variable
+def (a, b) = [1, 2]
+//      ^ unused-variable
+def used = 2
+println "$used $a"
+def inGString = 3
+println "${inGString}"

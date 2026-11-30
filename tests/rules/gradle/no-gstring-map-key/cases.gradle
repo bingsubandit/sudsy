@@ -1,0 +1,6 @@
+println(["$a": 1])
+//       ^^^^^^^ no-gstring-map-key
+foo("k$a": 1)
+//  ^^^^^^^^ no-gstring-map-key
+println(["a": 1, ('$a'): 2])
+println([a: "$b"])

@@ -1,0 +1,6 @@
+println '${x}'
+//      ^^^^^^ no-interpolation-in-single-quotes
+println '''a ${x}'''
+//      ^^^^^^^^^^^^ no-interpolation-in-single-quotes
+println "${x}"
+println '$x and {x}'

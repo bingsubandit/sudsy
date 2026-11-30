@@ -25,6 +25,7 @@ pub mod comments;
 pub mod configure;
 pub mod content_model;
 pub mod curly;
+pub mod dead_code;
 pub mod decl_rows;
 mod declare;
 pub mod declared_name;
