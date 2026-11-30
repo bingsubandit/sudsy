@@ -74,12 +74,6 @@ pub fn resolve<'a>(
             let m = (p.file_matchers().iter()).find(|m| match &m.pattern {
                 FilePattern::Extension(e) if plain => e.eq_ignore_ascii_case(name),
                 FilePattern::InDirectory { .. } if plain => false,
-                FilePattern::Except { pattern, .. }
-                    if plain
-                        && matches!(&**pattern, FilePattern::Extension(e) if !e.eq_ignore_ascii_case(name)) =>
-                {
-                    false
-                }
                 FilePattern::FileNames(names) if plain => {
                     names.iter().any(|n| *n == name || *n == file)
                 }

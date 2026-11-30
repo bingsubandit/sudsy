@@ -180,20 +180,13 @@ pub enum FilePattern {
     FileNames(&'static [&'static str]),
     /// Files with this extension directly inside a directory of this name, e.g. `.vscode/*.json`.
     InDirectory { dir: String, extension: String },
-    /// `pattern`, but not the files whose name matches one of `except` (patterns as of `FileName`,
-    /// such as `*.h.cmake`: a template of another language).
-    Except {
-        pattern: Box<FilePattern>,
-        except: Vec<String>,
-    },
 }
 
 impl FilePattern {
-    /// The extension a pattern selects, if it is one (an `Except` of one).
+    /// The extension a pattern selects, if it is one.
     pub fn extension(&self) -> Option<&str> {
         match self {
             FilePattern::Extension(e) => Some(e),
-            FilePattern::Except { pattern, .. } => pattern.extension(),
             _ => None,
         }
     }
@@ -213,9 +206,6 @@ impl FilePattern {
                         .parent()
                         .and_then(Path::file_name)
                         .is_some_and(|d| d == dir.as_str())
-            }
-            FilePattern::Except { pattern, except } => {
-                pattern.matches(path) && !except.iter().any(|n| name_matches(n, path))
             }
         }
     }
@@ -256,6 +246,9 @@ pub struct FileMatcher {
     pub pattern: FilePattern,
     /// Dialect selected by this matcher (e.g. `jsonc`), if the language has several.
     pub dialect: Option<String>,
+    /// File names (patterns as of `FileName`, such as `*.h.cmake`: a template of another
+    /// language) that this matcher leaves out.
+    pub except: &'static [&'static str],
 }
 
 impl FileMatcher {
@@ -263,11 +256,12 @@ impl FileMatcher {
         FileMatcher {
             pattern: FilePattern::Extension(ext.into()),
             dialect: None,
+            except: &[],
         }
     }
 
     pub fn matches(&self, path: &Path) -> bool {
-        self.pattern.matches(path)
+        self.pattern.matches(path) && !self.except.iter().any(|n| name_matches(n, path))
     }
 
     /// When several matchers match a file, the most specific one wins.
@@ -277,7 +271,6 @@ impl FileMatcher {
                 FilePattern::Extension(_) => 1,
                 FilePattern::InDirectory { .. } => 2,
                 FilePattern::FileName(_) | FilePattern::FileNames(_) => 3,
-                FilePattern::Except { pattern, .. } => of(pattern),
             }
         }
         of(&self.pattern)
@@ -417,6 +410,7 @@ mod tests {
                 extension: "json".into(),
             },
             dialect: None,
+            except: &[],
         };
         assert!(m.matches(Path::new("repo/.vscode/settings.json")));
         assert!(!m.matches(Path::new("repo/settings.json")));
@@ -435,6 +429,7 @@ mod tests {
         let m = FileMatcher {
             pattern: FilePattern::FileName("tsconfig*.json".into()),
             dialect: None,
+            except: &[],
         };
         assert!(m.matches(Path::new("a/tsconfig.json")));
         assert!(m.matches(Path::new("tsconfig.build.json")));
@@ -447,13 +442,10 @@ mod tests {
 
     #[test]
     fn excepted_names_are_not_claimed() {
-        let pattern = FilePattern::Except {
-            pattern: Box::new(FilePattern::Extension("cmake".into())),
-            except: vec!["*.h.cmake".into(), "Skip.cmake".into()],
-        };
         let m = FileMatcher {
-            pattern,
+            pattern: FilePattern::Extension("cmake".into()),
             dialect: None,
+            except: &["*.h.cmake", "Skip.cmake"],
         };
         assert!(m.matches(Path::new("a/FindX.cmake")));
         assert!(m.matches(Path::new("a/arm.toolchain.cmake")));

@@ -63,6 +63,7 @@ impl GithubActionsProvider {
         let matcher = |pattern| FileMatcher {
             pattern,
             dialect: None,
+            except: &[],
         };
         let in_workflows = |extension: &str| FilePattern::InDirectory {
             dir: "workflows".into(),

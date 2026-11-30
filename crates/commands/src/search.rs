@@ -133,7 +133,6 @@ fn example_path(provider: &dyn LanguageProvider) -> Option<String> {
         match p {
             FilePattern::Extension(ext) => Some(format!("snippet.{ext}")),
             FilePattern::FileName(n) if !n.contains(['*', '/']) => Some(n.clone()),
-            FilePattern::Except { pattern, .. } => name(pattern),
             _ => None,
         }
     }

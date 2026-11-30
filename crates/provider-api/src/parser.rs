@@ -80,6 +80,7 @@ impl ParserProvider {
                 .chain(spec.file_names.iter().map(|n| FileMatcher {
                     pattern: FilePattern::FileName((*n).into()),
                     dialect: None,
+                    except: &[],
                 }))
                 .collect(),
             schema: spec.schema,
@@ -170,11 +171,9 @@ impl ParserProvider {
 
     /// The matchers of the spec's extensions and file names leave out the files whose name matches
     /// one of `names` (`*.h.cmake`: templates of other languages).
-    pub fn without(mut self, names: &[&str]) -> Self {
+    pub fn without(mut self, names: &'static [&'static str]) -> Self {
         for m in &mut self.matchers {
-            let pattern = Box::new(m.pattern.clone());
-            let except = names.iter().map(|n| n.to_string()).collect();
-            m.pattern = FilePattern::Except { pattern, except };
+            m.except = names;
         }
         self
     }
