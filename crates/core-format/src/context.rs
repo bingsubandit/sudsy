@@ -805,6 +805,16 @@ impl<'a> FormatCtx<'a> {
             .store(true, std::sync::atomic::Ordering::Relaxed);
     }
 
+    /// Ends the hold of [`FormatCtx::hold_leading`] once the document that needed it is built (the
+    /// same node formatted again, as a second layout of a hugged argument, holds anew).
+    pub fn release_leading(&self, tok: &SyntaxToken) {
+        let at = tok.text_range().start();
+        self.held_leading
+            .lock()
+            .expect("held leading lock")
+            .remove(&at);
+    }
+
     /// Were the leading comments of `tok` held back?
     pub fn is_held_leading(&self, tok: &SyntaxToken) -> bool {
         self.held_leading

@@ -212,7 +212,14 @@ impl Doc {
                 }
                 g.contents.flat_width()?
             }
-            Doc::Indent(d) | Doc::Align(_, d) | Doc::Label(_, d) | Doc::Cap(_, d) | Doc::IndentIfBreak(_, d) => {
+            Doc::Cap(n, d) => {
+                let w = d.flat_width()?;
+                if w > *n {
+                    return None;
+                }
+                w
+            }
+            Doc::Indent(d) | Doc::Align(_, d) | Doc::Label(_, d) | Doc::IndentIfBreak(_, d) => {
                 d.flat_width()?
             }
             Doc::IfBreak { flat, .. } => flat.flat_width()?,

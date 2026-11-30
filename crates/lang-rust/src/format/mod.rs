@@ -77,7 +77,10 @@ impl NodeFormatter for RustFormatter {
             .or_else(|| expr::rule(cx, node))
             .unwrap_or_else(|| generic(cx, node))?;
         Ok(Some(match held {
-            Some(t) => doc::concat(vec![cx.held_leading(&t), d]),
+            Some(t) => {
+                cx.release_leading(&t);
+                doc::concat(vec![cx.held_leading(&t), d])
+            }
             None => d,
         }))
     }

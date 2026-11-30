@@ -353,7 +353,17 @@ fn args(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
             match n.kind() {
                 k::CLOSURE_EXPR => Some(closure(cx, n)?.block),
                 k::BLOCK => Some(cx.format(n)?),
-                k::MATCH_EXPR | k::IF_EXPR | k::LOOP_EXPR | k::WHILE_EXPR | k::FOR_EXPR
+                k::MATCH_EXPR
+                | k::IF_EXPR
+                | k::LOOP_EXPR
+                | k::WHILE_EXPR
+                | k::FOR_EXPR
+                | k::CALL_EXPR
+                | k::METHOD_CALL_EXPR
+                | k::MACRO_CALL
+                | k::TUPLE_EXPR
+                | k::ARRAY_EXPR
+                | k::STRUCT_EXPR
                     if its.len() == 1 =>
                 {
                     Some(cx.format(n)?)
