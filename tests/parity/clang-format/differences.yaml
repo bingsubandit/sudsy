@@ -105,7 +105,7 @@ ratchet:
   fmt: 46
   range-v3: 403
   folly: 1976
-  linux: 2376
+  linux: 2396
   sqlite: 151
   google: 2
   chromium: 3

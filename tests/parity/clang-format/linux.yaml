@@ -1,5 +1,7 @@
 cpp:
   format:
+    pointer_alignment: right
+    indent_case_labels: false
     empty_body_own_line: true
     collapse_empty_blocks: true
     indent_style: tab

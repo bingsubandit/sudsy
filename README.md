@@ -100,7 +100,7 @@ Each number is measured on real-world code against the default rule set of the r
 | Procfile | ██████████ 100% stable · █████████░ 97% agreement · no reference tool | 37 rules · ██████████ 100% checklist · ██████████ 100% precision · no reference tool | Ready |
 | GraphQL | █████████░ 99% Prettier | 37 rules · no reference tool | Ready |
 | Protobuf | █████████░ 99% buf format | ████████░░ 89% buf | Ready |
-| C / C++ | ███████░░░ 79% clang-format | not measured clang-tidy | In progress |
+| C / C++ | ████████░░ 80% clang-format | not measured clang-tidy | In progress |
 | PHP | ████████░░ 88% PHP-CS-Fixer | ███░░░░░░░ 36% PHPStan | In progress |
 | Gradle | █████████░ 99% stable · ████████░░ 87% agreement · no reference tool | 48 rules · ████████░░ 85% checklist · █████████░ 97% precision · no reference tool | In progress |
 | Mako | █████████░ 99% stable · █████████░ 96% agreement · no reference tool | 33 rules · ████████░░ 85% checklist · ██████████ 100% precision · no reference tool | In progress |

@@ -405,8 +405,9 @@ impl Layout {
         let (flow, level) = flows;
         let generic = || flow.seq(cx, &kids(cx, node));
         // The comments in front of a node that `outdent_unless` moves (a `case`) go with it, unless
-        // a blank line separates them; those in front of any other outdented node (an access
-        // specifier, a label) stay at the indentation of its neighbours.
+        // a blank line separates them or the source writes them deeper than the node; those in
+        // front of any other outdented node (an access specifier, a label) stay at the
+        // indentation of its neighbours.
         let outdent = self.outdent(cx, node);
         let lead = if outdent.is_some() {
             let with = self.bound("outdent_unless", node.kind()).is_some();
@@ -414,7 +415,9 @@ impl Layout {
                 !with
                     || comments::leading_comments(cx.grammar, t)
                         .last()
-                        .is_some_and(|c| c.breaks_after > 1)
+                        .is_some_and(|c| {
+                            c.breaks_after > 1 || comments::column(c.token()) > comments::column(t)
+                        })
             })
         } else {
             None
