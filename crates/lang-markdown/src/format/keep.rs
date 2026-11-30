@@ -33,8 +33,10 @@ impl Render<'_> {
     /// marker widths could pull it into the last item).
     pub(super) fn irregular(&self, n: &SyntaxNode) -> bool {
         let indented = |s: &str| s.starts_with([' ', '\t']);
+        // (The parser ends a list after the indentation it matched on the next line, so the line
+        // is read from its start.)
         if n.kind() == k::LIST
-            && self.src[usize::from(n.text_range().end())..]
+            && self.src[self.cs().line_start(usize::from(n.text_range().end()))..]
                 .lines()
                 .find(|l| !l.trim().is_empty())
                 .is_some_and(indented)
