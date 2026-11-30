@@ -160,3 +160,10 @@ fn fixtures() {
         fmt(&text);
     }
 }
+
+/// A prolog and comments without a root element (copyright headers, template markup) are read.
+#[test]
+fn a_document_without_a_root_element_parses() {
+    let src = "<?xml version=\"1.0\"?>\n<!--\n  Copyright $YEAR\n-->\n";
+    assert_eq!(fmt(src), src);
+}

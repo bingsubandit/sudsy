@@ -87,7 +87,7 @@ woodruffw-trough-tree-sitter-powershell = "0.1"
 tree-sitter-proto = "0.6"
 tree-sitter-bash = { path = "grammars/tree-sitter-bash" }
 tree-sitter-toml-ng = "0.7"
-tree-sitter-xml = "0.7"
+tree-sitter-xml = { path = "grammars/tree-sitter-xml" }
 # /generated
 
 core-config = { path = "crates/core-config" }

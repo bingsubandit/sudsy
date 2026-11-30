@@ -155,10 +155,7 @@ fn bash_the_upstream_grammar_rejects() {
 #[test]
 fn redirects_before_the_command() {
     assert_eq!(fmt("jq <<<\"$j\"  'x'\n"), "jq <<<\"$j\" 'x'\n");
-    assert_eq!(
-        fmt("<< EOF  cat > f\nhi\nEOF\n"),
-        "<< EOF cat >f\nhi\nEOF\n"
-    );
+    assert_eq!(fmt("<< EOF  cat > f\nhi\nEOF\n"), "<<EOF cat >f\nhi\nEOF\n");
 }
 
 /// Formats with the options of the `shfmt` preset.

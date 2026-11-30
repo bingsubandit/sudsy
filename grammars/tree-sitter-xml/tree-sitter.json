@@ -1,0 +1,20 @@
+{
+  "grammars": [
+    {
+      "name": "xml",
+      "camelcase": "XML",
+      "scope": "source.xml",
+      "path": ".",
+      "file-types": ["xml", "svg", "xsd", "xslt", "xsl", "rng"],
+      "external-files": ["common/scanner.h"]
+    }
+  ],
+  "metadata": {
+    "version": "0.7.0",
+    "license": "MIT",
+    "description": "XML grammar for tree-sitter"
+  },
+  "bindings": {
+    "rust": true
+  }
+}
