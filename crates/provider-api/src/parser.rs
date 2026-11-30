@@ -57,6 +57,7 @@ pub struct ParserProvider {
     /// The code at key paths of a data file.
     key_embeds: Option<&'static core_rules::embed_keys::KeyEmbeds>,
     symbols: Option<&'static core_semantics::symbols::SymbolLang>,
+    foreign: Vec<crate::Foreign>,
 }
 
 /// The rules of each embedded language run in its `no-lint` regions, with their levels.
@@ -105,7 +106,21 @@ impl ParserProvider {
             embedded_rules: &[],
             key_embeds: None,
             symbols: None,
+            foreign: Vec::new(),
         }
+    }
+
+    /// The foreign kinds of the language: `(kind, reason, patterns)`
+    /// ([`LanguageProvider::foreign`]).
+    pub fn with_foreign(
+        mut self,
+        rows: &[(&'static str, &'static str, &'static [&'static str])],
+    ) -> Self {
+        self.foreign = rows
+            .iter()
+            .map(|&(kind, reason, patterns)| crate::Foreign::new(kind, reason, patterns))
+            .collect();
+        self
     }
 
     /// The parse of a file for formatting ([`SourceFile::for_format`]) differs from the plain one.
@@ -175,6 +190,10 @@ impl ParserProvider {
 impl LanguageProvider for ParserProvider {
     fn snippet_contexts(&self) -> &[(&'static str, &'static str)] {
         self.parse.snippet_contexts()
+    }
+
+    fn foreign(&self) -> &[crate::Foreign] {
+        &self.foreign
     }
 
     fn id(&self) -> LanguageId {

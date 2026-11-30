@@ -1,6 +1,10 @@
 vscode-languages: [javascript, typescript, javascriptreact, typescriptreact]
 extensions: [js, mjs, cjs, jsx, ts, mts, cts, tsx]
 formatter: JsFormatter
+foreign:
+  - kind: Flow
+    reason: Flow is not supported
+    match: ['@(no)?flow\b']
 parse: adapter::parse_file
 families: rules::FAMILIES
 options:

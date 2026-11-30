@@ -256,6 +256,10 @@ Slot size: 240-266 GB before pruning the outputs of earlier worktrees, 56-70 GB 
 | `sudsy check` (format check and lint, `sudsy.yaml` of the repo) of 601 files (Rust is not checked): C#, JSON, YAML, TOML, Markdown, shell, Python, JS and TS; release 0.0.4 from npm with its C# worker, 4 cores of an Intel Xeon 2.1 GHz, x86-64 Linux, best of 3 | 3.4 s  |
 | `sudsy format --check` alone, same files                                                                                                                                                                                                                           | 1.1 s  |
 
+## Foreign-dialect check (`core_incremental::skipped`, one query per file)
+
+A language with no `foreign` row (all but JS, shell, HTML, SQL, Python, INI) pays one empty-slice lookup per file; a row's regex is built on first use (`Re::lazy`) and scans the text once. `sudsy check` on `tests/fixtures` (116 files, no foreign file, dev profile with optimizations, x86-64 Linux agent host): 0.05 s. The bench in `finish.sh` holds the +1% budget of the metrics.
+
 ## Memory of a one-shot run (`sudsy check`, `sudsy format --check`; peak RSS and wall time)
 
 6,000 generated files (2,000 each of `CMakeLists.txt`, Python and `package.json`, 48 MB, one folder per file, no config), dev profile with optimizations, 4 cores, x86-64 Linux, best of 2 (`ru_maxrss` of the child). Parse trees live for one file's pass on one worker (`for_one_file`); before, every tree stayed memoized for the run.
