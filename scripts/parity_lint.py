@@ -1083,7 +1083,11 @@ def run_plain(tool, prefix, work):
         (Path(r["filePath"]).name, m["ruleId"], m["message"], m["line"])
         for r in results
         for m in r["messages"]
-        if m["ruleId"] and not m.get("fatal")
+        # A disable comment names rules of plugins the run does not load: ESLint reports those as
+        # findings of the named rule.
+        if m["ruleId"]
+        and not m.get("fatal")
+        and not m["message"].startswith("Definition for rule")
     ], fatal
 
 

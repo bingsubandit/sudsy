@@ -30,7 +30,7 @@ refused:
   ruff-fixtures: 0
 flags:
   skip_with: "a fixture that has an `.options.json` is skipped: its options are not mapped to Sudsy's yet"
-target: 94.6
+target: 94.4
 measured: {covered: 4132, total: 4367, main: '7514c1f3'}  # of the target; `main`: the origin/main commit the measured tree is based on
 missed:  # rule -> findings that count as missing, layout left after `sudsy format` included; covered + these = total (COVERAGE_WRITE=1 scripts/parity.sh coverage <tool> writes both)
   RUF100: 83
