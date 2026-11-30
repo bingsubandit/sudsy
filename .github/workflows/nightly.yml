@@ -8,6 +8,12 @@ on:
   schedule:
     - cron: "17 2 * * *"
   workflow_dispatch:
+    inputs:
+      tools:
+        description: "only these parity tools (space separated, e.g. `ruff hadolint`; empty: everything); the coverage run writes the landing samples and prints their diff"
+        type: string
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -24,6 +30,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - id: matrix
+        env:
+          ONLY: ${{ inputs.tools }}
         run: echo "matrix=$(python3 scripts/ci-nightly-matrix.py)" >> "$GITHUB_OUTPUT"
 
   run:
@@ -61,10 +69,15 @@ jobs:
       - name: ${{ matrix.cmd }}
         env:
           CMD: ${{ matrix.cmd }}
+          COVERAGE_WRITE: ${{ inputs.tools != '' && '1' || '' }}
         run: |
           # $CMD is a script and its arguments
           # sudsy-disable-next-line quote-variable
           bash $CMD
+      # A run of named tools writes the landing samples: print what changed (the log is the way out).
+      - name: written samples
+        if: ${{ always() && inputs.tools != '' }}
+        run: git --no-pager diff --no-color -- tests/parity
 
   # The corpora of the landing check, cached for the gate of every branch (a branch reads the default branch's caches).
   landing-corpus:

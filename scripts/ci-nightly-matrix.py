@@ -3,6 +3,7 @@
 (scripts/parity_tools.json) and per crate with ignored conformance tests (not measurements)."""
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -35,5 +36,12 @@ for crate in sorted((root / "crates").glob("lang-*")):
                 "cmd": f"scripts/conformance.sh {crate.name}",
             }
         )
+only = os.environ.get("ONLY", "").split()  # workflow_dispatch input: parity tools by name
+if only:
+    include = [
+        e
+        for e in include
+        if e["name"] in [f"parity-coverage-{t}" for t in only]
+    ]
 json.dump({"include": include}, sys.stdout)
 print()
