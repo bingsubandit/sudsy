@@ -200,10 +200,10 @@ node ConstBlockPat #child #opaque = #child*
 node MacroPat #child #opaque = #child*
 
 // Statements and expressions.
-node Block #child #opaque = #child*
+node Block #child #opaque #transparent = #child*
 node LetStmt #child #opaque = #child*
 node LetElse #child #opaque = #child*
-node ExprStmt #child #opaque = #child*
+node ExprStmt #child #opaque #transparent = #child*
 node BinaryExpr #child #opaque = #child*
 node UnaryExpr #child #opaque = #child*
 node RefExpr #child #opaque = #child*

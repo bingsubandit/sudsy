@@ -7,9 +7,9 @@ mod format;
 mod lexer;
 mod parser;
 
-use core_config::shared;
+
 
 pub use parser::parse;
 
-include!("schema.generated.rs");
+pub use format::{RustFormatter, option_schema};
 include!("provider.generated.rs");

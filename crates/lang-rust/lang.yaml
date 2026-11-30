@@ -1,6 +1,6 @@
 vscode-languages: [rust]
 extensions: [rs]
-formatter: format::ROWS
+formatter: RustFormatter
 parse: parser::parse_file
 rules: "&[]"
 options:
