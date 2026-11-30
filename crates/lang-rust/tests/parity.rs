@@ -20,9 +20,9 @@ fn parity_dump() {
         };
         let file = SourceFile::new("a.rs", 1, &text);
         let t = std::time::Instant::now();
-        let r = std::panic::catch_unwind(|| {
+        let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             format_file(&p, &file, &options, &core_format::DirectiveTable::default())
-        });
+        }));
         time += t.elapsed();
         bytes += text.len();
         let out = match r {
@@ -33,4 +33,24 @@ fn parity_dump() {
         std::fs::write(dir.join("out").join(format!("{i}.rs")), out).unwrap();
     }
     eprintln!("format time {time:?} for {bytes} bytes");
+}
+
+/// Prints the tree of `$RP_FILE` (nodes indented, trivia left out).
+#[test]
+#[ignore]
+fn tree_dump() {
+    use core_syntax::SyntaxElement;
+    fn walk(n: &core_syntax::SyntaxNode, d: usize, g: &core_syntax::Grammar) {
+        println!("{}{}", "  ".repeat(d), g.name(n.kind()));
+        for e in n.children_with_tokens() {
+            match e {
+                SyntaxElement::Node(c) => walk(&c, d + 1, g),
+                SyntaxElement::Token(t) if g.is_trivia(t.kind()) || t.text().is_empty() => {}
+                SyntaxElement::Token(t) => println!("{}{:?}", "  ".repeat(d + 1), t.text()),
+            }
+        }
+    }
+    let text = std::fs::read_to_string(std::env::var("RP_FILE").unwrap()).unwrap();
+    let p = lang_rust::parse(&text);
+    walk(&p.tree, 0, core_syntax::grammars::RUST.get());
 }
