@@ -1,5 +1,6 @@
 ---
 source: crates/cli/tests/lint.rs
+assertion_line: 84
 expression: "serde_json::to_string_pretty(&value).unwrap()"
 ---
 {
@@ -159,6 +160,7 @@ expression: "serde_json::to_string_pretty(&value).unwrap()"
       "severity": "warning"
     }
   ],
+  "skipped": [],
   "summary": {
     "errors": 1,
     "warnings": 3

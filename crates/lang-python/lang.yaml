@@ -1,6 +1,14 @@
 vscode-languages: [python]
 extensions: [py, pyi, pyw]
 formatter: PythonFormatter
+foreign:
+  - kind: Python 2
+    reason: Python 2 is not supported
+    match:
+      - '(?m)^[ \t]*print[ \t]+[^\s(=]'
+      - '(?m)^[ \t]*except[ \t]+[\w.]+[ \t]*,[ \t]*\w+[ \t]*:'
+      - '(?m)^[ \t]*raise[ \t]+\w+[ \t]*,'
+      - '[=(, \t]0[0-7]{2,}\b'
 parse: adapter::parse_file
 families: rules::FAMILIES
 hooks: hooks::PythonHooks

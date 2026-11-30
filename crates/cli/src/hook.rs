@@ -174,7 +174,7 @@ fn handled(paths: &[PathBuf]) -> Result<Option<Session>> {
 /// The human report of the findings with its summary line; `None` without findings.
 fn findings(files: &[FileDiagnostics]) -> Option<String> {
     let summary = lint::summary(files, true)?;
-    let text = report::render(OutputFormat::Human, files, &Vec::new(), true);
+    let text = report::render(OutputFormat::Human, files, &Vec::new(), true, &[]);
     Some(format!("{text}{summary}\n"))
 }
 

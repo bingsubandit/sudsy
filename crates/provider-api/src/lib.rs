@@ -8,6 +8,7 @@ pub mod directive_payload;
 pub mod embedded;
 pub mod encoding;
 pub mod fixtures;
+pub mod foreign;
 pub mod format;
 pub mod format_testing;
 pub mod guard;
@@ -20,6 +21,7 @@ pub mod snippets;
 pub mod testing;
 
 pub use core_semantics::symbols::SymbolLang;
+pub use foreign::Foreign;
 pub use format::{
     FileFormatError, format_file, format_parsed, format_parsed_with, is_generated, resolve_dialect,
     select_provider, select_provider_index,

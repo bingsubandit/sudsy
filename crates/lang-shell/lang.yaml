@@ -4,6 +4,10 @@ grammar-path: grammars/tree-sitter-bash
 extensions: [sh, bash]
 file-names: [.bashrc, .bash_profile, .profile]
 formatter: ShellFormatter
+foreign:
+  - kind: zsh
+    reason: zsh is not supported
+    match: ['(?m)\A#!.*\bzsh\b', '\$\{\(']
 composite:
   text: Word
   continuation: true

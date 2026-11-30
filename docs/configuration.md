@@ -228,6 +228,8 @@ Exit codes for `format`, `lint`, `fix` and `check`:
 - `1`: lint errors or unformatted files.
 - `2`: a file could not be processed, or the config is invalid. Other files are still processed.
 
+Files of another dialect or a template language that Sudsy does not parse (Flow in JavaScript, zsh in `.sh`, Jinja templates in HTML and SQL, Python 2, a `.cfg` that is not INI) are left untouched and count as success. One line per kind says how many (`841 Flow files skipped (Flow is not supported)`); `--format json` lists them under `skipped`.
+
 `lint`, `fix` and `check` take `--format human|json|sarif|github` and `--analysis fast|standard|deep`.
 
 | Format            | Use                                                                                       |
