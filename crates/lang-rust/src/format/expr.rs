@@ -42,9 +42,21 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
             },
         ),
         k::TUPLE_EXPR | k::ARRAY_EXPR | k::TUPLE_TYPE | k::TUPLE_PAT | k::SLICE_PAT => {
-            let l = list::list(
+            let expr = matches!(node.kind(), k::TUPLE_EXPR | k::ARRAY_EXPR);
+            let els = kids(cx, node);
+            let overflow = if expr {
+                match shapes::list_overflow(cx, &shapes::list_items(&els), &HUG, false, &|n| {
+                    arrow(cx, n, None, CLOSURE_KEEP, None).map(|b| b.block)
+                }) {
+                    Ok(o) => o,
+                    Err(e) => return Some(Err(e)),
+                }
+            } else {
+                None
+            };
+            let l = list::list_with(
                 cx,
-                &kids(cx, node),
+                &els,
                 &BracketStyle {
                     single: !matches!(node.kind(), k::ARRAY_EXPR | k::SLICE_PAT)
                         && !node
@@ -56,6 +68,7 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
                     short: matches!(node.kind(), k::ARRAY_EXPR).then_some(SHORT),
                     ..BASE
                 },
+                overflow,
             );
             if matches!(node.kind(), k::TUPLE_EXPR | k::ARRAY_EXPR) {
                 l
@@ -300,6 +313,24 @@ const HUG: shapes::HugKinds<'static> = shapes::HugKinds {
     wrappers: PEEL,
 };
 
+/// What hugs in the arguments of a macro: a chain of calls too.
+const MACRO_HUG: shapes::HugKinds<'static> = shapes::HugKinds {
+    sole: &[
+        k::MATCH_EXPR,
+        k::IF_EXPR,
+        k::LOOP_EXPR,
+        k::WHILE_EXPR,
+        k::FOR_EXPR,
+        k::CALL_EXPR,
+        k::MACRO_CALL,
+        k::TUPLE_EXPR,
+        k::ARRAY_EXPR,
+        k::STRUCT_EXPR,
+        k::METHOD_CALL_EXPR,
+    ],
+    ..HUG
+};
+
 const PEEL: &[SyntaxKind] = &[k::REF_EXPR, k::TRY_EXPR, k::UNARY_EXPR, k::CAST_EXPR];
 
 /// An item that is a call inside a call counts whole against `fn_call_width`.
@@ -449,7 +480,12 @@ fn args(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     let combine = callee
         .is_some_and(|c| c.len() < cx.options.uint(core_config::opt::INDENT_SIZE, 4));
     let its = shapes::list_items(&els);
-    let overflow = shapes::list_overflow(cx, &its, &HUG, combine, &|n| {
+    let hug = if node.parent().is_some_and(|p| p.kind() == k::MACRO_CALL) {
+        &MACRO_HUG
+    } else {
+        &HUG
+    };
+    let overflow = shapes::list_overflow(cx, &its, hug, combine, &|n| {
         arrow(cx, n, None, CLOSURE_KEEP, None).map(|b| b.block)
     })?;
     list::list_with(cx, &els, &style, overflow)
@@ -468,7 +504,15 @@ impl shapes::ChainHooks for Links<'_> {
         // (a closure or arm body that breaks goes into a block as a statement)
         chain
             .parent()
-            .is_some_and(|p| matches!(p.kind(), k::EXPR_STMT | k::CLOSURE_EXPR | k::MATCH_ARM))
+            .is_some_and(|p| matches!(
+                p.kind(),
+                k::EXPR_STMT
+                    | k::CLOSURE_EXPR
+                    | k::MATCH_ARM
+                    | k::ARG_LIST
+                    | k::ARRAY_EXPR
+                    | k::TUPLE_EXPR
+            ))
     }
 }
 
