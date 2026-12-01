@@ -347,11 +347,12 @@ fn list_of(
     let after = cx.trailing_comments_doc(&c.close);
     let opening = doc::concat(vec![
         cx.token_text(&c.open),
-        if style.open_comments_own_line && open_comments {
-            doc::indent(dangling_comments(
-                &comments::trailing_comments(g, &c.open),
-                false,
-            ))
+        if style.open_comments_own_line {
+            // (a line comment of the header that waits for the end of the line stands there too)
+            doc::indent(doc::concat(vec![
+                doc::suffix_inside(),
+                dangling_comments(&comments::trailing_comments(g, &c.open), false),
+            ]))
         } else {
             open_comments_doc(
                 cx,
@@ -391,6 +392,14 @@ fn list_of(
             after,
         ]));
     }
+
+    // (comments that stand alone inside an empty list: a line comment of the header that waits
+    // for the end of the line stands there too)
+    let opening = if items.is_empty() && !dangling.is_empty() {
+        doc::concat(vec![opening, doc::indent(doc::suffix_inside())])
+    } else {
+        opening
+    };
 
     if style.rows
         && c.prefix.is_none()

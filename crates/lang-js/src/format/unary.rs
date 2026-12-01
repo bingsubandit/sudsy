@@ -218,7 +218,18 @@ fn sequence(node: &SyntaxNode, cx: &FormatCtx<'_>) -> R {
         parts.push(sep(comma));
         parts.push(d);
     }
-    Ok(group(concat(parts)))
+    // (the comment in front of the parentheses of a returned sequence stands in front of it as
+    // one in front of its first item does: the items go one per line)
+    let held = outer(node);
+    let commented = held != *node
+        && parent(node).is_some_and(|p| matches!(p.kind(), k::RETURN_STATEMENT | k::THROW_STATEMENT))
+        && super::ast::has_leading_own_line_comment(cx, &held);
+    let all = concat(parts);
+    Ok(if commented {
+        core_format::doc::group_broken(all)
+    } else {
+        group(all)
+    })
 }
 
 /// `return a;`, `throw b;`: a binary or sequence argument that does not fit goes in parentheses

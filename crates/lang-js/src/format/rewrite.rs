@@ -229,8 +229,11 @@ pub(crate) fn rewrite(
                     .children_with_tokens()
                     .filter_map(|e| e.into_token())
                     .find(|t| t.kind() == k::SEMICOLON);
+                // (block comments after the `;` stay on the line, in front of what follows)
                 if let Some(semi) = semi
-                    && comments::trailing_comments(grammar, &semi).is_empty()
+                    && comments::trailing_comments(grammar, &semi)
+                        .iter()
+                        .all(|c| c.kind == comments::CommentKind::Block)
                 {
                     let mut prev = semi.prev_token();
                     while let Some(t) = prev.clone().filter(|t| grammar.is_trivia(t.kind())) {

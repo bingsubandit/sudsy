@@ -242,6 +242,28 @@ pub(crate) fn parameters_in(
     elems: &[SyntaxElement],
     ungrouped: Option<bool>,
 ) -> R {
+    // A line comment after the `)` waits for the end of the line: it does not break the list.
+    let after = elems.last().and_then(token_of).filter(|t| {
+        comments::trailing_comments(cx.grammar, t)
+            .iter()
+            .any(|c| c.kind != comments::CommentKind::Block)
+    });
+    if let Some(t) = after {
+        cx.hold_trailing(t);
+        let d = parameters_of(cx, elems, ungrouped)?;
+        return Ok(concat(vec![
+            d,
+            cx.held_trailing(t).without_break_parents(),
+        ]));
+    }
+    parameters_of(cx, elems, ungrouped)
+}
+
+fn parameters_of(
+    cx: &FormatCtx<'_>,
+    elems: &[SyntaxElement],
+    ungrouped: Option<bool>,
+) -> R {
     let (Some(open), Some(close)) = (
         elems.first().and_then(token_of),
         elems.last().and_then(token_of),

@@ -253,7 +253,7 @@ fn arrow(node: &SyntaxNode, cx: &FormatCtx<'_>, flags: u32) -> R {
     let jsx_container = p
         .as_ref()
         .is_some_and(|p| p.kind() == k::JSX_EXPRESSION_CONTAINER);
-    let soft_line = (expand_last || jsx_container) && !comments;
+    let soft_line = (expand_last || jsx_container) && !comments && after_arrow.is_empty();
     let trailing_comma = if expand_last {
         super::util::trailing_comma(cx, true)
     } else {

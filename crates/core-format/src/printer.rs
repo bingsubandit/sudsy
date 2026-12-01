@@ -294,9 +294,15 @@ impl<'a> Printer<'a> {
     /// output again reads it as a comment on one of them).
     fn flush_suffixes(&mut self, cmds: &mut Vec<Cmd<'a>>, indent: usize) {
         self.suffix_at = Some(self.out.len());
+        let wider = if self.indents.levels[self.line_level].width > self.indents.levels[indent].width
+        {
+            self.line_level
+        } else {
+            indent
+        };
         for mut c in self.suffixes.drain(..).rev() {
             if matches!(c.item, Item::Doc(d) if std::ptr::eq(d, &HARD_LINE)) {
-                c.indent = indent;
+                c.indent = wider;
             }
             cmds.push(c);
         }
@@ -471,6 +477,26 @@ impl<'a> Printer<'a> {
             Doc::LineSuffixBoundary => {
                 if !self.suffixes.is_empty() {
                     push(cmds, indent, mode, &Doc::HardLine);
+                }
+            }
+            Doc::SuffixInside => {
+                // (the comments that wait for the end of the line stand inside instead)
+                let mut lines = vec![Cmd {
+                    indent,
+                    mode: Mode::Break,
+                    item: Item::Doc(&HARD_LINE),
+                }];
+                for mut c in self.suffixes.drain(..) {
+                    c.indent = indent;
+                    if let Item::Doc(Doc::Concat(ps)) = c.item
+                        && matches!(ps.first(), Some(Doc::Text(t)) if t.trim().is_empty())
+                    {
+                        c.item = Item::Seq(&ps[1..]);
+                    }
+                    lines.push(c);
+                }
+                if lines.len() > 1 {
+                    cmds.extend(lines.into_iter().rev());
                 }
             }
             Doc::IndentIfBreak(id, d) => {
@@ -886,6 +912,11 @@ fn fits<'a>(
             Doc::LineSuffixBoundary => {
                 if suffix {
                     return true;
+                }
+            }
+            Doc::SuffixInside => {
+                if suffix {
+                    return mode == Mode::Break;
                 }
             }
             Doc::Text(s) => {

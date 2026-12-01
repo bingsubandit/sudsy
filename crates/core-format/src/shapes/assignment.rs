@@ -403,15 +403,28 @@ fn choose(
     let Some(right) = a.right else {
         return OnlyLeft;
     };
-    // A line comment after the operator, or after the left side in front of it.
+    // A line comment after the operator, or after any token of the left side in front of it
+    // (it ends the line, so the value goes below).
     let before_op = |t: &SyntaxToken| {
+        let start = a.node.text_range().start();
+        // (a comment inside brackets ends a line of its own there)
+        let mut depth = 0usize;
         let mut cur = t.prev_token();
-        while let Some(p) = cur {
+        while let Some(p) = cur.filter(|p| p.text_range().start() >= start) {
             if !g.is_trivia(p.kind()) {
-                return comments::trailing_comments(g, &p).iter().any(|c| {
-                    c.kind != comments::CommentKind::Block
-                        && c.element.text_range().start() >= p.text_range().end()
-                });
+                if depth == 0
+                    && comments::trailing_comments(g, &p).iter().any(|c| {
+                        c.kind != comments::CommentKind::Block
+                            && c.element.text_range().start() >= p.text_range().end()
+                    })
+                {
+                    return true;
+                }
+                match p.text() {
+                    ")" | "]" | "}" => depth += 1,
+                    "(" | "[" | "{" => depth = depth.saturating_sub(1),
+                    _ => {}
+                }
             }
             cur = p.prev_token();
         }

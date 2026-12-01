@@ -88,7 +88,7 @@ fn before_semicolon(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<core_syntax
             t = x.prev_token();
         } else if node.kind() == k::EXPRESSION_STATEMENT
             && parens::is_dropped_close(cx, &x)
-            && !comments::has_trailing_comment(cx.grammar, &x)
+            && comments::trailing_comments(cx.grammar, &x).is_empty()
             && vanishes(&x)
         {
             // `(a = c /* c */);` is `a = c;` and the comment after it.
@@ -97,7 +97,7 @@ fn before_semicolon(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<core_syntax
         } else {
             // (without a written `;`, the comments of the last token are placed by `detach_asi`)
             return (written || skipped)
-                .then(|| comments::has_trailing_comment(cx.grammar, &x).then_some(x))
+                .then(|| (!comments::trailing_comments(cx.grammar, &x).is_empty()).then_some(x))
                 .flatten();
         }
     }
