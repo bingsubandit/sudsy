@@ -126,6 +126,14 @@ pub fn at_line_start(yes: Doc, no: Doc) -> Doc {
     }
 }
 
+/// The whitespace of a [`fill`] in front of an item that another follows: the pair needs one
+/// column more than the line has.
+pub fn fill_gap(ws: Doc) -> Doc {
+    Doc::Label(FILL_GAP, Box::new(ws))
+}
+
+pub(crate) const FILL_GAP: &str = "fill-gap";
+
 pub fn new_group_id() -> GroupId {
     static NEXT: AtomicU32 = AtomicU32::new(0);
     GroupId(NEXT.fetch_add(1, Ordering::Relaxed))
