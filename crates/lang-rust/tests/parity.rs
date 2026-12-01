@@ -22,7 +22,11 @@ fn parity_dump() {
         let mut options = options.clone();
         if ed == "2024" {
             p.option_schema()
-                .apply(&mut options, "style_edition", &core_config::OptionValue::String("two".into()))
+                .apply(
+                    &mut options,
+                    "style_edition",
+                    &core_config::OptionValue::String("two".into()),
+                )
                 .unwrap();
         }
         let file = SourceFile::new("a.rs", 1, &text);
@@ -88,7 +92,11 @@ fn fmt_one() {
     let mut options = p.option_schema().defaults();
     if std::env::var("RP_ED").is_ok_and(|e| e == "2024") && std::env::var("RP_SKIP").is_err() {
         p.option_schema()
-            .apply(&mut options, "style_edition", &core_config::OptionValue::String("two".into()))
+            .apply(
+                &mut options,
+                "style_edition",
+                &core_config::OptionValue::String("two".into()),
+            )
             .unwrap();
     }
     let text = std::fs::read_to_string(std::env::var("RP_FILE").unwrap()).unwrap();

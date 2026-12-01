@@ -171,9 +171,7 @@ fn signature(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
                 doc::concat(vec![doc::lit("("), doc::softline(), doc::lit(")")]),
             ))
         }
-        SyntaxElement::Node(p) if p.kind() == k::PARAM_LIST => {
-            list::list(cx, &kids(cx, p), &style)
-        }
+        SyntaxElement::Node(p) if p.kind() == k::PARAM_LIST => list::list(cx, &kids(cx, p), &style),
         // (flat as long as the parameters are, so that they break before the type does)
         SyntaxElement::Node(r) if r.kind() == k::RET_TYPE => {
             let d = generic(cx, r)?;
@@ -248,10 +246,7 @@ fn signature(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     };
     // (an `impl` header that does not fit moves its `for` below, unless its type has at most one
     // generic argument)
-    let for_at = pre
-        .iter()
-        .position(|e| is_tok(e, "for"))
-        .filter(|_| !is_fn);
+    let for_at = pre.iter().position(|e| is_tok(e, "for")).filter(|_| !is_fn);
     let heads: Vec<Doc> = match for_at {
         None => vec![seq_with(cx, pre, &print)?],
         Some(at) => {
