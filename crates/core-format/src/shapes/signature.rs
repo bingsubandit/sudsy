@@ -173,12 +173,25 @@ pub fn declaration(
         _ => (None, post),
     };
     let empty = match body {
-        [SyntaxElement::Node(b)] => b
-            .text()
-            .to_string()
-            .chars()
-            .filter(|c| !c.is_whitespace())
-            .eq("{}".chars()),
+        [SyntaxElement::Node(b)] => {
+            // (a block with a node inside is not empty: the body's text is never copied)
+            let mut words = String::new();
+            let mut tokens_only = true;
+            for c in b.children_with_tokens() {
+                match c {
+                    SyntaxElement::Token(t) => words.push_str(t.text()),
+                    SyntaxElement::Node(_) => {
+                        tokens_only = false;
+                        break;
+                    }
+                }
+            }
+            tokens_only
+                && words
+                    .chars()
+                    .filter(|c| !c.is_whitespace())
+                    .eq("{}".chars())
+        }
         _ => false,
     };
     let has_ret = pre.iter().any(|e| e.kind() == kinds.ret);

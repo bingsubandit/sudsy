@@ -217,11 +217,10 @@ pub fn empty_block_apart(cx: &FormatCtx<'_>, e: &SyntaxElement, block: SyntaxKin
     let SyntaxElement::Node(b) = e else {
         return None;
     };
-    let text = b.text().to_string();
-    (b.kind() == block
-        && crate::seq::kids(cx, b).len() == 2
-        && !text.contains("//")
-        && !text.contains("/*"))
+    (b.kind() == block && crate::seq::kids(cx, b).len() == 2 && {
+        let text = b.text().to_string();
+        !text.contains("//") && !text.contains("/*")
+    })
     .then(|| doc::concat(vec![doc::lit("{"), doc::hardline(), doc::lit("}")]))
 }
 

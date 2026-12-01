@@ -767,7 +767,16 @@ pub fn sole_object_call(args: &SyntaxNode, call: SyntaxKind, tree: SyntaxKind) -
     matches!((nodes.next(), nodes.next()), (Some(m), None)
     if m.kind() == call && m.children().any(|c| {
         c.kind() == tree
-            && c.text().to_string().trim_start_matches('(').trim_start().starts_with('{')
+            && c.first_token().is_some_and(|t| {
+                let mut t = Some(t);
+                if t.as_ref().is_some_and(|t| t.text() == "(") {
+                    t = t.and_then(|t| t.next_token());
+                }
+                while t.as_ref().is_some_and(|t| t.text().trim().is_empty()) {
+                    t = t.and_then(|t| t.next_token());
+                }
+                t.is_some_and(|t| t.text().starts_with('{'))
+            })
     }))
 }
 
@@ -781,10 +790,10 @@ pub fn source_if_unfitting(
     lead_apart: bool,
     min: usize,
 ) -> Doc {
-    let text = node.text().to_string();
-    if text.len() < min {
+    if usize::from(node.text_range().len()) < min {
         return d;
     }
+    let text = node.text().to_string();
     let skip = cx.first_token(node).filter(|_| lead_apart).map_or(0, |t| {
         usize::from(t.text_range().start() - node.text_range().start())
     });

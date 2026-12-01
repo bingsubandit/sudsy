@@ -748,5 +748,9 @@ pub fn overflow(
 /// Does a block hold more than one expression, so that it keeps its braces as a body?
 fn keeps_braces(block: &SyntaxNode) -> bool {
     let mut kids = block.children();
-    kids.next().is_some() && (kids.next().is_some() || block.text().to_string().contains(';'))
+    kids.next().is_some()
+        && (kids.next().is_some()
+            || block
+                .descendants_with_tokens()
+                .any(|e| matches!(&e, SyntaxElement::Token(t) if t.text().contains(';'))))
 }
