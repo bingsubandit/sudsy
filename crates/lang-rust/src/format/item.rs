@@ -65,6 +65,8 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
         | k::TRAIT_ITEM
         | k::TRAIT_ALIAS
         | k::MOD_ITEM
+        | k::MOD_DECL
+        | k::ATTR_EXPR
         | k::USE_ITEM
         | k::EXTERN_CRATE
         | k::EXTERN_BLOCK

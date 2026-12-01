@@ -18,7 +18,8 @@ kind=Bang&parent=MacroCall|MacroRules|MacroDef / * : no
 * / kind=Bang&parent=MacroCall|MacroRules|MacroDef : no
 # Paths, fields and generic brackets.
 kind=Mut|Const&parent=PtrType / kind=ColonColon : yes
-kind=Colon|Comma|Arrow|FatArrow|Assign / kind=ColonColon : yes
+kind=Colon|Comma|Arrow|FatArrow|Assign|Impl|For / kind=ColonColon : yes
+kind=Gt&parent=GenericParams / kind=ColonColon : yes
 kind=ColonColon|PathColons|Dot / * : no
 * / kind=ColonColon|PathColons|Dot : no
 kind=Lifetime|Arrow / kind=Lt&parent=QPath : yes
@@ -40,7 +41,7 @@ kind=Operator&parent=RefExpr|RefPat|RestPat / * : no
 kind=DotDot|DotDotEq|DotDotDot&parent=RangeExpr|RangePat|RestPat|RecordExprFieldList|RecordPatFieldList / * : no
 * / kind=DotDot|DotDotEq|DotDotDot&parent=RangeExpr|RangePat : no
 # Opening parentheses of calls, parameters and tuple structs.
-* / kind=LParen&parent=ArgList|ParamList|ParenArgs|TupleFieldList|TupleStructPat : no
+* / kind=LParen&parent=MetaList|ArgList|ParamList|ParenArgs|TupleFieldList|TupleStructPat : no
 * / kind=LParen&parent=TuplePat&grand=TupleStructPat : no
 * / kind=LBracket&parent=IndexExpr : no
 * / * : yes

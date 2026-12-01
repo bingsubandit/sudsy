@@ -394,7 +394,9 @@ impl P<'_> {
         self.name();
         if self.at(k::L_BRACE) {
             self.body(k::ITEM_LIST);
-        } else if !self.eat(k::SEMI) {
+        } else if self.eat(k::SEMI) {
+            return k::MOD_DECL;
+        } else {
             self.error("expected `{` or `;`");
         }
         k::MOD_ITEM

@@ -47,6 +47,7 @@ impl P<'_> {
             k::OPERATOR if self.at_op("-") => {
                 self.bump();
                 self.bump();
+                self.wrap(cp, k::UNARY_EXPR);
                 self.range_end(cp);
             }
             k::DOT_DOT => {
