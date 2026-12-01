@@ -72,6 +72,8 @@ pub struct BracedStyle {
     /// A body that does not fit on the head's line but fits on one line in braces goes into
     /// braces, even where a kept body could run over the lines.
     pub next_line_first: bool,
+    /// A head with a child of this kind (a closure's return type) keeps its block body.
+    pub keep_block: Option<SyntaxKind>,
 }
 
 /// An arrow with a body that is laid out two ways.
@@ -112,11 +114,27 @@ pub fn braced_arrow(
         }
     };
     let head = print(head)?;
-    let unwrapped = sole_expression(cx, body);
+    let unwrapped = match style.keep_block {
+        Some(k) if els.iter().any(|e| e.kind() == k) => None,
+        _ => sole_expression(cx, body),
+    };
     let body = unwrapped.as_ref().unwrap_or(body);
     let printed = print(std::slice::from_ref(body))?;
     if cx.grammar.has_tag(body.kind(), "block") {
-        let d = doc::concat(vec![head, doc::lit(" "), printed]);
+        // (the separator the printer drops leaves its comment behind)
+        let left = style
+            .separator
+            .and_then(|sep| rest.iter().find(|e| seq::is_tok(e, sep)))
+            .and_then(|e| match e {
+                SyntaxElement::Token(t) => Some(cx.trailing_comments_doc(t)),
+                SyntaxElement::Node(_) => None,
+            });
+        let d = doc::concat(vec![
+            head,
+            doc::lit(" "),
+            printed,
+            left.unwrap_or(Doc::Nil),
+        ]);
         return Ok(Some(Braced {
             plain: d.clone(),
             block: d,
@@ -171,10 +189,12 @@ fn sole_expression(cx: &FormatCtx<'_>, body: &SyntaxElement) -> Option<SyntaxEle
         let comment = block.descendants_with_tokens().any(|t| {
             matches!(&t, SyntaxElement::Token(t) if cx.grammar.is_trivia(t.kind()) && !t.text().trim().is_empty())
         });
+        let plain = block.first_token().is_some_and(|t| t.text() == "{");
         let mut kids = block.children();
-        let (false, true, Some(stmt), None) = (
+        let (false, true, true, Some(stmt), None) = (
             comment,
             cx.grammar.has_tag(block.kind(), "block"),
+            plain,
             kids.next(),
             kids.next(),
         ) else {
