@@ -265,7 +265,7 @@ impl Flow<'_> {
             return Some(if attached {
                 doc::lit(" ")
             } else {
-                doc::hardline()
+                self.line_break(cx, b)
             });
         }
         let broken = comments::break_after(cx.grammar, a);

@@ -359,6 +359,9 @@ def compare(ref, out, shape=None, where=None, joins=None, oracle=None):
             continue
         if not nr and not no:
             if gr != go:
+                if padding_of_other_line(ref, out, i, gr, go):
+                    wraps += 1  # the padding aligns columns of lines that wrap differently
+                    continue
                 note(
                     "comment-gap"
                     if shape.cm[i] or (i and shape.cm[i - 1])
@@ -425,6 +428,44 @@ def compare(ref, out, shape=None, where=None, joins=None, oracle=None):
                     continue  # the same line breaks give the reference's indent: the wrap choice alone explains this gap
                 note("comment-gap" if cm else "indent")
     return not causes, causes, wraps
+
+
+def line_start(tree, i):
+    """The first token of the line that holds token i."""
+    while i and b"\n" not in tree.gap(i):
+        i -= 1
+    return i
+
+
+def padding_of_other_line(ref, out, i, gr, go):
+    """Two gaps of blanks, one of them padding (two blanks or more), and the line of token i starts at another token in
+    the two outputs: the padding aligns columns of a line that the reference's wrapping cut elsewhere, so its width follows
+    the wrap choice."""
+    if max(len(gr), len(go)) < 2 or b"\\" in gr + go:
+        return False
+    if gr.strip(b" ") or go.strip(b" ") or not gr or not go:
+        return False
+    if line_start(ref, i) != line_start(out, i):
+        return True
+    return out.kind[i] == "Comment" and comment_run(ref, i) != comment_run(out, i)
+
+
+def comment_run(tree, i):
+    """The first tokens of the consecutive lines around token i that end in a comment: trailing comments of a run of lines
+    are aligned to one column, so the pad follows the width of every line of the run."""
+    if not hasattr(tree, "starts"):
+        tree.starts = [j for j in range(tree.n) if j == 0 or b"\n" in tree.gap(j)]
+        tree.cend = {}
+        for k, s in enumerate(tree.starts):
+            e = (tree.starts[k + 1] if k + 1 < len(tree.starts) else tree.n) - 1
+            tree.cend[k] = e > s and tree.kind[e] == "Comment"
+    k = bisect.bisect_right(tree.starts, i) - 1
+    lo = hi = k
+    while lo > 0 and tree.cend[lo - 1]:
+        lo -= 1
+    while hi + 1 < len(tree.starts) and tree.cend[hi + 1]:
+        hi += 1
+    return tuple(tree.starts[lo : hi + 1])
 
 
 def wrapped_before(ref, out, i):
