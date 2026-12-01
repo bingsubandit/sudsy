@@ -1,0 +1,8 @@
+a: {{ .Release.Time }}
+//    ^^^^^^^^^^^^^ no-removed-helm2-object
+b: {{ .Release.Time.Unix }}
+//    ^^^^^^^^^^^^^ no-removed-helm2-object
+c: {{ .Capabilities.TillerVersion }}
+//    ^^^^^^^^^^^^^^^^^^^^^^^^^^^ no-removed-helm2-object
+d: {{ .Release.Name }}
+e: {{ now }}

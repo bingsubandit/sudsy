@@ -1,0 +1,14 @@
+id: prefer-include
+message: "`template` writes its output as it is; use `include` so the result can be piped (`indent`, `nindent`, `quote`)"
+description: >-
+  Reports a `template` action.
+why: >-
+  `template` is a statement, not a function: its output cannot be passed to `indent`, `nindent`
+  or `quote`, so a named template that is used in a YAML block cannot be indented to fit it. The
+  Helm chart best practices recommend `include`, which returns a string.
+
+  To fix, write `{{ include "name" . | nindent 4 }}`.
+example: "{{ template \"app.labels\" . }}   # reported"
+severity: off
+category: style
+rule: { kind: TemplateAction }

@@ -826,8 +826,16 @@
             "value": "|"
           },
           {
-            "type": "SYMBOL",
-            "name": "_pipeline"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_pipeline"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
           }
         ]
       }

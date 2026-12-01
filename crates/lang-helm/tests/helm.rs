@@ -142,3 +142,13 @@ fn the_template_keyword_is_not_the_document() {
         "a: {{ template \"x.name\" . }}\n"
     );
 }
+
+/// Go's parser accepts a pipe with nothing after it (`helm template` renders it); the grammar must too.
+#[test]
+fn reads_a_trailing_pipe() {
+    assert_parses(
+        &lang_helm::provider(),
+        "templates/a.yaml",
+        "a:\n{{- toYaml .Values.a | nindent 4 | }}\n",
+    );
+}

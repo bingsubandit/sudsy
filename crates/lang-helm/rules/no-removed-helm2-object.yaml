@@ -1,0 +1,13 @@
+id: no-removed-helm2-object
+message: "this value exists in Helm 2 only; Helm 3 renders it empty or fails"
+description: >-
+  Reports `.Release.Time` and `.Capabilities.TillerVersion`, built-in values of Helm 2.
+why: >-
+  Helm 3 has no Tiller and no release timestamp in the release object, so a template that reads
+  these values gets nothing (or an error) on every current Helm.
+
+  To fix, use `now` for the time, and drop the Tiller version check.
+example: "{{ .Release.Time }}   # reported"
+severity: warn
+category: correctness
+rule: { kind: SelectorExpression, regex: '^\.(?:Release\.Time|Capabilities\.TillerVersion)$' }

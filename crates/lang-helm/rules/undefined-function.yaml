@@ -1,0 +1,21 @@
+id: undefined-function
+message: "this is not a function of Go templates, Sprig or Helm; the chart fails to render"
+description: >-
+  Reports a call or a bare word in a pipeline whose name is not a built-in function of Go
+  templates, a function of Sprig 3, or one that Helm adds (`include`, `tpl`, `required`, `toYaml`,
+  `lookup`, ...).
+why: >-
+  Go checks the function names when it parses a template, so a name that does not exist stops
+  `helm template` and `helm install` with `function "x" not defined` before anything renders. The
+  usual causes are a typo, a function of a newer Sprig, and a value written without its leading
+  dot.
+
+  To fix, correct the name, or write `.Values.x` for a value.
+example: "{{ mail .Values.a }}   # reported"
+severity: error
+category: correctness
+rule:
+  all:
+    - kind: FunctionCall
+    - not: { regex: '^(?:end|else|all|any|now|randInt|maxf|minf|addf|subf|mulf|divf|deepEqual|and|call|html|index|slice|js|len|not|or|print|printf|println|urlquery|eq|ge|gt|le|lt|ne|include|required|tpl|toYaml|toYamlPretty|fromYaml|fromYamlArray|toJson|fromJson|fromJsonArray|toToml|lookup|abbrev|abbrevboth|add|add1|adler32sum|ago|append|atoi|b32dec|b32enc|b64dec|b64enc|base|bcrypt|biggest|buildCustomCert|camelcase|cat|ceil|chunk|clean|coalesce|compact|concat|contains|date|dateInZone|dateModify|date_in_zone|date_modify|decryptAES|deepCopy|default|derivePassword|dict|dig|dir|div|duration|durationRound|empty|encryptAES|env|expandenv|ext|fail|first|float64|floor|genCA|genCAWithKey|genPrivateKey|genSelfSignedCert|genSelfSignedCertWithKey|genSignedCert|genSignedCertWithKey|get|getHostByName|has|hasKey|hasPrefix|hasSuffix|htmlDate|htmlDateInZone|htpasswd|indent|initial|initials|int|int64|isAbs|join|kebabcase|keys|kindIs|kindOf|last|list|lower|max|merge|mergeOverwrite|min|mod|mul|nindent|nospace|omit|osBase|osClean|osDir|osExt|osIsAbs|pick|pluck|plural|prepend|push|quote|randAlpha|randAlphaNum|randAscii|randBytes|randNumeric|regexFind|regexFindAll|regexMatch|regexQuoteMeta|regexReplaceAll|regexReplaceAllLiteral|regexSplit|repeat|replace|rest|reverse|round|semver|semverCompare|seq|set|sha1sum|sha256sum|sha512sum|shuffle|snakecase|sortAlpha|split|splitList|splitn|squote|sub|substr|swapcase|ternary|title|toDate|toDecimal|toPrettyJson|toRawJson|toString|toStrings|trim|trimAll|trimPrefix|trimSuffix|trimall|trunc|tuple|typeIs|typeIsLike|typeOf|uniq|unixEpoch|unset|until|untilStep|untitle|upper|urlJoin|urlParse|uuidv4|values|without|wrap|wrapWith|zip|must[A-Z]\w*)\b' }
+report-on: first-token

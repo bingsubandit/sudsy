@@ -1,0 +1,13 @@
+id: unmatched-end
+message: "this `end` or `else` has no `if`, `range`, `with`, `define` or `block` to close"
+description: >-
+  Reports an `end` or `else` action that no block opened.
+why: >-
+  Go stops parsing the template at an `end` with no opener (`unexpected {{end}}`), so the chart
+  does not render. It is usually a block that was removed or an `end` that was written twice.
+
+  To fix, delete the extra action or restore its opener.
+example: "a: 1\n{{ end }}   # reported"
+severity: error
+category: correctness
+rule: { kind: FunctionCall, regex: '^(?:end|else)$' }

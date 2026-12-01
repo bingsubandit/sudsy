@@ -1,0 +1,3 @@
+a: {{ template "x.labels" . }}
+// ^^^^^^^^^^^^^^^^^^^^^^^^^^^ prefer-include
+b: {{ include "x.labels" . }}

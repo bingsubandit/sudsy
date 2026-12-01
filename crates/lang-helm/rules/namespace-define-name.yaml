@@ -1,0 +1,18 @@
+id: namespace-define-name
+message: "name the template with a prefix (`chart.name`): template names are global to the release"
+description: >-
+  Reports a `define` or `block` whose name has no `.` (no prefix).
+why: >-
+  Named templates of a chart and of its subcharts share one namespace, and the last definition
+  loaded wins. A bare name such as `fullname` collides with the same name in a dependency, and the
+  chart silently uses the wrong template. The Helm chart best practices name templates
+  `chartname.templatename`.
+
+  To fix, prefix the name with the chart name and a dot.
+example: "{{- define \"fullname\" -}}   # reported"
+severity: warn
+category: suspicious
+rule:
+  any:
+    - { kind: DefineAction, regex: '^\{\{-?\s*define\s+"[^".]*"' }
+    - { kind: BlockAction, regex: '^\{\{-?\s*block\s+"[^".]*"' }

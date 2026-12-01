@@ -5,7 +5,8 @@ coverage mode: `dir` below the repo root, `glob` patterns, `skip`), `as` (the na
 (the folder inside the work folder; the language is found by it for GitHub Actions). A file is stable when `sudsy format` parses it (no error), its safety
 check passes (lossless, meaning preserved), a second format changes nothing and the engine laid it out instead of copying most of it through
 (`N copied through` in the summary line). The run prints the files that are not, and fails below `ratchet` (the least stable files) or when `target-files`
-(the files of the corpus: the denominator of the README table) is stale.
+(the files of the corpus: the denominator of the README table) is stale. A file of `invalid.<group>` (name: the evidence that the
+language's own parser or runtime rejects it, `differences.yaml`) is not a formatter input: it must still be refused, and is not counted.
 """
 
 import re
@@ -76,9 +77,6 @@ def main():
         copies.append((name, copy))
     with ThreadPoolExecutor() as pool:
         reasons = list(pool.map(lambda c: unstable(sudsy, c[1]), copies))
-    for (name, _), why in zip(copies, reasons):
-        if why:
-            print(f"{name}: {why}")
     known = (
         yaml.safe_load(
             (ROOT / "tests/parity/stability/differences.yaml").read_text(
@@ -87,11 +85,27 @@ def main():
         )
         or {}
     )
-    stable, total = sum(why is None for why in reasons), len(files)
+    invalid = (known.get("invalid") or {}).get(group) or {}
+    bad = 0
+    counted = []
+    for (name, _), why in zip(copies, reasons):
+        if name in invalid:
+            if why != "does not parse or format":
+                print(f"{name}: listed invalid but {why or 'formats'}")
+                bad += 1
+            continue
+        counted.append(why)
+        if why:
+            print(f"{name}: {why}")
+    for name in invalid:
+        if name not in {n for n, _ in copies}:
+            print(f"{name}: listed invalid but not in the corpus")
+            bad += 1
+    reasons = counted
+    stable, total = sum(why is None for why in reasons), len(reasons)
     floor, recorded = (known.get("ratchet") or {}).get(group, 0), (
         known.get("target-files") or {}
     ).get(group)
-    bad = 0
     note = (
         "BELOW the minimum"
         if stable < floor

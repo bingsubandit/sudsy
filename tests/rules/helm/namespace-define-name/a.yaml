@@ -1,0 +1,9 @@
+{{- define "fullname" -}}
+^ namespace-define-name
+x
+{{- end }}
+{{- define "app.fullname" -}}
+x
+{{- end }}
+{{- block "x" . }}y{{ end }}
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^ namespace-define-name

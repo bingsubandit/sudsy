@@ -9,7 +9,7 @@ ratchet:
   editorconfig: 3
   gitignore: 118
   mako: 1034
-  helm: 3015
+  helm: 3014
 target-files:
   procfile: 839
   batchfile: 719
@@ -21,4 +21,10 @@ target-files:
   editorconfig: 3
   gitignore: 118
   mako: 1036
-  helm: 3018
+  helm: 3014
+# Files the language's own parser or runtime rejects: not formatter inputs. They must still be refused
+# (scripts/parity_stability.py); each names the proof (`helm template` 3.16.4 on a chart holding only the file).
+invalid:
+  helm:
+    helm/kurtwuckertjr__wazuh-helm/templates/wazuh-master-sts.yaml: "helm template: parse error at (t/templates/t.yaml:37): 'wazuh/wazuh:3.10.2_' (a quoted character constant of several characters)"
+    helm/mstoebich__helm-cluster-oauth/templates/oauth.ldap.yaml: 'helm template: parse error at (t/templates/t.yaml:10): function "mail" not defined (and `.Values.ldap-name` is not a field chain)'

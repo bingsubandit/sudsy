@@ -1,0 +1,6 @@
+a: {{ mail .Values.a | quote }}
+//    ^^^^ undefined-function
+b: {{ include "x.y" . | nindent 2 }}
+c: {{ default "x" .Values.c | upper | mustToJson }}
+d: {{ default sAMAccountName .Values.id }}
+//            ^^^^^^^^^^^^^^ undefined-function

@@ -311,7 +311,7 @@ module.exports = function make_grammar(dialect) {
                 ),
 
             chained_pipeline: ($) =>
-                prec.left(PREC.primary, seq($._pipeline, '|', $._pipeline)),
+                prec.left(PREC.primary, seq($._pipeline, '|', optional($._pipeline))),
 
             parenthesized_pipeline: ($) => seq('(', $._pipeline, ')'),
 

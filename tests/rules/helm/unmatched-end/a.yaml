@@ -1,0 +1,11 @@
+a: 1
+{{ end }}
+// ^^^ unmatched-end
+{{ if .x }}
+b: 1
+{{ else }}
+c: 2
+{{ end }}
+{{ else }}
+// ^^^^ unmatched-end
+{{ now }}
