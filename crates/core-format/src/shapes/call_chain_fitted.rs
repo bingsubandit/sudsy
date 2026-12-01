@@ -44,6 +44,8 @@ pub(super) fn fitted(
 ) -> Result<Doc, FormatError> {
     let mut lead = lead;
     lead.push(w.element(head, false)?);
+    // (a `?` after the last link counts twice against the width, as in rustfmt)
+    let tries = links.iter().rev().take_while(|l| l.postfix).count();
     let (parent, links) = link_docs(w, doc::concat(lead), links)?;
     let calls = links.iter().filter(|(_, c)| *c).count();
     let docs: Vec<Doc> = links.into_iter().map(|(d, _)| d).collect();
@@ -70,18 +72,18 @@ pub(super) fn fitted(
             take += 1;
         }
     }
-    let plain = layout(parent, &docs, 0, policy);
+    let plain = layout(parent, &docs, 0, tries, policy);
     if take == 0 {
         return Ok(plain);
     }
     Ok(doc::at_line_start(
-        layout(merged, &docs, take, policy),
+        layout(merged, &docs, take, tries, policy),
         plain,
     ))
 }
 
 /// The links after the first `take` ones, below the head `parent` (which holds those).
-fn layout(parent: Doc, docs: &[Doc], take: usize, policy: &ChainPolicy) -> Doc {
+fn layout(parent: Doc, docs: &[Doc], take: usize, tries: usize, policy: &ChainPolicy) -> Doc {
     let all = docs.len();
     let docs = &docs[take..];
     let n = docs.len();
@@ -134,13 +136,25 @@ fn layout(parent: Doc, docs: &[Doc], take: usize, policy: &ChainPolicy) -> Doc {
             ),
         ]);
         let inner = if all > 1 && policy.width > 0 {
-            doc::cap(policy.width, inner)
+            doc::cap(policy.width.saturating_sub(tries), inner)
         } else {
             inner
         };
         return doc::group_with_id(id, inner);
     }
     if n == 1 {
+        // (a link that fits on one line but not within the width goes below the head)
+        let too_wide = all > 1
+            && policy.width > 0
+            && docs[0]
+                .flat_width()
+                .is_some_and(|w| head_width.saturating_add(w).saturating_add(tries) > policy.width);
+        if too_wide {
+            return doc::concat(vec![
+                parent,
+                doc::indent(doc::concat(vec![doc::hardline(), docs[0].clone()])),
+            ]);
+        }
         return doc::concat(vec![
             parent,
             doc::if_break_in(
