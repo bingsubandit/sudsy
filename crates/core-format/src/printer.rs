@@ -1085,6 +1085,7 @@ fn measure(s: &str, width: &mut isize) -> Option<bool> {
 
 /// Does `next`, followed by whatever is already queued in `rest`, fit in `width` columns up to
 /// the first line break in break mode?
+#[allow(clippy::too_many_arguments)]
 fn fits<'a>(
     m: &mut Measure<'a>,
     next: Cmd<'a>,
