@@ -319,6 +319,38 @@ pub fn bracket_list_hugging(
         return (p.seq)(els);
     };
     let its = items(els);
+    // (comments in front of the closing delimiter stand on lines of their own, indented)
+    let dangling = match close {
+        SyntaxElement::Token(t) => comments::leading_comments(cx.grammar, t),
+        SyntaxElement::Node(_) => Vec::new(),
+    };
+    let closer = |t: &SyntaxToken| {
+        doc::concat(vec![
+            cx.token_text(t),
+            cx.trailing_comments_doc(t),
+        ])
+    };
+    if let (false, SyntaxElement::Token(t)) = (dangling.is_empty(), close) {
+        let comments = super::dangling_comments_in(&cx.comment_style, &dangling, false);
+        let mut parts = vec![(p.el)(open)?];
+        if its.is_empty() {
+            parts.push(doc::indent(comments));
+            parts.push(doc::hardline());
+            parts.push(closer(t));
+            return Ok(doc::concat(parts));
+        }
+        let docs: Vec<Doc> = its
+            .iter()
+            .map(|i| item_doc(p, i))
+            .collect::<Result<_, _>>()?;
+        let gid = doc::new_group_id();
+        let cells = cells(cx, p, &its, &docs, style, gid);
+        let inner = body(cx, &its, cells, style, false, doc::line(), false);
+        parts.push(doc::indent(doc::concat(vec![doc::hardline(), inner, comments])));
+        parts.push(doc::hardline());
+        parts.push(closer(t));
+        return Ok(doc::group_with_id(gid, doc::concat(parts)));
+    }
     if its.is_empty() {
         return Ok(doc::concat(vec![(p.el)(open)?, (p.el)(close)?]));
     }

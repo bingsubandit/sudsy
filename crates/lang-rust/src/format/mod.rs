@@ -97,6 +97,7 @@ fn starts_group(kind: core_syntax::SyntaxKind) -> bool {
             | k::TUPLE_TYPE
             | k::ARRAY_EXPR
             | k::SLICE_PAT
+            | k::OR_PAT
     )
 }
 
