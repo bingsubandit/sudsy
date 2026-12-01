@@ -343,3 +343,10 @@ fn a_probe_at_the_cursor_decides_by_the_output_column() {
     assert_eq!(probe("abcde"), "abcdefits");
     assert_eq!(probe("abcdefghijk"), "abcdefghijkbreaks");
 }
+
+#[test]
+fn tail_lines_counts_the_lines_of_the_broken_group_at_the_end_of_the_spine() {
+    let d = concat(vec![t(".f"), call(&["a", "b", "c"]), t("?")]);
+    assert_eq!(d.tail_lines(), 5);
+    assert_eq!(t("x").tail_lines(), 1);
+}
