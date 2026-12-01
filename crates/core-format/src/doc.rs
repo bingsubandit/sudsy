@@ -229,6 +229,38 @@ impl Doc {
         })
     }
 
+    /// The document with the group at the end of its spine (the arguments of a call that ends a
+    /// path, the body of a closure) kept out of its flat layout: a conditional group loses its
+    /// first candidate, an ordinary group is broken. A hugged last argument that is wider than its
+    /// share of the line breaks its own list this way.
+    pub fn broken_tail(self) -> Doc {
+        match self {
+            Doc::Concat(mut ps) => {
+                let at = ps
+                    .iter()
+                    .rposition(|p| !matches!(p, Doc::Text(_) | Doc::Nil));
+                if let Some(i) = at {
+                    let p = std::mem::replace(&mut ps[i], Doc::Nil);
+                    ps[i] = p.broken_tail();
+                }
+                Doc::Concat(ps)
+            }
+            Doc::Label(t, d) => Doc::Label(t, Box::new(d.broken_tail())),
+            Doc::Indent(d) => Doc::Indent(Box::new(d.broken_tail())),
+            Doc::Shared(s) => s.doc.clone().broken_tail(),
+            Doc::Group(mut g) => {
+                if g.states.len() > 1 {
+                    g.states.remove(0);
+                    g.contents = g.states[0].clone();
+                } else {
+                    g.broken = true;
+                }
+                Doc::Group(g)
+            }
+            other => other,
+        }
+    }
+
     /// The width of the document up to its first possible line break.
     pub fn head_width(&self) -> usize {
         self.head(false)
@@ -243,10 +275,16 @@ impl Doc {
     fn head(&self, hug: bool) -> usize {
         fn walk(d: &Doc, w: &mut usize, hug: bool) -> bool {
             match d {
-                Doc::Text(s) => {
-                    *w += cols(s);
-                    false
-                }
+                Doc::Text(s) => match s.split_once('\n') {
+                    Some((line, _)) => {
+                        *w += cols(line);
+                        true
+                    }
+                    None => {
+                        *w += cols(s);
+                        false
+                    }
+                },
                 Doc::Verbatim(s) => {
                     *w += cols(s);
                     false

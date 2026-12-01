@@ -50,6 +50,7 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
                             .parent()
                             .is_some_and(|p| p.kind() == k::TUPLE_STRUCT_PAT),
                     cap: CALL_WIDTH,
+                    short: matches!(node.kind(), k::ARRAY_EXPR).then_some(SHORT),
                     ..BASE
                 },
             );
@@ -263,14 +264,101 @@ const HUG: shapes::HugKinds<'static> = shapes::HugKinds {
         k::WHILE_EXPR,
         k::FOR_EXPR,
         k::CALL_EXPR,
-        k::METHOD_CALL_EXPR,
         k::MACRO_CALL,
         k::TUPLE_EXPR,
         k::ARRAY_EXPR,
         k::STRUCT_EXPR,
     ],
     arrow: Some(k::CLOSURE_EXPR),
+    wrappers: PEEL,
 };
+
+const PEEL: &[SyntaxKind] = &[k::REF_EXPR, k::TRY_EXPR, k::UNARY_EXPR, k::CAST_EXPR];
+
+/// An item that is a call inside a call counts whole against `fn_call_width`.
+const NESTED: &[SyntaxKind] = &[k::CALL_EXPR, k::MACRO_CALL];
+
+/// rustfmt's `short_array_element_width_threshold`, and the items that fill the lines: a name, a
+/// literal, or those behind a reference, a field, an index, an operator or a cast.
+const SHORT: shapes::Short = shapes::Short {
+    width: 10,
+    simple: shapes::Simplicity {
+        leaves: &[
+            k::IDENTIFIER,
+            k::INTEGER,
+            k::FLOAT,
+            k::STRING,
+            k::RAW_STRING,
+            k::CHAR,
+            k::BOOLEAN,
+            k::SELF_VALUE,
+        ],
+        wrappers: &[
+            k::REF_EXPR,
+            k::UNARY_EXPR,
+            k::FIELD_EXPR,
+            k::INDEX_EXPR,
+            k::CAST_EXPR,
+            k::TRY_EXPR,
+        ],
+    },
+};
+
+/// The macros whose format string follows this many arguments (rustfmt's table).
+const FORMAT_MACROS: &[(&str, usize)] = &[
+    ("eprint!", 0),
+    ("eprintln!", 0),
+    ("format!", 0),
+    ("format_args!", 0),
+    ("print!", 0),
+    ("println!", 0),
+    ("panic!", 0),
+    ("unreachable!", 0),
+    ("debug!", 0),
+    ("error!", 0),
+    ("info!", 0),
+    ("warn!", 0),
+    ("assert!", 1),
+    ("debug_assert!", 1),
+    ("write!", 1),
+    ("writeln!", 1),
+    ("assert_eq!", 2),
+    ("assert_ne!", 2),
+    ("debug_assert_eq!", 2),
+    ("debug_assert_ne!", 2),
+];
+
+/// The name the arguments of `node` (an `ArgList`) belong to: a callee, a method or a macro.
+fn callee_text(node: &SyntaxNode) -> Option<String> {
+    let parent = node.parent()?;
+    match parent.kind() {
+        k::MACRO_CALL => {
+            let first = parent.first_child_or_token()?;
+            Some(format!("{}!", first.to_string().trim()))
+        }
+        k::METHOD_CALL_EXPR => {
+            let mut prev = node.prev_sibling_or_token();
+            while let Some(p) = &prev
+                && p.kind() != k::DOT
+            {
+                prev = p.prev_sibling_or_token();
+            }
+            let dot = prev?;
+            let mut text = String::new();
+            let mut cur = dot.next_sibling_or_token();
+            while let Some(c) = cur {
+                if c.text_range().start() >= node.text_range().start() {
+                    break;
+                }
+                text.push_str(&c.to_string());
+                cur = c.next_sibling_or_token();
+            }
+            Some(text.trim().to_string())
+        }
+        k::CALL_EXPR => Some(parent.first_child_or_token()?.to_string().trim().to_string()),
+        _ => None,
+    }
+}
 
 fn arrow(
     cx: &FormatCtx<'_>,
@@ -308,12 +396,23 @@ fn closure_params(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
 /// block) running over the lines, or one per line.
 fn args(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     let els = kids(cx, node);
+    let callee = callee_text(node);
     let style = BracketStyle {
         cap: CALL_WIDTH,
+        keep_trailing: node.parent().is_some_and(|p| p.kind() == k::MACRO_CALL),
+        nested: NESTED,
+        peel: PEEL,
+        short: Some(SHORT),
+        special: callee
+            .as_deref()
+            .and_then(|c| FORMAT_MACROS.iter().find(|(m, _)| *m == c))
+            .map(|(_, n)| *n),
         ..BASE
     };
+    let combine = callee
+        .is_some_and(|c| c.len() < cx.options.uint(core_config::opt::INDENT_SIZE, 4));
     let its = shapes::list_items(&els);
-    let overflow = shapes::list_overflow(cx, &its, &HUG, &|n| {
+    let overflow = shapes::list_overflow(cx, &its, &HUG, combine, &|n| {
         arrow(cx, n, None, CLOSURE_KEEP, None).map(|b| b.block)
     })?;
     list::list_with(cx, &els, &style, overflow)
