@@ -444,19 +444,12 @@ fn arrow(
             &[]
         },
         always: &[k::MATCH_EXPR, k::LOOP_EXPR],
-        hugged: Some(&|body: &SyntaxElement| {
-            let SyntaxElement::Node(n) = body else {
-                return Ok(None);
-            };
-            if !matches!(
-                n.kind(),
-                k::METHOD_CALL_EXPR | k::FIELD_EXPR | k::TRY_EXPR | k::AWAIT_EXPR
-            ) {
-                return Ok(None);
-            }
-            // (a chain after the head does not start a line, so its short head stays alone)
-            cx.with_hugged(n.text_range(), || el(cx, body)).map(Some)
-        }),
+        hug_chains: &[
+            k::METHOD_CALL_EXPR,
+            k::FIELD_EXPR,
+            k::TRY_EXPR,
+            k::AWAIT_EXPR,
+        ],
     };
     let print = |els: &[SyntaxElement]| {
         let (lead, n) = super::lead(cx, node, els)?;

@@ -63,7 +63,7 @@ pub fn arrow_body(
 }
 
 /// The options of [`braced_arrow`].
-pub struct BracedStyle<'a> {
+pub struct BracedStyle {
     /// Bodies of these kinds stay on the head's line as they are (they lay out their own lines).
     pub keep: &'static [SyntaxKind],
     /// A separator printed after a body that stays on the head's line (the source's token is
@@ -86,13 +86,10 @@ pub struct BracedStyle<'a> {
     pub bare: &'static [SyntaxKind],
     /// Bodies of these kinds (a `match`) stay on the head's line however their own head breaks.
     pub always: &'static [SyntaxKind],
-    /// The body as it prints when it follows the head on its line instead of starting a line
-    /// (`None`: as it prints on a line of its own).
-    pub hugged: Option<&'a Hugged<'a>>,
+    /// A kept body of one of these kinds (a chain) prints behind the head on its line: its short
+    /// head stays alone ([`FormatCtx::with_hugged`]).
+    pub hug_chains: &'static [SyntaxKind],
 }
-
-/// A body as it prints behind the head (see [`BracedStyle::hugged`]).
-pub type Hugged<'a> = dyn Fn(&SyntaxElement) -> Result<Option<Doc>, FormatError> + 'a;
 
 /// An arrow with a body that is laid out two ways.
 pub struct Braced {
@@ -111,7 +108,7 @@ pub fn braced_arrow(
     node: &SyntaxNode,
     print: &dyn Fn(&[SyntaxElement]) -> Result<Doc, FormatError>,
     arrow: Option<SyntaxKind>,
-    style: &BracedStyle<'_>,
+    style: &BracedStyle,
 ) -> Result<Option<Braced>, FormatError> {
     let els = seq::kids(cx, node);
     let (head, body, rest) = match arrow {
@@ -198,8 +195,10 @@ pub fn braced_arrow(
         }));
     }
     let kept = style.keep.contains(&body.kind());
-    let on_head = match style.hugged {
-        Some(h) if kept => h(body)?.unwrap_or_else(|| printed.clone()),
+    let on_head = match body {
+        SyntaxElement::Node(n) if kept && style.hug_chains.contains(&n.kind()) => {
+            cx.with_hugged(n.text_range(), || print(std::slice::from_ref(body)))?
+        }
         _ => printed.clone(),
     };
     let one_line = printed.clone().try_flattened();
