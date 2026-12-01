@@ -678,12 +678,13 @@ fn sequence_items(
 ) -> Doc {
     let mut parts = Vec::new();
     for i in 0..items.len() {
+        let mut item = Vec::new();
         if i > 0 && label_then_empty(cx, &items[i - 1], &items[i]) {
             // (`fail:;`)
         } else if i > 0 && keep_same_line && shares_line(cx, &items[i - 1], &items[i]) {
-            parts.push(doc::lit(" "));
+            item.push(doc::lit(" "));
         } else if i > 0 {
-            parts.push(gap(
+            item.push(gap(
                 cx,
                 &items[i - 1],
                 &items[i],
@@ -693,12 +694,44 @@ fn sequence_items(
                 false,
             ));
         }
-        parts.push(std::mem::replace(&mut items[i].doc, Doc::Nil));
+        item.push(std::mem::replace(&mut items[i].doc, Doc::Nil));
         if let Some(sep) = &items[i].sep {
-            parts.push(cx.token(sep));
+            item.push(cx.token(sep));
         }
+        let item = doc::concat(item);
+        // (the other branch of a conditional inside a statement continues it)
+        parts.push(if i > 0 && continues_statement(cx, &items[i].first) {
+            doc::indent(item)
+        } else {
+            item
+        });
     }
     doc::concat(parts)
+}
+
+/// Does `node` follow an `#else` or `#elif` whose `#if` stands inside the statement before it
+/// (`x =\n#if A\n  1;\n#else\n  2;\n#endif`)? Its tokens are a continuation line of that statement.
+fn continues_statement(cx: &FormatCtx<'_>, node: &SyntaxNode) -> bool {
+    let g = cx.grammar;
+    let directive = |n: &SyntaxNode| g.has_tag(n.kind(), "directive");
+    let word = |n: &SyntaxNode| {
+        n.descendants_with_tokens()
+            .filter_map(|e| e.into_token())
+            .map(|t| t.text().to_string())
+            .find(|t| !t.trim().is_empty() && t != "#")
+    };
+    let Some(d) = node.prev_sibling().filter(directive) else {
+        return false;
+    };
+    if !matches!(word(&d).as_deref(), Some("else" | "elif" | "elifdef" | "elifndef")) {
+        return false;
+    }
+    d.prev_sibling().is_some_and(|p| {
+        !directive(&p)
+            && p.children().any(|c| {
+                directive(&c) && matches!(word(&c).as_deref(), Some("if" | "ifdef" | "ifndef"))
+            })
+    })
 }
 
 /// A label and the empty statement that follows it on the line of its colon (`fail:;`) stay together.
