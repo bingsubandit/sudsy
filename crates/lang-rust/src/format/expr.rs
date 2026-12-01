@@ -229,12 +229,9 @@ fn if_expr(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
 
 /// Bodies that stay on the line of the arm's `=>`.
 const ARM_KEEP: &[SyntaxKind] = &[
-    k::IF_EXPR,
     k::MATCH_EXPR,
     k::BLOCK,
     k::LOOP_EXPR,
-    k::WHILE_EXPR,
-    k::FOR_EXPR,
     k::CLOSURE_EXPR,
     k::ARRAY_EXPR,
     k::CALL_EXPR,
@@ -245,14 +242,7 @@ const ARM_KEEP: &[SyntaxKind] = &[
 ];
 
 /// Bodies that stay on the line of the closure's head.
-const CLOSURE_KEEP: &[SyntaxKind] = &[
-    k::MATCH_EXPR,
-    k::LOOP_EXPR,
-    k::STRUCT_EXPR,
-    k::IF_EXPR,
-    k::WHILE_EXPR,
-    k::FOR_EXPR,
-];
+const CLOSURE_KEEP: &[SyntaxKind] = &[k::MATCH_EXPR, k::LOOP_EXPR, k::STRUCT_EXPR];
 
 /// The last arguments that hug the opening parenthesis while their own lines break.
 const HUG: shapes::HugKinds<'static> = shapes::HugKinds {
@@ -367,7 +357,11 @@ fn arrow(
     keep: &'static [SyntaxKind],
     separator: Option<&'static str>,
 ) -> Result<shapes::Braced, FormatError> {
-    let style = shapes::BracedStyle { keep, separator };
+    let style = shapes::BracedStyle {
+        keep,
+        separator,
+        next_line_first: separator.is_some(),
+    };
     match shapes::braced_arrow(cx, node, &|els| seq(cx, els), arrow, &style)? {
         Some(b) => Ok(b),
         None => {
