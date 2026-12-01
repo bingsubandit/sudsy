@@ -527,8 +527,7 @@ fn args(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
             .map(|(_, n)| *n),
         ..BASE
     };
-    let combine =
-        callee.is_some_and(|c| c.len() < cx.options.uint(core_config::opt::INDENT_SIZE, 4));
+    let combine = shapes::callee_shorter_than_indent(cx, callee.as_deref());
     let its = shapes::list_items(&els);
     let hug = if node.parent().is_some_and(|p| p.kind() == k::MACRO_CALL) {
         &MACRO_HUG

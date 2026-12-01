@@ -886,3 +886,9 @@ pub fn type_path_without_colons(
     kept.remove(at);
     Some(print(&kept))
 }
+
+/// Is the callee's text shorter than an indentation? The arguments of such a call combine with
+/// its name (rustfmt's `combine` of a short name: the hugged last argument starts on its line).
+pub fn callee_shorter_than_indent(cx: &FormatCtx<'_>, callee: Option<&str>) -> bool {
+    callee.is_some_and(|c| c.len() < cx.options.uint(core_config::opt::INDENT_SIZE, 4))
+}
