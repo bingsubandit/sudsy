@@ -250,7 +250,9 @@ impl shapes::BinaryHooks for Operators {
 fn if_expr(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     let d = shapes::conditional_chain(cx, &kids(cx, node), "if", "else", &|e| el(cx, e))?;
     let els = kids(cx, node);
-    let sub = !node.parent().is_some_and(|p| p.kind() == k::EXPR_STMT);
+    let sub = !node
+        .parent()
+        .is_some_and(|p| matches!(p.kind(), k::EXPR_STMT | k::BLOCK | k::IF_EXPR));
     if let (true, [i, c, SyntaxElement::Node(a), e, SyntaxElement::Node(b)]) = (sub, els.as_slice())
         && is_tok(i, "if")
         && is_tok(e, "else")
@@ -450,8 +452,13 @@ fn arrow(
         keep,
         separator,
         next_line_first: separator.is_some(),
+        keep_block: Some(k::RET_TYPE),
     };
-    match shapes::braced_arrow(cx, node, &|els| seq(cx, els), arrow, &style)? {
+    let print = |els: &[SyntaxElement]| {
+        let (lead, n) = super::lead(cx, node, els)?;
+        Ok(doc::concat(vec![lead, seq(cx, &els[n..])?]))
+    };
+    match shapes::braced_arrow(cx, node, &print, arrow, &style)? {
         Some(b) => Ok(b),
         None => {
             let d = generic(cx, node)?;

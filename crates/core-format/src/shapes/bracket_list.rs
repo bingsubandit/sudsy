@@ -503,6 +503,21 @@ pub fn overflow(
     let Some(SyntaxElement::Node(n)) = item.els.first() else {
         return Ok(None);
     };
+    // (a comment behind the last item has no place in a hugged list)
+    let mut after = n.last_token().and_then(|t| t.next_token());
+    while let Some(t) = after {
+        if t.text() == "," {
+            after = t.next_token();
+            continue;
+        }
+        if !cx.grammar.is_trivia(t.kind()) {
+            break;
+        }
+        if !t.text().trim().is_empty() {
+            return Ok(None);
+        }
+        after = t.next_token();
+    }
     let mut inner = n.clone();
     while kinds.wrappers.contains(&inner.kind()) {
         let Some(next) = inner.children().last() else {
