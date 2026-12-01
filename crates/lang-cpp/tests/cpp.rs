@@ -495,6 +495,18 @@ fn a_name_behind_a_comment_on_a_continuation_line_is_stable() {
 }
 
 #[test]
+fn a_blank_line_before_else_keeps_it_on_its_own_line() {
+    assert_eq!(
+        fmt("void f() {\n  if (a) {\n    b();\n  }\n\n  else {\n    c();\n  }\n}\n"),
+        "void f() {\n  if (a) {\n    b();\n  }\n\n  else {\n    c();\n  }\n}\n"
+    );
+    assert_eq!(
+        fmt("void f() {\n  if (a) {\n    b();\n  }\n  else {\n    c();\n  }\n}\n"),
+        "void f() {\n  if (a) {\n    b();\n  } else {\n    c();\n  }\n}\n"
+    );
+}
+
+#[test]
 fn extern_c_function_body_is_indented_and_a_no_break_space_ends_a_comment() {
     // a linkage specification in front of a function does not make its body a scope
     let src = "extern \"C\" int f(int a) {\n  g();\n  return 1;\n}\n";

@@ -143,6 +143,9 @@ options:
       doc: "The `;` that is the whole body of an `if`, `for` or `while` goes on its own line below the head, indented (`while (x)\\n  ;`)."
       kinds:
         own_empty: [IfStatement, ForStatement, WhileStatement]
+  - keep_blank_before_else:
+      default: true
+      doc: "A blank line between the `}` of an `if` body and its `else` or `catch` stays and keeps the `else` on a line of its own."
   - collapse_empty_blocks:
       default: false
       doc: "An empty body is `{}` when its line fits, except the block of `if`, `for`, `while`, `do`, `try` and `catch` and a block inside a block, which has two lines (`if (x) {\\n}`)."

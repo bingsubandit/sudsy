@@ -66,6 +66,7 @@ Line breaks: the source's stay, except in a list with a comment at a break that 
 | `keep_blank_lines_at_end_of_blocks` | bool | `false` | A blank line before the closing brace of a block stays. |
 | `join_closing_angles` | bool | `false` | Two closing template brackets are written together (`A<B<C>>` against `A<B<C> >`), as C++11 reads them. Only a `>` that closes a template bracket is joined, a comparison or a shift stays apart. |
 | `empty_body_own_line` | bool | `false` | The `;` that is the whole body of an `if`, `for` or `while` goes on its own line below the head, indented (`while (x)\n ;`). |
+| `keep_blank_before_else` | bool | `true` | A blank line between the `}` of an `if` body and its `else` or `catch` stays and keeps the `else` on a line of its own. |
 | `collapse_empty_blocks` | bool | `false` | An empty body is `{}` when its line fits, except the block of `if`, `for`, `while`, `do`, `try` and `catch` and a block inside a block, which has two lines (`if (x) {\n}`). |
 | `braced_list_padding` | bool | `false` | A blank inside the braces of an initializer list (`{ 1, 2 }` against `{1, 2}`); an empty list is `{}`. |
 | `brace_wrapping` | list of words | `[]` | Constructs whose opening brace goes on its own line: `class`, `struct`, `union`, `enum`, `function`, `namespace`, `extern`, `control` (if, for, while, switch, do, try), `case`, `else` (the `else` after a block starts a line), `catch` (the `catch` after a block starts a line), `while` (the `while` of a do loop starts a line). Empty: every brace stays on the line of its construct. |

@@ -10150,6 +10150,11 @@
               "description": "Two closing template brackets are written together (`A<B<C>>` against `A<B<C> >`), as C++11 reads them. Only a `>` that closes a template bracket is joined, a comparison or a shift stays apart.",
               "type": "boolean"
             },
+            "keep_blank_before_else": {
+              "default": true,
+              "description": "A blank line between the `}` of an `if` body and its `else` or `catch` stays and keeps the `else` on a line of its own.",
+              "type": "boolean"
+            },
             "keep_blank_lines_at_end_of_blocks": {
               "default": false,
               "description": "A blank line before the closing brace of a block stays.",
@@ -10656,6 +10661,11 @@
             "join_closing_angles": {
               "default": false,
               "description": "Two closing template brackets are written together (`A<B<C>>` against `A<B<C> >`), as C++11 reads them. Only a `>` that closes a template bracket is joined, a comparison or a shift stays apart.",
+              "type": "boolean"
+            },
+            "keep_blank_before_else": {
+              "default": true,
+              "description": "A blank line between the `}` of an `if` body and its `else` or `catch` stays and keeps the `else` on a line of its own.",
               "type": "boolean"
             },
             "keep_blank_lines_at_end_of_blocks": {
@@ -14951,6 +14961,11 @@
                     "description": "Two closing template brackets are written together (`A<B<C>>` against `A<B<C> >`), as C++11 reads them. Only a `>` that closes a template bracket is joined, a comparison or a shift stays apart.",
                     "type": "boolean"
                   },
+                  "keep_blank_before_else": {
+                    "default": true,
+                    "description": "A blank line between the `}` of an `if` body and its `else` or `catch` stays and keeps the `else` on a line of its own.",
+                    "type": "boolean"
+                  },
                   "keep_blank_lines_at_end_of_blocks": {
                     "default": false,
                     "description": "A blank line before the closing brace of a block stays.",
@@ -15457,6 +15472,11 @@
                   "join_closing_angles": {
                     "default": false,
                     "description": "Two closing template brackets are written together (`A<B<C>>` against `A<B<C> >`), as C++11 reads them. Only a `>` that closes a template bracket is joined, a comparison or a shift stays apart.",
+                    "type": "boolean"
+                  },
+                  "keep_blank_before_else": {
+                    "default": true,
+                    "description": "A blank line between the `}` of an `if` body and its `else` or `catch` stays and keeps the `else` on a line of its own.",
                     "type": "boolean"
                   },
                   "keep_blank_lines_at_end_of_blocks": {

@@ -96,6 +96,7 @@ Options declared by more than one language, generated from the option schemas; p
 | `indent_size` | int 1-16 | json `2`, css `2`, scss `2`, less `2`, html `2`, cpp `2`, c `2`, batch `4`, cmake `4`, dockerfile `2`, gradle `4`, graphql `2`, hcl `2`, java `4`, js `2`, kotlin `4`, makefile `2`, mako `4`, markdown `2`, php `4`, powershell `4`, protobuf `2`, python `4`, ruby `2`, rust `4`, shell `2`, sql `4`, toml `4`, xml `2`, yaml `2`, github-actions `2`, jupyter `2`, angular `2`, vue `2`, svelte `2`, csharp `4` |
 | `indent_style` | `space`, `tab` | json `space`, css `space`, scss `space`, less `space`, html `space`, cpp `space`, c `space`, cmake `space`, dockerfile `space`, go `space`, gradle `space`, graphql `space`, java `space`, js `space`, kotlin `space`, makefile `space`, php `space`, powershell `space`, protobuf `space`, python `space`, ruby `space`, rust `space`, shell `space`, sql `space`, toml `space`, xml `space`, jupyter `space`, angular `space`, vue `space`, svelte `space`, csharp `space` |
 | `join_closing_angles` | bool | cpp `false`, c `false` |
+| `keep_blank_before_else` | bool | cpp `true`, c `true` |
 | `keep_blank_lines_at_end_of_blocks` | bool | cpp `false`, c `false` |
 | `keep_final_newline` | bool | dockerfile `false`, procfile `true` |
 | `keep_leading_blank_lines` | bool | cpp `true`, c `true`, mako `false` |

@@ -177,12 +177,21 @@ pub fn continuation(cx: &FormatCtx<'_>, prev: &SyntaxElement, kw: &SyntaxToken) 
             .iter()
             .any(|c| c.kind == CommentKind::Line)
     });
-    let mut parts = vec![if g.has_tag(prev.kind(), "block") && !line_comment {
-        doc::lit(" ")
-    } else {
-        doc::hardline()
-    }];
-    if !comments::leading_comments(g, kw).is_empty() && blank_before_first_comment(cx, kw) {
+    let blank = cx
+        .options
+        .flag(core_config::opt::KEEP_BLANK_BEFORE_ELSE, false)
+        && comments::leading_comments(g, kw).is_empty()
+        && blank_before_first_comment(cx, kw);
+    let mut parts = vec![
+        if g.has_tag(prev.kind(), "block") && !line_comment && !blank {
+            doc::lit(" ")
+        } else {
+            doc::hardline()
+        },
+    ];
+    if blank {
+        parts.push(doc::hardline());
+    } else if !comments::leading_comments(g, kw).is_empty() && blank_before_first_comment(cx, kw) {
         parts.extend([doc::hardline(), doc::hardline()]);
     }
     doc::concat(parts)

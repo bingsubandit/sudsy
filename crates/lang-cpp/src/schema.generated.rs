@@ -36,6 +36,8 @@ pub const JOIN_CLOSING_ANGLES: core_config::OptId = core_config::opt::JOIN_CLOSI
 #[allow(dead_code)]
 pub const EMPTY_BODY_OWN_LINE: core_config::OptId = core_config::opt::EMPTY_BODY_OWN_LINE;
 #[allow(dead_code)]
+pub const KEEP_BLANK_BEFORE_ELSE: core_config::OptId = core_config::opt::KEEP_BLANK_BEFORE_ELSE;
+#[allow(dead_code)]
 pub const COLLAPSE_EMPTY_BLOCKS: core_config::OptId = core_config::opt::COLLAPSE_EMPTY_BLOCKS;
 #[allow(dead_code)]
 pub const BRACED_LIST_PADDING: core_config::OptId = core_config::opt::BRACED_LIST_PADDING;
@@ -266,6 +268,10 @@ pub fn empty_body_own_line(o: &core_config::ResolvedOptions) -> bool {
     o.flag(EMPTY_BODY_OWN_LINE, false)
 }
 #[allow(dead_code)]
+pub fn keep_blank_before_else(o: &core_config::ResolvedOptions) -> bool {
+    o.flag(KEEP_BLANK_BEFORE_ELSE, true)
+}
+#[allow(dead_code)]
 pub fn collapse_empty_blocks(o: &core_config::ResolvedOptions) -> bool {
     o.flag(COLLAPSE_EMPTY_BLOCKS, false)
 }
@@ -467,6 +473,7 @@ pub fn option_schema() -> core_config::OptionSchema {
         core_config::OptionDef::boolean(core_config::opt::KEEP_BLANK_LINES_AT_END_OF_BLOCKS, false, "A blank line before the closing brace of a block stays."),
         core_config::OptionDef::boolean(core_config::opt::JOIN_CLOSING_ANGLES, false, "Two closing template brackets are written together (`A<B<C>>` against `A<B<C> >`), as C++11 reads them. Only a `>` that closes a template bracket is joined, a comparison or a shift stays apart."),
         core_config::OptionDef::boolean(core_config::opt::EMPTY_BODY_OWN_LINE, false, "The `;` that is the whole body of an `if`, `for` or `while` goes on its own line below the head, indented (`while (x)\\n  ;`)."),
+        core_config::OptionDef::boolean(core_config::opt::KEEP_BLANK_BEFORE_ELSE, true, "A blank line between the `}` of an `if` body and its `else` or `catch` stays and keeps the `else` on a line of its own."),
         core_config::OptionDef::boolean(core_config::opt::COLLAPSE_EMPTY_BLOCKS, false, "An empty body is `{}` when its line fits, except the block of `if`, `for`, `while`, `do`, `try` and `catch` and a block inside a block, which has two lines (`if (x) {\\n}`)."),
         core_config::OptionDef::boolean(core_config::opt::BRACED_LIST_PADDING, false, "A blank inside the braces of an initializer list (`{ 1, 2 }` against `{1, 2}`); an empty list is `{}`."),
         core_config::OptionDef::words(core_config::opt::BRACE_WRAPPING, &[], "Constructs whose opening brace goes on its own line: `class`, `struct`, `union`, `enum`, `function`, `namespace`, `extern`, `control` (if, for, while, switch, do, try), `case`, `else` (the `else` after a block starts a line), `catch` (the `catch` after a block starts a line), `while` (the `while` of a do loop starts a line). Empty: every brace stays on the line of its construct."),
