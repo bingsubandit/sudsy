@@ -13,6 +13,7 @@
 
 pub mod allowed_values;
 pub mod argument_prefix;
+pub mod binding_keyword;
 pub mod blank_lines;
 pub mod block_indent;
 pub mod cases;

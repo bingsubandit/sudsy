@@ -1,0 +1,3 @@
+prefer-const: warn
+no-var: warn
+no-extra-boolean-cast: warn

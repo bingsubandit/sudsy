@@ -63,7 +63,7 @@ fn only_findings_the_revision_lacks_are_reported_and_counted() {
         "{report}"
     );
     assert!(
-        err(&o).contains("4 file(s) checked, 3 new error(s), 0 new warning(s)"),
+        err(&o).contains("4 file(s) checked, 3 new errors"),
         "{}",
         err(&o)
     );

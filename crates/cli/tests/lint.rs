@@ -53,7 +53,7 @@ fn lint_human_output_and_exit_code() {
     let o = sudsy(t.path(), &["lint", "a.json", "b.yaml"]);
     assert_eq!(o.status.code(), Some(1));
     insta::assert_snapshot!(out(&o));
-    assert!(err(&o).contains("2 file(s) checked, 1 error(s), 3 warning(s)"));
+    assert!(err(&o).contains("2 file(s) checked, 1 error, 3 warnings"));
 }
 
 #[test]

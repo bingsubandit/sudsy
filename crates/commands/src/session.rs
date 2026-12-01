@@ -41,6 +41,14 @@ impl Sink {
         })
     }
 
+    /// Is a person at the terminal? Notes that only a person acts on (a language that is off) are
+    /// left out of an agent's output: a captured run, or stderr piped (`SUDSY_NOTES=1` shows them).
+    pub fn interactive(&self) -> bool {
+        self.captured.is_none()
+            && (std::io::IsTerminal::is_terminal(&std::io::stderr())
+                || std::env::var_os("SUDSY_NOTES").is_some())
+    }
+
     /// Report text (stdout).
     pub fn report(&self, text: &str) {
         match &self.captured {

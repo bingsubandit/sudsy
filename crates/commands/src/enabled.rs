@@ -38,7 +38,7 @@ pub fn skip(
             }
         })
         .collect();
-    if !off.is_empty() {
+    if !off.is_empty() && sink.interactive() {
         sink.message(format_args!("{}", note(&off)));
     }
     kept

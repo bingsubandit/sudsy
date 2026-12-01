@@ -257,7 +257,20 @@ impl Rule for Simplify {
                 self.report(ctx, range(), "", edits);
                 return;
             }
-            Check::RedundantCast(calls) => redundant_cast(g, node, calls),
+            Check::RedundantCast(calls) => {
+                let Some(name) = redundant_cast(g, node, calls) else {
+                    return;
+                };
+                let edits = if g.has_tag(node.kind(), "unary") {
+                    negation(g, node)
+                        .and_then(|o| negation(g, &un(&o)))
+                        .and_then(|raw| negation_edits(ctx.file.text, node, &raw, None))
+                } else {
+                    unwrap_call_edits(g, node)
+                };
+                self.report(ctx, range(), &name, edits);
+                return;
+            }
             Check::Jump { jump, inside } => {
                 jump_outside(g, node, jump, inside, !ctx.file.cells.is_empty()).then(String::new)
             }
@@ -776,6 +789,35 @@ fn negation_edits(
         ));
     }
     Some(edits)
+}
+
+/// The edits that drop `f(` and `)` around the only argument of the call `n`, when it stands as
+/// the test of a conditional or loop (any expression may stand there) and no comment is inside.
+fn unwrap_call_edits(g: &Grammar, n: &SyntaxNode) -> Option<Vec<Edit>> {
+    let parent = outer(n).parent()?;
+    if !(g.has_tag(parent.kind(), "conditional") || g.has_tag(parent.kind(), "loop")) {
+        return None;
+    }
+    let mut items = nodes(g, n, "arguments");
+    if let [list] = &items[..]
+        && g.has_tag(list.kind(), "arguments")
+    {
+        items = list.children().collect();
+    }
+    let [arg] = &items[..] else {
+        return None;
+    };
+    let has_comment = n
+        .descendants_with_tokens()
+        .filter_map(|e| e.into_token())
+        .any(|t| g.has_tag(t.kind(), "comment"));
+    let (whole, inside) = (significant_range(n, g), significant_range(arg, g));
+    (!has_comment && whole.contains_range(inside)).then(|| {
+        vec![
+            Edit::delete(TextRange::new(whole.start(), inside.start())),
+            Edit::delete(TextRange::new(inside.end(), whole.end())),
+        ]
+    })
 }
 
 fn in_boolean_context(g: &Grammar, n: &SyntaxNode, calls: &[String]) -> bool {

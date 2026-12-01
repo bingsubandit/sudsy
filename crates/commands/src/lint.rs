@@ -287,20 +287,26 @@ pub fn print(session: &Session, report: &Report, files: &[FileDiagnostics]) {
     }
 }
 
+fn plural(n: usize) -> &'static str {
+    if n == 1 { "" } else { "s" }
+}
+
 /// The summary line of a report; none for a `--new` report without findings.
 pub fn summary(files: &[FileDiagnostics], new: bool) -> Option<String> {
     let (errors, warnings) = report::count(files);
     let n = files.len();
-    if !new {
-        Some(format!(
-            "{n} file(s) checked, {errors} error(s), {warnings} warning(s)"
-        ))
-    } else if errors + warnings > 0 {
-        Some(format!(
-            "{n} file(s) checked, {errors} new error(s), {warnings} new warning(s)"
-        ))
-    } else {
-        None
+    let new_ = if new { "new " } else { "" };
+    let mut parts = Vec::new();
+    if errors > 0 {
+        parts.push(format!("{errors} {new_}error{}", plural(errors)));
+    }
+    if warnings > 0 {
+        parts.push(format!("{warnings} {new_}warning{}", plural(warnings)));
+    }
+    match (parts.is_empty(), new) {
+        (true, true) => None,
+        (true, false) => Some(format!("{n} file(s) checked, no findings")),
+        (false, _) => Some(format!("{n} file(s) checked, {}", parts.join(", "))),
     }
 }
 

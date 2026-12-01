@@ -90,8 +90,7 @@ fn post_edit_shows_the_agent_only_the_new_findings() {
     assert_eq!((code, stdout.as_str()), (Some(2), ""), "{stderr}");
     assert!(
         stderr.starts_with("a.yaml:3:6: error[ambiguous-booleans]")
-            && stderr.contains("    3 | -    no")
-            && stderr.ends_with("1 file(s) checked, 1 new error(s), 0 new warning(s)\n"),
+            && stderr.ends_with("1 file(s) checked, 1 new error\n"),
         "{stderr}"
     );
     assert_eq!(read(t.path(), "a.yaml"), "- yes\n- 2\n-    no\n");

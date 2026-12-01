@@ -11,6 +11,7 @@
 mod builtins;
 mod cx;
 mod expansions;
+mod import_fix;
 mod ordered;
 mod ordering;
 mod shadowed;
@@ -736,7 +737,12 @@ impl Rule for ScopeRule {
             let extra = lang.option_globals(ctx.options);
             for (range, name) in ordered::findings(&cx, file).get(which) {
                 if !extra.contains(&name.as_ref()) {
-                    ctx.report(*range, template.replace("{name}", name));
+                    let message = template.replace("{name}", name);
+                    let fix = (which == ordered::Which::UnusedImport && ctx.meta.fix.is_some())
+                        .then(|| import_fix::remove_import(&cx, *range))
+                        .flatten()
+                        .map(|edits| ("Remove the unused import", edits));
+                    ctx.report_fix(*range, message, fix);
                 }
             }
             return;

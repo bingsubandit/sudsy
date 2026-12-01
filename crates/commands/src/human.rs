@@ -2,10 +2,14 @@
 //! its notes and its fixes (the edited line, or a short `-`/`+` pair), and the id `fix --apply`
 //! takes for every fix that `fix` does not apply by itself. A report of more than
 //! [`COLLAPSE_ABOVE`] findings is one line per rule. `concise` is one line per finding.
+//!
+//! A report that may collapse (no `--rule`) is the compact form: the `concise` line of each
+//! finding plus its fix marker, and the unformatted files in one line. The full form (source line,
+//! notes, each fix with its change) is for `--rule`, where the agent looks at a few findings.
 
 use crate::report::{FileDiagnostics, clean, position};
 use core_rules::fix_ids::fix_ids;
-use core_rules::{Diagnostic, Edit, FORMAT, Fix, LineIndex, Severity};
+use core_rules::{Diagnostic, Edit, FORMAT, Fix, FixKind, LineIndex, Severity};
 use std::collections::HashMap;
 use std::fmt::Write;
 
@@ -24,8 +28,12 @@ const FIRST_LOCATIONS: usize = 3;
 
 pub fn human(files: &[FileDiagnostics], collapse: bool) -> String {
     let total: usize = files.iter().map(|f| f.diagnostics.len()).sum();
-    if collapse && total > COLLAPSE_ABOVE {
-        return collapsed(files, total);
+    if collapse {
+        return if total > COLLAPSE_ABOVE {
+            collapsed(files, total)
+        } else {
+            compact(files)
+        };
     }
     let mut out = String::new();
     for file in files {
@@ -56,6 +64,44 @@ pub fn human(files: &[FileDiagnostics], collapse: bool) -> String {
                 change(&mut out, &file.text, &lines, fix);
             }
         }
+    }
+    out
+}
+
+/// One line per finding, `path:line:col: severity[rule]: message`, then ` [fix]` for a safe fix,
+/// ` [unsafe fix ID]` or ` [suggestion ID]` (the id `fix --apply` takes); the files that are not
+/// formatted are one line at the end.
+fn compact(files: &[FileDiagnostics]) -> String {
+    let mut out = String::new();
+    let mut unformatted: Vec<&str> = Vec::new();
+    for file in files {
+        let lines = LineIndex::new(&file.text);
+        let ids = fix_ids(&file.path, &file.text, &lines, &file.diagnostics);
+        for (d, ids) in file.diagnostics.iter().zip(ids) {
+            if d.rule == FORMAT {
+                unformatted.push(&file.path);
+                continue;
+            }
+            let mut line = String::new();
+            header(&mut line, file, &lines, d);
+            line.pop();
+            for (fix, id) in d.fixes.iter().zip(ids) {
+                let _ = match (fix.kind, id) {
+                    (FixKind::Safe, _) => write!(line, " [fix]"),
+                    (kind, Some(id)) => write!(line, " [{} fix {id}]", kind.as_str()),
+                    (kind, None) => write!(line, " [{} fix]", kind.as_str()),
+                };
+            }
+            out.push_str(&line);
+            out.push('\n');
+        }
+    }
+    if !unformatted.is_empty() {
+        let _ = write!(out, "error[format]: not formatted:");
+        for path in unformatted {
+            let _ = write!(out, " {}", clean(path));
+        }
+        out.push('\n');
     }
     out
 }

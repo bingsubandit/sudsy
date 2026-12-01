@@ -155,7 +155,7 @@ pub fn test_rule(
     let Some(code) = code else {
         let session = Session::open(paths, None, sink)?;
         let found = run_files(&session, &compile(rule, &session.db)?);
-        let mut out = crate::human::human(&found.files, true);
+        let mut out = crate::human::human(&found.files, false);
         summary(&mut out, &found);
         return Ok(out);
     };
