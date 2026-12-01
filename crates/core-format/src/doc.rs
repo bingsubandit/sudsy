@@ -516,10 +516,16 @@ impl Doc {
                 ),
                 Doc::Group(g) if !g.broken => g.contents.try_flattened()?,
                 Doc::Group(_) => return None,
+                Doc::Cap(n, d) => {
+                    let flat = d.try_flattened()?;
+                    if flat.flat_width()? > n {
+                        return None;
+                    }
+                    flat
+                }
                 Doc::Indent(d)
                 | Doc::Align(_, d)
                 | Doc::Label(_, d)
-                | Doc::Cap(_, d)
                 | Doc::IndentIfBreak(_, d) => d.try_flattened()?,
                 Doc::IfBreak { flat, .. } => flat.try_flattened()?,
                 Doc::FitsBelow(f) => f.fits.try_flattened()?,

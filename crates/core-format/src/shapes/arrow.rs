@@ -69,6 +69,9 @@ pub struct BracedStyle {
     /// A separator printed after a body that stays on the head's line (the source's token is
     /// kept, one is added when the source has none): the `,` after a match arm.
     pub separator: Option<&'static str>,
+    /// A body that does not fit on the head's line but fits on one line in braces goes into
+    /// braces, even where a kept body could run over the lines.
+    pub next_line_first: bool,
 }
 
 /// An arrow with a body that is laid out two ways.
@@ -109,6 +112,8 @@ pub fn braced_arrow(
         }
     };
     let head = print(head)?;
+    let unwrapped = sole_expression(cx, body);
+    let body = unwrapped.as_ref().unwrap_or(body);
     let printed = print(std::slice::from_ref(body))?;
     if cx.grammar.has_tag(body.kind(), "block") {
         let d = doc::concat(vec![head, doc::lit(" "), printed]);
@@ -117,25 +122,77 @@ pub fn braced_arrow(
             block: d,
         }));
     }
-    let mut flat = vec![head.clone(), doc::lit(" "), printed.clone()];
-    if let Some(sep) = style.separator {
-        flat.push(match rest.iter().find(|e| seq::is_tok(e, sep)) {
+    let kept = style.keep.contains(&body.kind());
+    let one_line = printed.clone().try_flattened();
+    let sep = match style.separator {
+        Some(sep) => match rest.iter().find(|e| seq::is_tok(e, sep)) {
             Some(t) => print(std::slice::from_ref(t))?,
             None => doc::lit(sep),
-        });
-    }
-    let flat = doc::concat(flat);
-    let block = doc::concat(vec![
-        head,
-        doc::lit(" {"),
-        doc::indent(doc::concat(vec![doc::hardline(), printed])),
-        doc::hardline(),
-        doc::lit("}"),
-    ]);
-    let plain = if style.keep.contains(&body.kind()) {
-        flat
+        },
+        None => Doc::Nil,
+    };
+    let with = |body: Doc| doc::concat(vec![head.clone(), doc::lit(" "), body, sep.clone()]);
+    let braced = |body: Doc| {
+        doc::concat(vec![
+            head.clone(),
+            doc::lit(" {"),
+            doc::indent(doc::concat(vec![doc::hardline(), body])),
+            doc::hardline(),
+            doc::lit("}"),
+        ])
+    };
+    let block = braced(printed.clone());
+    // (a body that is not kept on the head's line stays there only when it is one line)
+    let hug = if kept {
+        doc::conditional_group(vec![with(printed.clone().broken_tail()), block.clone()])
     } else {
-        doc::conditional_group(vec![flat, block.clone()])
+        block.clone()
+    };
+    let moved = match (&one_line, style.next_line_first) {
+        (Some(flat), true) => {
+            let width = flat.flat_width().unwrap_or(usize::MAX);
+            doc::fits_below(1, width, braced(flat.clone()), hug)
+        }
+        _ => hug,
+    };
+    let plain = match one_line {
+        Some(flat) => doc::conditional_group(vec![with(flat), moved]),
+        None => moved,
     };
     Ok(Some(Braced { plain, block }))
+}
+
+/// The expression of a block body that holds nothing else (no `;`, no comment, no other
+/// statement), looked through blocks inside blocks.
+fn sole_expression(cx: &FormatCtx<'_>, body: &SyntaxElement) -> Option<SyntaxElement> {
+    let mut cur = None;
+    let mut at = body.clone();
+    while let SyntaxElement::Node(block) = &at {
+        let comment = block.descendants_with_tokens().any(|t| {
+            matches!(&t, SyntaxElement::Token(t) if cx.grammar.is_trivia(t.kind()) && !t.text().trim().is_empty())
+        });
+        let mut kids = block.children();
+        let (false, true, Some(stmt), None) = (
+            comment,
+            cx.grammar.has_tag(block.kind(), "block"),
+            kids.next(),
+            kids.next(),
+        ) else {
+            break;
+        };
+        let next = if cx.grammar.has_tag(stmt.kind(), "block") {
+            SyntaxElement::Node(stmt)
+        } else {
+            let mut parts = stmt
+                .children_with_tokens()
+                .filter(|e| !matches!(e, SyntaxElement::Token(t) if cx.grammar.is_trivia(t.kind())));
+            let (Some(e), None) = (parts.next(), parts.next()) else {
+                break;
+            };
+            e
+        };
+        cur = Some(next.clone());
+        at = next;
+    }
+    cur
 }
