@@ -59,7 +59,9 @@ pub struct BinaryPolicy {
     pub open_kinds: Vec<String>,
     /// Kinds of right operands that stay on the operator's line.
     pub inline_right_kinds: Vec<String>,
-    /// Kinds of operands that break the chain at its operators, whatever its width.
+    /// Kinds of operands that break the chain at its operators, whatever its width. A policy with
+    /// kinds here also keeps a single operation off the last line of a left side that is a
+    /// member chain or in brackets (rustfmt's pair rule).
     pub break_kinds: Vec<String>,
     /// The width of an indentation.
     pub indent_width: usize,
@@ -301,7 +303,7 @@ pub fn binary_chain(
     // same kind is around them.
     let group_step = policy.group_single
         && steps == 1
-        && joins_last_line(g, &spine[0].left)
+        && (policy.break_kinds.is_empty() || joins_last_line(g, &spine[0].left))
         && !(place == Place::Bare && logical)
         && [
             parent
