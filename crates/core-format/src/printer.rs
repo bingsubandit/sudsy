@@ -451,6 +451,7 @@ impl<'a> Printer<'a> {
         }
     }
 
+    #[inline]
     fn write(&mut self, s: &str) {
         let at = self.out.len();
         self.out.push_str(s);
@@ -709,7 +710,30 @@ impl<'a> Printer<'a> {
         false
     }
 
+    /// One command of the work list. The common cheap documents are handled here; the rest goes
+    /// to [`Printer::step_more`], so that this function stays small (it runs once per document).
+    #[inline(always)]
     fn step(&mut self, cmd: Cmd<'a>, cmds: &mut Vec<Cmd<'a>>) {
+        let Cmd { indent, mode, item } = cmd;
+        match item {
+            Item::Seq(parts) => cmds.extend(parts.iter().rev().map(|d| Cmd {
+                indent,
+                mode,
+                item: Item::Doc(d),
+            })),
+            Item::Doc(Doc::Text(s)) => self.write(s),
+            Item::Doc(Doc::Concat(parts)) => cmds.push(Cmd {
+                indent,
+                mode,
+                item: Item::Seq(parts),
+            }),
+            Item::Doc(Doc::Nil) => {}
+            _ => self.step_more(cmd, cmds),
+        }
+    }
+
+    #[inline(never)]
+    fn step_more(&mut self, cmd: Cmd<'a>, cmds: &mut Vec<Cmd<'a>>) {
         let Cmd { indent, mode, item } = cmd;
         let doc = match item {
             Item::Doc(d) => d,
