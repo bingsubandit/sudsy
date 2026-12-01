@@ -19721,8 +19721,7 @@
                       "Block",
                       "LoopExpr",
                       "WhileExpr",
-                      "ForExpr",
-                      "ClosureExpr"
+                      "ForExpr"
                     ],
                     "description": "Node kinds of a value that stays on the operator's line and breaks inside (an array literal: `entries = [`).",
                     "items": {
@@ -19741,6 +19740,11 @@
                       "below"
                     ],
                     "type": "string"
+                  },
+                  "binary_group_single": {
+                    "default": true,
+                    "description": "A single binary operation (`a(...) == b`) whose parent, left and right side are no operation of its kind breaks before its operator only when the operator and the right side do not fit on the line where the left side ends, however the left side breaks (an operator at the start of a line only; one at the end always does this).",
+                    "type": "boolean"
                   },
                   "end_of_line": {
                     "default": "auto",
@@ -21455,8 +21459,7 @@
                 "Block",
                 "LoopExpr",
                 "WhileExpr",
-                "ForExpr",
-                "ClosureExpr"
+                "ForExpr"
               ],
               "description": "Node kinds of a value that stays on the operator's line and breaks inside (an array literal: `entries = [`).",
               "items": {
@@ -21475,6 +21478,11 @@
                 "below"
               ],
               "type": "string"
+            },
+            "binary_group_single": {
+              "default": true,
+              "description": "A single binary operation (`a(...) == b`) whose parent, left and right side are no operation of its kind breaks before its operator only when the operator and the right side do not fit on the line where the left side ends, however the left side breaks (an operator at the start of a line only; one at the end always does this).",
+              "type": "boolean"
             },
             "end_of_line": {
               "default": "auto",

@@ -19,6 +19,7 @@ options:
   - assignment_layout: ["below"]
   - assignment_hug_kinds:
       [[IfExpr, MatchExpr, Block, LoopExpr, WhileExpr, ForExpr]]
+  - binary_group_single: [true]
   - member_chain_style: ["fitted"]
   - member_chain_short_head: [4]
   - member_chain_width: [60]

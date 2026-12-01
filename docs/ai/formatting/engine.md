@@ -40,12 +40,13 @@ Options declared by more than one language, generated from the option schemas; p
 | `align_with_tabs` | bool | cpp `false`, c `false` |
 | `array_bracket_spacing` | bool | json `false`, toml `false`, yaml `false`, github-actions `false`, jupyter `false` |
 | `assignment_conditional` | `always`, `binary_test` | java `always`, js `binary_test`, kotlin `always`, csharp `always` |
-| `assignment_hug_kinds` | list of words | kotlin `[CollectionLiteralExpression, LabeledExpression, LambdaExpression]`, rust `[IfExpr, MatchExpr, Block, LoopExpr, WhileExpr, ForExpr, ClosureExpr]` |
+| `assignment_hug_kinds` | list of words | kotlin `[CollectionLiteralExpression, LabeledExpression, LambdaExpression]`, rust `[IfExpr, MatchExpr, Block, LoopExpr, WhileExpr, ForExpr]` |
 | `assignment_indent` | int 1-4 | java `2`, js `1`, kotlin `1`, csharp `1` |
 | `assignment_layout` | `compact`, `fluid`, `break`, `multiline`, `below` | java `break`, js `fluid`, kotlin `compact`, rust `below`, csharp `compact` |
 | `attach_case_block` | bool | cpp `true`, c `true` |
 | `bin_pack_arguments` | bool | cpp `true`, c `true` |
 | `bin_pack_parameters` | bool | cpp `true`, c `true` |
+| `binary_group_single` | bool | rust `true`, csharp `false` |
 | `binary_hug` | `never`, `assignment`, `statement` | java `never`, js `statement`, csharp `assignment` |
 | `binary_indent` | int 1-4 | java `2`, js `1`, csharp `1` |
 | `binary_operator_line` | `start`, `end` | dockerfile `start`, java `start`, js `end`, shell `end`, csharp `start` |

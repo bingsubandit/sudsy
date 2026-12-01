@@ -6,6 +6,8 @@ pub const ASSIGNMENT_LAYOUT: core_config::OptId = core_config::opt::ASSIGNMENT_L
 #[allow(dead_code)]
 pub const ASSIGNMENT_HUG_KINDS: core_config::OptId = core_config::opt::ASSIGNMENT_HUG_KINDS;
 #[allow(dead_code)]
+pub const BINARY_GROUP_SINGLE: core_config::OptId = core_config::opt::BINARY_GROUP_SINGLE;
+#[allow(dead_code)]
 pub const MEMBER_CHAIN_STYLE: core_config::OptId = core_config::opt::MEMBER_CHAIN_STYLE;
 #[allow(dead_code)]
 pub const MEMBER_CHAIN_SHORT_HEAD: core_config::OptId = core_config::opt::MEMBER_CHAIN_SHORT_HEAD;
@@ -34,7 +36,8 @@ pub fn option_schema() -> core_config::OptionSchema {
         core_config::shared::max_blank_lines(1, "Largest number of blank lines kept between items and statements."),
         core_config::OptionDef::choice(core_config::opt::STYLE_EDITION, &["one", "two"], "one", "The edition of rustfmt's style: `one` (editions 2015 to 2021) orders names in a `use` by snake case, camel case, screaming case; `two` (edition 2024) orders them by code points with digit runs as numbers."),
         core_config::shared::assignment_layout("below"),
-        core_config::shared::assignment_hug_kinds(&["IfExpr", "MatchExpr", "Block", "LoopExpr", "WhileExpr", "ForExpr", "ClosureExpr"]),
+        core_config::shared::assignment_hug_kinds(&["IfExpr", "MatchExpr", "Block", "LoopExpr", "WhileExpr", "ForExpr"]),
+        core_config::shared::binary_group_single(true),
         core_config::shared::member_chain_style("fitted"),
         core_config::shared::member_chain_short_head(4),
         core_config::shared::member_chain_width(60),

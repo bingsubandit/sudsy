@@ -292,6 +292,7 @@ pub fn binary_chain(
     // same kind is around them.
     let group_step = policy.group_single
         && steps == 1
+        && links(g, &spine[0].left) < 2
         && !(place == Place::Bare && logical)
         && [
             parent
@@ -444,6 +445,20 @@ pub fn hugs_right(cx: &FormatCtx<'_>, policy: &BinaryPolicy, node: &SyntaxNode) 
             !g.has_tag(p.kind(), "binary-chain")
                 && !(g.has_tag(p.kind(), "conditional") && g.has_tag(p.kind(), "expression"))
         })
+}
+
+/// How many calls and member accesses the operand chains (`a.b().c()`: 2).
+fn links(g: &Grammar, e: &SyntaxElement) -> usize {
+    let mut count = 0;
+    let mut cur = e.as_node().map(roles::un);
+    while let Some(n) = cur {
+        if !(g.has_tag(n.kind(), "call") || g.has_tag(n.kind(), "member-access")) {
+            break;
+        }
+        count += 1;
+        cur = g.slot(&n, "object").and_then(|o| o.as_node().map(roles::un));
+    }
+    count
 }
 
 fn node_kind(e: &SyntaxElement) -> Option<core_syntax::SyntaxKind> {
