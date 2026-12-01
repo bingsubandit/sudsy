@@ -36,6 +36,7 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
         k::MATCH_ARM_LIST => item::braced(cx, node),
         k::MATCH_ARM => arrow(cx, node, Some(k::FAT_ARROW), ARM_KEEP, Some(",")).map(|b| b.plain),
         k::CLOSURE_EXPR => arrow(cx, node, None, CLOSURE_KEEP, None).map(|b| b.plain),
+        k::OR_PAT => or_pat(cx, node),
         k::RECORD_EXPR_FIELD_LIST | k::RECORD_PAT_FIELD_LIST => list::list(
             cx,
             &kids(cx, node),
@@ -49,8 +50,15 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
         k::TUPLE_EXPR | k::ARRAY_EXPR | k::TUPLE_TYPE | k::TUPLE_PAT | k::SLICE_PAT => {
             let expr = matches!(node.kind(), k::TUPLE_EXPR | k::ARRAY_EXPR);
             let els = kids(cx, node);
-            let overflow = if expr {
-                match shapes::list_overflow(cx, &shapes::list_items(&els), &HUG, false, &|n| {
+            let hug = if expr {
+                Some(&HUG)
+            } else if node.kind() == k::TUPLE_PAT {
+                Some(&PAT_HUG)
+            } else {
+                None
+            };
+            let overflow = if let Some(hug) = hug {
+                match shapes::list_overflow(cx, &shapes::list_items(&els), hug, false, &|n| {
                     arrow(cx, n, None, CLOSURE_KEEP, None).map(|b| b.block)
                 }) {
                     Ok(o) => o,
@@ -406,6 +414,14 @@ const MACRO_HUG: shapes::HugKinds<'static> = shapes::HugKinds {
     ..HUG
 };
 
+/// What hugs in a tuple pattern: a struct or tuple struct pattern.
+const PAT_HUG: shapes::HugKinds<'static> = shapes::HugKinds {
+    last: &[k::RECORD_PAT, k::TUPLE_STRUCT_PAT],
+    sole: &[],
+    arrow: None,
+    wrappers: &[],
+};
+
 const PEEL: &[SyntaxKind] = &[k::REF_EXPR, k::TRY_EXPR, k::UNARY_EXPR, k::CAST_EXPR];
 
 /// An item that is a call inside a call counts whole against `fn_call_width`.
@@ -525,6 +541,7 @@ fn arrow(
         keep,
         separator,
         next_line_first: separator.is_some(),
+        head_alone: separator.is_some(),
         keep_block: Some(k::RET_TYPE),
         always: &[k::MATCH_EXPR, k::LOOP_EXPR],
         hugged: Some(&|body: &SyntaxElement| {
@@ -558,6 +575,37 @@ fn arrow(
             })
         }
     }
+}
+
+/// `a | b | c`: on one line when it fits, else one alternative per line with the `|` in front (the
+/// lines of the pattern of a match arm stand at its indentation).
+fn or_pat(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
+    let els = kids(cx, node);
+    let mut parts = Vec::new();
+    let mut first = true;
+    let mut bar = false;
+    for e in &els {
+        if is_tok(e, "|") {
+            if first {
+                parts.push(doc::lit("| "));
+            } else {
+                bar = true;
+            }
+            continue;
+        }
+        if !first {
+            parts.push(doc::line());
+            if bar {
+                parts.push(doc::lit("| "));
+            }
+        }
+        bar = false;
+        parts.push(el(cx, e)?);
+        first = false;
+    }
+    let body = doc::group(doc::concat(parts));
+    let arm = node.parent().is_some_and(|p| p.kind() == k::MATCH_ARM);
+    Ok(if arm { body } else { doc::indent(body) })
 }
 
 /// `|a, b|`: a blank after each comma, none inside the bars.
