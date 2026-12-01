@@ -179,6 +179,8 @@ fn signature(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
         }
         _ => el(cx, e),
     };
+    let seq_by =
+        |els: &[SyntaxElement]| core_format::seq::plain(cx, super::ROWS.get().space(), els, print);
     let (clause, body) = match post.first() {
         Some(SyntaxElement::Node(w)) if w.kind() == k::WHERE_CLAUSE => (Some(w), &post[1..]),
         _ => (None, post),
@@ -240,7 +242,7 @@ fn signature(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
                     doc::hardline()
                 });
             }
-            parts.push(seq_with(cx, body, &print)?);
+            parts.push(seq_by(body)?);
         }
         Ok(doc::concat(parts))
     };
@@ -248,12 +250,9 @@ fn signature(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     // generic argument)
     let for_at = pre.iter().position(|e| is_tok(e, "for")).filter(|_| !is_fn);
     let heads: Vec<Doc> = match for_at {
-        None => vec![seq_with(cx, pre, &print)?],
+        None => vec![seq_by(pre)?],
         Some(at) => {
-            let (left, right) = (
-                seq_with(cx, &pre[..at], &print)?,
-                seq_with(cx, &pre[at..], &print)?,
-            );
+            let (left, right) = (seq_by(&pre[..at])?, seq_by(&pre[at..])?);
             let flat = doc::concat(vec![left.clone(), doc::lit(" "), right.clone()]);
             if pre[at..].iter().any(|e| e.to_string().contains(',')) {
                 let moved = doc::indent(doc::concat(vec![doc::hardline(), right]));

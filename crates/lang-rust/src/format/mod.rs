@@ -108,16 +108,7 @@ pub(super) use core_format::seq::is_tok;
 
 /// The elements one after the other with the spacing of the `[space]` rows.
 pub(super) fn seq(cx: &FormatCtx<'_>, els: &[SyntaxElement]) -> R {
-    seq_with(cx, els, &|e| el(cx, e))
-}
-
-/// [`seq`] where `print` lays out each element.
-pub(super) fn seq_with(
-    cx: &FormatCtx<'_>,
-    els: &[SyntaxElement],
-    print: &dyn Fn(&SyntaxElement) -> R,
-) -> R {
-    core_format::seq::plain(cx, ROWS.get().space(), els, print)
+    core_format::seq::plain(cx, ROWS.get().space(), els, |e| el(cx, e))
 }
 
 /// The attributes of a node on lines of their own (the attributes of a parameter or a type

@@ -183,7 +183,9 @@ fn layout(parent: Doc, docs: &[Doc], take: usize, tries: usize, policy: &ChainPo
     let before: usize = docs[..n - 1].iter().fold(0usize, |w, d| {
         w.saturating_add(d.flat_width().unwrap_or(usize::MAX))
     });
-    let last_hugged = docs[n - 1].hugged_head_width().max(docs[n - 1].head_width());
+    let last_hugged = docs[n - 1]
+        .hugged_head_width()
+        .max(docs[n - 1].head_width());
     let hug = docs[n - 1].flat_width().is_none()
         && (policy.width == 0
             || head_width
