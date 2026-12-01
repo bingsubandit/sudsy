@@ -114,6 +114,18 @@ pub struct FitsBelow {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct GroupId(u32);
 
+/// The id that [`at_line_start`] reads: the printer answers it by where the cursor is.
+pub const LINE_START: GroupId = GroupId(u32::MAX);
+
+/// `yes` when the document starts a line (the cursor is at the indentation), else `no`.
+pub fn at_line_start(yes: Doc, no: Doc) -> Doc {
+    Doc::IfBreak {
+        broken: Box::new(yes),
+        flat: Box::new(no),
+        group: Some(LINE_START),
+    }
+}
+
 pub fn new_group_id() -> GroupId {
     static NEXT: AtomicU32 = AtomicU32::new(0);
     GroupId(NEXT.fetch_add(1, Ordering::Relaxed))

@@ -44,7 +44,7 @@ pub(super) fn fitted(
 ) -> Result<Doc, FormatError> {
     let mut lead = lead;
     lead.push(w.element(head, false)?);
-    let (mut parent, links) = link_docs(w, doc::concat(lead), links)?;
+    let (parent, links) = link_docs(w, doc::concat(lead), links)?;
     let calls = links.iter().filter(|(_, c)| *c).count();
     let docs: Vec<Doc> = links.into_iter().map(|(d, _)| d).collect();
     if docs.is_empty() {
@@ -59,21 +59,31 @@ pub(super) fn fitted(
             doc::if_break_in(id, doc::concat(broken), doc::concat(docs)),
         ]));
     }
-    // A short head of a statement keeps the first links.
+    // A short head of a line keeps the first links.
     let mut take = 0;
+    let mut merged = parent.clone();
     if hooks.statement(node) {
         let mut width = parent.flat_width().unwrap_or(usize::MAX);
         while take < docs.len() && width <= policy.short_head {
             width = width.saturating_add(docs[take].flat_width().unwrap_or(usize::MAX));
-            parent = doc::concat(vec![parent, docs[take].clone()]);
+            merged = doc::concat(vec![merged, docs[take].clone()]);
             take += 1;
         }
     }
+    let plain = layout(parent, &docs, 0, policy);
+    if take == 0 {
+        return Ok(plain);
+    }
+    Ok(doc::at_line_start(layout(merged, &docs, take, policy), plain))
+}
+
+/// The links after the first `take` ones, below the head `parent` (which holds those).
+fn layout(parent: Doc, docs: &[Doc], take: usize, policy: &ChainPolicy) -> Doc {
     let all = docs.len();
     let docs = &docs[take..];
     let n = docs.len();
     if n == 0 {
-        return Ok(parent);
+        return parent;
     }
     // A head that spans lines (a call, a block, a literal) gets the links on lines of their own
     // at its indentation.
@@ -125,17 +135,17 @@ pub(super) fn fitted(
         } else {
             inner
         };
-        return Ok(doc::group_with_id(id, inner));
+        return doc::group_with_id(id, inner);
     }
     if n == 1 {
-        return Ok(doc::concat(vec![
+        return doc::concat(vec![
             parent,
             doc::if_break_in(
                 head_id,
                 doc::concat(vec![doc::line(), docs[0].clone()]),
                 docs[0].clone(),
             ),
-        ]));
+        ]);
     }
     // A last link that runs over the lines hugs the links before it.
     // (as for links that are one line: when what stands before the last link and its first line
@@ -174,8 +184,8 @@ pub(super) fn fitted(
             ]),
         ));
     }
-    Ok(doc::concat(vec![
+    doc::concat(vec![
         parent,
         doc::if_break_in(head_id, broken, doc::concat(on_head)),
-    ]))
+    ])
 }
