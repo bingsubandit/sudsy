@@ -74,7 +74,10 @@ pub(super) fn fitted(
     if take == 0 {
         return Ok(plain);
     }
-    Ok(doc::at_line_start(layout(merged, &docs, take, policy), plain))
+    Ok(doc::at_line_start(
+        layout(merged, &docs, take, policy),
+        plain,
+    ))
 }
 
 /// The links after the first `take` ones, below the head `parent` (which holds those).

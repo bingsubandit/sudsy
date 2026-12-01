@@ -295,7 +295,9 @@ fn headed(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     let els = kids(cx, node);
     let (Some((body, head)), true) = (
         els.split_last(),
-        els.first().is_some_and(|e| matches!(e, SyntaxElement::Token(t) if t.text().chars().all(char::is_alphabetic))),
+        els.first().is_some_and(
+            |e| matches!(e, SyntaxElement::Token(t) if t.text().chars().all(char::is_alphabetic)),
+        ),
     ) else {
         return generic(cx, node);
     };
@@ -496,9 +498,7 @@ fn inside_macro(node: &SyntaxNode) -> bool {
 fn callee_text(node: &SyntaxNode) -> Option<String> {
     let parent = node.parent()?;
     match parent.kind() {
-        k::MACRO_CALL => {
-            Some(format!("{}!", first_text(&parent)?))
-        }
+        k::MACRO_CALL => Some(format!("{}!", first_text(&parent)?)),
         k::METHOD_CALL_EXPR => {
             let mut prev = node.prev_sibling_or_token();
             while let Some(p) = &prev
@@ -637,8 +637,8 @@ fn args(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
             .map(|(_, n)| *n),
         ..BASE
     };
-    let combine = callee
-        .is_some_and(|c| c.len() < cx.options.uint(core_config::opt::INDENT_SIZE, 4));
+    let combine =
+        callee.is_some_and(|c| c.len() < cx.options.uint(core_config::opt::INDENT_SIZE, 4));
     let its = shapes::list_items(&els);
     let hug = if node.parent().is_some_and(|p| p.kind() == k::MACRO_CALL) {
         &MACRO_HUG

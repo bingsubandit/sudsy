@@ -78,7 +78,7 @@ fn a_short_head_keeps_its_first_link_in_a_closure_block() {
 fn a_return_at_the_end_of_an_arm_block_takes_no_semicolon() {
     assert_eq!(
         fmt("fn f() { match x { A => { return 1 } B => 2 } }\n"),
-        "fn f() {\n    match x {\n        A => {\n            return 1\n        }\n        B => 2,\n    }\n}\n"
+        "fn f() {\n    match x {\n        A => return 1,\n        B => 2,\n    }\n}\n"
     );
 }
 

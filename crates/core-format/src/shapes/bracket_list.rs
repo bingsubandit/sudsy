@@ -187,10 +187,7 @@ fn cells(
 
 /// Does the item stand on a line of its own in a filled list (`BracketStyle::own_line`)?
 fn owns(i: &Item, style: &BracketStyle) -> bool {
-    !style.own_line.is_empty()
-        && i.els
-            .iter()
-            .any(|e| e.to_string().contains(style.own_line))
+    !style.own_line.is_empty() && i.els.iter().any(|e| e.to_string().contains(style.own_line))
 }
 
 /// The items one after the other, `sep` between them: filled when `mixed`.
@@ -208,14 +205,16 @@ fn body(
         let last = cells.len().saturating_sub(1);
         for (n, c) in cells.into_iter().enumerate() {
             if n > 0 {
-                parts.push(if hard && (owns(&items[n - 1], style) || owns(&items[n], style)) {
-                    doc::hardline()
-                } else if n < last {
-                    // (rustfmt asks one column more of an item that another follows)
-                    doc::fill_gap(sep.clone())
-                } else {
-                    sep.clone()
-                });
+                parts.push(
+                    if hard && (owns(&items[n - 1], style) || owns(&items[n], style)) {
+                        doc::hardline()
+                    } else if n < last {
+                        // (rustfmt asks one column more of an item that another follows)
+                        doc::fill_gap(sep.clone())
+                    } else {
+                        sep.clone()
+                    },
+                );
             }
             parts.push(c);
         }
@@ -303,7 +302,15 @@ pub fn bracket_list_hugging(
         });
     let gid = style.id.unwrap_or_else(doc::new_group_id);
     let cell_docs = cells(p, &its, &docs, style, gid);
-    let inner = body(cx, &its, cell_docs.clone(), style, mixed, doc::line(), false);
+    let inner = body(
+        cx,
+        &its,
+        cell_docs.clone(),
+        style,
+        mixed,
+        doc::line(),
+        false,
+    );
     let inner = if capped {
         doc::cap(style.cap, inner)
     } else {
@@ -367,10 +374,7 @@ pub fn bracket_list_hugging(
         _ => last_doc,
     };
     // (the items before the last and the first line of the last fit the width of the list)
-    if (n > 1 || sole_nested)
-        && style.cap > 0
-        && share + last_doc.hugged_head_width() > style.cap
-    {
+    if (n > 1 || sole_nested) && style.cap > 0 && share + last_doc.hugged_head_width() > style.cap {
         return Ok(expanded);
     }
     let mut hug = vec![open_d];
@@ -542,9 +546,7 @@ pub fn overflow(
     if kinds.arrow == Some(kind) && inner == *n {
         return arrow(n).map(Some);
     }
-    if kinds.last.contains(&kind)
-        || (its.len() == 1 && (combine || kinds.sole.contains(&kind)))
-    {
+    if kinds.last.contains(&kind) || (its.len() == 1 && (combine || kinds.sole.contains(&kind))) {
         return cx.format(n).map(Some);
     }
     Ok(None)

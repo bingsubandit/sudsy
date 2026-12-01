@@ -188,7 +188,8 @@ impl Doc {
             Doc::Group(g) => g.broken || g.contents.will_break(),
             Doc::Indent(x)
             | Doc::Align(_, x)
-            | Doc::Label(_, x) | Doc::Fallback(_, x)
+            | Doc::Label(_, x)
+            | Doc::Fallback(_, x)
             | Doc::IndentIfBreak(_, x)
             | Doc::LineSuffix(x) => x.will_break(),
             Doc::IfBreak { broken, flat, .. } => broken.will_break() || flat.will_break(),
@@ -208,7 +209,8 @@ impl Doc {
             }
             Doc::Indent(d)
             | Doc::Align(_, d)
-            | Doc::Label(_, d) | Doc::Fallback(_, d)
+            | Doc::Label(_, d)
+            | Doc::Fallback(_, d)
             | Doc::Cap(_, d)
             | Doc::IndentIfBreak(_, d)
             | Doc::LineSuffix(d) => d.has_break_point(),
@@ -256,9 +258,11 @@ impl Doc {
                 }
                 w
             }
-            Doc::Indent(d) | Doc::Align(_, d) | Doc::Label(_, d) | Doc::Fallback(_, d) | Doc::IndentIfBreak(_, d) => {
-                d.flat_width()?
-            }
+            Doc::Indent(d)
+            | Doc::Align(_, d)
+            | Doc::Label(_, d)
+            | Doc::Fallback(_, d)
+            | Doc::IndentIfBreak(_, d) => d.flat_width()?,
             Doc::IfBreak { flat, .. } => flat.flat_width()?,
             Doc::Shared(s) => s.doc.flat_width()?,
             Doc::FitsBelow(f) => f.fits.flat_width()?,
@@ -335,7 +339,8 @@ impl Doc {
                 },
                 Doc::Indent(d)
                 | Doc::Align(_, d)
-                | Doc::Label(_, d) | Doc::Fallback(_, d)
+                | Doc::Label(_, d)
+                | Doc::Fallback(_, d)
                 | Doc::Cap(_, d)
                 | Doc::IndentIfBreak(_, d) => walk(d, w, hug),
                 Doc::IfBreak { flat, .. } => walk(flat, w, hug),
@@ -353,7 +358,9 @@ impl Doc {
         match self {
             Doc::HardLine => true,
             Doc::Concat(ps) => ps.last().is_some_and(Doc::ends_in_hardline),
-            Doc::Indent(d) | Doc::Align(_, d) | Doc::Label(_, d) | Doc::Fallback(_, d) => d.ends_in_hardline(),
+            Doc::Indent(d) | Doc::Align(_, d) | Doc::Label(_, d) | Doc::Fallback(_, d) => {
+                d.ends_in_hardline()
+            }
             _ => false,
         }
     }
@@ -376,7 +383,8 @@ impl Doc {
                 }
                 Doc::Indent(d)
                 | Doc::Align(_, d)
-                | Doc::Label(_, d) | Doc::Fallback(_, d)
+                | Doc::Label(_, d)
+                | Doc::Fallback(_, d)
                 | Doc::Cap(_, d)
                 | Doc::IndentIfBreak(_, d) => {
                     return walk(d, w);
@@ -464,7 +472,8 @@ impl Doc {
                 Doc::Group(g) => walk(&g.contents, w, widest, lines),
                 Doc::Indent(d)
                 | Doc::Align(_, d)
-                | Doc::Label(_, d) | Doc::Fallback(_, d)
+                | Doc::Label(_, d)
+                | Doc::Fallback(_, d)
                 | Doc::Cap(_, d)
                 | Doc::IndentIfBreak(_, d) => {
                     walk(d, w, widest, lines);
@@ -493,7 +502,8 @@ impl Doc {
                 Doc::Group(g) => walk(&g.contents, w),
                 Doc::Indent(d)
                 | Doc::Align(_, d)
-                | Doc::Label(_, d) | Doc::Fallback(_, d)
+                | Doc::Label(_, d)
+                | Doc::Fallback(_, d)
                 | Doc::Cap(_, d)
                 | Doc::IndentIfBreak(_, d) => {
                     walk(d, w);
@@ -520,7 +530,8 @@ impl Doc {
             }
             Doc::Indent(d)
             | Doc::Align(_, d)
-            | Doc::Label(_, d) | Doc::Fallback(_, d)
+            | Doc::Label(_, d)
+            | Doc::Fallback(_, d)
             | Doc::Cap(_, d)
             | Doc::IndentIfBreak(_, d) => d.flattened(),
             Doc::Shared(s) => s.doc.clone().flattened(),
@@ -564,7 +575,8 @@ impl Doc {
                 }
                 Doc::Indent(d)
                 | Doc::Align(_, d)
-                | Doc::Label(_, d) | Doc::Fallback(_, d)
+                | Doc::Label(_, d)
+                | Doc::Fallback(_, d)
                 | Doc::IndentIfBreak(_, d) => d.try_flattened()?,
                 Doc::IfBreak { flat, .. } => flat.try_flattened()?,
                 Doc::FitsBelow(f) => f.fits.try_flattened()?,
@@ -689,7 +701,8 @@ impl Doc {
                 | Doc::Indent(d)
                 | Doc::Align(_, d)
                 | Doc::LineSuffix(d)
-                | Doc::Label(_, d) | Doc::Fallback(_, d)
+                | Doc::Label(_, d)
+                | Doc::Fallback(_, d)
                 | Doc::Cap(_, d)
                 | Doc::IndentIfBreak(_, d) => pending.push(*d),
                 Doc::IfBreak { broken, flat, .. } => pending.extend([*broken, *flat]),
@@ -725,7 +738,9 @@ impl Doc {
             | Doc::SoftLine
             | Doc::LineSuffixBoundary => false,
             Doc::Shared(s) => s.forced,
-            Doc::Label(_, d) | Doc::Fallback(_, d) | Doc::Cap(_, d) | Doc::IndentIfBreak(_, d) => d.propagate_breaks(),
+            Doc::Label(_, d) | Doc::Fallback(_, d) | Doc::Cap(_, d) | Doc::IndentIfBreak(_, d) => {
+                d.propagate_breaks()
+            }
             Doc::Concat(parts) | Doc::Fill(parts) => parts
                 .iter_mut()
                 .fold(false, |forced, d| d.propagate_breaks() | forced),

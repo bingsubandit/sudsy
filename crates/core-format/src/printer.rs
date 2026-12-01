@@ -567,7 +567,9 @@ impl<'a> Printer<'a> {
             Doc::Label(doc::CLOSER_BREAK, d) => {
                 let line = &self.out[self.current_line_start()..];
                 if !line.trim().is_empty()
-                    && line.chars().all(|c| "()]}?> \t".contains(c) || c.is_whitespace())
+                    && line
+                        .chars()
+                        .all(|c| "()]}?> \t".contains(c) || c.is_whitespace())
                 {
                     self.write(" ");
                 } else {
@@ -1000,7 +1002,9 @@ fn fits<'a>(
             Doc::LineSuffix(_) => suffix = true,
             Doc::Shared(s) => m.stack.push((mode, Item::Doc(&s.doc))),
             Doc::Label(doc::FITS_STOP, _) => return true,
-            Doc::IndentIfBreak(_, d) | Doc::Label(_, d) | Doc::Fallback(_, d) => m.stack.push((mode, Item::Doc(d))),
+            Doc::IndentIfBreak(_, d) | Doc::Label(_, d) | Doc::Fallback(_, d) => {
+                m.stack.push((mode, Item::Doc(d)))
+            }
             Doc::Cap(n, d) => {
                 // (printed flat, the contents fit one line of at most `n` columns)
                 if mode == Mode::Flat && d.flat_width().is_none_or(|w| w > *n) {

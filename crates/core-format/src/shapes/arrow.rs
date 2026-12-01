@@ -81,8 +81,11 @@ pub struct BracedStyle<'a> {
     pub always: &'static [SyntaxKind],
     /// The body as it prints when it follows the head on its line instead of starting a line
     /// (`None`: as it prints on a line of its own).
-    pub hugged: Option<&'a dyn Fn(&SyntaxElement) -> Result<Option<Doc>, FormatError>>,
+    pub hugged: Option<&'a Hugged<'a>>,
 }
+
+/// A body as it prints behind the head (see [`BracedStyle::hugged`]).
+pub type Hugged<'a> = dyn Fn(&SyntaxElement) -> Result<Option<Doc>, FormatError> + 'a;
 
 /// An arrow with a body that is laid out two ways.
 pub struct Braced {
@@ -275,9 +278,9 @@ fn sole_expression(cx: &FormatCtx<'_>, body: &SyntaxElement) -> Option<SyntaxEle
         let next = if cx.grammar.has_tag(stmt.kind(), "block") {
             SyntaxElement::Node(stmt)
         } else {
-            let mut parts = stmt
-                .children_with_tokens()
-                .filter(|e| !matches!(e, SyntaxElement::Token(t) if cx.grammar.is_trivia(t.kind())));
+            let mut parts = stmt.children_with_tokens().filter(
+                |e| !matches!(e, SyntaxElement::Token(t) if cx.grammar.is_trivia(t.kind())),
+            );
             let (Some(e), None) = (parts.next(), parts.next()) else {
                 break;
             };
