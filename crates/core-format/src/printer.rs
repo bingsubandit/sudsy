@@ -926,6 +926,8 @@ fn wrap_line_comment(text: &str, col: usize, limit: usize) -> Vec<String> {
 struct Measure<'a> {
     stack: Vec<(Mode, Item<'a>)>,
     steps: usize,
+    /// The modes of the groups with an id entered by the measure (a document not printed yet).
+    entered: Vec<(doc::GroupId, Mode)>,
 }
 
 /// Takes the width of `s` off `width`. Only the first line of text with a line break counts
@@ -954,6 +956,7 @@ fn fits<'a>(
     let mut width = width;
     let mut rest_idx = rest.len();
     m.stack.clear();
+    m.entered.clear();
     m.stack.push((next.mode, next.item));
     while width >= 0 {
         m.steps += 1;
@@ -1016,7 +1019,15 @@ fn fits<'a>(
                 flat,
                 group,
             } => {
-                let gm = group.map_or(mode, |id| groups.get(&id).copied().unwrap_or(Mode::Flat));
+                let gm = group.map_or(mode, |id| {
+                    m.entered
+                        .iter()
+                        .rev()
+                        .find(|(g, _)| *g == id)
+                        .map(|(_, md)| *md)
+                        .or_else(|| groups.get(&id).copied())
+                        .unwrap_or(Mode::Flat)
+                });
                 m.stack.push((
                     mode,
                     Item::Doc(if gm == Mode::Break { broken } else { flat }),
@@ -1028,6 +1039,9 @@ fn fits<'a>(
                     return false;
                 }
                 let group_mode = if g.broken { Mode::Break } else { mode };
+                if let Some(id) = g.id {
+                    m.entered.push((id, group_mode));
+                }
                 let contents = match (group_mode, g.states.last()) {
                     (Mode::Break, Some(last)) => last,
                     _ => &g.contents,
