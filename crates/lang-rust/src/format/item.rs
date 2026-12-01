@@ -43,7 +43,8 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
             let nested = node
                 .children()
                 .any(|c| c.descendants().any(|d| d.kind() == k::USE_TREE_LIST));
-            list::list(
+            // (rustfmt keeps two columns free behind the braces of a list on one line)
+            let d = list::list(
                 cx,
                 &kids(cx, node),
                 &BracketStyle {
@@ -52,7 +53,8 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
                     own_line: "::",
                     ..BASE
                 },
-            )
+            );
+            d.map(|d| doc::concat(vec![d, doc::reserve(2)]))
         }
         k::TUPLE_FIELD_LIST | k::PARAM_LIST | k::GENERIC_PARAMS => {
             list::list(cx, &kids(cx, node), &BASE)

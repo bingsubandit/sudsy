@@ -890,11 +890,12 @@ impl<'a> Printer<'a> {
         }
         let remaining = cmd(mode, Item::Fill(rest));
         let first_two = cmd(Mode::Flat, Item::Seq(&parts[..3]));
+        let gap = isize::from(matches!(whitespace, Doc::Label(doc::FILL_GAP, _)));
         let first_two_fit = fits(
             &mut self.measure,
             first_two,
             &[],
-            width,
+            width - gap,
             true,
             &self.group_modes,
             !self.suffixes.is_empty(),

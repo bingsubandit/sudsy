@@ -205,10 +205,14 @@ fn body(
 ) -> Doc {
     if mixed {
         let mut parts = Vec::new();
+        let last = cells.len().saturating_sub(1);
         for (n, c) in cells.into_iter().enumerate() {
             if n > 0 {
                 parts.push(if hard && (owns(&items[n - 1], style) || owns(&items[n], style)) {
                     doc::hardline()
+                } else if n < last {
+                    // (rustfmt asks one column more of an item that another follows)
+                    doc::fill_gap(sep.clone())
                 } else {
                     sep.clone()
                 });
