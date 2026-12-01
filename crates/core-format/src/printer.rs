@@ -559,6 +559,16 @@ impl<'a> Printer<'a> {
                 self.pos = target;
             }
             Doc::Fallback(text, d) => self.fallback(text, d, indent, mode),
+            Doc::Label(doc::CLOSER_BREAK, d) => {
+                let line = &self.out[self.current_line_start()..];
+                if !line.trim().is_empty()
+                    && line.chars().all(|c| "()]}?> \t".contains(c) || c.is_whitespace())
+                {
+                    self.write(" ");
+                } else {
+                    push(cmds, indent, mode, d);
+                }
+            }
             Doc::Label(_, d) | Doc::Cap(_, d) => push(cmds, indent, mode, d),
             Doc::LineSuffixBoundary => {
                 if !self.suffixes.is_empty() {
