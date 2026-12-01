@@ -81,7 +81,9 @@ pub fn starts_run(item: &SyntaxNode, g: &Grammar, split: Option<&str>) -> bool {
         match &p {
             SyntaxElement::Token(t) if skipped(t.kind(), g) => prev = p.prev_sibling_or_token(),
             SyntaxElement::Node(n) => {
-                return !is_import(n, g) || split.is_some_and(|s| blank_between(n, item, s, g));
+                return !is_import(n, g)
+                    || (g.imports().by_kind && n.kind() != item.kind())
+                    || split.is_some_and(|s| blank_between(n, item, s, g));
             }
             _ => return true,
         }
@@ -106,6 +108,9 @@ pub fn run(first: &SyntaxNode, g: &Grammar, split: Option<&str>) -> Vec<SyntaxNo
         match &n {
             SyntaxElement::Token(t) if skipped(t.kind(), g) => {}
             SyntaxElement::Node(node) if is_import(node, g) => {
+                if g.imports().by_kind && node.kind() != first.kind() {
+                    break;
+                }
                 if split.is_some_and(|s| out.last().is_some_and(|l| blank_between(l, node, s, g))) {
                     break;
                 }

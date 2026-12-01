@@ -6,7 +6,7 @@
 // Format: see crates/core-syntax/src/grammar/mod.rs. Bodies are loose: they name the parts, not every order.
 
 language rust 33 "Rust"
-imports keywords "use" alias-after "as"
+imports by-kind keywords "use" "mod" alias-after "as"
 // Binary operators, loosest first: `precedence <level> <assoc> "op"...` (core_syntax::Assoc).
 precedence 1 left "||"
 precedence 2 left "&&"
@@ -134,6 +134,7 @@ node TraitItem #child #opaque = #child*
 node TraitAlias #child #opaque = #child*
 node ImplItem #child #opaque = #child*
 node ModItem #child #opaque = #child*
+node ModDecl #child #opaque #import = #child*
 node UseItem #child #opaque #import = #child*
 node UseTree #child #opaque = #child*
 node UseTreeList #child #opaque = #child*
@@ -245,3 +246,6 @@ node BoxExpr #child #opaque = #child*
 node Label #child #opaque = #child*
 node MacroCall #child #opaque = #child*
 node TokenTree #child #opaque = #child*
+node AttrExpr #child #opaque = #child*
+node MetaItem #child #opaque = #child*
+node MetaList #child #opaque = #child*

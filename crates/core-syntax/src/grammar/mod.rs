@@ -6,7 +6,7 @@
 //! comments line "//" block "/*" "*/"   // either part optional
 //! trivia Comment line "#" block "/*" "*/"   // text between tokens: see `trivia_row`
 //! rule no-print level off calls "print" // a rule's level and option values in this language (optional rows)
-//! imports keywords "import" modifiers "static" alias-after "as"   // the words of an import statement (optional)
+//! imports by-kind keywords "import" modifiers "static" alias-after "as"   // the words of an import statement (optional)
 //! case-insensitive                    // command and function names compare without case (PowerShell; optional)
 //! hoisted "var"                        // declaration keywords whose bare declarations hoist (optional)
 //! suppress disable-next-line "sudsy-disable-next-line"   // role, marker; roles: disable-next-line,
@@ -187,6 +187,8 @@ pub struct ImportSyntax {
     pub alias_before: Vec<String>,
     /// A word after the path that starts a list of members (`from m import a, b`).
     pub members: Vec<String>,
+    /// A run of statements ends where the kind of node changes (`use` and `mod` lines sort apart).
+    pub by_kind: bool,
 }
 
 /// One `precedence <level> <assoc> "op"...` line.

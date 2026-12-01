@@ -122,8 +122,12 @@ impl P<'_> {
 
     /// An expression with attributes in front of it.
     pub(super) fn expr_attrs(&mut self) {
+        let (cp, had) = (self.cp(), self.at(k::POUND));
         self.attrs();
         self.expr();
+        if had {
+            self.wrap(cp, k::ATTR_EXPR);
+        }
     }
 
     /// An expression that started at `cp`: the operator chain, then a range, then an assignment.
@@ -870,9 +874,109 @@ impl P<'_> {
         self.bump();
         self.eat(k::BANG);
         if self.at(k::L_BRACKET) {
-            self.token_tree();
+            if self.meta_ahead() {
+                self.meta_tree();
+            } else {
+                self.token_tree();
+            }
         } else {
             self.error("expected `[` after `#`");
+        }
+        self.finish();
+    }
+
+    /// Does the `[..]` at the cursor hold one meta item (`name`, `name = literal`, `name(items)`)
+    /// and no comment? Such an attribute is laid out as a list.
+    fn meta_ahead(&self) -> bool {
+        let mut n = 1;
+        if !self.meta_scan(&mut n) || self.nth(n) != k::R_BRACKET {
+            return false;
+        }
+        // (nothing but blanks stands between two tokens)
+        (0..n).all(|j| {
+            let (a, b) = (self.p.tok(self.p.pos + j), self.p.tok(self.p.pos + j + 1));
+            self.p.src[a.end..b.start].trim().is_empty()
+        })
+    }
+
+    fn meta_name(&self, n: usize) -> bool {
+        self.nth_text(n)
+            .starts_with(|c: char| c.is_alphabetic() || c == '_')
+            && self.nth(n) != k::BOOLEAN
+    }
+
+    fn meta_literal(&self, n: usize) -> bool {
+        matches!(
+            self.nth(n),
+            k::STRING | k::RAW_STRING | k::INTEGER | k::FLOAT | k::BOOLEAN | k::CHAR
+        )
+    }
+
+    fn meta_scan(&self, n: &mut usize) -> bool {
+        if !self.meta_name(*n) {
+            return false;
+        }
+        *n += 1;
+        while self.nth(*n) == k::COLON_COLON && self.meta_name(*n + 1) {
+            *n += 2;
+        }
+        match self.nth(*n) {
+            k::ASSIGN => {
+                *n += 1;
+                if !self.meta_literal(*n) {
+                    return false;
+                }
+                *n += 1;
+            }
+            k::L_PAREN => {
+                *n += 1;
+                while self.nth(*n) != k::R_PAREN {
+                    if self.meta_literal(*n) {
+                        *n += 1;
+                    } else if !self.meta_scan(n) {
+                        return false;
+                    }
+                    match self.nth(*n) {
+                        k::COMMA => *n += 1,
+                        k::R_PAREN => {}
+                        _ => return false,
+                    }
+                }
+                *n += 1;
+            }
+            _ => {}
+        }
+        true
+    }
+
+    /// `[name(items)]`: the bracket group of an attribute whose meta item is parsed.
+    fn meta_tree(&mut self) {
+        self.start(k::TOKEN_TREE);
+        let open = self.p.pos;
+        self.bump();
+        self.meta_item();
+        self.close(open, k::R_BRACKET);
+        self.finish();
+    }
+
+    fn meta_item(&mut self) {
+        self.start(k::META_ITEM);
+        self.bump();
+        while self.at(k::COLON_COLON) {
+            self.bump();
+            self.bump();
+        }
+        if self.at(k::ASSIGN) {
+            self.bump();
+            self.bump();
+        } else if self.at(k::L_PAREN) {
+            self.list(k::META_LIST, k::R_PAREN, |p| {
+                if p.meta_literal(0) {
+                    p.bump();
+                } else {
+                    p.meta_item();
+                }
+            });
         }
         self.finish();
     }

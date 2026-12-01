@@ -388,6 +388,10 @@ pub(super) fn parse(source: &str) -> Result<Grammar, GrammarError> {
             }
             "imports" => {
                 while let Some(Lexeme::Ident(key)) = c.next() {
+                    if *key == "by-kind" {
+                        imports.by_kind = true;
+                        continue;
+                    }
                     let words = match *key {
                         "keywords" => &mut imports.keywords,
                         "modifiers" => &mut imports.modifiers,

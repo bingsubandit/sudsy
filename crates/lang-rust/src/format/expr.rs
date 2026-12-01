@@ -10,6 +10,8 @@ use core_syntax::SyntaxKind;
 /// rustfmt's `fn_call_width` (and `array_width`) and `struct_lit_width`.
 const CALL_WIDTH: usize = 60;
 const STRUCT_WIDTH: usize = 18;
+/// rustfmt's `attr_fn_like_width`.
+const ATTR_WIDTH: usize = 70;
 /// `single_line_if_else_max_width` and `single_line_let_else_max_width`.
 const IF_ELSE_WIDTH: usize = 50;
 
@@ -17,9 +19,10 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
     Some(match node.kind() {
         k::BLOCK => block_expr(cx, node),
         k::TOKEN_TREE => token_tree(cx, node),
+        k::META_LIST => meta_list(cx, node),
         k::PATH => return type_path(cx, node),
-        k::LET_STMT => let_stmt(cx, node).map(|d| unfitting(node, d)),
-        k::EXPR_STMT => expr_stmt(cx, node).map(|d| unfitting(node, d)),
+        k::LET_STMT => let_stmt(cx, node).map(|d| unfitting(cx, node, d)),
+        k::EXPR_STMT => expr_stmt(cx, node).map(|d| unfitting(cx, node, d)),
         k::RET_TYPE => generic(cx, node).map(|d| d.clone().try_flattened().unwrap_or(d)),
         k::CLOSURE_PARAMS => closure_params(cx, node),
         k::ARG_LIST => args(cx, node),
@@ -249,12 +252,16 @@ impl shapes::BinaryHooks for Operators {
 }
 
 /// rustfmt leaves a statement as the source has it when it cannot fit the line width.
-fn unfitting(node: &SyntaxNode, d: Doc) -> Doc {
+fn unfitting(cx: &FormatCtx<'_>, node: &SyntaxNode, d: Doc) -> Doc {
     let text = node.text().to_string();
     if text.len() < SOURCE_MIN {
         return d;
     }
-    doc::fallback(text.trim(), d)
+    // (the comments in front of the statement print on their own)
+    let skip = cx.first_token(node).map_or(0, |t| {
+        usize::from(t.text_range().start() - node.text_range().start())
+    });
+    doc::fallback(text[skip..].trim(), d)
 }
 
 /// The statements shorter than this many bytes always fit.
@@ -637,11 +644,45 @@ fn block_expr(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     ))
 }
 
+/// The items of an attribute's list: one line within `attr_fn_like_width`, else one per line, with
+/// no separator after the last (`derive` lists keep it).
+fn meta_list(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
+    let derive = node
+        .parent()
+        .and_then(|p| p.first_token())
+        .is_some_and(|t| t.text() == "derive");
+    let els = kids(cx, node);
+    let overflow = shapes::list_overflow(cx, &shapes::list_items(&els), &META_HUG, false, &|_| {
+        Err(FormatError::Shape(String::new()))
+    })?;
+    list::list_with(
+        cx,
+        &els,
+        &BracketStyle {
+            cap: if derive { 0 } else { ATTR_WIDTH },
+            no_trailing: !derive,
+            ..BASE
+        },
+        overflow,
+    )
+}
+
+/// The only item of an attribute's list that is a list itself hugs the parentheses.
+const META_HUG: shapes::HugKinds<'static> = shapes::HugKinds {
+    last: &[],
+    sole: &[k::META_ITEM],
+    arrow: None,
+    wrappers: &[],
+};
+
 /// The tokens of an attribute: on one line, a blank after each comma and none before it, the
 /// other blanks as the source has them; a tree on several lines or with comments stays. The
 /// tokens of a macro call that are no expressions stay as the source has them.
 fn token_tree(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     let attr = node.parent().is_some_and(|p| p.kind() == k::ATTR);
+    if attr && node.children().any(|c| c.kind() == k::META_ITEM) {
+        return seq(cx, &kids(cx, node));
+    }
     let spacing = shapes::TokenSpacing {
         closers: &[")", "]", ","],
         openers: &["(", "["],
