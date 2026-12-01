@@ -420,7 +420,7 @@ def compare(ref, out, shape=None, where=None, joins=None, oracle=None):
             relo = width(go.rsplit(b"\n", 1)[1]) - out.indent(shape.anchor(i))
             if hr != ho or relr != relo:
                 if (
-                    not cm
+                    not shape.cm[i]
                     and oracle is not None
                     and i not in oracle
                     and wrapped_before(ref, out, i)
