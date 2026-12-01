@@ -33,6 +33,8 @@ pub struct Tk {
     pub gap: String,
     /// The blanks in front of the continuation character.
     pub cont_gap: String,
+    /// The blanks between the previous token and the line break in front of this token.
+    pub tail: String,
     /// The token starts an output line.
     pub newline: bool,
     /// The comments on lines of their own in front of the token.
@@ -147,6 +149,7 @@ pub fn collect(g: &Grammar, root: &SyntaxNode, rules: &StreamRules) -> Vec<Tk> {
                 cont: false,
                 gap: String::new(),
                 cont_gap: String::new(),
+                tail: String::new(),
                 newline: false,
                 leading: comments::leading_comments(g, &t),
                 trailing: comments::has_trailing_comment(g, &t),
@@ -166,14 +169,29 @@ pub fn collect(g: &Grammar, root: &SyntaxNode, rules: &StreamRules) -> Vec<Tk> {
 fn gap(g: &Grammar, t: &SyntaxToken, tk: &mut Tk, continuation: Option<char>) {
     let mut trivia = Vec::new();
     let mut cur = t.prev_token();
-    while let Some(p) = cur.filter(|p| g.is_trivia(p.kind())) {
+    let mut prev = None;
+    while let Some(p) = cur.take() {
+        if !g.is_trivia(p.kind()) {
+            prev = Some(p);
+            break;
+        }
         cur = p.prev_token();
         trivia.push(p);
     }
+    // (the blanks before a line break are kept after a continuation character that is a token)
+    let after_cont = || {
+        continuation.is_some_and(|c| {
+            prev.as_ref()
+                .is_some_and(|p| p.text().chars().eq(std::iter::once(c)))
+        })
+    };
     let (mut commented, mut blanks) = (false, false);
     for p in trivia.iter().rev() {
         let kind = p.kind();
         if g.has_tag(kind, "newline") {
+            if tk.breaks == 0 && !tk.gap.is_empty() && after_cont() {
+                tk.tail.clone_from(&tk.gap);
+            }
             tk.breaks += comments::count_breaks(p.text());
             tk.gap.clear();
         } else if g.has_tag(kind, "whitespace") {
@@ -193,6 +211,9 @@ fn gap(g: &Grammar, t: &SyntaxToken, tk: &mut Tk, continuation: Option<char>) {
             commented = true;
             tk.gap.clear();
         }
+    }
+    if tk.breaks == 0 && !tk.gap.is_empty() && after_cont() {
+        tk.tail.clone_from(&tk.gap);
     }
     if commented && tk.breaks == 0 {
         tk.gap = if blanks { " " } else { "" }.into();
@@ -482,6 +503,16 @@ pub fn emit(
                 cx.token_text(&tks[i].tok)
             });
             cur.push(cx.trailing_comments_doc(&tks[i].tok));
+            // The continuation character as a token (PowerShell: `` ` `` and a blank escapes the
+            // blank and joins nothing) keeps the blanks after it: without them the next
+            // format reads a continuation.
+            if let (Some(c), Some(next)) = (rules.continuation, tks.get(i + 1))
+                && (next.newline || Some(next.kind) == eof)
+                && !next.tail.is_empty()
+                && tks[i].text() == c.to_string()
+            {
+                cur.push(doc::verbatim(next.tail.as_str()));
+            }
         }
         if brackets.is_open(tks[i].kind) {
             frames.open(1);

@@ -297,6 +297,13 @@ fn corpus_fits_the_grammar() {
 }
 
 #[test]
+fn two_line_comments_after_an_argument_and_its_parenthesis_are_stable() {
+    fmt(
+        "class A {\n  void m() {\n    new B(C.class) //\n      .p(\"x\") //\n      .q( //\n          \"y\" //\n      ) //\n      .r(new D()) //\n      .run();\n  }\n}\n",
+    );
+}
+
+#[test]
 fn wrapped_rows_of_an_array_table_are_read_back_as_rows() {
     // The rows of the source are too wide at their depth: a row continues on an indented line.
     fmt(

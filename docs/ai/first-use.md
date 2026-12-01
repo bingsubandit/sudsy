@@ -37,7 +37,7 @@ Each repo runs `check --format json`, then `format`, then `format --check`; a fi
 | elk-zone-elk                                    | dd8bd81de | 496    | 418    | 105      | 0.33    | 116.0    | 0.53     | 124.7     | 0.23       | 0             | 0        | 0       |
 | encode-httpx                                    | e347fb5e9 | 100    | 34     | 141      | 0.18    | 106.7    | 0.15     | 91.0      | 0.11       | 0             | 0        | 0       |
 | expressjs-express                               | 43fca52d2 | 169    | 166    | 7        | 0.34    | 122.8    | 0.39     | 105.3     | 0.18       | 4             | 0        | 0       |
-| facebook-react                                  | edae846a9 | 6941   | 5615   | 618      | 3.71    | 311.1    | 4.67     | 304.2     | 2.7        | 1834          | 0        | 0       |
+| facebook-react                                  | edae846a9 | 6941   | 5615   | 618      | 3.71    | 311.1    | 4.67     | 304.2     | 2.7        | 1834          | 2        | 0       |
 | fastai-fastbook                                 | 971f0289c | 94     | 85     | 2936     | 0.4     | 191.8    | 0.35     | 191.3     | 0.22       | 4             | 0        | 0       |
 | fmtlib-fmt                                      | eff23ba49 | 124    | 110    | 58       | 0.37    | 198.0    | 0.4      | 169.0     | 0.3        | 2             | 0        | 0       |
 | geerlingguy-ansible-for-devops                  | 86e1bf800 | 189    | 68     | 23       | 0.08    | 71.0     | 0.07     | 49.6      | 0.04       | 0             | 0        | 0       |
@@ -63,7 +63,7 @@ Each repo runs `check --format json`, then `format`, then `format --check`; a fi
 | huntabyte-shadcn-svelte                         | 23daf0e26 | 6066   | 5046   | 434      | 1.09    | 187.3    | 4.32     | 182.6     | 0.74       | 2             | 0        | 0       |
 | InsertKoinIO-koin                               | d486a5e87 | 720    | 655    | 109      | 0.79    | 87.1     | 0.97     | 82.9      | 0.54       | 3             | 0        | 1       |
 | jakevdp-PythonDataScienceHandbook               | d66231454 | 171    | 143    | 14       | 0.36    | 254.4    | 0.43     | 306.0     | 0.19       | 2             | 0        | 0       |
-| JamesNK-Newtonsoft.Json                         | 52fa3aef1 | 1003   | 947    | 65       | 11.44   | 370.2    | 3.36     | 355.3     | 2.82       | 1             | 2        | 0       |
+| JamesNK-Newtonsoft.Json                         | 52fa3aef1 | 1003   | 947    | 65       | 11.44   | 370.2    | 3.36     | 355.3     | 2.82       | 1             | 0        | 0       |
 | jbogard-MediatR                                 | 1fad4c7a3 | 212    | 168    | 4        | 4.38    | 83.3     | 0.98     | 76.4      | 0.89       | 0             | 0        | 0       |
 | jekyll-jekyll                                   | 97c3bdc82 | 657    | 340    | 32       | 0.47    | 145.4    | 0.61     | 131.7     | 0.34       | 30            | 0        | 0       |
 | jessfraz-dockerfiles                            | 8ff991327 | 250    | 246    | 176      | 0.1     | 64.0     | 0.17     | 49.1      | 0.04       | 4             | 0        | 0       |
@@ -73,7 +73,7 @@ Each repo runs `check --format json`, then `format`, then `format --check`; a fi
 | kubernetes-examples                             | 22934a040 | 429    | 305    | 219      | 0.25    | 77.0     | 0.31     | 63.6      | 0.14       | 4             | 0        | 0       |
 | kubernetes-sigs-kustomize                       | 046e4a161 | 1370   | 494    | 253      | 0.7     | 129.5    | 0.88     | 141.0     | 0.51       | 10            | 0        | 0       |
 | laravel-laravel                                 | f32d7019c | 58     | 19     | 2        | 0.08    | 76.1     | 0.05     | 60.2      | 0.03       | 0             | 0        | 0       |
-| lodash-lodash                                   | 2b5e6f739 | 83     | 110    | 301      | 1.18    | 295.5    | 1.11     | 324.6     | 0.69       | 0             | 1        | 0       |
+| lodash-lodash                                   | 2b5e6f739 | 83     | 110    | 301      | 1.18    | 295.5    | 1.11     | 324.6     | 0.69       | 0             | 0        | 0       |
 | massgravel-Microsoft-Activation-Scripts         | 6cfd6f455 | 12     | 12     | 0        | 0.14    | 149.8    | 0.13     | 153.7     | 0.09       | 0             | 0        | 0       |
 | microsoft-vscode-extension-samples              | ea85cf901 | 1073   | 892    | 6        | 0.47    | 161.3    | 0.91     | 173.5     | 0.28       | 2             | 0        | 0       |
 | mybatis-mybatis-3                               | 6738ef988 | 2078   | 1673   | 3        | 0.68    | 128.9    | 1.78     | 139.7     | 0.54       | 10            | 0        | 0       |
@@ -84,8 +84,8 @@ Each repo runs `check --format json`, then `format`, then `format --check`; a fi
 | pallets-click                                   | 08b803cf3 | 163    | 59     | 139      | 0.28    | 109.5    | 0.21     | 97.3      | 0.16       | 0             | 0        | 0       |
 | pallets-flask                                   | 49943b5a9 | 138    | 42     | 9        | 0.11    | 93.9     | 0.08     | 84.7      | 0.08       | 4             | 0        | 0       |
 | pester-Pester                                   | d59a2c985 | 378    | 129    | 14       | 3.25    | 142.5    | 1.08     | 142.4     | 0.98       | 0             | 0        | 0       |
-| PowerShell-PSScriptAnalyzer                     | 0151b9daf | 606    | 556    | 65       | 5.87    | 152.5    | 1.81     | 170.3     | 1.45       | 14            | 1        | 0       |
-| prettier-prettier                               | 182e1a3e5 | 7922   | 7878   | 1800     | 2.16    | 199.4    | 4.6      | 146.7     | 1.61       | 3332          | 19       | 0       |
+| PowerShell-PSScriptAnalyzer                     | 0151b9daf | 606    | 556    | 65       | 5.87    | 152.5    | 1.81     | 170.3     | 1.45       | 14            | 0        | 0       |
+| prettier-prettier                               | 182e1a3e5 | 7922   | 7878   | 1800     | 2.16    | 199.4    | 4.6      | 146.7     | 1.61       | 3332          | 0        | 0       |
 | psf-black                                       | 573c81eb4 | 543    | 433    | 9571     | 0.63    | 230.3    | 0.6      | 246.2     | 0.35       | 15            | 0        | 0       |
 | psf-requests                                    | 3c7baaa05 | 77     | 25     | 33       | 0.17    | 108.0    | 0.13     | 78.1      | 0.09       | 0             | 0        | 0       |
 | pytest-dev-pytest                               | 83fd69e14 | 338    | 50     | 79       | 0.35    | 125.6    | 0.24     | 116.8     | 0.25       | 0             | 0        | 0       |
@@ -115,7 +115,7 @@ Each repo runs `check --format json`, then `format`, then `format --check`; a fi
 | tomastrajan-angular-ngrx-material-starter       | 3d95daa95 | 234    | 156    | 7        | 0.14    | 106.5    | 0.19     | 111.1     | 0.09       | 0             | 0        | 0       |
 | toml-lang-toml                                  | beacf5736 | 8      | 4      | 1        | 0.08    | 54.5     | 0.05     | 40.8      | 0.04       | 0             | 0        | 0       |
 | twbs-bootstrap                                  | ace67b724 | 505    | 398    | 39       | 0.58    | 205.3    | 0.59     | 192.9     | 0.4        | 0             | 0        | 0       |
-| vercel-next.js                                  | 7225f6786 | 30453  | 26739  | 557      | 6.84    | 483.0    | 15.01    | 427.9     | 5.44       | 68            | 2        | 0       |
+| vercel-next.js                                  | 7225f6786 | 30453  | 26739  | 557      | 6.84    | 483.0    | 15.01    | 427.9     | 5.44       | 68            | 7        | 0       |
 | vuejs-core                                      | 6a04291c8 | 648    | 591    | 37       | 0.81    | 225.5    | 1.02     | 195.9     | 0.66       | 4             | 0        | 0       |
 | vuejs-pinia                                     | 855b71be1 | 319    | 242    | 19       | 0.34    | 119.2    | 0.36     | 102.7     | 0.25       | 8             | 0        | 0       |
 | vuejs-vitepress                                 | 40b2e0907 | 668    | 550    | 53       | 0.95    | 150.2    | 1.23     | 151.4     | 0.69       | 6             | 0        | 0       |
@@ -233,7 +233,7 @@ Each finding gives the kind, the language, the rule or check, a minimal input (c
 
 7. **fixed** (the tuple of a `yield` is laid out like a `return` value) · Python · a tuple `yield` with calls, one line: `def g():rst,econd=(yield get_first.asynq(first_argument),get_second.asynq(second_argument))`. Hits: 1 (black `preview_redundant_yield_parentheses.py`).
 
-8. **mostly fixed, rest in `bugs.md`** (the first sweep had 23 unstable files, the 109 repositories 39; 24 are left, 17 of them prettier's own test inputs): fixed are the comments before a leading `;`, a hugged first or last argument that leaves no room, a JSX element or line comment after a `(`, a comment after the dot of a member chain, the test of a nested conditional after a line comment, wrapped rows of an array table, a list that ends the file, a tab in a fence of a block quote, a `<pre>` after a CRLF break, a script template literal and an unparsed Svelte expression. Open: JS comment placement (lodash, next.js, prettier tests, Markdown fences of them), C# `#if` inside a call chain, PowerShell backtick-blank, C++ lambda in a nested macro.
+8. **fixed except Rust and one C++ file** (the first sweep had 23 unstable files, the 109 repositories 39; 10 are left, all in the Rust and C++ rows of `bugs.md`): fixed are the comments before a leading `;`, a hugged first or last argument that leaves no room, a JSX element or line comment after a `(`, a comment after the dot of a member chain, the test of a nested conditional after a line comment, wrapped rows of an array table, a list that ends the file, a tab in a fence of a block quote, a `<pre>` after a CRLF break, a script template literal and an unparsed Svelte expression, and the JS comment placements of the prettier inputs (a comment after the paren of a declared value, in a unary, in front of a decorator or before a declarator comma, a trailing comma comment that is none), a directive before the closing paren of a call chain, and the PowerShell backtick blank. Open: C++ lambda in a nested macro (`TEST_CASE` context).
 
 ### Parse errors (exit 2)
 
@@ -306,7 +306,7 @@ The inputs are the smallest found; "not reduced" means the evidence file in `$CA
 
 Not reduced but listed: Dockerfile with a `RUN [[ "${ARCH}" = "ppc64le" ]] || { ... && \` block (ageron `docker/Dockerfile.gpu`, `63:9: syntax error`; fixed: a command that starts with `[` and continues over lines is shell text); PHP files of ansible-examples with template markup (2); a UTF-16 and an unknown-encoding `.ps1` file refused as not text (PSScriptAnalyzer test files, by design); redis `deps/tre/tests/retest.c` not UTF-8 (by design).
 
-Unstable on a second format after the fixes: the 24 files of finding 8 (Newtonsoft 2, PSScriptAnalyzer 1, lodash 1, nlohmann 1, prettier 17, next.js 2); every other repository is stable.
+Unstable on a second format after the fixes: 10 files (Rust: next.js 7, react 2, which are the Rust rows of `bugs.md`; C++: nlohmann `tests/src/unit-algorithms.cpp`); every other repository is stable.
 
 ## Lint sample verdicts
 

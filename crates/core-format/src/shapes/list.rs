@@ -348,10 +348,21 @@ fn list_of(
     let opening = doc::concat(vec![
         cx.token_text(&c.open),
         if style.open_comments_own_line && open_comments {
-            doc::indent(dangling_comments(
-                &comments::trailing_comments(g, &c.open),
-                false,
-            ))
+            // (a line comment of the header that waits for the end of the line stands there too)
+            doc::indent(doc::concat(vec![
+                doc::suffix_inside(),
+                dangling_comments(&comments::trailing_comments(g, &c.open), false),
+            ]))
+        } else if style.open_comments_own_line {
+            doc::concat(vec![
+                doc::indent(doc::suffix_inside()),
+                open_comments_doc(
+                    cx,
+                    &comments::trailing_comments(g, &c.open),
+                    !items.is_empty(),
+                    style.padding && !items.is_empty(),
+                ),
+            ])
         } else {
             open_comments_doc(
                 cx,

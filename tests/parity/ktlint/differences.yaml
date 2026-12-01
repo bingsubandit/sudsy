@@ -1,5 +1,5 @@
 ratchet:
-  real-world: 4924
+  real-world: 4925
 target-files:
   real-world: 5776
 second-format:
@@ -506,11 +506,9 @@ files:
   corpus/ktlint/ktlint-cli/src/main/kotlin/io/github/ktlint/core/cli/internal/LoadReporterProviders.kt: kt-dot-chain-sudsy
   corpus/ktlint/ktlint-com-pinterest-backward-compatibility/src/main/kotlin/com/pinterest/ktlint/rule/engine/core/api/Rule.kt: kt-break-after-ktlint
   corpus/ktlint/ktlint-com-pinterest-backward-compatibility/src/main/kotlin/com/pinterest/ktlint/rule/engine/core/api/editorconfig/EditorConfig.kt: kt-dot-chain-ktlint-breaks
-  corpus/ktlint/ktlint-com-pinterest-backward-compatibility/src/test/kotlin/com/pinterest/ktlint/rule/engine/core/api/ASTNodeExtensionTest.kt: kt-comment-other
   corpus/ktlint/ktlint-com-pinterest-backward-compatibility/src/test/kotlin/com/pinterest/ktlint/rule/engine/core/api/RuleToRuleV2KtTest.kt: kt-class-header
   corpus/ktlint/ktlint-rule-engine-core/src/main/kotlin/io/github/ktlint/core/rule/engine/core/api/KtlintKotlinCompiler.kt: kt-dot-chain-ktlint-breaks
   corpus/ktlint/ktlint-rule-engine-core/src/main/kotlin/io/github/ktlint/core/rule/engine/core/api/editorconfig/EditorConfig.kt: kt-dot-chain-ktlint-breaks
-  corpus/ktlint/ktlint-rule-engine-core/src/test/kotlin/io/github/ktlint/core/rule/engine/core/api/ASTNodeExtensionTest.kt: kt-comment-other
   corpus/ktlint/ktlint-rule-engine-core/src/test/kotlin/io/github/ktlint/core/rule/engine/core/api/RuleKtTest.kt: kt-break-after-sudsy
   corpus/ktlint/ktlint-rule-engine/src/main/kotlin/io/github/ktlint/core/rule/engine/internal/EditorConfigLoader.kt: kt-dot-chain-ktlint-breaks
   corpus/ktlint/ktlint-rule-engine/src/main/kotlin/io/github/ktlint/core/rule/engine/internal/KtlintSuppression.kt: kt-comment-indent
@@ -709,11 +707,9 @@ files:
   corpus/ktor/ktor-server/ktor-server-core/web/src/io/ktor/server/engine/EmbeddedServer.web.kt: kt-semi-or-comma
   corpus/ktor/ktor-server/ktor-server-jetty-jakarta/jvm/src/io/ktor/server/jetty/jakarta/JettyKtorHandler.kt: kt-other
   corpus/ktor/ktor-server/ktor-server-jetty-jakarta/jvm/src/io/ktor/server/jetty/jakarta/JettyWebsocketConnection.kt: kt-empty-braces
-  corpus/ktor/ktor-server/ktor-server-jetty-jakarta/jvm/test/io/ktor/tests/server/jetty/jakarta/ApplicationLifecycleEventsTest.kt: kt-dot-chain-sudsy
   corpus/ktor/ktor-server/ktor-server-jetty-jakarta/jvm/test/io/ktor/tests/server/jetty/jakarta/JettyHttpConfigurationTest.kt: kt-lambda-arg-hug
   corpus/ktor/ktor-server/ktor-server-jetty-jakarta/jvm/test/io/ktor/tests/server/jetty/jakarta/JettyIdleTimeoutTest.kt: kt-lambda-arg-hug
   corpus/ktor/ktor-server/ktor-server-jetty-jakarta/ktor-server-jetty-test-http2-jakarta/jvm/test/io/ktor/tests/server/jetty/http2/jakarta/JettyEngineTest.kt: kt-class-header
-  corpus/ktor/ktor-server/ktor-server-jetty/jvm/test/io/ktor/tests/server/jetty/ApplicationLifecycleEventsTest.kt: kt-dot-chain-sudsy
   corpus/ktor/ktor-server/ktor-server-jetty/jvm/test/io/ktor/tests/server/jetty/JettyHttpConfigurationTest.kt: kt-lambda-arg-hug
   corpus/ktor/ktor-server/ktor-server-jetty/jvm/test/io/ktor/tests/server/jetty/JettyIdleTimeoutTest.kt: kt-lambda-arg-hug
   corpus/ktor/ktor-server/ktor-server-jetty/jvm/test/io/ktor/tests/server/jetty/MultipleDispatchOnTimeout.kt: kt-dot-chain-ktlint-breaks

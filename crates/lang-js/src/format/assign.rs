@@ -102,6 +102,10 @@ impl AssignHooks for Hooks {
         }
     }
 
+    fn paren_comment_breaks(&self, _cx: &FormatCtx<'_>, inner: &SyntaxNode) -> bool {
+        !super::ast::is_jsx(inner.kind())
+    }
+
     fn inline_binary(&self, _cx: &FormatCtx<'_>, n: &SyntaxNode) -> bool {
         n.kind() == k::PRIVATE_IN_EXPRESSION || should_inline_logical(n)
     }

@@ -1,4 +1,4 @@
-enabled_by_default: false
+enabled_by_default: true
 vscode-languages: [javascript, typescript, javascriptreact, typescriptreact]
 extensions: [js, mjs, cjs, jsx, ts, mts, cts, tsx]
 formatter: JsFormatter

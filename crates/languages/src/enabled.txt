@@ -1,7 +1,7 @@
 lang-batch on
 lang-cmake on
 lang-cpp off
-lang-csharp off
+lang-csharp on
 lang-css on
 lang-dockerfile on
 lang-editorconfig on
@@ -14,14 +14,14 @@ lang-helm off
 lang-html on
 lang-ini on
 lang-java on
-lang-js off
+lang-js on
 lang-json on
 lang-kotlin on
 lang-makefile on
 lang-mako off
-lang-markdown off
+lang-markdown on
 lang-php off
-lang-powershell off
+lang-powershell on
 lang-procfile on
 lang-protobuf on
 lang-python on

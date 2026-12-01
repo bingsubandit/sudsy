@@ -349,6 +349,13 @@ fn symbols_select_the_active_branch() {
 }
 
 #[test]
+fn a_directive_before_the_closing_paren_of_a_call_leaves_its_chain_whole() {
+    let input = "class C\n{\n    void M()\n    {\n        X(string.Join(\", \", Names.Select(n => n)\n#if !HAVE\n            .ToArray()\n#endif\n            ), t);\n    }\n}\n";
+    let out = assert_formats(&subject(&[]), input);
+    assert!(out.contains("string.Join("), "{out}");
+}
+
+#[test]
 fn syntax_errors_are_reported_and_nothing_is_formatted() {
     use core_format::testing::Subject;
     let err = subject(&[]).format("class C { void M( { }").unwrap_err();

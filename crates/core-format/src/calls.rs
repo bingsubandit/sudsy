@@ -608,7 +608,9 @@ pub fn comma_comment_after(g: &Grammar, arg: &SyntaxNode) -> bool {
     while let Some(t) = cur.clone().filter(|t| g.is_trivia(t.kind())) {
         cur = t.next_token();
     }
-    cur.is_some_and(|t| comments::token_has_comment(g, &t))
+    // (a last argument has no comma: what follows it is the closing parenthesis, whose comments
+    // stand after the whole call)
+    cur.is_some_and(|t| t.text() == "," && comments::token_has_comment(g, &t))
 }
 
 #[cfg(test)]

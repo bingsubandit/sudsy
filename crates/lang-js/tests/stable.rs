@@ -100,3 +100,63 @@ fn a_comment_after_the_comma_of_a_lone_argument_keeps_the_call_on_the_declaratio
         "const t = createDynamicTrackingState(\n  false, //c\n);\n"
     );
 }
+
+#[test]
+fn a_comment_after_the_paren_of_a_declared_value_keeps_the_value_below_the_operator() {
+    assert_eq!(
+        fmt(
+            "a.ts",
+            "function f() {\n  const b = (/* c */\n  y as T)\n}\n"
+        ),
+        "function f() {\n  const b =\n    /* c */\n    y as T;\n}\n"
+    );
+}
+
+#[test]
+fn a_commented_arrow_chain_in_a_unary_keeps_its_indent_on_a_second_format() {
+    assert_eq!(
+        fmt("a.ts", "void\n  // comment\n  (<T>() => () => 1);\n"),
+        "void (\n  // comment\n  <T>() =>\n    () =>\n      1\n);\n"
+    );
+}
+
+#[test]
+fn a_block_comment_on_its_own_line_before_a_declarator_comma_stays_after_the_declarator() {
+    assert_eq!(
+        fmt(
+            "a.js",
+            "var a = 1,\n  css = X.CSS\n    /*\n    foo*/,\n  b = 2;\n"
+        ),
+        "var a = 1,\n  css = X.CSS /*\n    foo*/,\n  b = 2;\n"
+    );
+}
+
+#[test]
+fn a_second_line_comment_inside_a_unary_parenthesis_keeps_the_indent_of_the_first() {
+    assert_eq!(
+        fmt(
+            "a.js",
+            "void(\n    (x || y) && ( // nested\n    z || w) // comment for w\n);\n"
+        ),
+        "void (\n  (x || y) &&\n  (z || w) // nested\n  // comment for w\n);\n"
+    );
+}
+
+#[test]
+fn a_line_comment_after_export_in_front_of_a_decorator_goes_into_the_class() {
+    assert_eq!(
+        fmt("a.js", "export // c\n@dec class C {}\n"),
+        "export @dec\nclass C {\n  // c\n}\n"
+    );
+}
+
+#[test]
+fn a_comment_after_a_declaration_without_a_semicolon_is_no_comma_comment() {
+    assert_eq!(
+        fmt(
+            "a.ts",
+            "function f() {\n  if (y) {\n    const { nodeOptions: formattedNodeOptions, execArgv } =\n      formatNodeOptions(nodeOptions)\n\n    // c\n    z()\n  }\n}\n"
+        ),
+        "function f() {\n  if (y) {\n    const { nodeOptions: formattedNodeOptions, execArgv } =\n      formatNodeOptions(nodeOptions);\n\n    // c\n    z();\n  }\n}\n"
+    );
+}

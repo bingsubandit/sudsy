@@ -371,14 +371,14 @@ Format: unclassified 0 of 15 differing files (0%).
 8. `kt-block-comment-to-line` (40 files): ktlint turns a block comment into line comments; fix: a shared comment-conversion option for single-line block comments
 9. `kt-class-header` (34 files): the header of a class (constructor, supertypes, `where`) is wrapped differently; fix: sample the headers, then extend the shared heritage layout
 10. `kt-dot-chain-ktlint-breaks` (33 files): ktlint breaks a chain below `=` in place (named gap: depends on source-line width after signature wrapping); ktlint breaks a chain at its dots, Sudsy keeps it on a line (or keeps the head with its first accesses); fix: the wrapped chain policy: break property accesses too when the chain breaks
-11. `kt-dot-chain-sudsy` (33 files): Sudsy breaks a chain at its dots, ktlint keeps it on a line; fix: keep a chain flat when it fits and has few calls
+11. `kt-dot-chain-sudsy` (31 files): Sudsy breaks a chain at its dots, ktlint keeps it on a line; fix: keep a chain flat when it fits and has few calls
 12. `kt-comment-placement` (29 files): a comment moves to another line or position (trailing comment, comment before `{` or `else`); fix: keep a trailing comment on the line it follows (shared comment placement option)
 13. `kt-break-after-sudsy` (26 files): Sudsy breaks after `=` or `->`, ktlint keeps the value on the line; fix: stop breaking after `=` when the value starts with a call that fits
 14. `kt-if-else-other` (26 files): an `if`/`else` is braced or laid out differently (an `if` expression that fits on a line stays unbraced in ktlint); fix: the shared curly rule: an `if`/`else` expression that fits stays unbraced
 15. `kt-lambda-arg-hug` (25 files): ktlint keeps lambda arguments hugged (`f({ ... }, { ... })`), Sudsy breaks every argument; fix: a shared call-argument option: hug lambdas when the source does
 16. `kt-import` (19 files): an import line or the blank line around imports differs (import order, a wildcard import); fix: classify further (import ordering)
-17. `kt-comment-other` (18 files): a comment differs in a way not classified yet; fix: classify further
-18. `kt-expr-vs-block-body` (17 files): a function body is an expression in one output and a block with `return` in the other; fix: the shared expression-body rule: convert a block that is one `return` of a multi-line expression
+17. `kt-expr-vs-block-body` (17 files): a function body is an expression in one output and a block with `return` in the other; fix: the shared expression-body rule: convert a block that is one `return` of a multi-line expression
+18. `kt-comment-other` (16 files): a comment differs in a way not classified yet; fix: classify further
 19. `kt-annotation-line` (15 files): an annotation is on its own line in one output and with the declaration in the other; fix: classify further
 20. `kt-binary-chain` (15 files): a binary operator chain breaks differently; fix: a shared binary chain option
 21. `kt-parens` (14 files): parentheses are added or removed; fix: classify further
@@ -663,7 +663,7 @@ Lint: target 96.2% (7717 of 8022, 305 missed, measured on 7514c1f3); rules by mi
 
 ## ruff
 
-Format: unclassified 0 of 225 differing files (0%).
+Format: unclassified 0 of 224 differing files (0%).
 1. `comment-placement` (59 files): 59 files first differ here: comments in unusual places (after an operator, between `lambda` and its body, after a bracket, around keywords) and trailing comments that count for the width. fix: dangling-comment placement in the shared comments engine with a per-construct option
 2. `fmt-directives` (44 files): 44 files first differ here: `# fmt: off` / `# fmt: on` / `# fmt: skip` regions: skip on compound headers and bodies on the header line, off inside brackets, blank lines around a region. fix: extend the shared ignore rows to ruff region rules (header skip, bracket-level off) and read the blank-line policy of a region from lang.yaml
 3. `blank-lines` (28 files): 28 files first differ here: blank lines around comments, decorators, stub bodies and after a block opener that ruff keeps or adds differently. fix: blank-line rules per comment placement in the shared block layout, read as options; also open: a function body keeps a blank line before its first comment, no blank line before the first `case` of a `match` (+3 files once the block blank rules are on the shared shapes)

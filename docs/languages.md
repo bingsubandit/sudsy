@@ -416,7 +416,7 @@ The status and the numbers of every language are in the generated table "Languag
 
 <!-- generated:measured-kotlin -->
 - **Measured:** Ready.
-  - Format, ktlint: 85% of the files identical (4,924 of 5,776 files).
+  - Format, ktlint: 85% of the files identical (4,925 of 5,776 files).
   - Lint, ktlint: 92% of its findings also reported (109,638 of 118,837 findings).
 <!-- /generated -->
 

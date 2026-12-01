@@ -82,6 +82,10 @@ pub enum Doc {
     /// A hard line when a line suffix is pending, else nothing: what follows must not move before
     /// the comment (it does not break the enclosing groups).
     LineSuffixBoundary,
+    /// When a line suffix is pending, the comments of the suffixes go on lines of their own at
+    /// this indentation, each after a hard line, and the line suffix is gone (a line comment of
+    /// the header that the line ends in is the first line of the body that opens here).
+    SuffixInside,
 }
 
 /// How far [`Doc::Outdent`] moves a line out.
@@ -189,7 +193,11 @@ impl Doc {
     /// The width of the document printed on one line, `None` when it has a forced line break.
     pub fn flat_width(&self) -> Option<usize> {
         Some(match self {
-            Doc::Nil | Doc::SoftLine | Doc::LineSuffix(_) | Doc::LineSuffixBoundary => 0,
+            Doc::Nil
+            | Doc::SoftLine
+            | Doc::LineSuffix(_)
+            | Doc::LineSuffixBoundary
+            | Doc::SuffixInside => 0,
             Doc::Text(s) => {
                 if s.contains('\n') {
                     return None;
@@ -458,7 +466,7 @@ impl Doc {
     pub fn try_flattened(self) -> Option<Doc> {
         crate::deep(|| {
             Some(match self {
-                Doc::Nil | Doc::Text(_) | Doc::LineSuffixBoundary => self,
+                Doc::Nil | Doc::Text(_) | Doc::LineSuffixBoundary | Doc::SuffixInside => self,
                 Doc::Line => lit(" "),
                 Doc::SoftLine => Doc::Nil,
                 Doc::Verbatim(_)
@@ -502,7 +510,8 @@ impl Doc {
             | Doc::Reserve(_)
             | Doc::Line
             | Doc::SoftLine
-            | Doc::LineSuffixBoundary => false,
+            | Doc::LineSuffixBoundary
+            | Doc::SuffixInside => false,
             Doc::HardLine | Doc::BreakParent | Doc::LineStart(_) | Doc::NewlineIfNeeded => true,
             Doc::Shared(s) => s.forced,
             _ => crate::deep(|| self.propagate_breaks_in()),
@@ -639,7 +648,8 @@ impl Doc {
             | Doc::Reserve(_)
             | Doc::Line
             | Doc::SoftLine
-            | Doc::LineSuffixBoundary => false,
+            | Doc::LineSuffixBoundary
+            | Doc::SuffixInside => false,
             Doc::Shared(s) => s.forced,
             Doc::Label(_, d) | Doc::Cap(_, d) | Doc::IndentIfBreak(_, d) => d.propagate_breaks(),
             Doc::Concat(parts) | Doc::Fill(parts) => parts
@@ -976,6 +986,11 @@ pub fn reserve(columns: usize) -> Doc {
 /// See [`Doc::LineSuffixBoundary`].
 pub fn line_suffix_boundary() -> Doc {
     Doc::LineSuffixBoundary
+}
+
+/// See [`Doc::SuffixInside`].
+pub fn suffix_inside() -> Doc {
+    Doc::SuffixInside
 }
 
 pub fn fill(parts: Vec<Doc>) -> Doc {

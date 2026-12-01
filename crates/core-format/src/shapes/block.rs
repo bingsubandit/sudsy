@@ -360,6 +360,29 @@ pub fn open_comments(cx: &FormatCtx<'_>, open: &SyntaxToken) -> Vec<Comment> {
     all
 }
 
+/// Does a token of the header in front of the body's `open` (the tokens of the node that holds
+/// the body, before it) end in a line comment?
+fn header_line_comment(cx: &FormatCtx<'_>, open: &SyntaxToken) -> bool {
+    let g = cx.grammar;
+    let Some(header) = open.parent().and_then(|b| b.parent()) else {
+        return false;
+    };
+    let start = header.text_range().start();
+    let mut cur = open.prev_token();
+    while let Some(p) = cur.filter(|p| p.text_range().start() >= start) {
+        if !g.is_trivia(p.kind())
+            && comments::trailing_comments(g, &p).iter().any(|c| {
+                c.kind != comments::CommentKind::Block
+                    && c.element.text_range().start() >= p.text_range().end()
+            })
+        {
+            return true;
+        }
+        cur = p.prev_token();
+    }
+    false
+}
+
 /// `{ head body }`: an opening brace, an optional head on its line, the body indented below and
 /// the closing brace. Comments after a head-less `{` move to the first body line and force the
 /// break; otherwise it breaks when the source did or the body does.
@@ -417,7 +440,13 @@ fn block_of(
         Vec::new()
     };
     let Some(first) = c.slots.first() else {
-        let ends = ends_of(cx, &c.open, &c.close, &moved);
+        let ends = ends_of(
+            cx,
+            &c.open,
+            &c.close,
+            &moved,
+            open_inside && header_line_comment(cx, &c.open),
+        );
         return Ok(braces_of(cx, ends, &c.close, None, false, &moved, style));
     };
     let lead_blank = if moved.is_empty() {
@@ -427,7 +456,7 @@ fn block_of(
         cx.first_token(&first.node)
             .is_some_and(|t| comments::blank_lines_before(g, &t) > 0)
     };
-    let ends = ends_of(cx, &c.open, &c.close, &moved);
+    let ends = ends_of(cx, &c.open, &c.close, &moved, open_inside);
     // (a body that holds a block of its own, `SCOPE_EXIT { a(); };`, is no short body; a lambda's is)
     let nested = |n: &SyntaxNode| {
         n.descendants().any(|d| {
@@ -474,7 +503,9 @@ fn block_of(
         && comments::leading_comments(g, &c.close).is_empty()
         && !(style.keep_trailing_blank && comments::blank_lines_before(g, &c.close) > 0)
     {
-        let Ends { opening, closing } = ends;
+        let Ends {
+            opening, closing, ..
+        } = ends;
         let parts = |items| {
             vec![
                 opening.clone(),
@@ -525,7 +556,7 @@ pub fn braces(
     lead_blank: bool,
     style: &BlockStyle,
 ) -> Doc {
-    let ends = ends_of(cx, open, close, &[]);
+    let ends = ends_of(cx, open, close, &[], false);
     braces_of(cx, ends, close, body, lead_blank, &[], style)
 }
 
@@ -534,16 +565,28 @@ pub fn braces(
 struct Ends {
     opening: Doc,
     closing: Doc,
+    /// A line comment of the header that waits for the end of the line goes inside the body.
+    inside: bool,
 }
 
-fn ends_of(cx: &FormatCtx<'_>, open: &SyntaxToken, close: &SyntaxToken, moved: &[Comment]) -> Ends {
+fn ends_of(
+    cx: &FormatCtx<'_>,
+    open: &SyntaxToken,
+    close: &SyntaxToken,
+    moved: &[Comment],
+    inside: bool,
+) -> Ends {
     let opening = if moved.is_empty() {
         cx.token(open)
     } else {
         cx.token_text(open)
     };
     let closing = doc::concat(vec![cx.token_text(close), cx.trailing_comments_doc(close)]);
-    Ends { opening, closing }
+    Ends {
+        opening,
+        closing,
+        inside,
+    }
 }
 
 fn braces_of(
@@ -557,20 +600,38 @@ fn braces_of(
 ) -> Doc {
     let g = cx.grammar;
     let dangling = comments::leading_comments(g, close);
-    let Ends { opening, closing } = ends;
+    let Ends {
+        opening,
+        closing,
+        inside,
+    } = ends;
+    let suffix = if inside {
+        doc::suffix_inside()
+    } else {
+        Doc::Nil
+    };
     if body.is_none() && dangling.is_empty() && moved.is_empty() {
+        let suffix = if inside {
+            doc::indent(suffix)
+        } else {
+            Doc::Nil
+        };
         let d = doc::concat(vec![
             opening,
+            suffix,
             if style.expand_empty {
                 doc::hardline()
             } else if style.empty_fits && style.empty.is_empty() {
                 doc::softline()
+            } else if inside {
+                // (the comments that moved inside end their last line: the group breaks)
+                doc::if_break(doc::softline(), doc::lit(style.empty))
             } else {
                 doc::lit(style.empty)
             },
             closing,
         ]);
-        return if style.empty_fits && !style.expand_empty {
+        return if (style.empty_fits || inside) && !style.expand_empty {
             doc::group(d)
         } else {
             d
@@ -592,6 +653,7 @@ fn braces_of(
         (Some(_), false) => doc::hardline(),
     };
     let inner = doc::concat(vec![
+        suffix,
         super::dangling_comments_in(&cx.comment_style, moved, false),
         first_hardline,
         if comments_lead {

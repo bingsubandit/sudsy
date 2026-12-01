@@ -292,11 +292,16 @@ impl<'a> Printer<'a> {
     /// Queues the pending suffixes in front of the line break that follows; the line break a
     /// second comment of a line brought along takes the deeper indent of the line it follows and the line break that follows (formatting the
     /// output again reads it as a comment on one of them).
-    fn flush_suffixes(&mut self, cmds: &mut Vec<Cmd<'a>>, indent: usize) {
+    fn flush_suffixes(&mut self, cmds: &mut Vec<Cmd<'a>>, indent: usize, keep_deeper: bool) {
         self.suffix_at = Some(self.out.len());
         for mut c in self.suffixes.drain(..).rev() {
             if matches!(c.item, Item::Doc(d) if std::ptr::eq(d, &HARD_LINE)) {
-                c.indent = indent;
+                // (before a soft line break: the deeper of the indent the comment was queued at and the break's)
+                if !keep_deeper
+                    || self.indents.levels[c.indent].width < self.indents.levels[indent].width
+                {
+                    c.indent = indent;
+                }
             }
             cmds.push(c);
         }
@@ -313,7 +318,7 @@ impl<'a> Printer<'a> {
                 if self.suffixes.is_empty() {
                     break;
                 }
-                self.flush_suffixes(&mut cmds, 0);
+                self.flush_suffixes(&mut cmds, 0, false);
                 continue;
             };
             self.step(cmd, &mut cmds);
@@ -473,6 +478,26 @@ impl<'a> Printer<'a> {
                     push(cmds, indent, mode, &Doc::HardLine);
                 }
             }
+            Doc::SuffixInside => {
+                // (the comments that wait for the end of the line stand inside instead)
+                let mut lines = vec![Cmd {
+                    indent,
+                    mode: Mode::Break,
+                    item: Item::Doc(&HARD_LINE),
+                }];
+                for mut c in self.suffixes.drain(..) {
+                    c.indent = indent;
+                    if let Item::Doc(Doc::Concat(ps)) = c.item
+                        && matches!(ps.first(), Some(Doc::Text(t)) if t.trim().is_empty())
+                    {
+                        c.item = Item::Seq(&ps[1..]);
+                    }
+                    lines.push(c);
+                }
+                if lines.len() > 1 {
+                    cmds.extend(lines.into_iter().rev());
+                }
+            }
             Doc::IndentIfBreak(id, d) => {
                 let broken = self.group_modes.get(id) == Some(&Mode::Break);
                 let i = if broken {
@@ -540,7 +565,7 @@ impl<'a> Printer<'a> {
                 }
                 if !self.suffixes.is_empty() {
                     cmds.push(cmd);
-                    self.flush_suffixes(cmds, indent);
+                    self.flush_suffixes(cmds, indent, !matches!(doc, Doc::HardLine));
                     return;
                 }
                 self.newline(indent);
@@ -557,7 +582,7 @@ impl<'a> Printer<'a> {
             Doc::Outdent(by, d) => {
                 if !self.suffixes.is_empty() {
                     cmds.push(cmd);
-                    self.flush_suffixes(cmds, indent);
+                    self.flush_suffixes(cmds, indent, false);
                     return;
                 }
                 let i = match *by {
@@ -653,7 +678,7 @@ impl<'a> Printer<'a> {
                 if !self.suffixes.is_empty() {
                     // Trailing comments go out before the newline.
                     cmds.push(cmd);
-                    self.flush_suffixes(cmds, indent);
+                    self.flush_suffixes(cmds, indent, !matches!(doc, Doc::HardLine));
                     return;
                 }
                 self.newline(indent);
@@ -886,6 +911,11 @@ fn fits<'a>(
             Doc::LineSuffixBoundary => {
                 if suffix {
                     return true;
+                }
+            }
+            Doc::SuffixInside => {
+                if suffix {
+                    return mode == Mode::Break;
                 }
             }
             Doc::Text(s) => {

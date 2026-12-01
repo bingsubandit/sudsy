@@ -474,14 +474,15 @@ impl<'a> Walk<'a> {
 
 /// Does a line comment sit between the parts of the chain? Then every call goes on its own
 /// line, or two comments would end up on one line. One that ends the chain does not count: the
-/// caller prints it after what follows the chain (a list separator).
+/// caller prints it after what follows the chain (a list separator); a comment in front of the last
+/// token (a directive before the closing parenthesis of the last call) is inside that call.
 fn has_line_comment(cx: &FormatCtx<'_>, links: &[Link]) -> bool {
     let g = cx.grammar;
     let is_line = |c: &comments::Comment| c.kind != CommentKind::Block;
     let line = |t: &SyntaxToken, end: bool| {
         let trailing = comments::trailing_comments(g, t);
-        (!end && trailing.iter().any(is_line))
-            || comments::leading_comments(g, t).iter().any(is_line)
+        !end && (trailing.iter().any(is_line)
+            || comments::leading_comments(g, t).iter().any(is_line))
     };
     let last = links.len().saturating_sub(1);
     links.iter().enumerate().any(|(i, l)| {

@@ -1,4 +1,4 @@
-enabled_by_default: false
+enabled_by_default: true
 vscode-languages: [powershell]
 grammar-crate: woodruffw-trough-tree-sitter-powershell
 grammar-version: "0.1"

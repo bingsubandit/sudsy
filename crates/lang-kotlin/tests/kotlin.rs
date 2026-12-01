@@ -420,3 +420,11 @@ fn a_one_call_chain_with_broken_arguments_is_stable() {
     let out = Subject::format(&formatting, &src).unwrap();
     assert_eq!(Subject::format(&formatting, &out).unwrap(), out);
 }
+
+/// A line comment after an annotation does not push the value of the declaration below its `=`.
+#[test]
+fn a_comment_after_an_annotation_leaves_the_value_after_the_operator() {
+    let formatting = Formatting::new(provider(), "A.kt");
+    let src = "@Suppress(\"A\") // c\nfun f(): Int = g(1)\n";
+    assert_eq!(Subject::format(&formatting, src).unwrap(), src);
+}
