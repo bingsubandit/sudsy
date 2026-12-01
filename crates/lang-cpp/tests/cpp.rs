@@ -524,6 +524,15 @@ fn braced_items_of_a_long_list_are_cells_of_its_table() {
 }
 
 #[test]
+fn the_ternary_columns_line_up_without_aligned_trailing_comments() {
+    use core_config::OptionValue as V;
+    let src = "int x = k == 1 ? 10\n        : kind == 22 ? 20\n                     : 0;\n";
+    let out = fmt_opts(vec![("align_trailing_comments", V::Bool(false))], src);
+    assert!(out.contains("k == 1       ? 10"), "{out}");
+    assert!(!out.contains('\u{1}'));
+}
+
+#[test]
 fn extern_c_function_body_is_indented_and_a_no_break_space_ends_a_comment() {
     // a linkage specification in front of a function does not make its body a scope
     let src = "extern \"C\" int f(int a) {\n  g();\n  return 1;\n}\n";
