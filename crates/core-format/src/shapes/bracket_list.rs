@@ -162,7 +162,7 @@ fn comment_pads(cx: &FormatCtx<'_>, items: &[Item], docs: &[Doc]) -> Vec<usize> 
     let widths: Vec<Option<usize>> = items
         .iter()
         .zip(docs)
-        .map(|(i, d)| d.flat_width().filter(|_| has_comment(i)))
+        .map(|(i, d)| if has_comment(i) { d.flat_width() } else { None })
         .collect();
     let mut pads = vec![0; items.len()];
     let mut start = 0;
@@ -431,21 +431,29 @@ pub fn bracket_list_hugging(
         }
     });
     let cell_docs = cells(cx, p, &its, &docs, style, gid);
-    let inner = body(cx, &its, cell_docs.clone(), style, mixed, false, gid);
+    // (the items that stand on their own line break the list: one line only when all fit)
+    let own_lines = mixed && its.iter().any(|i| owns(i, style));
+    // (the cells and the one-line form are copied only for the layouts that use them again)
+    let reuse = own_lines || style.rest_inline || style.special.is_some();
+    let (kept_cells, cell_docs) = if reuse {
+        (cell_docs.clone(), cell_docs)
+    } else {
+        (Vec::new(), cell_docs)
+    };
+    let inner = body(cx, &its, cell_docs, style, mixed, false, gid);
     let inner = if capped {
         doc::cap(style.cap, inner)
     } else {
         inner
     };
-    // (the items that stand on their own line break the list: one line only when all fit)
-    let own_lines = mixed && its.iter().any(|i| owns(i, style));
+    let inner_flat = if reuse { inner.clone() } else { Doc::Nil };
     let inner_broken = if own_lines {
-        body(cx, &its, cell_docs.clone(), style, mixed, true, gid)
+        body(cx, &its, kept_cells.clone(), style, mixed, true, gid)
     } else {
-        inner.clone()
+        inner
     };
+    let cell_docs = kept_cells;
     let (open_d, close_d) = ((p.el)(open)?, (p.el)(close)?);
-    let inner_flat = inner.clone();
     let soft_d = soft.clone();
     let mut parts = vec![
         open_d.clone(),
