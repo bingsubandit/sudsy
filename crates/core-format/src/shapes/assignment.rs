@@ -332,11 +332,19 @@ fn own_line_comment_before(cx: &FormatCtx<'_>, e: &SyntaxElement) -> bool {
         SyntaxElement::Token(t) => Some(t.clone()),
         SyntaxElement::Node(n) => cx.first_token(n),
     };
-    first.is_some_and(|t| {
-        comments::leading_comments(cx.grammar, &t)
-            .iter()
-            .any(|c| c.breaks_after > 0)
-    })
+    // (a comment after the `(` that opens the right side leads what is inside)
+    let open = e
+        .as_node()
+        .and_then(|n| n.first_token())
+        .filter(|t| t.text() == "(");
+    first
+        .iter()
+        .flat_map(|t| comments::leading_comments(cx.grammar, t))
+        .chain(
+            open.iter()
+                .flat_map(|t| comments::trailing_comments(cx.grammar, t)),
+        )
+        .any(|c| c.breaks_after > 0)
 }
 
 /// The token in front of the right side (its line comment keeps the right side below it), unless
@@ -464,6 +472,7 @@ fn choose(
             .and_then(|r| g.slot(r, "right"))
             .and_then(|e| e.as_node().map(roles::un))
             .is_some_and(|n| is_assignment(cx, &n));
+    if let SyntaxElement::Node(n) = right { let t = n.first_token().unwrap(); eprintln!("DBG own={}", own_line_comment_before(cx, right)); eprintln!("DBG {:?} tr={:?} lead={:?}", t.text(), comments::trailing_comments(g,&t).iter().map(|c|c.breaks_after).collect::<Vec<_>>(), cx.first_token(n).map(|f| comments::leading_comments(g,&f).iter().map(|c|c.breaks_after).collect::<Vec<_>>())); }
     if head_of_long_chain || own_line_comment_before(cx, right) {
         return BreakAfterOperator;
     }

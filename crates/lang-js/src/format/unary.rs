@@ -14,7 +14,6 @@ use crate::generated::kind as k;
 use core_format::doc::{Doc, concat, group, hardline, indent, line, lit, softline};
 use core_format::shapes;
 use core_format::{FormatCtx, FormatError};
-use core_syntax::roles::has;
 use core_syntax::{SyntaxElement, SyntaxNode, SyntaxToken};
 
 pub(crate) fn format(node: &SyntaxNode, cx: &FormatCtx<'_>) -> Result<Option<Doc>, FormatError> {
@@ -118,17 +117,8 @@ fn commented_parenthesized(
         }
         after_open.extend(trailing_comments(cx.grammar, open));
     }
-    let content = cx.format(&inner)?;
-    // (the content keeps the parentheses it needs of its own)
-    parts.push(
-        if super::parens::needs_parens(cx, &inner) == super::parens::Need::Yes
-            && !has(inner.kind(), "binary")
-        {
-            concat(vec![lit("("), content, lit(")")])
-        } else {
-            content
-        },
-    );
+    // (the pairs of the unary hold the content: it needs none of its own)
+    parts.push(cx.format(&inner)?);
     for (_, close) in pairs.iter().rev() {
         for c in &leading_comments(cx.grammar, close) {
             parts.extend([hardline(), comment_doc(c)]);

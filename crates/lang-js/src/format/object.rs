@@ -399,7 +399,10 @@ fn empty_with_comments(cx: &FormatCtx<'_>, open: &SyntaxToken, close: &SyntaxTok
     concat(vec![
         cx.leading_comments_doc(open),
         cx.token_text(open),
-        indent(core_format::shapes::dangling_comments(&all, false)),
+        indent(concat(vec![
+            core_format::doc::suffix_inside(),
+            core_format::shapes::dangling_comments(&all, false),
+        ])),
         hardline(),
         cx.token_text(close),
         cx.trailing_comments_doc(close),
