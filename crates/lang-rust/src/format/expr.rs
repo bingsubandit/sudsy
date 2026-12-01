@@ -64,7 +64,7 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
                             .is_some_and(|p| p.kind() == k::TUPLE_STRUCT_PAT),
                     cap: CALL_WIDTH,
                     keep_trailing: matches!(node.kind(), k::TUPLE_EXPR | k::ARRAY_EXPR)
-                        && node.ancestors().any(|p| p.kind() == k::MACRO_CALL),
+                        && inside_macro(node),
                     short: matches!(node.kind(), k::ARRAY_EXPR).then_some(SHORT),
                     ..BASE
                 },
@@ -386,6 +386,21 @@ const FORMAT_MACROS: &[(&str, usize)] = &[
     ("debug_assert_ne!", 2),
 ];
 
+/// Does rustfmt format `node` as the argument of a macro (the separators of the source stay)? The
+/// contents of a `vec!` that is no argument of another macro are formatted as plain code.
+fn inside_macro(node: &SyntaxNode) -> bool {
+    let calls: Vec<SyntaxNode> = node
+        .ancestors()
+        .filter(|p| p.kind() == k::MACRO_CALL)
+        .collect();
+    let mut inside = false;
+    for call in calls.iter().rev() {
+        let forced = first_text(call).is_some_and(|n| n == "vec");
+        inside = !(forced && !inside);
+    }
+    inside
+}
+
 /// The name the arguments of `node` (an `ArgList`) belong to: a callee, a method or a macro.
 fn callee_text(node: &SyntaxNode) -> Option<String> {
     let parent = node.parent()?;
@@ -467,7 +482,7 @@ fn args(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     let callee = callee_text(node);
     let style = BracketStyle {
         cap: CALL_WIDTH,
-        keep_trailing: node.ancestors().any(|p| p.kind() == k::MACRO_CALL),
+        keep_trailing: inside_macro(node),
         nested: NESTED,
         peel: PEEL,
         short: Some(SHORT),
