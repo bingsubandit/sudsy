@@ -463,8 +463,28 @@ impl<'a> Printer<'a> {
         }
     }
 
+    /// A hard line unless the line so far ends in closing brackets only ([`doc::closer_break`]).
+    #[inline(never)]
+    fn closer_break(&mut self, d: &'a Doc, indent: usize, mode: Mode, cmds: &mut Vec<Cmd<'a>>) {
+        let line = &self.out[self.current_line_start()..];
+        if !line.trim().is_empty()
+            && line
+                .chars()
+                .all(|c| "()]}?> \t".contains(c) || c.is_whitespace())
+        {
+            self.write(" ");
+        } else {
+            cmds.push(Cmd {
+                indent,
+                mode,
+                item: Item::Doc(d),
+            });
+        }
+    }
+
     /// Prints `d`; when a line of it is wider than the limit (comments at the end of lines and
     /// verbatim text apart), prints `text` instead.
+    #[inline(never)]
     fn fallback(&mut self, text: &str, d: &'a Doc, indent: usize, mode: Mode) {
         let start = self.out.len();
         let saved = (
@@ -508,6 +528,7 @@ impl<'a> Printer<'a> {
 
     /// Prints `first` (behind what is on the line) when it takes one line; else lays out `below`
     /// too and keeps the one rustfmt prefers (see [`doc::prefer_below`]).
+    #[inline(never)]
     fn prefer(
         &mut self,
         first: &'a Doc,
@@ -675,18 +696,7 @@ impl<'a> Printer<'a> {
                 self.pos = target;
             }
             Doc::Fallback(text, d) => self.fallback(text, d, indent, mode),
-            Doc::Label(doc::CLOSER_BREAK, d) => {
-                let line = &self.out[self.current_line_start()..];
-                if !line.trim().is_empty()
-                    && line
-                        .chars()
-                        .all(|c| "()]}?> \t".contains(c) || c.is_whitespace())
-                {
-                    self.write(" ");
-                } else {
-                    push(cmds, indent, mode, d);
-                }
-            }
+            Doc::Label(doc::CLOSER_BREAK, d) => self.closer_break(d, indent, mode, cmds),
             Doc::Label(_, d) | Doc::Cap(_, d) => push(cmds, indent, mode, d),
             Doc::LineSuffixBoundary => {
                 if !self.suffixes.is_empty() {
