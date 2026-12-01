@@ -217,7 +217,7 @@ fn let_rest(cx: &FormatCtx<'_>, node: &SyntaxNode, els: &[SyntaxElement]) -> R {
     for e in &els[eq + 2..] {
         let part = el(cx, e)?;
         if e.kind() == k::LET_ELSE {
-            tail.push(doc::if_break_in(id, doc::closer_break(), doc::lit(" ")));
+            tail.push(doc::if_break_in(id, doc::hardline(), doc::lit(" ")));
         } else if !is_tok(e, ";") {
             head.push(doc::lit(" "));
         }
