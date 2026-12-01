@@ -92,6 +92,11 @@ fn starts_group(kind: core_syntax::SyntaxKind) -> bool {
             | k::TYPE_ALIAS
             | k::IF_EXPR
             | k::CLOSURE_EXPR
+            | k::TUPLE_PAT
+            | k::TUPLE_EXPR
+            | k::TUPLE_TYPE
+            | k::ARRAY_EXPR
+            | k::SLICE_PAT
     )
 }
 

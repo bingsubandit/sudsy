@@ -125,7 +125,19 @@ pub fn braced_arrow(
     };
     let body = unwrapped.as_ref().unwrap_or(body);
     let printed = print(std::slice::from_ref(body))?;
+    let sep = match style.separator {
+        Some(sep) => match rest.iter().find(|e| seq::is_tok(e, sep)) {
+            Some(t) => print(std::slice::from_ref(t))?,
+            None => doc::lit(sep),
+        },
+        None => Doc::Nil,
+    };
     if cx.grammar.has_tag(body.kind(), "block") {
+        // (a block with words in front of its brace, `unsafe { .. }`, takes the separator)
+        let plain = body
+            .as_node()
+            .and_then(|n| n.first_token())
+            .is_none_or(|t| t.text() == "{");
         // (the separator the printer drops leaves its comment behind)
         let left = style
             .separator
@@ -138,6 +150,7 @@ pub fn braced_arrow(
             head,
             doc::lit(" "),
             printed,
+            if plain { Doc::Nil } else { sep },
             left.unwrap_or(Doc::Nil),
         ]);
         return Ok(Some(Braced {
@@ -151,13 +164,6 @@ pub fn braced_arrow(
         _ => printed.clone(),
     };
     let one_line = printed.clone().try_flattened();
-    let sep = match style.separator {
-        Some(sep) => match rest.iter().find(|e| seq::is_tok(e, sep)) {
-            Some(t) => print(std::slice::from_ref(t))?,
-            None => doc::lit(sep),
-        },
-        None => Doc::Nil,
-    };
     let with = |body: Doc| doc::concat(vec![head.clone(), doc::lit(" "), body, sep.clone()]);
     let braced = |body: Doc| {
         doc::concat(vec![
