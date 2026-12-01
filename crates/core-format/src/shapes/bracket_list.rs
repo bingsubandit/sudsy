@@ -196,11 +196,7 @@ fn cells(
     gid: doc::GroupId,
 ) -> Vec<Doc> {
     let mut cells: Vec<Doc> = Vec::new();
-    let pads = if style.vertical {
-        comment_pads(cx, items, docs)
-    } else {
-        vec![0; items.len()]
-    };
+    let pads = comment_pads(cx, items, docs);
     for (n, (i, d)) in items.iter().zip(docs).enumerate() {
         let mut cell = vec![d.clone()];
         let more = n + 1 < items.len();
