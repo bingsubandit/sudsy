@@ -146,12 +146,12 @@ fn the_config_and_pattern_rule_snippets_work() {
         report.contains("a.py:2:5: warning[team/no-print]"),
         "{report}"
     );
-    assert!(report.contains("(unsafe): "), "{report}");
+    assert!(report.contains("[unsafe fix "), "{report}");
     assert!(report.contains("a.py:3:5: error[no-debugger]"), "{report}");
     assert!(!report.contains("tests/a.py:3:"), "{report}");
     let id = report
         .lines()
-        .find_map(|l| l.trim().strip_prefix("fix ")?.split(' ').next())
+        .find_map(|l| l.split("[unsafe fix ").nth(1)?.split(']').next())
         .unwrap();
     run(&["fix", "--apply", id, "a.py"], 1);
     assert!(

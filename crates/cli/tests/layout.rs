@@ -197,7 +197,7 @@ fn a_layout_only_rule_reports_nothing_when_linting() {
     let t = project("", &[&rule], &[("a.json", formatted)]);
     let lint = sudsy(t.path(), &["lint", "a.json"]);
     assert!(lint.status.success(), "{}{}", out(&lint), err(&lint));
-    assert!(err(&lint).contains("0 warning"), "{}", err(&lint));
+    assert!(err(&lint).contains("no findings"), "{}", err(&lint));
 }
 
 #[test]
@@ -297,7 +297,7 @@ fn a_wasm_plugin_attaches_directives_under_levels_options_and_suppressions() {
     );
     // Layout-only: nothing to report when linting.
     let lint = sudsy(t.path(), &["lint", "a.json"]);
-    assert!(err(&lint).contains("0 warning"), "{}", err(&lint));
+    assert!(err(&lint).contains("no findings"), "{}", err(&lint));
 
     let option = "lint:\n  rules:\n    sample/break-arrays:\n      level: warn\n      options: { min_items: 1 }\n";
     let t = plugin_project(option, &[], source);

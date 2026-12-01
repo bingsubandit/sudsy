@@ -6,6 +6,7 @@ description: >-
   Reports an import that nothing in its scope reads and that `__all__` does not name. `import a as
   a` and `from m import a as a` count as re-exports.
 example: "import os"
+fix-kind: safe
 severity: off
 category: suspicious
 ---
@@ -496,7 +497,7 @@ category: style
 id: mutable-argument-default
 family: check
 params: { check: mutable-argument-default }
-message: "do not use a mutable value as an argument default: it is shared by every call"
+message: "do not use a mutable value as an argument default: shared by every call"
 description: >-
   Reports a parameter whose default is a list, dict or set: a literal, a comprehension, or a call of
   `list()`, `dict()`, `set()`, `collections.deque()` and the like. A parameter annotated with an

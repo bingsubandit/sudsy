@@ -82,20 +82,15 @@ fn check_fix_and_explain_answer_with_the_cli_text() {
     );
     let check = text(&r[0]);
     assert!(
-        check.starts_with("a.yaml:1:1: error[format]")
-            && check.contains("a.yaml:1:3: error[ambiguous-booleans]")
-            && check.contains("    1 | - yes")
-            && check.ends_with("1 file(s) checked, 2 error(s), 0 warning(s)\n"),
+        check.starts_with("a.yaml:1:3: error[ambiguous-booleans]")
+            && check.contains("error[format]: not formatted: a.yaml")
+            && check.ends_with("1 file(s) checked, 2 errors\n"),
         "{check}"
     );
     assert_eq!(r[0]["isError"], false);
     assert!(text(&r[1]).contains("1 file(s) changed"), "{}", text(&r[1]));
     assert_eq!(read(dir, "a.yaml"), "- \"yes\"\n- 1\n");
-    assert!(
-        text(&r[2]).ends_with("0 error(s), 0 warning(s)\n"),
-        "{}",
-        text(&r[2])
-    );
+    assert!(text(&r[2]).ends_with("no findings\n"), "{}", text(&r[2]));
     assert!(
         text(&r[3]).starts_with("ambiguous-booleans\n"),
         "{}",

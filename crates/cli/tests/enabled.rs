@@ -14,6 +14,7 @@ fn sudsy(dir: &Path, args: &[&str]) -> Output {
         .args(args)
         .current_dir(dir)
         .env_remove("SUDSY_ENABLE_ALL_LANGUAGES")
+        .env("SUDSY_NOTES", "1")
         .output()
         .unwrap()
 }

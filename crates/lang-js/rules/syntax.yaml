@@ -230,7 +230,11 @@ why: >-
 example: "var a = 1;   # reported"
 severity: off
 category: style
-rule: { kind: VariableDeclaration, regex: '^(declare\s+)?var\b' }
+rule: { kind: VariableDeclaration, regex: '^(?:declare\s+)?(?<KW>var)\b' }
+fix: let
+fix-on: $KW
+fix-title: Declare it with `let`
+fix-kind: unsafe
 ---
 id: prefer-spread
 message: "Use the spread operator instead of '.apply()'."

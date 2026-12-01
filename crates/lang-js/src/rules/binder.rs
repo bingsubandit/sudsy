@@ -6,10 +6,11 @@
 //! what: prefer-rest-params: Rest parameters instead of arguments.
 
 use super::Check;
-use super::scope::{Hit, run};
+use super::scope::{Hit, run, run_fix};
 use crate::generated::kind as k;
 use crate::semantic::Cx;
 use core_rules::RuleContext;
+use core_rules::binding_keyword::{Facts, immutable_keyword};
 use core_semantics::scopes::{Flags, Reference, Symbol};
 use core_syntax::{SyntaxNode, TextRange};
 
@@ -129,13 +130,39 @@ fn const_site(cx: &Cx, id: core_semantics::scopes::SymbolId) -> Option<TextRange
     Some(if read_first { decl.name } else { at })
 }
 
-/// `prefer-const`: a `let` that is written once, where it could be declared.
+/// The facts of a JavaScript declaration for the shared `let` to `const` fix.
+const CONST_FACTS: Facts = Facts {
+    declarator: k::VARIABLE_DECLARATOR,
+    name: "name",
+    plain_name: k::BINDING_IDENTIFIER,
+    value: "init",
+    heads: &[k::FOR_IN_STATEMENT, k::FOR_OF_STATEMENT],
+    keyword: "let",
+    replacement: "const",
+};
+
+/// `prefer-const`: a `let` that is written once, where it could be declared. The report is
+/// fixable when the declaration itself holds the write.
 pub(super) fn prefer_const(c: &Check, _n: &SyntaxNode, ctx: &mut RuleContext<'_>) {
-    run(ctx, |cx| {
+    run_fix(ctx, |cx| {
         cx.s.symbol_ids()
             .filter_map(|id| {
                 let at = const_site(cx, id)?;
-                Some((at, c.message.replace("{name}", &cx.s.symbol(id).name)))
+                let in_declaration = cx.s.symbol(id).decls.iter().any(|d| d.name == at);
+                let fix = in_declaration
+                    .then(|| {
+                        let decl =
+                            cx.s.symbol(id)
+                                .decls
+                                .iter()
+                                .find(|d| d.flags.contains(Flags::LET))?;
+                        immutable_keyword(cx.g, &decl.node(&cx.root), &CONST_FACTS)
+                    })
+                    .flatten();
+                Some((
+                    (at, c.message.replace("{name}", &cx.s.symbol(id).name)),
+                    fix.map(|edit| vec![edit]),
+                ))
             })
             .collect()
     });

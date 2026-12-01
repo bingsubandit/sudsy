@@ -2,7 +2,7 @@
 
 What each stack prints and needs on fixed scenarios, with no agent in the loop ([design](../design/agent-integration.md#step-1-the-agent-benchmark)). Latest values only; `scripts/agent-bench.sh --static --write` regenerates this file, and a second run on the same versions prints the same numbers.
 
-- Sudsy: sudsy 0.0.4, `crates/` tree 102dfa925c (release build).
+- Sudsy: sudsy 0.0.4, `crates/` tree d9dc2cc423 (release build).
 - Native tools: hadolint-py 2.15.1.3, ruff 0.15.9, shellcheck-py 0.11.0.1, shfmt-py 4.2.0, yamllint 1.38.0, eslint 9.39.5, prettier 3.10.1, typescript-eslint 8.74.0.
 - Tokenizer: `o200k_base` of tiktoken==0.14.0, a stand-in (Claude's own is not public); only ratios and trends are meant.
 - Machine: aarch64 Linux, Python 3.13.18; the counts do not depend on it.
@@ -13,38 +13,38 @@ What each stack prints and needs on fixed scenarios, with no agent in the loop (
 - _feedback_: tokens the post-edit hook shows after an edit that adds one finding to a file with old findings (native: every finding of the file; Sudsy: only the new one).
 - Ratios are Sudsy / native; below 1.00 means Sudsy prints less.
 
-| Scenario            | Class          | report tokens (native / Sudsy) | findings  | commands | fixed safe / unsafe | left    | feedback tokens |
-| ------------------- | -------------- | ------------------------------ | --------- | -------- | ------------------- | ------- | --------------- |
-| multi-config-change | multi-language | 9 / 16 (1.78)                  | 0 / 0     | 6 / 1    | 0 / 0 vs 0 / 0      | 0 / 0   | 48 / 54 (1.12)  |
-| multi-lint-debt     | multi-language | 264 / 230 (0.87)               | 9 / 7     | 15 / 3   | 2 / 2 vs 3 / 3      | 7 / 4   | 48 / 54 (1.12)  |
-| py-control          | control        | 84 / 89 (1.06)                 | 2 / 2     | 6 / 3    | 1 / 2 vs 0 / 0      | 0 / 2   | 103 / 55 (0.53) |
-| py-format-damage    | format-damage  | 102 / 254 (2.49)               | 9 / 9     | 6 / 3    | 9 / 9 vs 9 / 9      | 0 / 0   | 50 / 56 (1.12)  |
-| py-lint-debt        | lint-debt      | 173 / 270 (1.56)               | 6 / 6     | 6 / 3    | 2 / 6 vs 1 / 1      | 0 / 5   | 74 / 56 (0.76)  |
-| py-long-report      | long-report    | 5208 / 196 (0.04)              | 204 / 204 | 6 / 3    | 60 / 204 vs 0 / 0   | 0 / 204 | 929 / 58 (0.06) |
-| py-new-only         | new-only       | 132 / 167 (1.27)               | 4 / 4     | 6 / 3    | 2 / 4 vs 0 / 0      | 0 / 4   | 152 / 56 (0.37) |
-| py-policy           | policy         | 9 / 47 (5.22)                  | 0 / 0     | 2 / 1    | 0 / 0 vs 0 / 0      | 0 / 0   | 49 / 55 (1.12)  |
-| ts-control          | control        | 101 / 99 (0.98)                | 2 / 2     | 6 / 3    | 1 / 1 vs 0 / 0      | 1 / 2   | 141 / 58 (0.41) |
-| ts-format-damage    | format-damage  | 97 / 250 (2.58)                | 9 / 9     | 6 / 3    | 9 / 9 vs 9 / 9      | 0 / 0   | 92 / 59 (0.64)  |
-| ts-lint-debt        | lint-debt      | 174 / 235 (1.35)               | 5 / 5     | 6 / 3    | 3 / 3 vs 0 / 0      | 2 / 5   | 116 / 59 (0.51) |
-| ts-long-report      | long-report    | 3837 / 98 (0.03)               | 144 / 144 | 6 / 3    | 144 / 144 vs 0 / 0  | 0 / 144 | 718 / 60 (0.08) |
-| ts-new-only         | new-only       | 137 / 182 (1.33)               | 4 / 4     | 6 / 3    | 2 / 2 vs 0 / 0      | 2 / 4   | 177 / 59 (0.33) |
-| ts-policy           | policy         | 13 / 47 (3.62)                 | 0 / 0     | 2 / 1    | 0 / 0 vs 0 / 0      | 0 / 0   | 91 / 58 (0.64)  |
+| Scenario            | Class          | report tokens (native / Sudsy) | findings  | commands | fixed safe / unsafe    | left    | feedback tokens |
+| ------------------- | -------------- | ------------------------------ | --------- | -------- | ---------------------- | ------- | --------------- |
+| multi-config-change | multi-language | 9 / 9 (1.00)                   | 0 / 0     | 6 / 1    | 0 / 0 vs 0 / 0         | 0 / 0   | 48 / 37 (0.77)  |
+| multi-lint-debt     | multi-language | 264 / 145 (0.55)               | 9 / 7     | 15 / 3   | 2 / 2 vs 4 / 4         | 7 / 3   | 48 / 37 (0.77)  |
+| py-control          | control        | 84 / 68 (0.81)                 | 2 / 2     | 6 / 3    | 1 / 2 vs 1 / 1         | 0 / 1   | 103 / 38 (0.37) |
+| py-format-damage    | format-damage  | 102 / 58 (0.57)                | 9 / 9     | 6 / 3    | 9 / 9 vs 9 / 9         | 0 / 0   | 50 / 39 (0.78)  |
+| py-lint-debt        | lint-debt      | 173 / 173 (1.00)               | 6 / 6     | 6 / 3    | 2 / 6 vs 2 / 2         | 0 / 4   | 74 / 39 (0.53)  |
+| py-long-report      | long-report    | 5208 / 195 (0.04)              | 204 / 204 | 6 / 3    | 60 / 204 vs 60 / 60    | 0 / 144 | 929 / 41 (0.04) |
+| py-new-only         | new-only       | 132 / 122 (0.92)               | 4 / 4     | 6 / 3    | 2 / 4 vs 2 / 2         | 0 / 2   | 152 / 39 (0.26) |
+| py-policy           | policy         | 9 / 9 (1.00)                   | 0 / 0     | 2 / 1    | 0 / 0 vs 0 / 0         | 0 / 0   | 49 / 38 (0.78)  |
+| ts-control          | control        | 101 / 64 (0.63)                | 2 / 2     | 6 / 3    | 1 / 1 vs 1 / 1         | 1 / 1   | 141 / 43 (0.30) |
+| ts-format-damage    | format-damage  | 97 / 54 (0.56)                 | 9 / 9     | 6 / 3    | 9 / 9 vs 9 / 9         | 0 / 0   | 92 / 44 (0.48)  |
+| ts-lint-debt        | lint-debt      | 174 / 149 (0.86)               | 5 / 5     | 6 / 3    | 3 / 3 vs 2 / 3         | 2 / 2   | 116 / 44 (0.38) |
+| ts-long-report      | long-report    | 3837 / 97 (0.03)               | 144 / 144 | 6 / 3    | 144 / 144 vs 144 / 144 | 0 / 0   | 718 / 46 (0.06) |
+| ts-new-only         | new-only       | 137 / 125 (0.91)               | 4 / 4     | 6 / 3    | 2 / 2 vs 1 / 2         | 2 / 2   | 177 / 44 (0.25) |
+| ts-policy           | policy         | 13 / 9 (0.69)                  | 0 / 0     | 2 / 1    | 0 / 0 vs 0 / 0         | 0 / 0   | 91 / 43 (0.47)  |
 
 Per class (sum over the class's scenarios, Sudsy / native):
 
 | Class          | scenarios | report tokens | commands | feedback tokens |
 | -------------- | --------- | ------------- | -------- | --------------- |
-| multi-language | 2         | 0.90          | 0.19     | 1.12            |
-| control        | 2         | 1.02          | 0.50     | 0.46            |
-| format-damage  | 2         | 2.53          | 0.50     | 0.81            |
-| lint-debt      | 2         | 1.46          | 0.50     | 0.61            |
-| long-report    | 2         | 0.03          | 0.50     | 0.07            |
-| new-only       | 2         | 1.30          | 0.50     | 0.35            |
-| policy         | 2         | 4.27          | 0.50     | 0.81            |
+| multi-language | 2         | 0.56          | 0.19     | 0.77            |
+| control        | 2         | 0.71          | 0.50     | 0.33            |
+| format-damage  | 2         | 0.56          | 0.50     | 0.58            |
+| lint-debt      | 2         | 0.93          | 0.50     | 0.44            |
+| long-report    | 2         | 0.03          | 0.50     | 0.05            |
+| new-only       | 2         | 0.92          | 0.50     | 0.25            |
+| policy         | 2         | 0.82          | 0.50     | 0.58            |
 
 Reading the numbers (all printed by the script's own rows, none tuned):
 
-- Short reports: Sudsy prints more than the native concise modes (format-damage, lint-debt, new-only, a clean tree), because it names the source line and the fix under each finding.
+- Short reports: Sudsy prints one line per finding with a fix marker, the unformatted files in one line, a short summary and nothing else on a clean tree; it is at or below the native concise modes except where a native tool prints fewer findings.
 - Long reports and feedback: Sudsy collapses a long report by rule and shows the hook only the new finding; the native tools list every finding of the file (long-report: 20-40x fewer tokens).
-- Fixes: Sudsy's JavaScript and TypeScript lint rules have no fixes and its Python lint has few, so `fixed` is lower than the native tools' on lint debt (`left` is what the agent edits by hand); formatting damage is fixed completely on both sides.
+- Fixes: Sudsy fixes `prefer-const`, `no-var`, `no-extra-boolean-cast` and unused imports; its other lint rules have few fixes, so `fixed` can be lower than the native tools' on lint debt (`left` is what the agent edits by hand); formatting damage is fixed completely on both sides.
 - Commands: native counts one fix command per tool (ruff `--fix`, ruff format, ESLint, Prettier, shfmt); Sudsy has one `fix` and one `format`-in-`fix` command.

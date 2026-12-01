@@ -7960,7 +7960,7 @@
       "description": "Reports an assignment used as the condition of an `if`, a ternary or a loop (`if (a = b)`, `while (x = next())`) when it is not wrapped in parentheses of its own (`if ((a = b))` is accepted). Python's `:=` is left alone. Off by default.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "a = a; a.b = a.b; a[\"b\"] = a.b; a[b] = a[b]; this.c = this.c; a = b; a.b = a.c; a &&= a; a += a;\n[a, b] = [a, b]; [a, ...b] = [a, ...b]; [a, b] = [b, a]; ({ a } = { a }); ({ a: b } = { a: b });\nif (a = b) {} if ((a = b)) {} while (a = b) {} do {} while (a = b); for (; a = b; ) {} for (; (a = b); ) {}\nvar x = (a = b) ? 1 : 2, y = a = b ? 1 : 2;\nif (a) {} while (a) {} do {} while (a); for (; a; ) {} var z = a ? 1 : 2, w = !!a;\nif (a) {} if (!Boolean(a)) {} Boolean(a); !a; if ((a)) {} if (a && !!b) {} var u = Boolean(a);\n",
         "input": "a = a; a.b = a.b; a[\"b\"] = a.b; a[b] = a[b]; this.c = this.c; a = b; a.b = a.c; a &&= a; a += a;\n[a, b] = [a, b]; [a, ...b] = [a, ...b]; [a, b] = [b, a]; ({ a } = { a }); ({ a: b } = { a: b });\nif (a = b) {} if ((a = b)) {} while (a = b) {} do {} while (a = b); for (; a = b; ) {} for (; (a = b); ) {}\nvar x = (a = b) ? 1 : 2, y = a = b ? 1 : 2;\nif (!!a) {} while (!!a) {} do {} while (!!a); for (; !!a; ) {} var z = !!a ? 1 : 2, w = !!a;\nif (Boolean(a)) {} if (!Boolean(a)) {} Boolean(!!a); !!!a; if ((!!a)) {} if (a && !!b) {} var u = Boolean(a);\n",
         "language": "js",
         "other_lines": [
@@ -8421,7 +8421,7 @@
       "description": "Reports an assignment whose two sides are the same tokens (`x = x`, `x.y = x.y`, `x[0] = x[0]`, `x ||= x`). The option `operators` lists the operators that store the right side as it is (`=`, `||=`, `&&=`, `??=`); `x += x` is not reported.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "a = a; a.b = a.b; a[\"b\"] = a.b; a[b] = a[b]; this.c = this.c; a = b; a.b = a.c; a &&= a; a += a;\n[a, b] = [a, b]; [a, ...b] = [a, ...b]; [a, b] = [b, a]; ({ a } = { a }); ({ a: b } = { a: b });\nif (a = b) {} if ((a = b)) {} while (a = b) {} do {} while (a = b); for (; a = b; ) {} for (; (a = b); ) {}\nvar x = (a = b) ? 1 : 2, y = a = b ? 1 : 2;\nif (a) {} while (a) {} do {} while (a); for (; a; ) {} var z = a ? 1 : 2, w = !!a;\nif (a) {} if (!Boolean(a)) {} Boolean(a); !a; if ((a)) {} if (a && !!b) {} var u = Boolean(a);\n",
         "input": "a = a; a.b = a.b; a[\"b\"] = a.b; a[b] = a[b]; this.c = this.c; a = b; a.b = a.c; a &&= a; a += a;\n[a, b] = [a, b]; [a, ...b] = [a, ...b]; [a, b] = [b, a]; ({ a } = { a }); ({ a: b } = { a: b });\nif (a = b) {} if ((a = b)) {} while (a = b) {} do {} while (a = b); for (; a = b; ) {} for (; (a = b); ) {}\nvar x = (a = b) ? 1 : 2, y = a = b ? 1 : 2;\nif (!!a) {} while (!!a) {} do {} while (!!a); for (; !!a; ) {} var z = !!a ? 1 : 2, w = !!a;\nif (Boolean(a)) {} if (!Boolean(a)) {} Boolean(!!a); !!!a; if ((!!a)) {} if (a && !!b) {} var u = Boolean(a);\n",
         "language": "js",
         "other_lines": [
@@ -17359,7 +17359,7 @@
       "description": "Reports `!!x` and `Boolean(x)` in a place that already converts the value to a boolean: the test of `if`, `while`, `do ... while`, `for` and `?:`, the operand of `!`, and the argument of `Boolean(...)`. `const b = !!x`, a call argument (`f(!!x)`) and `!!(x)` are not reported.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "a = a; a.b = a.b; a[\"b\"] = a.b; a[b] = a[b]; this.c = this.c; a = b; a.b = a.c; a &&= a; a += a;\n[a, b] = [a, b]; [a, ...b] = [a, ...b]; [a, b] = [b, a]; ({ a } = { a }); ({ a: b } = { a: b });\nif (a = b) {} if ((a = b)) {} while (a = b) {} do {} while (a = b); for (; a = b; ) {} for (; (a = b); ) {}\nvar x = (a = b) ? 1 : 2, y = a = b ? 1 : 2;\nif (a) {} while (a) {} do {} while (a); for (; a; ) {} var z = a ? 1 : 2, w = !!a;\nif (a) {} if (!Boolean(a)) {} Boolean(a); !a; if ((a)) {} if (a && !!b) {} var u = Boolean(a);\n",
         "input": "a = a; a.b = a.b; a[\"b\"] = a.b; a[b] = a[b]; this.c = this.c; a = b; a.b = a.c; a &&= a; a += a;\n[a, b] = [a, b]; [a, ...b] = [a, ...b]; [a, b] = [b, a]; ({ a } = { a }); ({ a: b } = { a: b });\nif (a = b) {} if ((a = b)) {} while (a = b) {} do {} while (a = b); for (; a = b; ) {} for (; (a = b); ) {}\nvar x = (a = b) ? 1 : 2, y = a = b ? 1 : 2;\nif (!!a) {} while (!!a) {} do {} while (!!a); for (; !!a; ) {} var z = !!a ? 1 : 2, w = !!a;\nif (Boolean(a)) {} if (!Boolean(a)) {} Boolean(!!a); !!!a; if ((!!a)) {} if (a && !!b) {} var u = Boolean(a);\n",
         "language": "js",
         "other_lines": [
@@ -17420,7 +17420,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "safe",
       "id": "no-extra-boolean-cast",
       "languages": [
         "js"
@@ -18830,7 +18830,7 @@
       "description": "Reports a `var` declaration (also `declare var` in TypeScript). `let` and `const` are not reported.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "var a = 1;\nconst b = 2;\nlet c = 3;\nc = 4;\nfunction f() {\n  return arguments;\n}\nf.apply(undefined, b);\nf.apply(null, [1]);\no[m].apply(o, b);\nfunction g() {\n  let d;\n  d = 1;\n  return d;\n}\n",
         "input": "var a = 1;\nlet b = 2;\nlet c = 3;\nc = 4;\nfunction f() {\n  return arguments;\n}\nf.apply(undefined, b);\nf.apply(null, [1]);\no[m].apply(o, b);\nfunction g() {\n  let d;\n  d = 1;\n  return d;\n}\n",
         "language": "js",
         "other_lines": [
@@ -18848,7 +18848,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "no-var",
       "languages": [
         "js"
@@ -19018,7 +19018,7 @@
       "description": "Reports a `let` variable that is assigned once and could be a `const`: the single write is its initializer, a `for-in` or `for-of` head, or the first assignment statement in the same block as the declaration. A variable written in a nested block or function, a `let` of a `for (;;)` head, and a destructuring that assigns members or outer names are not reported.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "var a = 1;\nconst b = 2;\nlet c = 3;\nc = 4;\nfunction f() {\n  return arguments;\n}\nf.apply(undefined, b);\nf.apply(null, [1]);\no[m].apply(o, b);\nfunction g() {\n  let d;\n  d = 1;\n  return d;\n}\n",
         "input": "var a = 1;\nlet b = 2;\nlet c = 3;\nc = 4;\nfunction f() {\n  return arguments;\n}\nf.apply(undefined, b);\nf.apply(null, [1]);\no[m].apply(o, b);\nfunction g() {\n  let d;\n  d = 1;\n  return d;\n}\n",
         "language": "js",
         "other_lines": [
@@ -19040,7 +19040,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "safe",
       "id": "prefer-const",
       "languages": [
         "js"
@@ -19067,7 +19067,7 @@
       "description": "Reports `arguments` used in an ordinary function, except as the object of a member read by name (`arguments.length`). `arguments[0]` and passing `arguments` on are reported; an arrow function has no `arguments` of its own and is not checked.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "var a = 1;\nconst b = 2;\nlet c = 3;\nc = 4;\nfunction f() {\n  return arguments;\n}\nf.apply(undefined, b);\nf.apply(null, [1]);\no[m].apply(o, b);\nfunction g() {\n  let d;\n  d = 1;\n  return d;\n}\n",
         "input": "var a = 1;\nlet b = 2;\nlet c = 3;\nc = 4;\nfunction f() {\n  return arguments;\n}\nf.apply(undefined, b);\nf.apply(null, [1]);\no[m].apply(o, b);\nfunction g() {\n  let d;\n  d = 1;\n  return d;\n}\n",
         "language": "js",
         "other_lines": [
@@ -19111,7 +19111,7 @@
       "description": "Reports `f.apply(undefined, args)`, `f.apply(null, args)`, `o.m.apply(o, args)` and `o['m'].apply(o, args)`, where the first argument is `null`, `undefined`, or the same object that the method is read from. `f.apply(this, args)`, `o.m.apply(p, args)` with another object, and an array literal or a spread (`...args`) as the arguments are not reported.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "var a = 1;\nconst b = 2;\nlet c = 3;\nc = 4;\nfunction f() {\n  return arguments;\n}\nf.apply(undefined, b);\nf.apply(null, [1]);\no[m].apply(o, b);\nfunction g() {\n  let d;\n  d = 1;\n  return d;\n}\n",
         "input": "var a = 1;\nlet b = 2;\nlet c = 3;\nc = 4;\nfunction f() {\n  return arguments;\n}\nf.apply(undefined, b);\nf.apply(null, [1]);\no[m].apply(o, b);\nfunction g() {\n  let d;\n  d = 1;\n  return d;\n}\n",
         "language": "js",
         "other_lines": [
@@ -26514,7 +26514,7 @@
       "description": "Reports a `from __future__` import that comes after other statements.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "import os\nimport json as json\nfrom __future__ import annotations\nfrom k import *\n\n\n\ndef f():\n    import sys\n    return sys\n\n\nfor os in []:\n    pass\n\n\nclass C:\n    import unused_in_class\n\n\ntry:\n    import t\nexcept ImportError:\n    t = None\n",
         "input": "import os\nimport sys\nimport json as json\nimport a.b\nimport a.c\nfrom m import n, o as p\nfrom . import q\nfrom __future__ import annotations\nfrom k import *\n\nimport re\nimport re\n\n\ndef f():\n    import sys\n    return sys\n\n\nfor os in []:\n    pass\n\n\nclass C:\n    import unused_in_class\n\n\ntry:\n    import t\nexcept ImportError:\n    t = None\n",
         "language": "python",
         "other_lines": [

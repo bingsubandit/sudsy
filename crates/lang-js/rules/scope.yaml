@@ -218,6 +218,7 @@ why: >-
 
   To fix, write `const`.
 example: "let a = 1; f(a);   # reported"
+fix-kind: safe
 severity: off
 category: style
 ---

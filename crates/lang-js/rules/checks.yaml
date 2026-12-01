@@ -105,6 +105,7 @@ why: >-
 
   To fix, remove the `!!` or the `Boolean(...)` call.
 example: "if (!!a) {}   # reported"
+fix-kind: safe
 severity: off
 category: suspicious
 ---

@@ -224,9 +224,9 @@ def render(rows, header):
         "",
         "Reading the numbers (all printed by the script's own rows, none tuned):",
         "",
-        "- Short reports: Sudsy prints more than the native concise modes (format-damage, lint-debt, new-only, a clean tree), because it names the source line and the fix under each finding.",
+        "- Short reports: Sudsy prints one line per finding with a fix marker, the unformatted files in one line, a short summary and nothing else on a clean tree; it is at or below the native concise modes except where a native tool prints fewer findings.",
         "- Long reports and feedback: Sudsy collapses a long report by rule and shows the hook only the new finding; the native tools list every finding of the file (long-report: 20-40x fewer tokens).",
-        "- Fixes: Sudsy's JavaScript and TypeScript lint rules have no fixes and its Python lint has few, so `fixed` is lower than the native tools' on lint debt (`left` is what the agent edits by hand); formatting damage is fixed completely on both sides.",
+        "- Fixes: Sudsy fixes `prefer-const`, `no-var`, `no-extra-boolean-cast` and unused imports; its other lint rules have few fixes, so `fixed` can be lower than the native tools' on lint debt (`left` is what the agent edits by hand); formatting damage is fixed completely on both sides.",
         "- Commands: native counts one fix command per tool (ruff `--fix`, ruff format, ESLint, Prettier, shfmt); Sudsy has one `fix` and one `format`-in-`fix` command.",
     ]
     return "\n".join(lines) + "\n"

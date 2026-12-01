@@ -43,7 +43,7 @@ fn concise_is_one_line_per_finding() {
 fn a_multi_line_fix_shows_a_few_lines_of_each_side() {
     let t = project();
     write(t.path(), "c.yaml", "e: 1\nd: 1\nc: 1\nb: 1\na: 1\n");
-    let o = sudsy(t.path(), &["lint", "c.yaml"]);
+    let o = sudsy(t.path(), &["lint", "--rule", "sorted-keys", "c.yaml"]);
     insta::assert_snapshot!(out(&o));
 }
 
@@ -60,7 +60,8 @@ fn a_long_report_is_collapsed_by_rule_and_rule_lists_one() {
     write(t.path(), "b.json", "{\"a\": 1, \"a\": 2}\n");
     // 100 findings: in full.
     let full = out(&sudsy(t.path(), &["lint", "a.yaml", "b.json"]));
-    assert!(full.contains("k098: \"yes\""), "{full}");
+    assert!(!full.contains("collapsed above"), "{full}");
+    assert_eq!(full.lines().count(), 100, "{full}");
     // 101: one line per rule, errors first.
     write(t.path(), "a.yaml", &doc(100));
     let o = sudsy(t.path(), &["lint", "a.yaml", "b.json"]);
@@ -136,7 +137,9 @@ fn a_suggestion_is_applied_by_id_only() {
     );
     write(t.path(), "app.yaml", "---\nurl: http://example.org\n");
     let lint = out(&sudsy(t.path(), &["lint", "app.yaml"]));
-    assert!(lint.contains("    2 | url: https://example.org"), "{lint}");
+    assert!(lint.contains("[suggestion fix "), "{lint}");
+    let full = out(&sudsy(t.path(), &["lint", "--rule", "no-http", "app.yaml"]));
+    assert!(full.contains("    2 | url: https://example.org"), "{full}");
     sudsy(t.path(), &["fix", "--unsafe", "app.yaml"]);
     assert_eq!(read(t.path(), "app.yaml"), "---\nurl: http://example.org\n");
     let id = id_of(t.path(), "app.yaml", "no-http");
