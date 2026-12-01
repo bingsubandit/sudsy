@@ -473,7 +473,12 @@ fn choose(
         .is_some_and(|r| cx.options.list_has(HUG, g.name(r.kind())))
         && !cx.options.list_has(HUG_EXCEPT, g.name(a.node.kind()))
     {
-        return NeverBreakAfterOperator;
+        // (a tool that weighs the next line against the value's own layout weighs it here too)
+        return if policy.style == AssignStyle::Below {
+            BelowIfFits
+        } else {
+            NeverBreakAfterOperator
+        };
     }
     if right.as_node().is_some_and(|r| attached(cx, r)) {
         return Attached;
