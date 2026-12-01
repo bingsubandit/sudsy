@@ -292,7 +292,7 @@ pub fn binary_chain(
     // same kind is around them.
     let group_step = policy.group_single
         && steps == 1
-        && links(g, &spine[0].left) < 2
+        && joins_last_line(g, &spine[0].left)
         && !(place == Place::Bare && logical)
         && [
             parent
@@ -447,18 +447,30 @@ pub fn hugs_right(cx: &FormatCtx<'_>, policy: &BinaryPolicy, node: &SyntaxNode) 
         })
 }
 
-/// How many calls and member accesses the operand chains (`a.b().c()`: 2).
-fn links(g: &Grammar, e: &SyntaxElement) -> usize {
-    let mut count = 0;
-    let mut cur = e.as_node().map(roles::un);
-    while let Some(n) = cur {
-        if !(g.has_tag(n.kind(), "call") || g.has_tag(n.kind(), "member-access")) {
-            break;
-        }
-        count += 1;
-        cur = g.slot(&n, "object").and_then(|o| o.as_node().map(roles::un));
+/// Does the operator and right side of a single operation stay on the last line of the left
+/// operand when that spans lines? Not after a member chain (`a.b().c()`) or an operand in
+/// brackets.
+fn joins_last_line(g: &Grammar, e: &SyntaxElement) -> bool {
+    let Some(n) = e.as_node().map(roles::un) else {
+        return true;
+    };
+    if n.first_token().is_some_and(|t| t.text() == "(") {
+        return false;
     }
-    count
+    let mut links = 0;
+    let mut cur = Some(n);
+    while let Some(n) = cur {
+        let slot = if g.has_tag(n.kind(), "unary") {
+            "operand"
+        } else if g.has_tag(n.kind(), "call") || g.has_tag(n.kind(), "member-access") {
+            links += 1;
+            "object"
+        } else {
+            break;
+        };
+        cur = g.slot(&n, slot).and_then(|o| o.as_node().map(roles::un));
+    }
+    links < 2
 }
 
 fn node_kind(e: &SyntaxElement) -> Option<core_syntax::SyntaxKind> {
