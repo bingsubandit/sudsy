@@ -507,7 +507,6 @@ impl Doc {
                 | Doc::BreakParent
                 | Doc::Reflow(..)
                 | Doc::Reserve(_)
-                | Doc::FitsBelow(_)
                 | Doc::LineSuffix(_) => return None,
                 Doc::Concat(parts) | Doc::Fill(parts) => Doc::Concat(
                     parts
@@ -523,6 +522,7 @@ impl Doc {
                 | Doc::Cap(_, d)
                 | Doc::IndentIfBreak(_, d) => d.try_flattened()?,
                 Doc::IfBreak { flat, .. } => flat.try_flattened()?,
+                Doc::FitsBelow(f) => f.fits.try_flattened()?,
                 Doc::Shared(s) if !s.forced => s.doc.clone().try_flattened()?,
                 Doc::Shared(_) => return None,
             })
