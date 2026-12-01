@@ -260,6 +260,7 @@ pub fn print_counting(doc: &mut Doc, opts: &PrintOptions) -> (String, usize, Pri
         line_level: 0,
         remeasure: false,
         group_modes: HashMap::new(),
+        undo: None,
         keep: 0,
         measure: Measure::default(),
         excused: Vec::new(),
@@ -289,6 +290,9 @@ struct Printer<'a> {
     remeasure: bool,
     /// How each group with an id was printed, for `IndentIfBreak`.
     group_modes: HashMap<GroupId, Mode>,
+    /// While a [`doc::prefer_below`] lays out its candidates: the modes the groups had before each
+    /// change, to put them back.
+    undo: Option<Vec<(GroupId, Option<Mode>)>>,
     /// Output before this length ends with significant blanks (see [`Doc::Verbatim`]).
     keep: usize,
     /// Work list of [`fits`], kept between calls.
@@ -537,6 +541,45 @@ impl<'a> Printer<'a> {
         mode: Mode,
         cmds: &mut Vec<Cmd<'a>>,
     ) {
+        let outer = self.undo.replace(Vec::new());
+        self.prefer_run(first, below, indent, mode, cmds);
+        let mine = std::mem::replace(&mut self.undo, outer).unwrap_or_default();
+        if let Some(o) = &mut self.undo {
+            o.extend(mine);
+        }
+    }
+
+    fn set_mode(&mut self, id: GroupId, m: Mode) {
+        if let Some(log) = &mut self.undo {
+            log.push((id, self.group_modes.get(&id).copied()));
+        }
+        self.group_modes.insert(id, m);
+    }
+
+    fn put_mode(&mut self, id: GroupId, m: Option<Mode>) {
+        match m {
+            Some(m) => self.group_modes.insert(id, m),
+            None => self.group_modes.remove(&id),
+        };
+    }
+
+    /// Puts the groups back to the modes they had when the log began.
+    fn undo_modes(&mut self) {
+        let log = self.undo.take().unwrap_or_default();
+        for (id, m) in log.iter().rev() {
+            self.put_mode(*id, *m);
+        }
+        self.undo = Some(log);
+    }
+
+    fn prefer_run(
+        &mut self,
+        first: &'a Doc,
+        below: &'a Doc,
+        indent: usize,
+        mode: Mode,
+        cmds: &mut Vec<Cmd<'a>>,
+    ) {
         type State<'a> = (
             usize,
             usize,
@@ -546,7 +589,6 @@ impl<'a> Printer<'a> {
             bool,
             usize,
             Vec<(usize, usize)>,
-            HashMap<GroupId, Mode>,
         );
         fn save<'a>(p: &Printer<'a>) -> State<'a> {
             (
@@ -558,7 +600,6 @@ impl<'a> Printer<'a> {
                 p.remeasure,
                 p.keep,
                 p.excused.clone(),
-                p.group_modes.clone(),
             )
         }
         fn restore<'a>(p: &mut Printer<'a>, s: State<'a>) {
@@ -571,7 +612,6 @@ impl<'a> Printer<'a> {
                 p.remeasure,
                 p.keep,
                 p.excused,
-                p.group_modes,
             ) = s;
         }
         let start = self.out.len();
@@ -589,12 +629,19 @@ impl<'a> Printer<'a> {
             }
         };
         run(self, first, cmds);
-        let one = self.out[start..].to_string();
         // (one line that fits, with what follows it on the line)
-        if !one.contains('\n') && !self.too_wide(start) && self.room(indent, cmds) {
+        if !self.out[start..].contains('\n') && !self.too_wide(start) && self.room(indent, cmds) {
             return;
         }
+        let one = self.out[start..].to_string();
         let after_first = save(self);
+        let modes_first: Vec<(GroupId, Option<Mode>)> = self
+            .undo
+            .iter()
+            .flatten()
+            .map(|(id, _)| (*id, self.group_modes.get(id).copied()))
+            .collect();
+        self.undo_modes();
         restore(self, before);
         self.out.truncate(start);
         run(self, below, cmds);
@@ -621,6 +668,10 @@ impl<'a> Printer<'a> {
         self.out.truncate(start);
         self.out.push_str(&one);
         restore(self, after_first);
+        self.undo_modes();
+        for (id, m) in modes_first {
+            self.put_mode(id, m);
+        }
     }
 
     /// Does what is queued in `cmds` fit on the rest of the line, up to its first line break?
@@ -929,7 +980,7 @@ impl<'a> Printer<'a> {
                         (false, _) => (Mode::Flat, &g.contents),
                     };
                     if let Some(id) = g.id {
-                        self.group_modes.insert(id, m);
+                        self.set_mode(id, m);
                     }
                     push(cmds, indent, m, d);
                     return;
@@ -950,7 +1001,7 @@ impl<'a> Printer<'a> {
                     )
                 {
                     if let Some(id) = g.id {
-                        self.group_modes.insert(id, Mode::Flat);
+                        self.set_mode(id, Mode::Flat);
                     }
                     cmds.push(if g.states.is_empty() {
                         next
@@ -980,7 +1031,7 @@ impl<'a> Printer<'a> {
                     }
                 } else {
                     if let Some(id) = g.id {
-                        self.group_modes.insert(id, Mode::Break);
+                        self.set_mode(id, Mode::Break);
                     }
                     push(cmds, indent, Mode::Break, &g.contents);
                 }
