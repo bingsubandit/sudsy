@@ -21,10 +21,9 @@ fn parity_dump() {
         let text = text.trim_start_matches('\u{feff}').to_string();
         let mut options = options.clone();
         if ed == "2024" {
-            options.set(
-                core_config::opt::STYLE_EDITION,
-                core_config::OptionValue::String("two".into()),
-            );
+            p.option_schema()
+                .apply(&mut options, "style_edition", &core_config::OptionValue::String("two".into()))
+                .unwrap();
         }
         let file = SourceFile::new("a.rs", 1, &text);
         let t = std::time::Instant::now();
@@ -86,7 +85,12 @@ fn tree_dump() {
 #[ignore]
 fn fmt_one() {
     let p = lang_rust::provider();
-    let options = p.option_schema().defaults();
+    let mut options = p.option_schema().defaults();
+    if std::env::var("RP_ED").is_ok_and(|e| e == "2024") && std::env::var("RP_SKIP").is_err() {
+        p.option_schema()
+            .apply(&mut options, "style_edition", &core_config::OptionValue::String("two".into()))
+            .unwrap();
+    }
     let text = std::fs::read_to_string(std::env::var("RP_FILE").unwrap()).unwrap();
     let file = SourceFile::new("a.rs", 1, text.trim_start_matches('\u{feff}'));
     match format_file(&p, &file, &options, &core_format::DirectiveTable::default()) {

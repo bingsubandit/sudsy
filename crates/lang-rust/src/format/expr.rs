@@ -306,9 +306,11 @@ fn headed(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
 fn if_expr(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     let d = shapes::conditional_chain(cx, &kids(cx, node), "if", "else", &|e| el(cx, e))?;
     let els = kids(cx, node);
-    let sub = !node
-        .parent()
-        .is_some_and(|p| matches!(p.kind(), k::EXPR_STMT | k::BLOCK | k::IF_EXPR));
+    // (style edition two puts an `if` on one line also as a statement or the end of a block)
+    let two = matches!(style_edition(cx.options), StyleEdition::Two);
+    let sub = !node.parent().is_some_and(|p| {
+        p.kind() == k::IF_EXPR || (!two && matches!(p.kind(), k::EXPR_STMT | k::BLOCK))
+    });
     if let (true, [i, c, SyntaxElement::Node(a), e, SyntaxElement::Node(b)]) = (sub, els.as_slice())
         && is_tok(i, "if")
         && is_tok(e, "else")
