@@ -48,8 +48,12 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
             );
         }
         k::LET_EXPR => let_rest(cx, node, &kids(cx, node)),
-        k::LET_STMT => let_stmt(cx, node).map(|d| shapes::source_if_unfitting(cx, node, d, true, SOURCE_MIN)),
-        k::EXPR_STMT => expr_stmt(cx, node).map(|d| shapes::source_if_unfitting(cx, node, d, false, SOURCE_MIN)),
+        k::LET_STMT => {
+            let_stmt(cx, node).map(|d| shapes::source_if_unfitting(cx, node, d, true, SOURCE_MIN))
+        }
+        k::EXPR_STMT => {
+            expr_stmt(cx, node).map(|d| shapes::source_if_unfitting(cx, node, d, false, SOURCE_MIN))
+        }
         k::RET_TYPE => generic(cx, node).map(|d| d.clone().try_flattened().unwrap_or(d)),
         k::CLOSURE_PARAMS => closure_params(cx, node),
         k::ARG_LIST => args(cx, node),
@@ -263,11 +267,12 @@ fn headed(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
 fn if_expr(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     let els = kids(cx, node);
     let has_else = els.iter().any(|e| is_tok(e, "else"));
-    let d = shapes::conditional_chain(cx, &els, "if", "else", &|e| {
-        match has_else.then(|| shapes::empty_block_apart(cx, e, k::BLOCK)).flatten() {
-            Some(d) => Ok(d),
-            None => el(cx, e),
-        }
+    let d = shapes::conditional_chain(cx, &els, "if", "else", &|e| match has_else
+        .then(|| shapes::empty_block_apart(cx, e, k::BLOCK))
+        .flatten()
+    {
+        Some(d) => Ok(d),
+        None => el(cx, e),
     })?;
     // (style edition two puts an `if` on one line also as a statement or the end of a block)
     let two = matches!(style_edition(cx.options), StyleEdition::Two);
@@ -553,7 +558,13 @@ impl shapes::ChainHooks for Links<'_> {
 fn chain(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     let d = shapes::call_chain(cx, node, &shapes::ChainPolicy::of(cx.options), &Links(cx))?;
     // (rustfmt counts the `?` that ends a chain of calls twice against the width of its line)
-    Ok(shapes::postfix_counted(node, d, k::TRY_EXPR, k::METHOD_CALL_EXPR, 2))
+    Ok(shapes::postfix_counted(
+        node,
+        d,
+        k::TRY_EXPR,
+        k::METHOD_CALL_EXPR,
+        2,
+    ))
 }
 
 /// `unsafe { .. }`, `async move { .. }`, `'a: { .. }`: the words, then the braces.

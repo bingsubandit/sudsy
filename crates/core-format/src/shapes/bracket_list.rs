@@ -453,7 +453,15 @@ pub fn bracket_list_hugging(
         && !comment_breaks(cx, &its);
     let expanded = if rest_last && !style.vertical {
         let apart = doc::new_group_id();
-        let items = body(cx, &its[..n - 1], cell_docs[..n - 1].to_vec(), style, false, false, apart);
+        let items = body(
+            cx,
+            &its[..n - 1],
+            cell_docs[..n - 1].to_vec(),
+            style,
+            false,
+            false,
+            apart,
+        );
         let items = doc::group_with_id(apart, doc::cap(style.cap.max(1), items));
         let x = doc::concat(vec![
             items,

@@ -211,60 +211,6 @@ fn blank_before_first_comment(cx: &FormatCtx<'_>, tok: &SyntaxToken) -> bool {
         > 1
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::printer::{PrintOptions, print};
-
-    fn render(join: Join) -> String {
-        let mut d = doc::concat(vec![doc::lit("if (a)"), moved(doc::lit("b();"), join)]);
-        print(&mut d, &PrintOptions::default())
-    }
-
-    #[test]
-    fn the_brace_moves_below_a_head_that_breaks() {
-        let render = |cond: &'static str| {
-            let mut d = condition_head(doc::lit("if"), doc::lit(cond), doc::lit("{}"));
-            print(
-                &mut d,
-                &PrintOptions {
-                    line_width: 12,
-                    ..PrintOptions::default()
-                },
-            )
-        };
-        assert_eq!(render("a"), "if a {}");
-        assert_eq!(render("aaaaaaaaaaaa"), "if aaaaaaaaaaaa\n{}");
-    }
-
-    #[test]
-    fn a_compound_stays_on_one_line_within_its_width() {
-        use crate::{DefaultFormatter, DirectiveTable, ResolvedOptions};
-        let g = core_syntax::grammars::json();
-        let (options, table) = (ResolvedOptions::default(), DirectiveTable::default());
-        let cx = FormatCtx::new(g, &options, &table, &DefaultFormatter);
-        let render = |width, text: Doc| {
-            let mut d = one_line_compound(
-                &cx,
-                vec![Part::Text(text), Part::Text(doc::lit(" b"))],
-                &[],
-                width,
-                doc::lit("normal"),
-            );
-            print(&mut d, &PrintOptions::default())
-        };
-        assert_eq!(render(10, doc::lit("a")), "a b");
-        assert_eq!(render(2, doc::lit("a")), "normal");
-        assert_eq!(render(10, doc::hardline()), "normal");
-    }
-
-    #[test]
-    fn a_body_joins_the_head_only_when_the_policy_lets_it_fit() {
-        assert_eq!(render(Join::Fits), "if (a) b();");
-        assert_eq!(render(Join::Never), "if (a)\n  b();");
-    }
-}
-
 /// A block of kind `block` with no statement and no comment, as an element of a conditional chain
 /// with an `else`: its closing brace stands on a line of its own.
 pub fn empty_block_apart(cx: &FormatCtx<'_>, e: &SyntaxElement, block: SyntaxKind) -> Option<Doc> {
@@ -349,4 +295,58 @@ pub fn let_else(
         Some(p) => one_line_compound(cx, p, style.statements, style.width, d),
         None => d,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::printer::{PrintOptions, print};
+
+    fn render(join: Join) -> String {
+        let mut d = doc::concat(vec![doc::lit("if (a)"), moved(doc::lit("b();"), join)]);
+        print(&mut d, &PrintOptions::default())
+    }
+
+    #[test]
+    fn the_brace_moves_below_a_head_that_breaks() {
+        let render = |cond: &'static str| {
+            let mut d = condition_head(doc::lit("if"), doc::lit(cond), doc::lit("{}"));
+            print(
+                &mut d,
+                &PrintOptions {
+                    line_width: 12,
+                    ..PrintOptions::default()
+                },
+            )
+        };
+        assert_eq!(render("a"), "if a {}");
+        assert_eq!(render("aaaaaaaaaaaa"), "if aaaaaaaaaaaa\n{}");
+    }
+
+    #[test]
+    fn a_compound_stays_on_one_line_within_its_width() {
+        use crate::{DefaultFormatter, DirectiveTable, ResolvedOptions};
+        let g = core_syntax::grammars::json();
+        let (options, table) = (ResolvedOptions::default(), DirectiveTable::default());
+        let cx = FormatCtx::new(g, &options, &table, &DefaultFormatter);
+        let render = |width, text: Doc| {
+            let mut d = one_line_compound(
+                &cx,
+                vec![Part::Text(text), Part::Text(doc::lit(" b"))],
+                &[],
+                width,
+                doc::lit("normal"),
+            );
+            print(&mut d, &PrintOptions::default())
+        };
+        assert_eq!(render(10, doc::lit("a")), "a b");
+        assert_eq!(render(2, doc::lit("a")), "normal");
+        assert_eq!(render(10, doc::hardline()), "normal");
+    }
+
+    #[test]
+    fn a_body_joins_the_head_only_when_the_policy_lets_it_fit() {
+        assert_eq!(render(Join::Fits), "if (a) b();");
+        assert_eq!(render(Join::Never), "if (a)\n  b();");
+    }
 }

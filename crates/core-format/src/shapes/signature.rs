@@ -115,6 +115,13 @@ pub struct DeclarationKinds<'a> {
     pub bodies: &'a [SyntaxKind],
 }
 
+/// Lays out a run of elements in sequence, each by the given printer.
+pub type PlainRun<'a> = dyn Fn(
+        &[SyntaxElement],
+        &dyn Fn(&SyntaxElement) -> Result<Doc, FormatError>,
+    ) -> Result<Doc, FormatError>
+    + 'a;
+
 /// How a language prints the parts of [`declaration`].
 pub struct DeclarationHooks<'a> {
     pub print: &'a dyn Fn(&SyntaxElement) -> Result<Doc, FormatError>,
@@ -122,10 +129,7 @@ pub struct DeclarationHooks<'a> {
     pub params: &'a dyn Fn(&SyntaxNode, GroupId) -> Result<Doc, FormatError>,
     pub ret: &'a dyn Fn(&SyntaxNode) -> Result<Doc, FormatError>,
     /// The words of a run laid out in sequence, each part by the given printer.
-    pub plain: &'a dyn Fn(
-        &[SyntaxElement],
-        &dyn Fn(&SyntaxElement) -> Result<Doc, FormatError>,
-    ) -> Result<Doc, FormatError>,
+    pub plain: &'a PlainRun<'a>,
 }
 
 /// A function or an `impl` (`els`: the elements after the leading comments): the parameters break
@@ -147,7 +151,9 @@ pub fn declaration(
     let params_id = doc::new_group_id();
     let print = |e: &SyntaxElement| match e {
         // (no parameters: the parentheses part when the header is too long)
-        SyntaxElement::Node(p) if p.kind() == kinds.params && crate::seq::kids(cx, p).len() == 2 => {
+        SyntaxElement::Node(p)
+            if p.kind() == kinds.params && crate::seq::kids(cx, p).len() == 2 =>
+        {
             Ok(doc::group_with_id(
                 params_id,
                 doc::concat(vec![doc::lit("("), doc::softline(), doc::lit(")")]),
@@ -229,7 +235,10 @@ pub fn declaration(
     };
     // (an `impl` header that does not fit moves its `for` below, unless its type has at most one
     // generic argument)
-    let for_at = pre.iter().position(|e| crate::seq::is_tok(e, "for")).filter(|_| !is_fn);
+    let for_at = pre
+        .iter()
+        .position(|e| crate::seq::is_tok(e, "for"))
+        .filter(|_| !is_fn);
     let heads: Vec<Doc> = match for_at {
         None => vec![seq_by(pre)?],
         Some(at) => {

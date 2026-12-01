@@ -69,8 +69,9 @@ pub use call_chain::{
 pub use chain::{MemberChain, ends_in_line_comment, gap_after_operator, member_chain};
 pub use commands::{Commands, command_list};
 pub use compound::{
-    Join, Part, body as compound_body, condition_head, condition_head_with, conditional_chain,
-    LetElse, continuation as compound_continuation, empty_block_apart, let_else, one_line_compound,
+    Join, LetElse, Part, body as compound_body, condition_head, condition_head_with,
+    conditional_chain, continuation as compound_continuation, empty_block_apart, let_else,
+    one_line_compound,
 };
 pub use conditional::{
     Around, ConditionalHooks, ConditionalPolicy, NoConditionalHooks, conditional, marked_branch,
@@ -876,7 +877,8 @@ pub fn type_path_without_colons(
     let after_colon = node
         .prev_sibling_or_token()
         .is_some_and(|p| places.colon.contains(&p.kind()));
-    let in_type = places.in_type.contains(&kind) || places.after_colon.contains(&kind) && after_colon;
+    let in_type =
+        places.in_type.contains(&kind) || places.after_colon.contains(&kind) && after_colon;
     let els = crate::seq::kids(cx, node);
     let at = els.len().checked_sub(2)?;
     if !(in_type && els[at].kind() == places.colons && els[at + 1].kind() == places.args) {

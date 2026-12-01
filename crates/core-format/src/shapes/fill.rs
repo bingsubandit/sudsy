@@ -227,9 +227,7 @@ pub fn alternatives(
     use core_syntax::SyntaxElement;
     let els = crate::seq::kids(cx, node);
     let is_bar = |e: &SyntaxElement| crate::seq::is_tok(e, style.bar);
-    let has_comments = |e: &SyntaxElement| {
-        matches!(e, SyntaxElement::Token(t) if crate::comments::token_has_comments(cx.grammar, t))
-    };
+    let has_comments = |e: &SyntaxElement| matches!(e, SyntaxElement::Token(t) if crate::comments::token_has_comments(cx.grammar, t));
     let mut parts = Vec::new();
     let mut first = true;
     let mut bar = false;
