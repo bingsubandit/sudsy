@@ -305,7 +305,13 @@ pub fn run(lang: &str, phase: &str, dir: &Path) -> Result<()> {
         }
         "lint" => {
             let files = parsed();
-            let rules = activate(own_and_shared(p), &BTreeMap::new(), |_| false)?;
+            let rules = match std::env::var("PERF_RULE") {
+                Ok(id) => own_and_shared(p)
+                    .filter(|r| r.meta().id == id)
+                    .map(extensions::active)
+                    .collect(),
+                Err(_) => activate(own_and_shared(p), &BTreeMap::new(), |_| false)?,
+            };
             let (w, a) = measured(&mut || diagnostics(p, &files, &rules));
             (files.len(), w, a)
         }

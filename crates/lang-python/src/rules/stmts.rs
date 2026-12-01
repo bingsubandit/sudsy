@@ -465,7 +465,32 @@ pub(super) fn future_feature_not_defined(c: &Check, n: &SyntaxNode, ctx: &mut Ru
 
 /// The syntax errors CPython finds when it compiles a file the grammar accepts: a duplicate
 /// parameter, `nonlocal` at module level, a repeated keyword argument, `await` in a function that
-/// is not async (at module level only outside a notebook's cells). The message is the error's.
+/// is not async (at module level only outside a notebook's cells), `async for` and `async with`
+/// there too, a write to `__debug__`. The message is the error's.
+/// Does `n` run outside an async function (at module level only outside a notebook's cells)?
+fn in_sync_code(n: &SyntaxNode, ctx: &RuleContext<'_>) -> bool {
+    (n.ancestors().skip(1))
+        .find(|a| matches!(a.kind(), k::STMT_FUNCTION_DEF | k::EXPR_LAMBDA))
+        .map_or(ctx.file.cells.is_empty(), |f| {
+            f.kind() == k::EXPR_LAMBDA || !super::tree::tokens(&f).any(|t| t.kind() == k::ASYNC)
+        })
+}
+
+/// A write to `__debug__` through a plain, tuple, list or starred target.
+fn debug_targets(c: &Check, target: &SyntaxNode, ctx: &mut RuleContext<'_>) {
+    match target.kind() {
+        k::EXPR_NAME if code_text(target) == "__debug__" => {
+            c.hit(ctx, span(ctx, target), "cannot assign to `__debug__`");
+        }
+        k::EXPR_TUPLE | k::EXPR_LIST | k::EXPR_STARRED | k::PARENTHESIZED => {
+            for t in target.children() {
+                debug_targets(c, &t, ctx);
+            }
+        }
+        _ => {}
+    }
+}
+
 pub(super) fn invalid_syntax(c: &Check, n: &SyntaxNode, ctx: &mut RuleContext<'_>) {
     match n.kind() {
         k::PARAMETERS => {
@@ -518,16 +543,31 @@ pub(super) fn invalid_syntax(c: &Check, n: &SyntaxNode, ctx: &mut RuleContext<'_
                 );
             }
         }
+        k::STMT_ASSIGN | k::STMT_AUG_ASSIGN | k::STMT_ANN_ASSIGN => {
+            if let Some(target) = n.first_child() {
+                debug_targets(c, &target, ctx);
+            }
+        }
+        k::STMT_FOR | k::STMT_WITH => {
+            let is_async = n
+                .children_with_tokens()
+                .filter_map(|e| e.into_token())
+                .any(|t| t.kind() == k::ASYNC);
+            if is_async && in_sync_code(n, ctx) {
+                let what = if n.kind() == k::STMT_FOR {
+                    "for"
+                } else {
+                    "with"
+                };
+                c.hit(
+                    ctx,
+                    span(ctx, n),
+                    &format!("`async {what}` outside of an asynchronous function"),
+                );
+            }
+        }
         _ => {
-            let sync = n
-                .ancestors()
-                .skip(1)
-                .find(|a| matches!(a.kind(), k::STMT_FUNCTION_DEF | k::EXPR_LAMBDA))
-                .map_or(ctx.file.cells.is_empty(), |f| {
-                    f.kind() == k::EXPR_LAMBDA
-                        || !super::tree::tokens(&f).any(|t| t.kind() == k::ASYNC)
-                });
-            if sync {
+            if in_sync_code(n, ctx) {
                 c.hit(
                     ctx,
                     span(ctx, n),

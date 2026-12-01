@@ -312,13 +312,28 @@ params: { check: invalid-syntax, whole-file: true }
 message: "{name}"
 description: >-
   Reports code that Python rejects when it compiles the file although the grammar allows it, such as
-  a duplicate parameter, `nonlocal` at module level or `await` in a function that is not async.
+  a duplicate parameter, `nonlocal` at module level, `await`, `async for` or
+  `async with` in a function that is not async, or an assignment to `__debug__`.
 why: >-
   Python raises a `SyntaxError` for the file, so none of the code in it runs, and the error shows up
   only when the module is imported or compiled.
 
   To fix, follow the message and correct the statement.
 example: "def f(a, a):\n    pass"
+severity: error
+category: correctness
+---
+id: duplicate-type-parameter
+family: scope
+params: { check: redeclared-variable, mode: type-parameter }
+message: "duplicate type parameter `{name}`"
+description: >-
+  Reports a type parameter that an earlier one of the same list already names (`def f[T, T]()`).
+why: >-
+  Python rejects the file with a `SyntaxError`, so none of the code in it runs.
+
+  To fix, rename or remove one of them.
+example: "def f[T, T](x): pass"
 severity: error
 category: correctness
 ---

@@ -643,11 +643,25 @@ impl Expr {
                 .ancestors()
                 .skip(1)
                 .find_map(|a| if cx.spend() { e.matches(&a, cx) } else { None }),
-            Expr::Has(e) => node
-                .descendants()
-                .skip(1)
-                .any(|d| cx.spend() && e.matches(&d, cx).is_some())
-                .then(Captures::new),
+            Expr::Has(e) => {
+                let walk = || {
+                    node.descendants()
+                        .skip(1)
+                        .any(|d| cx.spend() && e.matches(&d, cx).is_some())
+                };
+                // On the root the walk is asked again for every node the rule reaches (an
+                // `inside` document): once per file. A `${NAME}` regex reads what the node's
+                // other atoms captured, so those walks are not shared.
+                let found = if cx.env.is_none() && node.parent().is_none() {
+                    cx.ranges.answer(self as *const Expr as usize, node, || {
+                        let hit = walk();
+                        (cx.budget.get() > 0).then_some(hit)
+                    })
+                } else {
+                    walk()
+                };
+                found.then(Captures::new)
+            }
             Expr::Parent(e) => e.matches(&node.parent()?, cx),
             Expr::Child(e) => node
                 .children()

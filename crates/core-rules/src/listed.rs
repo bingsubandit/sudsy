@@ -14,6 +14,7 @@
 //! tools: stylelint name rules, html-validate attr-pattern, element-case
 //! reads: family:names
 
+use crate::family::comma_list;
 use crate::unique::Repeats;
 use crate::{Family, Params, Re, Rule, RuleContext, RuleMeta};
 use core_syntax::{SyntaxKind, SyntaxNode, TextRange};
@@ -67,6 +68,9 @@ struct Names<T: Targets> {
     target: T::Target,
     mode: Mode,
     message: String,
+    /// File name suffixes (an extension, or `component.html`) of files that name their own things:
+    /// the rule leaves them alone.
+    owned_in: Vec<String>,
     /// The compiled `pattern` option, by its source.
     cache: Mutex<Option<(String, Option<Re>)>>,
     targets: PhantomData<fn() -> T>,
@@ -91,6 +95,9 @@ fn build<T: Targets>(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn R
         target,
         mode,
         message: p.text("message")?,
+        owned_in: p
+            .optional("owned-in")
+            .map_or_else(Vec::new, |l| comma_list(&l)),
         cache: Mutex::new(None),
         targets: PhantomData,
     };
@@ -134,6 +141,13 @@ impl<T: Targets> Rule for Names<T> {
     }
 
     fn check(&self, node: &SyntaxNode, ctx: &mut RuleContext<'_>) {
+        let path = ctx.file.path.to_str().unwrap_or_default();
+        if (self.owned_in.iter()).any(|s| {
+            path.strip_suffix(s.as_str())
+                .is_some_and(|r| r.ends_with('.'))
+        }) {
+            return;
+        }
         let mut names = Vec::new();
         T::collect(self.target, self.mode, node, ctx, &mut names);
         if names.is_empty() {

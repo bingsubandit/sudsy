@@ -45,3 +45,28 @@ def global_names():
 
 lam = lambda: (walrus := 1)
 #              ^^^^^^ unused-variable
+
+
+def walrus_unused(data):
+    [kept := item for item in data]
+#    ^^^^ unused-variable
+
+
+def walrus_late(data):
+    return late, [late := item for item in data]
+#          ^^^^ undefined-variable
+#                 ^^^^ unused-variable
+
+
+running = 0
+
+
+def walrus_before_global(data):
+    print(running)
+#         ^^^^^^^ use-before-define
+    return [running := item for item in data]
+#           ^^^^^^^ unused-variable
+
+
+def walrus_read_in_its_comprehension(rows):
+    return [kept if (kept := row) else 0 for row in rows]

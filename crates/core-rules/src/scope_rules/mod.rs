@@ -39,6 +39,7 @@ pub struct ScopeLang {
     skip_unused: Option<fn(&SyntaxNode, SyntaxKind, &str) -> bool>,
     globals: &'static str,
     conditional_globals: &'static [(&'static str, &'static str)],
+    environments: &'static [(&'static str, &'static str)],
     expansions: &'static [&'static str],
     arithmetic: &'static [&'static str],
     identifiers: bool,
@@ -64,6 +65,7 @@ impl ScopeLang {
             skip_unused: None,
             globals: "",
             conditional_globals: &[],
+            environments: &[],
             expansions: &[],
             arithmetic: &[],
             identifiers: false,
@@ -92,6 +94,24 @@ impl ScopeLang {
     pub const fn globals_if(mut self, names: &'static [(&'static str, &'static str)]) -> Self {
         self.conditional_globals = names;
         self
+    }
+
+    /// Named sets of names the user's `environments` option turns on (`browser`, `node`),
+    /// from files.
+    pub const fn environments(mut self, sets: &'static [(&'static str, &'static str)]) -> Self {
+        self.environments = sets;
+        self
+    }
+
+    /// The names the rule's `globals` and `environments` options define.
+    fn option_globals<'a>(&'a self, options: &'a crate::options::RuleOptions) -> HashSet<&'a str> {
+        let mut names: HashSet<&str> = options.list("globals").into_iter().collect();
+        for env in options.list("environments") {
+            for (_, text) in self.environments.iter().filter(|(n, _)| *n == env) {
+                names.extend(text.split_whitespace());
+            }
+        }
+        names
     }
 
     /// Tokens of these kinds hold reads in their text: `$x`, `${x:-d}`, `${#x}`, `${!x}`
@@ -340,6 +360,8 @@ enum Check {
     AmbiguousName(Declared, &'static [&'static str]),
     /// A declaration named like a predeclared identifier (`globals`).
     RedefinesBuiltin,
+    /// A type parameter named like an earlier one of its list.
+    DuplicateTypeParameter,
 }
 
 /// What an `ambiguous-name` check looks at: functions, classes, or the other declarations that
@@ -418,6 +440,7 @@ pub fn build(
             Check::AmbiguousName(declared, Box::leak(names.into_boxed_slice()))
         }
         ("undefined-variable", Some("star-usage")) => Check::StarUsage,
+        ("redeclared-variable", Some("type-parameter")) => Check::DuplicateTypeParameter,
         ("unused-variable", Some("annotation")) => Check::UnusedAnnotation,
         ("unused-variable", Some("unpacked")) => Check::UnusedUnpacked,
         (_, Some(mode)) => return Err(format!("param `mode`: unknown mode `{mode}`")),
@@ -608,6 +631,7 @@ impl Rule for ScopeRule {
             | Check::StarUsage
             | Check::UndefinedExport
             | Check::RedefinesBuiltin
+            | Check::DuplicateTypeParameter
             | Check::AmbiguousName(..) => {
                 unreachable!("a row of the rule files gives its metadata")
             }
@@ -709,7 +733,7 @@ impl Rule for ScopeRule {
             let cx = Cx::new(&m, file, lang);
             let template = self.template("'{name}' is not defined");
             // `globals`: names the environment defines (undefined-variable's option).
-            let extra = ctx.options.list("globals");
+            let extra = lang.option_globals(ctx.options);
             for (range, name) in ordered::findings(&cx, file).get(which) {
                 if !extra.contains(&name.as_ref()) {
                     ctx.report(*range, template.replace("{name}", name));
@@ -883,7 +907,7 @@ impl Rule for ScopeRule {
                 }
             }
             Check::UndefinedVariable => {
-                let extra = ctx.options.list("globals");
+                let extra = lang.option_globals(ctx.options);
                 let template = self.template("the variable `{name}` is not defined");
                 for (range, name) in undefined::run(&Cx::new(&m, file, lang), &extra) {
                     ctx.report(range, template.replace("{name}", &name));
@@ -924,6 +948,19 @@ impl Rule for ScopeRule {
                 let template = self.template("'{name}' was used before it was defined.");
                 for (range, name) in ordering::use_before_define(&Cx::new(&m, file, lang), &on) {
                     ctx.report(range, template.replace("{name}", &name));
+                }
+            }
+            Check::DuplicateTypeParameter => {
+                let template = self.template("duplicate type parameter `{name}`");
+                for id in m.symbol_ids() {
+                    let s = m.symbol(id);
+                    let own = s
+                        .decls
+                        .iter()
+                        .filter(|d| d.flags.contains(Flags::TYPE_PARAMETER));
+                    for d in own.skip(1) {
+                        ctx.report(d.name, template.replace("{name}", &s.name));
+                    }
                 }
             }
             Check::RedeclaredVariable => {

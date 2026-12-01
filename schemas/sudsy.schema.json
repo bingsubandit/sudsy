@@ -2283,6 +2283,10 @@
               "$ref": "#/definitions/rule",
               "description": "Reports two tables of one `FROM` clause with the same alias, or the same name when there is no alias."
             },
+            "duplicate-type-parameter": {
+              "$ref": "#/definitions/rule",
+              "description": "Reports a type parameter that an earlier one of the same list already names (`def f[T, T]()`)."
+            },
             "echo-in-substitution": {
               "$ref": "#/definitions/rule",
               "description": "Reports a command substitution that only runs `echo` on words, as in `$(echo $a $b)`."
@@ -3364,7 +3368,7 @@
             },
             "invalid-syntax": {
               "$ref": "#/definitions/rule",
-              "description": "Reports code that Python rejects when it compiles the file although the grammar allows it, such as a duplicate parameter, `nonlocal` at module level or `await` in a function that is not async."
+              "description": "Reports code that Python rejects when it compiles the file although the grammar allows it, such as a duplicate parameter, `nonlocal` at module level, `await`, `async for` or `async with` in a function that is not async, or an assignment to `__debug__`."
             },
             "is-literal": {
               "$ref": "#/definitions/rule",
@@ -8609,7 +8613,7 @@
               "description": "Reports a star import in a function or class."
             },
             "undefined-variable": {
-              "description": "Reports a name that no scope declares, that is not a global of ES2026 (or, in a `.cjs` file, `require`, `module`, `exports` and `global`) and that is not in the option `globals`.",
+              "description": "Reports a name that no scope declares, that is not a global of ES2026 (or, in a `.cjs` file, `require`, `module`, `exports` and `global`) and that is not in the option `globals` or in a set of the option `environments`.",
               "oneOf": [
                 {
                   "$ref": "#/definitions/level"
@@ -8623,6 +8627,14 @@
                     "options": {
                       "additionalProperties": false,
                       "properties": {
+                        "environments": {
+                          "default": [],
+                          "description": "Named global sets to turn on: `browser`, `node` and `test` (describe, it, expect, jest, vi). ESLint's `env`.",
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
                         "globals": {
                           "default": [],
                           "description": "Names the environment declares (ESLint's `languageOptions.globals`), such as `window` or `console`.",

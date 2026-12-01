@@ -15,4 +15,5 @@ category: style
 rule:
   kind: Attribute
   not-inside: { kind: Element, regex: '(?i)^<(svg|math)\b' }
+  not: { path: '\.(vue|svelte)$|\.component\.html$' }
 token: { kind: [AttrName], regex: '[A-Z]' }

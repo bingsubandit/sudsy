@@ -6,7 +6,7 @@
 //! tools: pyflakes, ruff F811 F402 F841
 //! reads: family:scope
 
-use super::live::{Bindings, Kind, deferred, own};
+use super::live::{Bindings, Kind, deferred, own_code};
 use super::{Hit, imports::Form};
 use crate::scope_rules::cx::Cx;
 use core_semantics::scopes::{Flags, ScopeId, SymbolId};
@@ -120,7 +120,7 @@ fn first_effect(cx: &Cx, bs: &Bindings<'_>, id: SymbolId) -> Option<TextSize> {
     if sym
         .decls
         .iter()
-        .any(|d| !own(cx, sym.scope, d) || d.flags.contains(Flags::REDIRECT))
+        .any(|d| !own_code(cx, sym.scope, d) || d.flags.contains(Flags::REDIRECT))
     {
         return None;
     }
@@ -156,7 +156,14 @@ pub(super) fn unresolved(cx: &Cx, bs: &Bindings<'_>) -> (Vec<Hit>, Vec<Hit>) {
         let before = match (r.symbol, sym) {
             (Some(id), Some(s)) if !r.is_type() && !deferred(cx, r.scope, s.scope) => {
                 let first = *firsts.entry(id).or_insert_with(|| first_effect(cx, bs, id));
+                // A read inside the comprehension that holds the walrus runs after it (`x if (x :=
+                // f()) else y`: the test is evaluated first).
+                let inside = s
+                    .decls
+                    .iter()
+                    .any(|d| d.from != s.scope && m.ancestors(r.scope).any(|a| a == d.from));
                 first.is_some_and(|e| r.range.start() < e)
+                    && !inside
                     && !m
                         .ancestors(s.scope)
                         .skip(1)
@@ -212,7 +219,12 @@ pub(super) fn use_before_define(cx: &Cx, bs: &Bindings<'_>) -> Vec<Hit> {
     let mut hits = Vec::new();
     for id in m.symbol_ids() {
         let sym = m.symbol(id);
-        if !def(sym.scope) || sym.decls.first().is_none_or(|d| !own(cx, sym.scope, d)) {
+        if !def(sym.scope)
+            || sym
+                .decls
+                .first()
+                .is_none_or(|d| !own_code(cx, sym.scope, d))
+        {
             continue;
         }
         let b = &bs.get(id)[0];

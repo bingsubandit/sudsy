@@ -8,8 +8,9 @@
 
 use super::cx::Cx;
 use core_syntax::TextRange;
+use std::collections::HashSet;
 
-pub(super) fn run(cx: &Cx, extra: &[&str]) -> Vec<(TextRange, String)> {
+pub(super) fn run(cx: &Cx, extra: &HashSet<&str>) -> Vec<(TextRange, String)> {
     let (m, lang) = (cx.m, cx.lang);
     let dynamic = |scope| {
         let mut open = true;

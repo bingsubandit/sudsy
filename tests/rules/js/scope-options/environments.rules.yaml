@@ -1,0 +1,3 @@
+undefined-variable:
+  level: warn
+  options: { environments: [browser, test], globals: [use] }

@@ -288,7 +288,17 @@ const CHECKS: &[Entry] = &[
     ),
     (
         "invalid-syntax",
-        &[k::PARAMETERS, k::ARGUMENTS, k::STMT_NONLOCAL, k::EXPR_AWAIT],
+        &[
+            k::PARAMETERS,
+            k::ARGUMENTS,
+            k::STMT_NONLOCAL,
+            k::EXPR_AWAIT,
+            k::STMT_ASSIGN,
+            k::STMT_AUG_ASSIGN,
+            k::STMT_ANN_ASSIGN,
+            k::STMT_FOR,
+            k::STMT_WITH,
+        ],
         stmts::invalid_syntax,
     ),
     (

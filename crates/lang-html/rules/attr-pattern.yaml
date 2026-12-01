@@ -1,10 +1,11 @@
 id: attr-pattern
 family: names
-params: { target: attr-name, mode: pattern }
+params: { target: attr-name, mode: pattern, owned-in: 'vue,svelte,component.html' }
 message: "the attribute name `{name}` does not match the pattern"
 description: >-
   Reports an attribute name that does not match the option `pattern`, a regex that by default allows
-  letters, digits, `-` and `:` in either case. An underscore, for example, is reported (`data_x`).
+  letters, digits, `-` and `:` in either case. An underscore, for example, is reported (`data_x`). `.vue`, `.svelte` and `*.component.html` files
+  are not checked: `:a`, `@a`, `[a]` and `*a` are the framework's syntax.
 why: >-
   A naming rule for attributes keeps custom data attributes and framework attributes uniform. A name
   outside the usual character set is most often a typing error that the browser silently accepts as

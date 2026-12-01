@@ -18,7 +18,12 @@ use std::rc::Rc;
 /// The scope rules' view of the language: `../scope.rows` and the globals of `../globals`.
 pub static LANG: ScopeLang = ScopeLang::new(include_str!("../scope.rows"))
     .globals(include_str!("../globals/es2026.txt"))
-    .globals_if(&[("commonjs", include_str!("../globals/commonjs.txt"))]);
+    .globals_if(&[("commonjs", include_str!("../globals/commonjs.txt"))])
+    .environments(&[
+        ("browser", include_str!("../globals/browser.txt")),
+        ("node", include_str!("../globals/node.txt")),
+        ("test", include_str!("../globals/test.txt")),
+    ]);
 
 /// The model of a script that another file embeds (a Vue `<script>`), for the host's rules.
 pub fn bind_embedded(root: &SyntaxNode) -> Model {

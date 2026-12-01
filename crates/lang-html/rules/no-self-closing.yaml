@@ -2,7 +2,8 @@ id: no-self-closing
 message: "`<$NAME>` must not be self-closed; write the end tag"
 description: >-
   Reports an element that is self-closed with `/>` and is not a void element (`<div />`). Void
-  elements (see `void-style`), `<svg>` and `<math>` are not reported.
+  elements (see `void-style`), `<svg>` and `<math>` are not reported, and neither is anything in `.vue`, `.svelte` and
+  `*.component.html` files, where a component may be self-closed.
 why: >-
   In HTML `<div />` is a start tag: the browser ignores the slash and the element stays open and
   swallows what follows, so the page differs from what the markup seems to say.
@@ -14,4 +15,7 @@ category: correctness
 rule:
   kind: StartTag
   regex: '^<(?<NAME>[^\s/>]+).*/>$'
-  not: { regex: '(?i)^<(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr|svg|math)\b' }
+  not:
+    any:
+      - { regex: '(?i)^<(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr|svg|math)\b' }
+      - { path: '\.(vue|svelte)$|\.component\.html$' }

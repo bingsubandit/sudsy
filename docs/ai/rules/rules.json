@@ -19312,7 +19312,7 @@
     {
       "category": "suspicious",
       "default_level": "off",
-      "description": "Reports a name that no scope declares, that is not a global of ES2026 (or, in a `.cjs` file, `require`, `module`, `exports` and `global`) and that is not in the option `globals`. `typeof x` and JSX tags are not reported.",
+      "description": "Reports a name that no scope declares, that is not a global of ES2026 (or, in a `.cjs` file, `require`, `module`, `exports` and `global`) and that is not in the option `globals` or in a set of the option `environments`. `typeof x` and JSX tags are not reported.",
       "example": {
         "config": null,
         "fixed": null,
@@ -19354,6 +19354,12 @@
           "default": [],
           "description": "Names the environment declares (ESLint's `languageOptions.globals`), such as `window` or `console`.",
           "name": "globals",
+          "type": "list"
+        },
+        {
+          "default": [],
+          "description": "Named global sets to turn on: `browser`, `node` and `test` (describe, it, expect, jest, vi). ESLint's `env`.",
+          "name": "environments",
           "type": "list"
         }
       ],
@@ -25167,6 +25173,44 @@
       "why": "A double `not` turns a value into a bool, but the reader has to unwind two negations to see that. `bool(x)` says it, and in a condition the `not not` can be dropped.\n\nTo fix, write `bool(x)`, or `x` where only the truth is needed."
     },
     {
+      "category": "correctness",
+      "default_level": "error",
+      "description": "Reports a type parameter that an earlier one of the same list already names (`def f[T, T]()`).",
+      "example": {
+        "config": null,
+        "fixed": null,
+        "input": "def sync_function(items):\n    async for item in items: pass\n    async with items: pass\n\n\nasync def async_function(items):\n    async for item in items: pass\n    async with items: pass\n\n\ndef generic[T, T](x): pass\nclass Box[U, *U]: pass\n__debug__ = 1\nfirst, __debug__ = 1, 2\n",
+        "language": "python",
+        "other_lines": [
+          2,
+          3,
+          13,
+          14
+        ],
+        "spans": [
+          {
+            "column": 16,
+            "length": 1,
+            "line": 11
+          },
+          {
+            "column": 15,
+            "length": 1,
+            "line": 12
+          }
+        ]
+      },
+      "fix": null,
+      "id": "duplicate-type-parameter",
+      "languages": [
+        "python"
+      ],
+      "options": [],
+      "presets": [],
+      "upstream": [],
+      "why": "Python rejects the file with a `SyntaxError`, so none of the code in it runs.\n\nTo fix, rename or remove one of them."
+    },
+    {
       "category": "style",
       "default_level": "off",
       "description": "Reports `return None` in a function whose other returns, if any, return nothing or `None`. A function that is a generator, one whose only statement is `return None`, a property and a function annotated with anything but `None` are left alone.",
@@ -26190,36 +26234,36 @@
     {
       "category": "correctness",
       "default_level": "error",
-      "description": "Reports code that Python rejects when it compiles the file although the grammar allows it, such as a duplicate parameter, `nonlocal` at module level or `await` in a function that is not async.",
+      "description": "Reports code that Python rejects when it compiles the file although the grammar allows it, such as a duplicate parameter, `nonlocal` at module level, `await`, `async for` or `async with` in a function that is not async, or an assignment to `__debug__`.",
       "example": {
         "config": null,
         "fixed": null,
-        "input": "\"\"\"Docstring: not code for E402.\"\"\"\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\ncontinue\nyield 1\nawait x\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\nclass I:\n    pass\n\n\ndef O():\n    pass\n\n\nfrom __future__ import division\n\n\nfrom __future__ import not_a_feature\n\n*a, *b = range(3)\n",
+        "input": "def sync_function(items):\n    async for item in items: pass\n    async with items: pass\n\n\nasync def async_function(items):\n    async for item in items: pass\n    async with items: pass\n\n\ndef generic[T, T](x): pass\nclass Box[U, *U]: pass\n__debug__ = 1\nfirst, __debug__ = 1, 2\n",
         "language": "python",
         "other_lines": [
-          5,
-          7,
-          8,
-          9,
-          15,
-          19,
-          23,
-          26,
-          27,
-          28,
-          29,
-          30,
-          33,
-          37,
-          41,
-          44,
-          46
+          11,
+          12
         ],
         "spans": [
           {
+            "column": 5,
+            "length": 29,
+            "line": 2
+          },
+          {
+            "column": 5,
+            "length": 22,
+            "line": 3
+          },
+          {
             "column": 1,
-            "length": 7,
-            "line": 10
+            "length": 9,
+            "line": 13
+          },
+          {
+            "column": 8,
+            "length": 9,
+            "line": 14
           }
         ]
       },
@@ -29528,7 +29572,7 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "def f(items):\n    unused = 1\n    used = 2\n    a, b = items\n    c = d = 3\n    (e := 4)\n    with items as w:\n        pass\n    for i in items:\n        pass\n    try:\n        pass\n    except ValueError as err:\n        pass\n    _ = 5\n    annotated: int\n    kept: int = 6\n    __tracebackhide__ = True\n    return used, kept\n\n\ndef uses_locals():\n    hidden = 1\n    return locals()\n\n\ndef global_names():\n    global counter\n    counter = 1\n\n    def inner():\n        nonlocal captured\n        captured = 2\n\n    captured = 0\n    return inner\n\n\nlam = lambda: (walrus := 1)\n",
+        "input": "def f(items):\n    unused = 1\n    used = 2\n    a, b = items\n    c = d = 3\n    (e := 4)\n    with items as w:\n        pass\n    for i in items:\n        pass\n    try:\n        pass\n    except ValueError as err:\n        pass\n    _ = 5\n    annotated: int\n    kept: int = 6\n    __tracebackhide__ = True\n    return used, kept\n\n\ndef uses_locals():\n    hidden = 1\n    return locals()\n\n\ndef global_names():\n    global counter\n    counter = 1\n\n    def inner():\n        nonlocal captured\n        captured = 2\n\n    captured = 0\n    return inner\n\n\nlam = lambda: (walrus := 1)\n\n\ndef walrus_unused(data):\n    [kept := item for item in data]\n\n\ndef walrus_late(data):\n    return late, [late := item for item in data]\n\n\nrunning = 0\n\n\ndef walrus_before_global(data):\n    print(running)\n    return [running := item for item in data]\n\n\ndef walrus_read_in_its_comprehension(rows):\n    return [kept if (kept := row) else 0 for row in rows]\n",
         "language": "python",
         "other_lines": [
           2,
@@ -29536,7 +29580,11 @@
           6,
           7,
           13,
-          39
+          39,
+          43,
+          47,
+          54,
+          55
         ],
         "spans": [
           {
@@ -38220,7 +38268,7 @@
     {
       "category": "style",
       "default_level": "off",
-      "description": "Reports an attribute name that does not match the option `pattern`, a regex that by default allows letters, digits, `-` and `:` in either case. An underscore, for example, is reported (`data_x`).",
+      "description": "Reports an attribute name that does not match the option `pattern`, a regex that by default allows letters, digits, `-` and `:` in either case. An underscore, for example, is reported (`data_x`). `.vue`, `.svelte` and `*.component.html` files are not checked: `:a`, `@a`, `[a]` and `*a` are the framework's syntax.",
       "example": {
         "config": null,
         "fixed": null,
@@ -42734,7 +42782,7 @@
     {
       "category": "correctness",
       "default_level": "off",
-      "description": "Reports an element that is self-closed with `/>` and is not a void element (`<div />`). Void elements (see `void-style`), `<svg>` and `<math>` are not reported.",
+      "description": "Reports an element that is self-closed with `/>` and is not a void element (`<div />`). Void elements (see `void-style`), `<svg>` and `<math>` are not reported, and neither is anything in `.vue`, `.svelte` and `*.component.html` files, where a component may be self-closed.",
       "example": {
         "config": null,
         "fixed": null,

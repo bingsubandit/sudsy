@@ -6,6 +6,7 @@
 
 use core_syntax::{Grammar, SyntaxKind, SyntaxNode, SyntaxToken, TextRange};
 use std::cell::{Cell, OnceCell, RefCell};
+use std::collections::HashMap;
 
 /// The span of a node from its first token that is not trivia to the end of its last one:
 /// comments and blank space around the node are not part of it. Found from the two ends, so it
@@ -46,6 +47,9 @@ pub struct TraversalCache {
     seen: RefCell<Vec<(&'static str, TextRange)>>,
     /// Every node of the file by kind, in document order, built on the first ask.
     by_kind: OnceCell<Vec<Vec<SyntaxNode>>>,
+    /// Answers of yes/no questions about one node, by (asker, node kind, node range): a rule's
+    /// `has` on a large node (the document) asked again for every node it is dispatched to.
+    answers: RefCell<HashMap<(usize, u32, TextRange), bool>>,
 }
 
 impl TraversalCache {
@@ -81,6 +85,25 @@ impl TraversalCache {
             found.sort_by_key(|n| n.text_range().start());
         }
         found
+    }
+
+    /// The answer of `asker` (an address that names the question) about `node`: asked once per
+    /// file. `compute` gives `None` when its answer is not to be trusted; that one is not kept.
+    pub fn answer(
+        &self,
+        asker: usize,
+        node: &SyntaxNode,
+        compute: impl FnOnce() -> Option<bool>,
+    ) -> bool {
+        let key = (asker, node.kind().index(), node.text_range());
+        if let Some(&known) = self.answers.borrow().get(&key) {
+            return known;
+        }
+        let found = compute();
+        if let Some(known) = found {
+            self.answers.borrow_mut().insert(key, known);
+        }
+        found.unwrap_or(false)
     }
 
     pub fn significant_range(&self, node: &SyntaxNode, grammar: &Grammar) -> TextRange {

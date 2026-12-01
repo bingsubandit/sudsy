@@ -4,7 +4,7 @@ params: { check: undefined-variable }
 message: "'{name}' is not defined."
 description: >-
   Reports a name that no scope declares, that is not a global of ES2026 (or, in a `.cjs` file,
-  `require`, `module`, `exports` and `global`) and that is not in the option `globals`. `typeof x`
+  `require`, `module`, `exports` and `global`) and that is not in the option `globals` or in a set of the option `environments`. `typeof x`
   and JSX tags are not reported.
 why: >-
   An undeclared name fails with a ReferenceError when the line runs, or it silently creates a global
@@ -16,6 +16,7 @@ severity: off
 category: suspicious
 options:
   - { name: globals, type: list, default: [], description: "Names the environment declares (ESLint's `languageOptions.globals`), such as `window` or `console`." }
+  - { name: environments, type: list, default: [], description: "Named global sets to turn on: `browser`, `node` and `test` (describe, it, expect, jest, vi). ESLint's `env`." }
 ---
 id: no-const-assign
 family: check

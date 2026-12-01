@@ -215,6 +215,12 @@ pub(super) fn own(cx: &Cx, scope: ScopeId, d: &Decl) -> bool {
     d.from == scope || cx.m.scope(d.from).node.text_range() == d.node_range
 }
 
+/// Is the declaration made by code that runs as part of the symbol's own scope: its own, or a
+/// comprehension's inside it (a walrus binds in the function around the comprehension)?
+pub(super) fn own_code(cx: &Cx, scope: ScopeId, d: &Decl) -> bool {
+    own(cx, scope, d) || !deferred(cx, d.from, scope)
+}
+
 /// The declarations of a symbol that take effect, in source order: an annotation without a value
 /// does not replace a binding.
 pub(super) fn live<'a>(cx: &'a Cx<'a>, bs: &'a Bindings<'_>, id: SymbolId) -> Vec<Live<'a>> {
@@ -224,7 +230,7 @@ pub(super) fn live<'a>(cx: &'a Cx<'a>, bs: &'a Bindings<'_>, id: SymbolId) -> Ve
         if b.kind == Kind::Annotation && !out.is_empty() {
             continue;
         }
-        let used = !own(cx, sym.scope, d);
+        let used = !own_code(cx, sym.scope, d);
         out.push(Live { decl: d, b, used });
     }
     let mut direct = vec![false; out.len()];
@@ -234,7 +240,14 @@ pub(super) fn live<'a>(cx: &'a Cx<'a>, bs: &'a Bindings<'_>, id: SymbolId) -> Ve
         let i = if r.is_type() || deferred(cx, r.scope, sym.scope) {
             out.len() - 1
         } else {
-            match out.iter().rposition(|l| l.b.effect <= r.range.start()) {
+            let walrus = out.iter().position(|l| {
+                l.decl.from != sym.scope && cx.m.ancestors(r.scope).any(|a| a == l.decl.from)
+            });
+            match out
+                .iter()
+                .rposition(|l| l.b.effect <= r.range.start())
+                .or(walrus)
+            {
                 Some(i) => i,
                 None => continue,
             }
