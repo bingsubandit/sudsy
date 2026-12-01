@@ -706,7 +706,7 @@ fn chain(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     let calls = node
         .children()
         .next()
-        .is_some_and(|c| matches!(c.kind(), k::METHOD_CALL_EXPR | k::AWAIT_EXPR | k::FIELD_EXPR));
+        .is_some_and(|c| c.kind() == k::METHOD_CALL_EXPR);
     Ok(if node.kind() == k::TRY_EXPR && calls {
         doc::concat(vec![d, doc::reserve(TRY_EXTRA)])
     } else {

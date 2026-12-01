@@ -550,7 +550,6 @@ impl<'a> Printer<'a> {
         let before = save(self);
         let base = cmds.len();
         let mut run = |p: &mut Printer<'a>, d: &'a Doc, cmds: &mut Vec<Cmd<'a>>| {
-            p.fallbacks += 1;
             cmds.push(Cmd {
                 indent,
                 mode,
@@ -560,29 +559,12 @@ impl<'a> Printer<'a> {
                 let c = cmds.pop().expect("a command");
                 p.step(c, cmds);
             }
-            p.fallbacks -= 1;
         };
         run(self, first, cmds);
         let one = self.out[start..].to_string();
         // (one line that fits, with what follows it on the line)
-        if !one.contains('\n') && !self.too_wide(start) {
-            let width = self.width_left();
-            let room = fits(
-                &mut self.measure,
-                Cmd {
-                    indent,
-                    mode: Mode::Flat,
-                    item: Item::Doc(&NO_DOC),
-                },
-                cmds,
-                width,
-                false,
-                &self.group_modes,
-                !self.suffixes.is_empty(),
-            );
-            if room {
-                return;
-            }
+        if !one.contains('\n') && !self.too_wide(start) && self.room(indent, cmds) {
+            return;
         }
         let after_first = save(self);
         restore(self, before);
@@ -596,12 +578,30 @@ impl<'a> Printer<'a> {
         let prefer_next = lines(next) == 1
             || lines(orig) > lines(next)
             || ['(', '{', '['].iter().any(|c| ends(&orig_first, *c) && !ends(&next_first, *c));
-        if prefer_next && !self.too_wide(start) {
+        if prefer_next && !self.too_wide(start) && self.room(indent, cmds) {
             return;
         }
         self.out.truncate(start);
         self.out.push_str(&one);
         restore(self, after_first);
+    }
+
+    /// Does what is queued in `cmds` fit on the rest of the line, up to its first line break?
+    fn room(&mut self, indent: usize, cmds: &[Cmd<'a>]) -> bool {
+        let width = self.width_left();
+        fits(
+            &mut self.measure,
+            Cmd {
+                indent,
+                mode: Mode::Flat,
+                item: Item::Doc(&NO_DOC),
+            },
+            cmds,
+            width,
+            false,
+            &self.group_modes,
+            !self.suffixes.is_empty(),
+        )
     }
 
     /// Is a line of the output from `start` on wider than the limit?
