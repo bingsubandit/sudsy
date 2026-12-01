@@ -160,6 +160,13 @@ fn signature(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
         ..BASE
     };
     let print = |e: &SyntaxElement| match e {
+        // (no parameters: the parentheses part when the header is too long)
+        SyntaxElement::Node(p) if p.kind() == k::PARAM_LIST && kids(cx, p).len() == 2 => {
+            Ok(doc::group_with_id(
+                params_id,
+                doc::concat(vec![doc::lit("("), doc::softline(), doc::lit(")")]),
+            ))
+        }
         SyntaxElement::Node(p) if p.kind() == k::PARAM_LIST => {
             list::list(cx, &kids(cx, p), &style)
         }
@@ -235,25 +242,58 @@ fn signature(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
         }
         Ok(doc::concat(parts))
     };
-    // (an `impl` header that does not fit moves its `for` below)
-    let for_at = pre.iter().position(|e| is_tok(e, "for"));
-    let Some(at) = for_at.filter(|_| !is_fn) else {
-        return Ok(doc::concat(vec![lead, seq_with(cx, pre, &print)?, rest(false)?]));
+    // (an `impl` header that does not fit moves its `for` below, unless its type has at most one
+    // generic argument)
+    let for_at = pre
+        .iter()
+        .position(|e| is_tok(e, "for"))
+        .filter(|_| !is_fn);
+    let heads: Vec<Doc> = match for_at {
+        None => vec![seq_with(cx, pre, &print)?],
+        Some(at) => {
+            let (left, right) = (
+                seq_with(cx, &pre[..at], &print)?,
+                seq_with(cx, &pre[at..], &print)?,
+            );
+            let flat = doc::concat(vec![left.clone(), doc::lit(" "), right.clone()]);
+            if pre[at..].iter().any(|e| e.to_string().contains(',')) {
+                let moved = doc::indent(doc::concat(vec![doc::hardline(), right]));
+                vec![flat, doc::concat(vec![left, moved])]
+            } else {
+                vec![flat]
+            }
+        }
     };
-    let (left, right) = (seq_with(cx, &pre[..at], &print)?, seq_with(cx, &pre[at..], &print)?);
-    let flat = doc::concat(vec![
-        left.clone(),
-        doc::lit(" "),
-        right.clone(),
-        rest(false)?,
-    ]);
-    let broken = doc::concat(vec![
-        left,
-        doc::indent(doc::concat(vec![doc::hardline(), right])),
-        rest(true)?,
-    ]);
-    Ok(doc::concat(vec![
-        lead,
-        doc::conditional_group(vec![flat, broken]),
-    ]))
+    let mut cands = Vec::new();
+    if let (false, true, Some(w)) = (is_fn, empty, clause) {
+        // (an `impl` with a `where` clause and nothing in it: one line when it fits, else the
+        // clause on lines of its own)
+        let print_el = |e: &SyntaxElement| el(cx, e);
+        let words = kids(cx, w);
+        let mut one = vec![doc::lit(" "), print_el(&words[0])?, doc::lit(" ")];
+        let mut preds = Vec::new();
+        for e in words.iter().skip(1).filter(|e| !is_tok(e, ",")) {
+            preds.push(print_el(e)?);
+        }
+        let preds_len = preds.len();
+        one.push(doc::join(&doc::lit(", "), preds));
+        let one = doc::concat(one);
+        let own = shapes::clause_lines(cx, w, &print_el, doc::hardline(), true, doc::hardline())?;
+        let line = doc::concat(vec![heads[0].clone(), one, doc::lit(" {}")]);
+        // (only a clause of one predicate)
+        cands.extend(line.try_flattened().filter(|_| preds_len == 1));
+        for h in heads {
+            cands.push(doc::concat(vec![h, own.clone(), braces.clone()]));
+        }
+    } else {
+        for (i, h) in heads.into_iter().enumerate() {
+            cands.push(doc::concat(vec![h, rest(i > 0)?]));
+        }
+    }
+    let body = if cands.len() == 1 {
+        cands.remove(0)
+    } else {
+        doc::conditional_group(cands)
+    };
+    Ok(doc::concat(vec![lead, body]))
 }
