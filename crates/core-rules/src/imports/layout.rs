@@ -9,7 +9,7 @@
 //! reads: family:imports, grammar:imports
 
 use super::entry::{self, Entry, item, starts_run};
-use super::order::Order;
+use super::order::{Order, compare};
 use crate::tree::{code_start, entry_range};
 use core_syntax::{Grammar, SyntaxNode, TextRange};
 
@@ -151,7 +151,17 @@ fn written(entries: &[Entry], plan: &Plan, source: &str, g: &Grammar, order: &Or
             }
         }
         out.push_str(&leads[i]);
-        out.push_str(&source[bodies[i]]);
+        if !order.list_kinds.is_empty() {
+            out.push_str(&with_sorted_lists(
+                &entries[i].node,
+                bodies[i],
+                source,
+                g,
+                order,
+            ));
+        } else {
+            out.push_str(&source[bodies[i]]);
+        }
     }
     for &(from, to) in &plan.regions {
         if !out.is_empty() {
@@ -159,6 +169,103 @@ fn written(entries: &[Entry], plan: &Plan, source: &str, g: &Grammar, order: &Or
         }
         out.push_str(source[from..to].trim_start_matches(['\r', '\n']));
     }
+    out
+}
+
+/// The text of an import list (a node tagged `import-list`) with its items in order; a list with a
+/// comment stays.
+fn sorted_list(list: &SyntaxNode, source: &str, g: &Grammar, order: &Order) -> String {
+    let text = |e: &core_syntax::SyntaxElement| -> String {
+        match e {
+            core_syntax::SyntaxElement::Node(n) => sorted_node(n, source, g, order),
+            core_syntax::SyntaxElement::Token(t) => t.text().to_string(),
+        }
+    };
+    let mut items: Vec<String> = vec![String::new()];
+    let (mut open, mut close) = (String::new(), String::new());
+    let all: Vec<_> = list.children_with_tokens().collect();
+    for (i, e) in all.iter().enumerate() {
+        match e {
+            core_syntax::SyntaxElement::Token(t) if i == 0 => open = t.text().to_string(),
+            core_syntax::SyntaxElement::Token(t) if i + 1 == all.len() => {
+                close = t.text().to_string();
+            }
+            core_syntax::SyntaxElement::Token(t) if t.text() == "," => items.push(String::new()),
+            _ => {
+                if let Some(cur) = items.last_mut() {
+                    cur.push_str(&text(e));
+                }
+            }
+        }
+    }
+    let mut items: Vec<String> = items
+        .into_iter()
+        .map(|i| i.trim().to_string())
+        .filter(|i| !i.is_empty())
+        .collect();
+    let marks = g
+        .comments
+        .line
+        .iter()
+        .chain(g.comments.block.iter().map(|b| &b.0));
+    if marks
+        .into_iter()
+        .any(|m| items.iter().any(|i| i.contains(m.as_str())))
+    {
+        return source[list.text_range()].to_string();
+    }
+    items.sort_by(|a, b| compare(a, b, order.compare));
+    format!("{open}{}{close}", items.join(", "))
+}
+
+fn is_list(order: &Order, g: &Grammar, kind: core_syntax::SyntaxKind) -> bool {
+    order
+        .list_kinds
+        .iter()
+        .any(|k| g.kind_by_name(k) == Some(kind))
+}
+
+fn sorted_node(node: &SyntaxNode, source: &str, g: &Grammar, order: &Order) -> String {
+    if is_list(order, g, node.kind()) {
+        return sorted_list(node, source, g, order);
+    }
+    node.children_with_tokens()
+        .map(|e| match e {
+            core_syntax::SyntaxElement::Node(n) => sorted_node(&n, source, g, order),
+            core_syntax::SyntaxElement::Token(t) => t.text().to_string(),
+        })
+        .collect()
+}
+
+/// The text of `range` of the statement with every import list in order.
+fn with_sorted_lists(
+    node: &SyntaxNode,
+    range: TextRange,
+    source: &str,
+    g: &Grammar,
+    order: &Order,
+) -> String {
+    let mut out = String::new();
+    let mut at = usize::from(range.start());
+    let mut walk = node.preorder();
+    while let Some(event) = walk.next() {
+        let core_syntax::WalkEvent::Enter(n) = event else {
+            continue;
+        };
+        if !is_list(order, g, n.kind()) {
+            continue;
+        }
+        walk.skip_subtree();
+        let r = n.text_range();
+        let (from, to) = (usize::from(r.start()), usize::from(r.end()));
+        if from < at || to > usize::from(range.end()) {
+            continue;
+        }
+        out.push_str(&source[at..from]);
+        out.push_str(&sorted_list(&n, source, g, order));
+        at = to;
+    }
+    out.push_str(&source[at..usize::from(range.end())]);
     out
 }
 
@@ -187,6 +294,7 @@ pub fn sort_edits(
     order: &Order,
 ) -> Vec<(TextRange, String)> {
     let mut edits = Vec::new();
+    let split = order.blank_splits.then_some(source);
     // A subtree whose text holds no import keyword has no import statement: it is not entered.
     let keywords = &g.imports().keywords;
     let holds = |node: &SyntaxNode| {
@@ -213,10 +321,10 @@ pub fn sort_edits(
             continue;
         }
         let first = item(&node);
-        if !starts_run(&first, g) {
+        if !starts_run(&first, g, split) {
             continue;
         }
-        let nodes = entry::run(&first, g);
+        let nodes = entry::run(&first, g, split);
         let entries = entry::entries(&nodes, source, g);
         if entries.len() != nodes.len() || (!order.keep_comments && has_comment(&nodes, source, g))
         {

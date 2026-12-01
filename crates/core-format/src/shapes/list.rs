@@ -113,6 +113,9 @@ pub struct ListStyle {
     /// The items are filled (as with `ListLayout::Fill`) when each is shorter than this many
     /// characters in the source (0: never).
     pub fill_below: usize,
+    /// The items on one line may be at most this many columns wide, else the list breaks (rustfmt's
+    /// `fn_call_width`; 0: no limit).
+    pub cap: usize,
 }
 
 impl Default for ListStyle {
@@ -143,6 +146,7 @@ impl Default for ListStyle {
             ignore_marks: true,
             rows: false,
             fill_below: 0,
+            cap: 0,
         }
     }
 }
@@ -555,7 +559,11 @@ fn list_of(
     } else {
         inner
     };
-    lead.push(inner);
+    lead.push(if style.cap > 0 {
+        doc::cap(style.cap, inner)
+    } else {
+        inner
+    });
     let inner = doc::concat(lead);
     let mut body_parts = Vec::new();
     if style.leading_line {

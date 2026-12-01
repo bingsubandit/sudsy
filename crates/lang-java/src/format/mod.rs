@@ -158,21 +158,9 @@ fn starts_group(kind: core_syntax::SyntaxKind) -> bool {
 
 pub(super) use core_format::seq::{first, flat, gap, kids, last, line_comment_after};
 
-pub(super) fn el(cx: &FormatCtx<'_>, e: &SyntaxElement) -> R {
-    match e {
-        SyntaxElement::Node(n) => cx.format(n),
-        SyntaxElement::Token(t) => Ok(tok(cx, t)),
-    }
-}
+pub(super) use core_format::seq::{el_deferring as el, tok_deferring as tok};
 
-/// A token with its comments (line comments after a closer stay at the end of the line).
-fn tok(cx: &FormatCtx<'_>, t: &SyntaxToken) -> Doc {
-    core_format::seq::token_deferring_comments(cx, t, cx.comment_style.trailing_counts_after)
-}
-
-pub(super) fn is_tok(e: &SyntaxElement, text: &str) -> bool {
-    matches!(e, SyntaxElement::Token(t) if t.text() == text)
-}
+pub(super) use core_format::seq::is_tok;
 
 /// The elements one after the other with the spacing of the `[space]` rows.
 pub(super) fn seq(cx: &FormatCtx<'_>, els: &[SyntaxElement]) -> R {

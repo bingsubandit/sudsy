@@ -59,6 +59,25 @@ pub fn last(cx: &FormatCtx<'_>, e: &SyntaxElement) -> Option<SyntaxToken> {
     }
 }
 
+/// A token with its comments, line comments after a closer staying at the end of its line
+/// ([`token_deferring_comments`] with the closers of the comment style).
+pub fn tok_deferring(cx: &FormatCtx<'_>, t: &SyntaxToken) -> Doc {
+    token_deferring_comments(cx, t, cx.comment_style.trailing_counts_after)
+}
+
+/// [`el`] printing tokens by [`tok_deferring`].
+pub fn el_deferring(cx: &FormatCtx<'_>, e: &SyntaxElement) -> Result<Doc, FormatError> {
+    match e {
+        SyntaxElement::Node(n) => cx.format(n),
+        SyntaxElement::Token(t) => Ok(tok_deferring(cx, t)),
+    }
+}
+
+/// Is the element a token with exactly this text?
+pub fn is_tok(e: &SyntaxElement, text: &str) -> bool {
+    matches!(e, SyntaxElement::Token(t) if t.text() == text)
+}
+
 /// The element as a document: a node formatted, a token with its comments.
 pub fn el(cx: &FormatCtx<'_>, e: &SyntaxElement) -> Result<Doc, FormatError> {
     match e {

@@ -1,3 +1,43 @@
-# Placeholder until the formatter lands: a file stays as written.
-[layout]
-SourceFile : verbatim
+# Rust formatting as data (docs/ai/formatting/rust.md). Syntax: crates/core-format/src/{rules,spacing}.rs.
+# Blanks between two tokens of a line (rustfmt's default style).
+[space]
+# `T: ?Sized`.
+* / kind=Question&parent=TypeBound : yes
+kind=Question&parent=TypeBound / * : no
+kind=Pub / kind=LParen&parent=Visibility : no
+* / kind=Comma|Semi|Question|RParen|RBracket : no
+kind=LParen|LBracket / * : no
+kind=Pound / * : no
+kind=Bang&parent=Attr / * : no
+* / kind=Bang&parent=Attr : no
+kind=Bang&parent=MacroCall|MacroRules|MacroDef / kind=LBrace : yes
+kind=Bang&parent=MacroRules / kind=Identifier : yes
+kind=Bang&parent=MacroCall|MacroRules|MacroDef / * : no
+* / kind=Bang&parent=MacroCall|MacroRules|MacroDef : no
+# Paths, fields and generic brackets.
+kind=Colon|Comma|Arrow|FatArrow|Assign / kind=ColonColon : yes
+kind=ColonColon|Dot / * : no
+* / kind=ColonColon|Dot : no
+kind=Lifetime|Arrow / kind=Lt&parent=QPath : yes
+* / kind=Lt&parent=GenericArgs|GenericParams|QPath : no
+kind=Lt&parent=GenericArgs|GenericParams|QPath / * : no
+* / kind=Gt&parent=GenericArgs|GenericParams|QPath : no
+kind=Gt&parent=GenericArgs|QPath / kind=Gt|LParen : no
+kind=Gt&parent=GenericParams / kind=LParen : no
+kind=For / kind=Lt : no
+kind=Fn / kind=LParen : no
+# Colons: none before, one after.
+* / kind=Colon : no
+kind=Colon / * : yes
+# Prefix operators and references stick to their operand.
+kind=Amp&parent=RefType|RefExpr|RefPat|SelfParam / * : no
+kind=Operator|Bang&parent=UnaryExpr|PtrType / * : no
+kind=Operator&parent=RefExpr|RefPat|RestPat / * : no
+# Ranges.
+kind=DotDot|DotDotEq|DotDotDot&parent=RangeExpr|RangePat|RestPat|RecordExprFieldList|RecordPatFieldList / * : no
+* / kind=DotDot|DotDotEq|DotDotDot&parent=RangeExpr|RangePat : no
+# Opening parentheses of calls, parameters and tuple structs.
+* / kind=LParen&parent=ArgList|ParamList|ParenArgs|TupleFieldList|TupleStructPat : no
+* / kind=LParen&parent=TuplePat&grand=TupleStructPat : no
+* / kind=LBracket&parent=IndexExpr : no
+* / * : yes

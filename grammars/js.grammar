@@ -189,7 +189,7 @@ node ImportDeclaration #statement #import =
 node ImportSpecifier #opaque
 node ImportDefaultSpecifier #opaque
 node ImportNamespaceSpecifier #opaque
-node WithClause #opaque
+node WithClause #opaque #import-affix
 node ImportAttribute #opaque
 node ExportDeclaration #statement #opaque #export
 node ExportNamedDeclaration #statement #opaque #export #export-list

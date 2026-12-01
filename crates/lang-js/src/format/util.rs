@@ -60,9 +60,7 @@ pub(crate) fn kids(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Vec<SyntaxElement> 
         .collect()
 }
 
-pub(crate) fn is_tok(e: &SyntaxElement, text: &str) -> bool {
-    matches!(e, SyntaxElement::Token(t) if t.text() == text)
-}
+pub(crate) use core_format::seq::is_tok;
 
 pub(crate) fn node_of(e: &SyntaxElement) -> Option<&SyntaxNode> {
     match e {

@@ -306,7 +306,6 @@ local lang-java/parser/types.rs recursive-descent-parser # lang: java
 local lang-js/format/rewrite.rs source-rewrite # lang: js
 local lang-js/format/ts/heritage.rs heritage-clause-layout # lang: js
 local lang-js/format/ts/parens.rs source-rewrite # lang: js
-local lang-js/format/util.rs node-sequence # lang: js
 local lang-js/rules/dupes.rs unique-names # lang: js
 local lang-js/rules/misc.rs statement-shape-checks # lang: js
 local lang-js/rules/stmts.rs unique-names # lang: js

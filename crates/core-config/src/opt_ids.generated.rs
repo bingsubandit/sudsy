@@ -237,23 +237,24 @@ pub const SPACED_ASSIGNMENTS: OptId = OptId(234);
 pub const SPACES_BEFORE_TRAILING_COMMENTS: OptId = OptId(235);
 pub const SPLIT_EMPTY_BRACES: OptId = OptId(236);
 pub const STACKED_FLUSH_KINDS: OptId = OptId(237);
-pub const SWITCH_ARM_LAYOUT: OptId = OptId(238);
-pub const TARGET_VERSION: OptId = OptId(239);
-pub const TRAILING_COMMA_BEFORE: OptId = OptId(240);
-pub const TRAILING_COMMA_LAST_ENTRY: OptId = OptId(241);
-pub const TRAILING_COMMAS: OptId = OptId(242);
-pub const TYPE_ARGUMENT_COMPLEX_KINDS: OptId = OptId(243);
-pub const TYPE_CASE: OptId = OptId(244);
-pub const TYPE_USE_ANNOTATIONS: OptId = OptId(245);
-pub const UNBREAKABLE_SINGLE_ITEM_LISTS: OptId = OptId(246);
-pub const VOID_ELEMENT_STYLE: OptId = OptId(247);
-pub const WHITESPACE_SENSITIVITY: OptId = OptId(248);
-pub const WRAP_LINES: OptId = OptId(249);
-pub const WRAPPED_BODY_INDENT_WORDS: OptId = OptId(250);
-pub const WRAPPED_BRACE_LINE: OptId = OptId(251);
+pub const STYLE_EDITION: OptId = OptId(238);
+pub const SWITCH_ARM_LAYOUT: OptId = OptId(239);
+pub const TARGET_VERSION: OptId = OptId(240);
+pub const TRAILING_COMMA_BEFORE: OptId = OptId(241);
+pub const TRAILING_COMMA_LAST_ENTRY: OptId = OptId(242);
+pub const TRAILING_COMMAS: OptId = OptId(243);
+pub const TYPE_ARGUMENT_COMPLEX_KINDS: OptId = OptId(244);
+pub const TYPE_CASE: OptId = OptId(245);
+pub const TYPE_USE_ANNOTATIONS: OptId = OptId(246);
+pub const UNBREAKABLE_SINGLE_ITEM_LISTS: OptId = OptId(247);
+pub const VOID_ELEMENT_STYLE: OptId = OptId(248);
+pub const WHITESPACE_SENSITIVITY: OptId = OptId(249);
+pub const WRAP_LINES: OptId = OptId(250);
+pub const WRAPPED_BODY_INDENT_WORDS: OptId = OptId(251);
+pub const WRAPPED_BRACE_LINE: OptId = OptId(252);
 
 /// Option names sorted; an id is the index.
-pub static NAMES: [&str; 252] = [
+pub static NAMES: [&str; 253] = [
     "access_modifier_outdent",
     "accessor_blank_lines",
     "align_after_open_bracket",
@@ -492,6 +493,7 @@ pub static NAMES: [&str; 252] = [
     "spaces_before_trailing_comments",
     "split_empty_braces",
     "stacked_flush_kinds",
+    "style_edition",
     "switch_arm_layout",
     "target_version",
     "trailing_comma_before",

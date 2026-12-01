@@ -462,7 +462,7 @@ impl<'a> Printer<'a> {
                 self.out.push_str(&" ".repeat(target - self.pos));
                 self.pos = target;
             }
-            Doc::Label(_, d) => push(cmds, indent, mode, d),
+            Doc::Label(_, d) | Doc::Cap(_, d) => push(cmds, indent, mode, d),
             Doc::LineSuffixBoundary => {
                 if !self.suffixes.is_empty() {
                     push(cmds, indent, mode, &Doc::HardLine);
@@ -866,6 +866,13 @@ fn fits<'a>(
             Doc::LineSuffix(_) => suffix = true,
             Doc::Shared(s) => m.stack.push((mode, Item::Doc(&s.doc))),
             Doc::IndentIfBreak(_, d) | Doc::Label(_, d) => m.stack.push((mode, Item::Doc(d))),
+            Doc::Cap(n, d) => {
+                // (printed flat, the contents fit one line of at most `n` columns)
+                if mode == Mode::Flat && d.flat_width().is_none_or(|w| w > *n) {
+                    return false;
+                }
+                m.stack.push((mode, Item::Doc(d)));
+            }
             Doc::LineSuffixBoundary => {
                 if suffix {
                     return true;
