@@ -597,8 +597,8 @@ impl Doc {
                 | Doc::HardLine
                 | Doc::BreakParent
                 | Doc::Reflow(..)
-                | Doc::Reserve(_)
                 | Doc::LineSuffix(_) => return None,
+                Doc::Reserve(_) => self,
                 Doc::Concat(parts) | Doc::Fill(parts) => Doc::Concat(
                     parts
                         .into_iter()
