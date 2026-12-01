@@ -142,8 +142,53 @@ fn comment_breaks(cx: &FormatCtx<'_>, items: &[Item]) -> bool {
     })
 }
 
+/// The columns each item of a list that breaks is padded by so that the comments after the
+/// separators of a run of items line up (the run ends at an item without a comment, a blank
+/// line, or an item of several lines).
+fn comment_pads(cx: &FormatCtx<'_>, items: &[Item], docs: &[Doc]) -> Vec<usize> {
+    let has_comment = |i: &Item| {
+        i.comma
+            .clone()
+            .or_else(|| i.els.last().and_then(|e| last(cx, e)))
+            .is_some_and(|t| !comments::trailing_comments(cx.grammar, &t).is_empty())
+    };
+    let widths: Vec<Option<usize>> = items
+        .iter()
+        .zip(docs)
+        .map(|(i, d)| d.flat_width().filter(|_| has_comment(i)))
+        .collect();
+    let mut pads = vec![0; items.len()];
+    let mut start = 0;
+    while start < items.len() {
+        let mut end = start;
+        while end < items.len() && widths[end].is_some() {
+            let blank = items.get(end + 1).is_some_and(|n| {
+                n.els
+                    .first()
+                    .and_then(|e| first(cx, e))
+                    .is_some_and(|t| comments::blank_lines_before(cx.grammar, &t) > 0)
+            });
+            end += 1;
+            if blank {
+                break;
+            }
+        }
+        if end == start {
+            start += 1;
+            continue;
+        }
+        let widest = widths[start..end].iter().flatten().copied().max().unwrap_or(0);
+        for k in start..end {
+            pads[k] = widest - widths[k].unwrap_or(widest);
+        }
+        start = end;
+    }
+    pads
+}
+
 /// Each item with the separator after it.
 fn cells(
+    cx: &FormatCtx<'_>,
     p: &Print<'_>,
     items: &[Item],
     docs: &[Doc],
@@ -151,6 +196,11 @@ fn cells(
     gid: doc::GroupId,
 ) -> Vec<Doc> {
     let mut cells: Vec<Doc> = Vec::new();
+    let pads = if style.vertical {
+        comment_pads(cx, items, docs)
+    } else {
+        vec![0; items.len()]
+    };
     for (n, (i, d)) in items.iter().zip(docs).enumerate() {
         let mut cell = vec![d.clone()];
         let more = n + 1 < items.len();
@@ -179,6 +229,9 @@ fn cells(
                 cell.push(doc::if_break_in(gid, doc::lit(","), doc::nil()));
             }
             _ => {}
+        }
+        if pads[n] > 0 {
+            cell.push(doc::if_break_in(gid, doc::text(" ".repeat(pads[n])), doc::nil()));
         }
         cells.push(doc::concat(cell));
     }
@@ -301,7 +354,7 @@ pub fn bracket_list_hugging(
                 })
         });
     let gid = style.id.unwrap_or_else(doc::new_group_id);
-    let cell_docs = cells(p, &its, &docs, style, gid);
+    let cell_docs = cells(cx, p, &its, &docs, style, gid);
     let inner = body(
         cx,
         &its,
