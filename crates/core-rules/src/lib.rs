@@ -54,6 +54,7 @@ pub mod fingerprint;
 pub mod fix_ids;
 pub mod fixes;
 pub mod flow_rules;
+pub mod value_rules;
 pub mod format_diff;
 pub mod format_strings;
 pub mod hard_tabs;

@@ -139,7 +139,7 @@ node ParenthesizedExpression #expression #parenthesized #transparent
 node Directive #statement #opaque
 node BlockStatement #statement #block #scope = LBrace items:#statement* RBrace
 node VariableDeclaration #statement #declaration #inert-bare = Identifier* Keyword? Identifier* declarators:VariableDeclarator*
-node VariableDeclarator #declaration = name:#pattern Operator? type:TSTypeAnnotation? Operator? init:#expression?
+node VariableDeclarator #declaration #declarator = name:#pattern Operator? type:TSTypeAnnotation? Operator? init:#expression?
 node EmptyStatement #statement #empty-statement #inert
 node ExpressionStatement #statement #expression-statement = expression:#expression Semicolon?
 node IfStatement #statement #conditional = Keyword LParen condition:#expression RParen then:#statement Keyword? else:#statement?

@@ -152,6 +152,9 @@ impl LazyRules {
             if core_rules::flow_rules::has_fallthrough(g) {
                 rules.push(&core_rules::flow_rules::NoFallthrough);
             }
+            if core_rules::value_rules::applies(g) {
+                rules.extend(core_rules::value_rules::RULES);
+            }
             if core_rules::escapes::applies(g) {
                 rules.push(&core_rules::escapes::InvalidEscapeSequence);
             }
