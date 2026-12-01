@@ -413,9 +413,7 @@ def compare(ref, out, shape=None, where=None, joins=None, oracle=None):
         elif nr != no:
             note("comment-gap" if cm else "blank-lines")
         else:
-            hr, ho = [
-                s.rstrip() if b"\\" not in s else s for s in gr.split(b"\n")[:-1]
-            ], [s.rstrip() if b"\\" not in s else s for s in go.split(b"\n")[:-1]]
+            hr, ho = escaped_lines(ref, i, gr), escaped_lines(out, i, go)
             relr = width(gr.rsplit(b"\n", 1)[1]) - ref.indent(shape.anchor(i))
             relo = width(go.rsplit(b"\n", 1)[1]) - out.indent(shape.anchor(i))
             if hr != ho or relr != relo:
@@ -428,6 +426,18 @@ def compare(ref, out, shape=None, where=None, joins=None, oracle=None):
                     continue  # the same line breaks give the reference's indent: the wrap choice alone explains this gap
                 note("comment-gap" if cm else "indent")
     return not causes, causes, wraps
+
+
+def escaped_lines(tree, i, gap):
+    """The lines of a gap before its last line, to compare: the blanks at the end of a line are no difference, and the
+    backslash of a line continuation counts by its column (a different pad before it is the width of the text before, which
+    the gaps of that text judge)."""
+    ls = tree.src.rfind(b"\n", 0, tree.end[i - 1]) + 1 if i else 0
+    base = width(tree.src[ls : tree.end[i - 1]]) if i else 0
+    return [
+        (b"\\", (base if k == 0 else 0) + width(s)) if b"\\" in s else s.rstrip()
+        for k, s in enumerate(gap.split(b"\n")[:-1])
+    ]
 
 
 def line_start(tree, i):
