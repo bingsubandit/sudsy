@@ -618,7 +618,33 @@ fn or_pat(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
         parts.push(el(cx, e)?);
         first = false;
     }
-    let body = doc::group(doc::concat(parts));
+    // (rustfmt fills alternatives that are all short; else one per line when they do not fit)
+    let short =
+        |t: &str| t.len() <= 7 || !t.contains(['(', '{', '[', '@', '\n']) && !t.starts_with('&');
+    let commented = els.iter().any(|e| {
+        matches!(e, SyntaxElement::Token(t) if core_format::comments::token_has_comments(cx.grammar, t))
+    });
+    let simple = !commented
+        && els
+            .iter()
+            .filter(|e| !is_tok(e, "|"))
+            .all(|e| short(&e.to_string()));
+    let body = if simple {
+        let mut items = Vec::new();
+        let mut cur = Vec::new();
+        for p in parts {
+            if matches!(p, doc::Doc::Line) {
+                items.push(doc::concat(std::mem::take(&mut cur)));
+                items.push(p);
+            } else {
+                cur.push(p);
+            }
+        }
+        items.push(doc::concat(cur));
+        doc::fill(items)
+    } else {
+        doc::group(doc::concat(parts))
+    };
     let arm = node.parent().is_some_and(|p| p.kind() == k::MATCH_ARM);
     Ok(if arm { body } else { doc::indent(body) })
 }
