@@ -41,6 +41,11 @@ const CASES: &[(&str, &str, &str)] = &[
         "1 Python 2 file skipped (Python 2 is not supported)",
     ),
     (
+        "Makefile",
+        "!message a\n!message\n",
+        "1 NMake file skipped (NMake is not supported)",
+    ),
+    (
         "a.cfg",
         "notifications_enabled\t\t0\n",
         "1 non-INI file skipped (the file is not INI)",

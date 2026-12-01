@@ -391,10 +391,24 @@ static void skip_json_array_whitespace(scanner_state *state, TSLexer *lexer) {
     }
 }
 
-static void consume_to_line_end(TSLexer *lexer) {
+// Consumes to the end of the line; the token ends before an escape character that
+// ends the line (a line continuation), which the grammar reads as its own token.
+static void consume_to_line_end(scanner_state *state, TSLexer *lexer) {
     while (!is_line_end(lexer)) {
+        if (lexer->lookahead == state->escape_char) {
+            lexer->mark_end(lexer);
+            lexer->advance(lexer, false);
+            while (is_inline_space(lexer->lookahead)) {
+                lexer->advance(lexer, false);
+            }
+            if (is_line_end(lexer)) {
+                return;
+            }
+            continue;
+        }
         lexer->advance(lexer, false);
     }
+    lexer->mark_end(lexer);
 }
 
 static bool scan_json_escape_sequence(TSLexer *lexer) {
@@ -477,7 +491,7 @@ static bool scan_invalid_json_array_shell_command(scanner_state *state,
 
     for (;;) {
         if (!scan_json_string(lexer)) {
-            consume_to_line_end(lexer);
+            consume_to_line_end(state, lexer);
             lexer->result_symbol = INVALID_JSON_ARRAY_SHELL_COMMAND;
             return true;
         }
@@ -496,12 +510,12 @@ static bool scan_invalid_json_array_shell_command(scanner_state *state,
             if (is_line_end(lexer)) {
                 return false;
             }
-            consume_to_line_end(lexer);
+            consume_to_line_end(state, lexer);
             lexer->result_symbol = INVALID_JSON_ARRAY_SHELL_COMMAND;
             return true;
         }
 
-        consume_to_line_end(lexer);
+        consume_to_line_end(state, lexer);
         lexer->result_symbol = INVALID_JSON_ARRAY_SHELL_COMMAND;
         return true;
     }

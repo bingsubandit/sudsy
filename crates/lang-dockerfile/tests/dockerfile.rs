@@ -136,3 +136,11 @@ fn words_the_grammar_used_to_reject() {
         "FROM a\nHEALTHCHECK CMD [\"a\"]\n"
     );
 }
+
+#[test]
+fn a_shell_line_that_starts_with_a_bracket_continues_over_lines() {
+    assert_eq!(
+        fmt("RUN [ -s x ] || a \\\n  && b\n"),
+        "RUN [ -s x ] || a \\\n  && b\n"
+    );
+}

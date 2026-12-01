@@ -740,9 +740,23 @@ export default grammar({
 
     _json_or_shell_command: ($) =>
       choice(
-        alias($._invalid_json_array_shell_command, $.shell_command),
+        alias($._invalid_json_array_shell_command_lines, $.shell_command),
         prec(1, $.json_string_array),
         $.shell_command,
+      ),
+
+    // `[ -s x ] || { a && \` newline `b; }`: the scanner reads the first line,
+    // the continued lines are shell text.
+    _invalid_json_array_shell_command_lines: ($) =>
+      seq(
+        $._invalid_json_array_shell_command,
+        repeat(
+          seq(
+            alias($.required_line_continuation, $.line_continuation),
+            repeat($._newline),
+            $._shell_continued_fragment,
+          ),
+        ),
       ),
 
     shell_command: ($) =>

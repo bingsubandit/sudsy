@@ -595,6 +595,12 @@ pub fn expression_body(
             _ if throws => "= throw ".to_string(),
             _ => "= ".to_string(),
         };
+        // (`List<P>{ return a }`: `>=` would read as one operator)
+        let prefix = if text[..usize::from(b.start())].ends_with(char::is_whitespace) {
+            prefix
+        } else {
+            format!(" {prefix}")
+        };
         edits.push((b.start().into(), v.start().into(), prefix));
         edits.push((v.end().into(), end.into(), String::new()));
     }

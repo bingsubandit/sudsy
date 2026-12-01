@@ -4,6 +4,10 @@ grammar-path: grammars/tree-sitter-make
 extensions: [mk, mak]
 file-names: [Makefile, GNUmakefile, makefile]
 formatter: MakefileFormatter
+foreign:
+  - kind: NMake
+    reason: NMake is not supported
+    match: ['(?mi)^!\s*(if|ifdef|ifndef|else|elseif|endif|include|message|error|undef|cmdswitches)\b']
 families: "&[core_rules::max::FAMILY]"
 composite:
   text: Word

@@ -2646,7 +2646,7 @@
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
-            "name": "_invalid_json_array_shell_command"
+            "name": "_invalid_json_array_shell_command_lines"
           },
           "named": true,
           "value": "shell_command"
@@ -2662,6 +2662,43 @@
         {
           "type": "SYMBOL",
           "name": "shell_command"
+        }
+      ]
+    },
+    "_invalid_json_array_shell_command_lines": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_invalid_json_array_shell_command"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "required_line_continuation"
+                },
+                "named": true,
+                "value": "line_continuation"
+              },
+              {
+                "type": "REPEAT",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_newline"
+                }
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_shell_continued_fragment"
+              }
+            ]
+          }
         }
       ]
     },

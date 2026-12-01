@@ -11,4 +11,4 @@ Changes to `grammar.js` (valid Dockerfiles the upstream grammar rejected):
 - `arg_pair`: the name is any word without `=`, quotes, `$` and `#`, so a template default (`ARG X={{ v }}`) parses.
 - `HEALTHCHECK CMD` takes `_json_or_shell_command`, so a test command that starts with `[` (`[ "$(curl x)" -eq "200" ]`) is shell text.
 
-`src/scanner.c`: a `#` is a comment at column 0 or after a blank, not after other text (`ADD ${A}#${B} /`); `expansion_operator` takes `#`, `##`, `%`, `%%` (`ARG X=${V#linux/amd64}`); a `[` that starts the text is tested for an invalid JSON array on its own (the scan moves the lexer, so no other token is tried after it).
+`src/scanner.c`: the invalid-JSON-array shell text ends before a line continuation, so `RUN [ x ] || a \` newline `&& b` continues as shell text (`_invalid_json_array_shell_command_lines`); a `#` is a comment at column 0 or after a blank, not after other text (`ADD ${A}#${B} /`); `expansion_operator` takes `#`, `##`, `%`, `%%` (`ARG X=${V#linux/amd64}`); a `[` that starts the text is tested for an invalid JSON array on its own (the scan moves the lexer, so no other token is tried after it).

@@ -28,7 +28,7 @@ Split: the 26 projects are shuffled with seed 20261127 (`random.Random`); the fi
 
 ## Against mbake
 
-mbake 1.5.0, no config, run on stdin (`scripts/parity.sh format mbake`: the `makefile/mbake` preset is the Sudsy side). Of the 1,021 files Sudsy reads 1,008 (the 12 NMake files of vim and `Make_ami.mak`, which is not make syntax, stay out) and mbake 1,019; 1,007 are in both. Files with equal output: 888 (88.2%); `second-format` 0, refused 0. The 119 differing files by cause (each file under its first cause of this order; names in `tests/parity/mbake/differences.yaml`):
+mbake 1.5.0, no config, run on stdin (`scripts/parity.sh format mbake`: the `makefile/mbake` preset is the Sudsy side). Of the 1,021 files Sudsy reads 1,008 (the 12 NMake files of vim are skipped as a foreign dialect, and `Make_ami.mak`, which has two `endif` too many, is refused) and mbake 1,019; 1,007 are in both. Files with equal output: 888 (88.2%); `second-format` 0, refused 0. The 119 differing files by cause (each file under its first cause of this order; names in `tests/parity/mbake/differences.yaml`):
 
 | Cause                                                                                                                                        | Files |
 | -------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
@@ -66,7 +66,7 @@ Variants are counted per project on the deciding half (one vote per project; a p
 
 `agreement` on the held-out half: 28,114 of 34,827 occurrences (80.7%) pooled over the decided rows; the mean of the rows' project means is 82.4%. Three rows are below 80% on their own and one of them is above the pooled number only because of the others: conditional body indent (15.3%), continuation indent of a rule or directive (4.0%) and the blanks around an assignment operator (66.0%; the other form is `A=b`, 28% of the held-out assignments, redis, node and containerd style, which the option `space_around_assignment` already covers). The rows of the corpus say: do not indent the body of a conditional by default (8 of 11 projects write none, and 3 more use a tab per level), and keep the indent of a continued line as written. A row left "as written" is not counted in the agreement.
 
-Stable (`scripts/parity.sh stability makefile`, debug build with the safety check): 1,008 of 1,021 files (98.7%); the 13 that are not (12 NMake files of vim and `Make_ami.mak`, which is not make syntax) fail to parse, none changes on a second format or is refused.
+Stable (`scripts/parity.sh stability makefile`, debug build with the safety check): 1,008 of 1,021 files (98.7%); the 13 that are not (12 NMake files of vim, skipped as a foreign dialect, and `Make_ami.mak`, which has two `endif` too many and is refused) fail to parse; none changes on a second format.
 
 ## Meaning oracle
 

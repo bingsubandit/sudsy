@@ -5,7 +5,7 @@ tree-sitter-make 1.1.1 (GNU make, forked in `grammars/tree-sitter-make`) linked 
 
 Files: `Makefile`, `GNUmakefile`, `makefile`, `*.mk` and `*.mak`.
 
-The grammar is a fork ([../../../grammars/tree-sitter-make/FORK.md](../../../grammars/tree-sitter-make/FORK.md)); 1,008 of the 1,021 files of the evidence corpus ([../design/makefile.md](../design/makefile.md)) parse, stable on a second format; the other 13 are NMake (`!IF`, `!INCLUDE`, 12 of vim) and one file that is not make syntax.
+The grammar is a fork ([../../../grammars/tree-sitter-make/FORK.md](../../../grammars/tree-sitter-make/FORK.md)); 1,008 of the 1,021 files of the evidence corpus ([../design/makefile.md](../design/makefile.md)) parse, stable on a second format; the other 13 are NMake (`!IF`, `!INCLUDE`, 12 of vim: a `foreign:` row skips them, exit 0) and one invalid file (`Make_ami.mak`: two `endif` too many).
 
 ## Formatting
 - One statement per line group, blank lines kept up to `max_blank_lines` (2), also after `ifeq`, before `else` and `endif`, and at the start of a `define` body; trailing blanks of a line removed, except the trailing blank of an assignment value, which is part of the value and stays.

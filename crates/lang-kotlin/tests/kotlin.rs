@@ -358,6 +358,7 @@ fn unit_body_template_braces_tight_comments_and_enum_semicolon() {
         fmt("fun f() {\n    throw E()\n}\n"),
         "fun f(): Unit = throw E()\n"
     );
+    assert_eq!(fmt("fun f(): L<T>{ return a }\n"), "fun f(): L<T> = a\n");
     assert_eq!(
         fmt("fun f(): T {\n    throw E()\n}\n"),
         "fun f(): T = throw E()\n"

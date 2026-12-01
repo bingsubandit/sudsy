@@ -33,7 +33,7 @@
 
 ## Foreign dialects
 
-A `foreign:` list in `lang.yaml` (`kind`, `reason`, `match`: regexes) names the files that are another dialect or a template language: Flow in JavaScript (`@flow`), zsh in `.sh` (shebang), Jinja in HTML (`{%`) and SQL (`{%`, `{{`), Python 2 (`print "x"`, `except X, e`, `0777`), a non-INI `.cfg`. A file whose text matches a row and whose parse fails is skipped (`core_incremental::skipped`, a query over the same parse the commands use, so a file that parses stays in the run). Every command leaves it untouched, exits 0 for it, and prints one stderr line per kind (`841 Flow files skipped (Flow is not supported)`; `Session::report_skipped`). `--format json` has a `skipped` list of `{path, kind, reason}`. Maven option files (`.mvn/maven.config`, `.mvn/jvm.config`) are not claimed by XML (`exclude-names`).
+A `foreign:` list in `lang.yaml` (`kind`, `reason`, `match`: regexes) names the files that are another dialect or a template language: Flow in JavaScript (`@flow`), zsh in `.sh` (shebang), Jinja in HTML (`{%`) and SQL (`{%`, `{{`), Python 2 (`print "x"`, `except X, e`, `0777`), a non-INI `.cfg`, NMake in `.mak` and `Makefile` (`!IF`, `!INCLUDE`, `!message`). A file whose text matches a row and whose parse fails is skipped (`core_incremental::skipped`, a query over the same parse the commands use, so a file that parses stays in the run). Every command leaves it untouched, exits 0 for it, and prints one stderr line per kind (`841 Flow files skipped (Flow is not supported)`; `Session::report_skipped`). `--format json` has a `skipped` list of `{path, kind, reason}`. Maven option files (`.mvn/maven.config`, `.mvn/jvm.config`) are not claimed by XML (`exclude-names`).
 
 ## Fix ids
 
