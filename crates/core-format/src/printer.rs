@@ -1099,7 +1099,7 @@ fn fits<'a>(
     let mut rest_idx = rest.len();
     m.stack.clear();
     m.entered.clear();
-    let mut fresh = m.fresh;
+    let (fresh, start_width) = (m.fresh, width);
     m.stack.push((next.mode, next.item));
     while width >= 0 {
         m.steps += 1;
@@ -1140,13 +1140,11 @@ fn fits<'a>(
                 }
             }
             Doc::Text(s) => {
-                fresh = fresh && s.is_empty();
                 if let Some(answer) = measure(s, &mut width) {
                     return answer;
                 }
             }
             Doc::Reflow(r) => {
-                fresh = false;
                 let s = &r.0;
                 if let Some(answer) = measure(s, &mut width) {
                     return answer;
@@ -1158,7 +1156,6 @@ fn fits<'a>(
                 Item::Doc(if f.prefer { &f.otherwise } else { &f.fits }),
             )),
             Doc::Verbatim(s) => {
-                fresh = fresh && s.is_empty();
                 if let Some(answer) = measure(s, &mut width) {
                     return answer;
                 }
@@ -1173,7 +1170,11 @@ fn fits<'a>(
             } => {
                 let gm = group.map_or(mode, |id| {
                     if id == doc::LINE_START {
-                        return if fresh { Mode::Break } else { Mode::Flat };
+                        return if fresh && width == start_width {
+                            Mode::Break
+                        } else {
+                            Mode::Flat
+                        };
                     }
                     m.entered
                         .iter()
