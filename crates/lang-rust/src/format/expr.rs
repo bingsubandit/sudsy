@@ -592,25 +592,8 @@ impl shapes::ChainHooks for Links<'_> {
         if HUGGED.with(|h| h.get()) == Some(chain.text_range()) {
             return false;
         }
-        // (a closure or arm body that breaks goes into a block as a statement; the one argument of
-        // a macro hugs the parenthesis with its head alone)
-        if chain
-            .parent()
-            .is_some_and(|p| p.kind() == k::ARG_LIST && p.parent().is_some_and(|m| m.kind() == k::MACRO_CALL))
-        {
-            return false;
-        }
-        chain
-            .parent()
-            .is_some_and(|p| matches!(
-                p.kind(),
-                k::EXPR_STMT
-                    | k::CLOSURE_EXPR
-                    | k::MATCH_ARM
-                    | k::ARG_LIST
-                    | k::ARRAY_EXPR
-                    | k::TUPLE_EXPR
-            ))
+        // (a chain that is not at the start of a line keeps its head alone: the printer asks)
+        true
     }
 }
 

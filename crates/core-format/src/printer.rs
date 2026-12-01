@@ -261,7 +261,10 @@ pub fn print_counting(doc: &mut Doc, opts: &PrintOptions) -> (String, usize, Pri
         remeasure: false,
         group_modes: HashMap::new(),
         keep: 0,
-        measure: Measure::default(),
+        measure: Measure {
+            fresh: true,
+            ..Measure::default()
+        },
         excused: Vec::new(),
         fallbacks: 0,
     };
@@ -381,6 +384,7 @@ impl<'a> Printer<'a> {
         let level = &self.indents.levels[indent];
         self.out.push_str(&level.text);
         self.pos = level.width;
+        self.measure.fresh = true;
     }
 
     /// The column where the comment that ended the previous line starts (see [`Outdent::Suffix`]).
@@ -447,6 +451,7 @@ impl<'a> Printer<'a> {
     }
 
     fn write(&mut self, s: &str) {
+        self.measure.fresh = self.measure.fresh && s.is_empty();
         let at = self.out.len();
         self.out.push_str(s);
         match s.rfind('\n') {
@@ -701,7 +706,17 @@ impl<'a> Printer<'a> {
                 flat,
                 group,
             } => {
-                let m = group.map_or(mode, |id| self.group_mode(id));
+                let m = match group {
+                    Some(doc::LINE_START) => {
+                        if self.pos == self.indents.levels[self.line_level].width {
+                            Mode::Break
+                        } else {
+                            Mode::Flat
+                        }
+                    }
+                    Some(id) => self.group_mode(*id),
+                    None => mode,
+                };
                 push(
                     cmds,
                     indent,
@@ -926,6 +941,8 @@ fn wrap_line_comment(text: &str, col: usize, limit: usize) -> Vec<String> {
 struct Measure<'a> {
     stack: Vec<(Mode, Item<'a>)>,
     steps: usize,
+    /// The cursor of the printer is at the start of its line (see [`doc::at_line_start`]).
+    fresh: bool,
     /// The modes of the groups with an id entered by the measure (a document not printed yet).
     entered: Vec<(doc::GroupId, Mode)>,
 }
@@ -957,6 +974,7 @@ fn fits<'a>(
     let mut rest_idx = rest.len();
     m.stack.clear();
     m.entered.clear();
+    let mut fresh = m.fresh;
     m.stack.push((next.mode, next.item));
     while width >= 0 {
         m.steps += 1;
@@ -994,11 +1012,13 @@ fn fits<'a>(
                 }
             }
             Doc::Text(s) => {
+                fresh = fresh && s.is_empty();
                 if let Some(answer) = measure(s, &mut width) {
                     return answer;
                 }
             }
             Doc::Reflow(r) => {
+                fresh = false;
                 let s = &r.0;
                 if let Some(answer) = measure(s, &mut width) {
                     return answer;
@@ -1007,6 +1027,7 @@ fn fits<'a>(
             Doc::Reserve(n) => width -= *n as isize,
             Doc::FitsBelow(f) => m.stack.push((mode, Item::Doc(&f.fits))),
             Doc::Verbatim(s) => {
+                fresh = fresh && s.is_empty();
                 if let Some(answer) = measure(s, &mut width) {
                     return answer;
                 }
@@ -1020,6 +1041,9 @@ fn fits<'a>(
                 group,
             } => {
                 let gm = group.map_or(mode, |id| {
+                    if id == doc::LINE_START {
+                        return if fresh { Mode::Break } else { Mode::Flat };
+                    }
                     m.entered
                         .iter()
                         .rev()
