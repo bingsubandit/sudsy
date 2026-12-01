@@ -20,6 +20,7 @@ pub(super) const BASE: BracketStyle = BracketStyle {
     short: None,
     special: None,
     own_line: "",
+    id: None,
 };
 
 /// A list with its parts printed by the formatter of Rust.

@@ -102,6 +102,8 @@ token DotDotDot "..." #punctuation #operator
 token DotDotEq "..=" #punctuation #operator
 token Colon ":" #punctuation
 token ColonColon "::" #punctuation
+// The `::` in front of generic arguments (`Vec::<u8>`): a type has none.
+token PathColons #punctuation #optional
 token Arrow "->" #punctuation
 token FatArrow "=>" #punctuation
 token Pound "#" #punctuation

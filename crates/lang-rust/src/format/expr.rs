@@ -17,6 +17,7 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
     Some(match node.kind() {
         k::BLOCK => block_expr(cx, node),
         k::TOKEN_TREE => token_tree(cx, node),
+        k::PATH => return type_path(cx, node),
         k::LET_STMT => let_stmt(cx, node),
         k::EXPR_STMT => expr_stmt(cx, node),
         k::RET_TYPE => generic(cx, node).map(|d| d.clone().try_flattened().unwrap_or(d)),
@@ -65,6 +66,40 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
         k::GENERIC_ARGS => alone(list::list(cx, &kids(cx, node), &BASE)),
         _ => return None,
     })
+}
+
+/// A path in the place of a type loses the `::` before its generic arguments (`Option::<u8>` is
+/// `Option<u8>`); `None` for any other path.
+fn type_path(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
+    let parent = node.parent()?;
+    let after_colon = |n: &SyntaxNode| {
+        n.prev_sibling_or_token()
+            .is_some_and(|p| p.kind() == k::COLON || p.kind() == k::AS)
+    };
+    let in_type = match parent.kind() {
+        k::TYPE_ALIAS
+        | k::PARAM
+        | k::RECORD_FIELD
+        | k::TUPLE_FIELD
+        | k::RET_TYPE
+        | k::REF_TYPE
+        | k::PTR_TYPE
+        | k::SLICE_TYPE
+        | k::ARRAY_TYPE
+        | k::TUPLE_TYPE
+        | k::PAREN_TYPE
+        | k::GENERIC_ARGS => true,
+        k::LET_STMT | k::CAST_EXPR => after_colon(node),
+        _ => false,
+    };
+    let els = kids(cx, node);
+    let at = els.len().checked_sub(2)?;
+    if !(in_type && els[at].kind() == k::PATH_COLONS && els[at + 1].kind() == k::GENERIC_ARGS) {
+        return None;
+    }
+    let mut kept = els.clone();
+    kept.remove(at);
+    Some(seq(cx, &kept))
 }
 
 /// A pattern or a type is laid out for itself: it breaks only when it does not fit on its line

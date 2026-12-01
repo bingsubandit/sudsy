@@ -58,13 +58,12 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
             list::list(cx, &kids(cx, node), &BASE)
         }
         k::WHERE_CLAUSE => where_clause(cx, node),
-        k::FN_ITEM
-        | k::STRUCT_ITEM
+        k::FN_ITEM | k::IMPL_ITEM => signature(cx, node),
+        k::STRUCT_ITEM
         | k::ENUM_ITEM
         | k::UNION_ITEM
         | k::TRAIT_ITEM
         | k::TRAIT_ALIAS
-        | k::IMPL_ITEM
         | k::MOD_ITEM
         | k::USE_ITEM
         | k::EXTERN_CRATE
@@ -138,5 +137,123 @@ fn head_rest(cx: &FormatCtx<'_>, node: &SyntaxNode, els: &[SyntaxElement]) -> R 
 fn where_clause(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     let body = node.next_sibling().is_some_and(|n| is_body(n.kind()));
     let tail = if body { doc::hardline() } else { doc::nil() };
-    shapes::clause_lines(cx, node, &|e| el(cx, e), tail)
+    shapes::clause_lines(cx, node, &|e| el(cx, e), doc::hardline(), true, tail)
+}
+
+/// A function or an `impl`: the parameters break before the return type, `where` follows the
+/// `)` of parameters that stand one per line (an `impl`: the line of the header), the body brace
+/// starts a line after a `where` or a header that broke, and an empty body is `{}` only when the
+/// head is one line.
+fn signature(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
+    let els = kids(cx, node);
+    let (lead, n) = lead(cx, node, &els)?;
+    let els = &els[n..];
+    let is_fn = node.kind() == k::FN_ITEM;
+    let stop = els
+        .iter()
+        .position(|e| e.kind() == k::WHERE_CLAUSE || is_body(e.kind()))
+        .unwrap_or(els.len());
+    let (pre, post) = els.split_at(stop);
+    let params_id = doc::new_group_id();
+    let style = BracketStyle {
+        id: Some(params_id),
+        ..BASE
+    };
+    let print = |e: &SyntaxElement| match e {
+        SyntaxElement::Node(p) if p.kind() == k::PARAM_LIST => {
+            list::list(cx, &kids(cx, p), &style)
+        }
+        // (flat as long as the parameters are, so that they break before the type does)
+        SyntaxElement::Node(r) if r.kind() == k::RET_TYPE => {
+            let d = generic(cx, r)?;
+            Ok(doc::if_break_in(params_id, d.clone(), d.flattened()))
+        }
+        _ => el(cx, e),
+    };
+    let (clause, body) = match post.first() {
+        Some(SyntaxElement::Node(w)) if w.kind() == k::WHERE_CLAUSE => (Some(w), &post[1..]),
+        _ => (None, post),
+    };
+    let empty = match body {
+        [SyntaxElement::Node(b)] => b
+            .text()
+            .to_string()
+            .chars()
+            .filter(|c| !c.is_whitespace())
+            .eq("{}".chars()),
+        _ => false,
+    };
+    let has_ret = pre.iter().any(|e| e.kind() == k::RET_TYPE);
+    // (an `impl` with nothing in it keeps `where` and its one line on the header)
+    let snug = if is_fn { !has_ret } else { empty };
+    let clause_doc = match clause {
+        Some(w) => {
+            let space = match (is_fn, snug) {
+                (true, true) => doc::if_break_in(params_id, doc::lit(" "), doc::hardline()),
+                (false, true) => doc::lit(" "),
+                _ => doc::hardline(),
+            };
+            let semi = matches!(body, [t] if is_tok(t, ";"));
+            let tail = if body.is_empty() || semi {
+                doc::nil()
+            } else {
+                doc::hardline()
+            };
+            let comma = (is_fn && !semi) || (!is_fn && !empty);
+            shapes::clause_lines(cx, w, &|e| el(cx, e), space, comma, tail)?
+        }
+        None => doc::nil(),
+    };
+    let braces = doc::concat(vec![doc::lit("{"), doc::hardline(), doc::lit("}")]);
+    // (what follows the header: `broken` when an `impl` header moved its `for` below)
+    let rest = |broken: bool| -> R {
+        let mut parts = vec![clause_doc.clone()];
+        if empty {
+            parts.push(if clause.is_some() {
+                braces.clone()
+            } else if is_fn {
+                doc::concat(vec![
+                    doc::lit(" "),
+                    doc::if_break_in(params_id, braces.clone(), doc::lit("{}")),
+                ])
+            } else if broken {
+                doc::concat(vec![doc::hardline(), braces.clone()])
+            } else {
+                doc::lit(" {}")
+            });
+        } else if matches!(body, [t] if is_tok(t, ";")) {
+            parts.push(el(cx, &body[0])?);
+        } else if !body.is_empty() {
+            if clause.is_none() {
+                parts.push(if is_fn || !broken {
+                    doc::lit(" ")
+                } else {
+                    doc::hardline()
+                });
+            }
+            parts.push(seq_with(cx, body, &print)?);
+        }
+        Ok(doc::concat(parts))
+    };
+    // (an `impl` header that does not fit moves its `for` below)
+    let for_at = pre.iter().position(|e| is_tok(e, "for"));
+    let Some(at) = for_at.filter(|_| !is_fn) else {
+        return Ok(doc::concat(vec![lead, seq_with(cx, pre, &print)?, rest(false)?]));
+    };
+    let (left, right) = (seq_with(cx, &pre[..at], &print)?, seq_with(cx, &pre[at..], &print)?);
+    let flat = doc::concat(vec![
+        left.clone(),
+        doc::lit(" "),
+        right.clone(),
+        rest(false)?,
+    ]);
+    let broken = doc::concat(vec![
+        left,
+        doc::indent(doc::concat(vec![doc::hardline(), right])),
+        rest(true)?,
+    ]);
+    Ok(doc::concat(vec![
+        lead,
+        doc::conditional_group(vec![flat, broken]),
+    ]))
 }
