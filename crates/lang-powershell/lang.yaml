@@ -45,3 +45,5 @@ mapping:
   Assign: "= += -= *= /= %= ??="
   Keyword: begin break catch class configuration continue data default do dynamicparam else elseif end enum exit filter finally for foreach function hidden if in namespace param process return static switch throw trap try until using while
   Op: "! % * / + ++ - -- .. ? ?? -f -not -bnot -and -or -xor -as -is -isnot -in -notin -join -split -replace -band -bor -bxor -shl -shr -eq -ne -gt -ge -lt -le -like -notlike -match -notmatch -contains -notcontains -ceq -cne -cgt -cge -clt -cle -clike -cnotlike -cmatch -cnotmatch -ccontains -cnotcontains -creplace -csplit -ieq -ine -igt -ige -ilt -ile -ilike -inotlike -imatch -inotmatch -icontains -inotcontains -ireplace -isplit"
+lint-defaults:
+  no-empty-catch: off

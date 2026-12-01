@@ -253,7 +253,7 @@ why: >-
   To fix, write the signature (`(x: number) => string`), or `(...args: never[]) => unknown` for any
   function without losing the check.
 example: "let f: Function;   # reported"
-severity: off
+severity: warn
 category: suspicious
 ---
 id: no-wrapper-object-types
@@ -271,5 +271,5 @@ why: >-
   To fix, write `string`, `number`, `boolean`, `bigint` or `symbol`; for any non-primitive value
   write `object`.
 example: "let s: String;   # reported"
-severity: off
+severity: warn
 category: suspicious

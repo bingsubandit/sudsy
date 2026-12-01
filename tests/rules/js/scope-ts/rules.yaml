@@ -2,3 +2,4 @@ no-import-assign: warn
 redeclared-variable: warn
 shadowed-variable: warn
 use-before-define: warn
+no-empty-object-type: off

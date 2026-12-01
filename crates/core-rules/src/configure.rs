@@ -9,6 +9,32 @@ use crate::rule::{Layer, Rule};
 use core_config::{ConfigError, ResolvedRule};
 use std::collections::BTreeMap;
 
+/// `configured` plus the language's own default level (`lint_defaults` of its `lang.yaml`,
+/// `(rule, level)` rows) for every rule the config does not name.
+pub fn with_lint_defaults<'a>(
+    configured: &'a BTreeMap<String, ResolvedRule>,
+    defaults: &[(&str, &str)],
+) -> std::borrow::Cow<'a, BTreeMap<String, ResolvedRule>> {
+    use core_config::{Level, Source};
+    if defaults.is_empty() {
+        return std::borrow::Cow::Borrowed(configured);
+    }
+    let mut all = configured.clone();
+    for &(id, level) in defaults {
+        let level = match level {
+            "off" => Level::Off,
+            "warn" => Level::Warn,
+            _ => Level::Error,
+        };
+        all.entry(id.to_string()).or_insert(ResolvedRule {
+            level,
+            options: BTreeMap::new(),
+            source: Source::Default,
+        });
+    }
+    std::borrow::Cow::Owned(all)
+}
+
 /// The rules among `rules` that are on for a file: configured or default level not `off`, every
 /// required layer available, options valid. A rule whose layers are missing is skipped rather
 /// than failing the run.

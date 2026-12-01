@@ -287,3 +287,5 @@ options:
       default: false
       doc: "With `sort_usings`: one blank line between the System usings and the others (only with `sort_usings_system_first`)."
 presets: [dotnet-runtime, google, csharpier-compat, stylecop, roslynator, unity]
+lint-defaults:
+  no-duplicate-case: off

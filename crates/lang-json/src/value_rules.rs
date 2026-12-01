@@ -32,7 +32,7 @@ rule! {
     pub UnsafeNumbers {
         id: "unsafe-numbers",
         category: Suspicious,
-        default: Off,
+        default: Warn,
         description: "Reports a number that a double-precision parser (JavaScript and most JSON libraries) \
                   cannot hold exactly: an integer beyond 2^53 - 1, a value that overflows to infinity, \
                   or one that underflows to zero or is subnormal.",

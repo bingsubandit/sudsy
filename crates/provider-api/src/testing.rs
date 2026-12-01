@@ -121,7 +121,7 @@ fn analyze(
     let capabilities = provider.capabilities();
     let active = activate(
         extensions.with_own(provider.rules(), provider.language()),
-        &resolved,
+        &core_rules::with_lint_defaults(&resolved, provider.lint_defaults()),
         |l| capabilities.contains(l),
     )
     .expect("the test rules are configured correctly");

@@ -1,2 +1,3 @@
 unused-variable: warn
 unused-parameter: warn
+no-empty-object-type: off

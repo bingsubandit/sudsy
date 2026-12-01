@@ -50,3 +50,6 @@ options:
       default: "3.15"
       doc: "The Python version whose syntax the file must follow: newer syntax is a syntax error (`lazy import` needs 3.15)."
 presets: [ruff]
+lint-defaults:
+  no-broad-catch: off
+  unreachable-code: off

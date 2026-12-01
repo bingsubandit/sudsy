@@ -42,7 +42,7 @@ why: >-
   To fix, write `object` for any non-primitive, `unknown` for any value, `Record<string, never>` for
   an empty object, or the type itself.
 example: "type T = {};   # reported"
-severity: off
+severity: warn
 category: suspicious
 rule:
   any:
@@ -125,7 +125,7 @@ why: >-
 
   To fix, handle the missing value, or drop `?.` if `a` cannot be null.
 example: "a?.b!;   # reported"
-severity: off
+severity: warn
 category: suspicious
 rule:
   any:
@@ -144,6 +144,6 @@ why: >-
 
   To fix, remove the constraint.
 example: "function f<T extends unknown>() {}   # reported"
-severity: off
+severity: warn
 category: suspicious
 rule: { kind: TSTypeParameter, regex: '^(?<NAME>[\w$]+)\s+extends\s+(?<C>any|unknown)\s*(=.*)?$' }

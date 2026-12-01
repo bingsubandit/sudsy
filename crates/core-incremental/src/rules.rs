@@ -127,7 +127,8 @@ fn active_rules_memo(db: &dyn Db, file: File) -> Result<Arc<ActiveSet>, Failure>
     }) {
         return Ok(hit.active.clone());
     }
-    let mut active = activate(rules, &settings.rules, |l| has_layer(depth, caps, l))
+    let defaulted = core_rules::with_lint_defaults(&settings.rules, provider.lint_defaults());
+    let mut active = activate(rules, &defaulted, |l| has_layer(depth, caps, l))
         .map_err(|e| Failure::new(Stage::Config, &e))?;
     // A layout-only rule has nothing to report; `layout` runs it.
     active.retain(|a| a.rule.layout_role().reports());

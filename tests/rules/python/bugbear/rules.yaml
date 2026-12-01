@@ -4,3 +4,4 @@ get-attr-with-constant: warn
 set-attr-with-constant: warn
 zip-without-explicit-strict: warn
 redundant-tuple-in-exception-handler: warn
+function-call-in-default: warn

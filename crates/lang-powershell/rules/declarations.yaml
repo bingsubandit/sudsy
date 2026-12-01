@@ -79,7 +79,7 @@ why: >-
 
   To fix, use another name.
 example: '$input = 1'
-severity: warn
+severity: off
 category: correctness
 rule:
   any: [{ kind: AssignStmt }, { kind: ParamDecl }, { kind: Foreach }]
@@ -96,7 +96,7 @@ why: >-
 
   To fix, write `$null` on the left: `$null -eq $x`.
 example: 'if ($x -eq $null) { }'
-severity: warn
+severity: off
 category: correctness
 rule:
   kind: Binary

@@ -2102,7 +2102,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a number that a double-precision parser (JavaScript and most JSON libraries) cannot hold exactly: an integer beyond 2^53 - 1, a value that overflows to infinity, or one that underflows to zero or is subnormal.",
       "example": {
         "config": null,
@@ -16314,7 +16314,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a `@ts-ignore` comment, a `@ts-nocheck` comment before the first statement, and a `@ts-expect-error` comment whose description is shorter than three characters (`// @ts-expect-error: the API types are wrong` is fine). Line and block comments are read. `@ts-check` is not reported.",
       "example": {
         "config": null,
@@ -17048,7 +17048,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports an enum member initialised with a string or number that an earlier member of the same enum already has (`A = 0, B = 0`). Computed values (`1 + 1`) are not compared.",
       "example": {
         "config": null,
@@ -17195,7 +17195,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports the type `{}` (also in `type T = {}`) and an interface with no members that extends at most one type. `{}` in an intersection (`{} & X`) and an interface that extends two types are not reported.",
       "example": {
         "config": null,
@@ -17444,7 +17444,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a second non-null assertion in a row (`a!!.b`) and a `!` right before an optional chain (`a!?.b`, `a!?.()`).",
       "example": {
         "config": null,
@@ -17926,7 +17926,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a non-null assertion on the end of an optional chain: `a?.b!` and `(a?.b)!`. `a?.b!.c` is not reported.",
       "example": {
         "config": null,
@@ -18415,7 +18415,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a type parameter constrained to `any` or `unknown` (`<T extends unknown>`, also with a default).",
       "example": {
         "config": null,
@@ -18565,7 +18565,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports the global type `Function` used as a type, as an `interface ... extends` target and as an `implements` target. A class that `extends Function` (a value) is not reported.",
       "example": {
         "config": null,
@@ -18915,7 +18915,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports the global types `BigInt`, `Boolean`, `Number`, `Object`, `String` and `Symbol` used as type names. The lower-case primitives are not reported.",
       "example": {
         "config": null,
@@ -22379,7 +22379,7 @@
     },
     {
       "category": "correctness",
-      "default_level": "warn",
+      "default_level": "off",
       "description": "Reports an assignment to an automatic variable, a parameter or a `foreach` variable that has the name of one (`$Error`, `$Event`, `$input`, `$PSItem`, `$_`, `$PWD`, `$Host`, `$this`, `$true` and so on). `$null = ...` is not reported.",
       "example": {
         "config": null,
@@ -22992,7 +22992,7 @@
     },
     {
       "category": "correctness",
-      "default_level": "warn",
+      "default_level": "off",
       "description": "Reports a `-eq` or `-ne` comparison (or a case variant, as `-ceq`) with `$null` on the right.",
       "example": {
         "config": null,
@@ -25548,7 +25548,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "warn",
+      "default_level": "off",
       "description": "Reports a call in the default value of a parameter. Calls in a lambda, and calls of immutable builtins such as `tuple`, are not reported.",
       "example": {
         "config": null,
@@ -27659,7 +27659,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a test of `sys.version_info` against a version older than the `target_version`, or of `sys.version_info[0]` against a number.",
       "example": {
         "config": null,
@@ -48251,7 +48251,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a lone `;` that does nothing. A statement labelled `label: ;` is not reported. The fix removes the statement (its whole line when it is alone on it), or turns an empty loop or `if` body into `{ }`; it is not offered for the only statement of a switch section. The compiler reports `if (x);` too.",
       "example": {
         "config": null,

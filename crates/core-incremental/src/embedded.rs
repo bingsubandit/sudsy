@@ -87,7 +87,7 @@ impl<'h> EmbeddedRules<'h> {
         }
         let mut rules = activate(
             extensions.with_own(provider.rules(), language),
-            &rules,
+            &core_rules::with_lint_defaults(&rules, provider.lint_defaults()),
             |_| false,
         )
         .map_err(|e| Failure::new(Stage::Config, &e))?;

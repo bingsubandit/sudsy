@@ -14,7 +14,7 @@ rule! {
     pub NoEmptyStatement {
         id: "no-empty-statement",
         category: Suspicious,
-        default: Off,
+        default: Warn,
         fix: Safe,
         description: "Reports a lone `;` that does nothing. A statement labelled `label: ;` is not \
                   reported. The fix removes the statement (its whole line when it is alone on it), or \

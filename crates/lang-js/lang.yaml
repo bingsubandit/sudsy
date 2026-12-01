@@ -70,3 +70,8 @@ presets:
     biome-recommended,
     oxlint
   ]
+lint-defaults:
+  no-empty-block: off
+  no-empty-catch: off
+  no-misleading-character-class: warn
+  unreachable-code: off

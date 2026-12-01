@@ -80,6 +80,13 @@ pub trait LanguageProvider: Send + Sync {
         &[]
     }
 
+    /// The default level of rules in this language where it differs from the rule's own
+    /// (`lint_defaults` of `lang.yaml`): `(rule, "off" | "warn" | "error")`. A config that names the
+    /// rule wins.
+    fn lint_defaults(&self) -> &'static [(&'static str, &'static str)] {
+        &[]
+    }
+
     /// The kinds of foreign file (another dialect, a template) of the language, left untouched
     /// when they match and do not parse.
     fn foreign(&self) -> &[crate::Foreign] {

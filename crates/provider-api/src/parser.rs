@@ -59,6 +59,7 @@ pub struct ParserProvider {
     string_quotes: &'static [u8],
     symbols: Option<&'static core_semantics::symbols::SymbolLang>,
     foreign_rows: &'static [ForeignRow],
+    lint_defaults: &'static [(&'static str, &'static str)],
     /// Built from `foreign_rows` by the first file that needs them.
     foreign: std::sync::OnceLock<Vec<crate::Foreign>>,
 }
@@ -115,8 +116,16 @@ impl ParserProvider {
             string_quotes: &[],
             symbols: None,
             foreign_rows: &[],
+            lint_defaults: &[],
             foreign: std::sync::OnceLock::new(),
         }
+    }
+
+    /// The language's own default levels of rules (`(rule, level)`,
+    /// [`LanguageProvider::lint_defaults`]).
+    pub fn with_lint_defaults(mut self, rows: &'static [(&'static str, &'static str)]) -> Self {
+        self.lint_defaults = rows;
+        self
     }
 
     /// The foreign kinds of the language: `(kind, reason, patterns)`
@@ -197,6 +206,10 @@ impl ParserProvider {
 impl LanguageProvider for ParserProvider {
     fn snippet_contexts(&self) -> &[(&'static str, &'static str)] {
         self.parse.snippet_contexts()
+    }
+
+    fn lint_defaults(&self) -> &'static [(&'static str, &'static str)] {
+        self.lint_defaults
     }
 
     fn foreign(&self) -> &[crate::Foreign] {

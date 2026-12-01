@@ -261,7 +261,7 @@ why: >-
 
   To fix, remove the error with a proper type, or use `@ts-expect-error` with a short reason.
 example: "// @ts-ignore   # reported"
-severity: off
+severity: warn
 category: suspicious
 ---
 id: no-extra-non-null-assertion
@@ -277,7 +277,7 @@ why: >-
 
   To fix, remove the extra `!`, or the `?.` if the value cannot be null.
 example: "a!!.b;   # reported"
-severity: off
+severity: warn
 category: suspicious
 ---
 id: no-misused-new
@@ -439,7 +439,7 @@ why: >-
 
   To fix, give the member its own value.
 example: "enum E { A = 0, B = 0 }   # the second member is reported"
-severity: off
+severity: warn
 category: suspicious
 ---
 id: no-lonely-if
