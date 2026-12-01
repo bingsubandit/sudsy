@@ -1177,6 +1177,7 @@
       ]
     },
     "clang-format": {
+      "speed": {"language": "C/C++", "label": "clang-format", "corpus": {"group": "llvm", "text": "the LLVM project C and C++ sources"}, "preset": "cpp/google", "format": ["{prefix}/clang_format/data/bin/clang-format", "--style=google", "--dry-run", "{files}"]},
       "catalog": "clang-format",
       "install": { "pip": "clang-format", "dir": "clang_format" },
       "fetch": ["tests/conformance/fetch-cpp-corpus.sh"],
@@ -1780,6 +1781,7 @@
       "env": { "PYTHONPATH": "{prefix}" }
     },
     "ruff-notebook": {
+      "speed": {"language": "Jupyter", "label": "ruff", "corpus": {"coverage": true, "text": "the Jupyter corpus of the coverage run"}, "lint": "coverage"},
       "readme": false,
       "preset": "python/ruff",
       "catalog": "ruff",
@@ -2585,6 +2587,7 @@
       }
     },
     "blinter": {
+      "speed": {"language": "Batchfile", "label": "blinter", "corpus": {"coverage": true, "text": "the Batchfile corpus of the coverage run"}, "lint": "coverage"},
       "preset": "batch/blinter",
       "catalog": "blinter",
       "fetch": ["tests/conformance/fetch-batchfile-corpus.sh"],
@@ -2638,6 +2641,7 @@
       }
     },
     "ansible-lint": {
+      "speed": {"language": "YAML", "label": "ansible-lint", "corpus": {"coverage": true, "text": "the Ansible corpus of the coverage run"}, "lint": "coverage"},
       "preset": "yaml/ansible-lint",
       "catalog": "ansible-lint",
       "fetch": ["tests/conformance/fetch-ansible-corpus.sh"],
@@ -2709,6 +2713,7 @@
       }
     },
     "kubeconform": {
+      "speed": {"language": "YAML", "label": "kubeconform", "corpus": {"coverage": true, "text": "the Kubernetes manifests of the coverage run"}, "lint": "coverage"},
       "preset": "yaml/kubernetes",
       "catalog": "kubeconform",
       "fetch": ["tests/conformance/fetch-kubernetes-corpus.sh"],
@@ -2791,6 +2796,7 @@
       }
     },
     "kube-linter": {
+      "speed": {"language": "YAML", "label": "kube-linter", "corpus": {"coverage": true, "text": "the Kubernetes manifests of the coverage run"}, "lint": "coverage"},
       "preset": "yaml/kubernetes",
       "catalog": "kube-linter",
       "fetch": ["tests/conformance/fetch-kubernetes-corpus.sh"],
@@ -2869,6 +2875,7 @@
       }
     },
     "buf": {
+      "speed": {"language": "Protobuf", "label": "buf", "corpus": {"coverage": true, "text": "the googleapis protobuf files of the coverage run"}, "lint": "coverage"},
       "preset": "protobuf/buf-standard",
       "catalog": "buf",
       "fetch": ["tests/conformance/fetch-proto-corpus.sh"],
@@ -2988,6 +2995,7 @@
       }
     },
     "ktlint": {
+      "speed": {"language": "Kotlin", "label": "ktlint", "corpus": {"coverage": true, "text": "the Kotlin corpus of the coverage run"}, "lint": "coverage"},
       "preset": "kotlin/ktlint",
       "catalog": "ktlint",
       "install": "ktlint",
@@ -3163,6 +3171,7 @@
       }
     },
     "angular-eslint": {
+      "speed": {"language": "Angular", "label": "angular-eslint", "corpus": {"coverage": true, "text": "the Angular templates of the coverage run"}, "lint": "coverage"},
       "preset": "html/angular-eslint-recommended",
       "catalog": "angular-eslint",
       "install": {
@@ -3294,6 +3303,7 @@
       }
     },
     "sqlfluff": {
+      "speed": {"language": "SQL", "label": "sqlfluff", "corpus": {"coverage": true, "text": "the SQL corpus of the coverage run"}, "lint": "coverage"},
       "preset": "sql/sqlfluff",
       "catalog": "sqlfluff",
       "install": "sqlfluff",
