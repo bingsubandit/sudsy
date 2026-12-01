@@ -74,6 +74,8 @@ pub struct BracedStyle {
     pub next_line_first: bool,
     /// A head with a child of this kind (a closure's return type) keeps its block body.
     pub keep_block: Option<SyntaxKind>,
+    /// Bodies of these kinds (a `match`) stay on the head's line however their own head breaks.
+    pub always: &'static [SyntaxKind],
 }
 
 /// An arrow with a body that is laid out two ways.
@@ -161,7 +163,9 @@ pub fn braced_arrow(
     };
     let block = braced(printed.clone());
     // (a body that is not kept on the head's line stays there only when it is one line)
-    let hug = if kept {
+    let hug = if style.always.contains(&body.kind()) {
+        with(printed.clone())
+    } else if kept {
         doc::conditional_group(vec![with(printed.clone().broken_tail()), block.clone()])
     } else {
         block.clone()
