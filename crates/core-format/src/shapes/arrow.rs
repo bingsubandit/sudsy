@@ -77,6 +77,9 @@ pub struct BracedStyle<'a> {
     pub head_alone: bool,
     /// A head with a child of this kind (a closure's return type) keeps its block body.
     pub keep_block: Option<SyntaxKind>,
+    /// A block whose only statement is an expression of one of these kinds (a macro call, which
+    /// the source reads as a statement) keeps its braces.
+    pub bare: &'static [SyntaxKind],
     /// Bodies of these kinds (a `match`) stay on the head's line however their own head breaks.
     pub always: &'static [SyntaxKind],
     /// The body as it prints when it follows the head on its line instead of starting a line
@@ -127,7 +130,7 @@ pub fn braced_arrow(
     let head = print(head)?;
     let unwrapped = match style.keep_block {
         Some(k) if els.iter().any(|e| e.kind() == k) => None,
-        _ => sole_expression(cx, body),
+        _ => sole_expression(cx, body, style.bare),
     };
     let body = unwrapped.as_ref().unwrap_or(body);
     let printed = print(std::slice::from_ref(body))?;
@@ -257,7 +260,11 @@ pub fn braced_arrow(
 
 /// The expression of a block body that holds nothing else (no `;`, no comment, no other
 /// statement), looked through blocks inside blocks.
-fn sole_expression(cx: &FormatCtx<'_>, body: &SyntaxElement) -> Option<SyntaxElement> {
+fn sole_expression(
+    cx: &FormatCtx<'_>,
+    body: &SyntaxElement,
+    bare: &[SyntaxKind],
+) -> Option<SyntaxElement> {
     let mut cur = None;
     let mut at = body.clone();
     while let SyntaxElement::Node(block) = &at {
@@ -284,6 +291,9 @@ fn sole_expression(cx: &FormatCtx<'_>, body: &SyntaxElement) -> Option<SyntaxEle
             let (Some(e), None) = (parts.next(), parts.next()) else {
                 break;
             };
+            if bare.contains(&e.kind()) {
+                break;
+            }
             e
         };
         cur = Some(next.clone());

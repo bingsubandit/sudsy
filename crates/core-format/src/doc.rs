@@ -293,7 +293,10 @@ impl Doc {
             Doc::Group(mut g) => {
                 if g.states.len() > 1 {
                     g.states.remove(0);
-                    g.contents = g.states[0].clone();
+                    g.contents = g.states[0].clone().broken_tail();
+                    g.states[0] = g.contents.clone();
+                } else if g.broken {
+                    g.contents = g.contents.broken_tail();
                 } else {
                     g.broken = true;
                 }

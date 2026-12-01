@@ -548,6 +548,7 @@ fn arrow(
         next_line_first: separator.is_some(),
         head_alone: separator.is_some(),
         keep_block: Some(k::RET_TYPE),
+        bare: if separator.is_some() { &[k::MACRO_CALL] } else { &[] },
         always: &[k::MATCH_EXPR, k::LOOP_EXPR],
         hugged: Some(&|body: &SyntaxElement| {
             let SyntaxElement::Node(n) = body else {
