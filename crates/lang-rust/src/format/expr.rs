@@ -594,6 +594,10 @@ fn or_pat(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
         if is_tok(e, "|") {
             if first {
                 parts.push(doc::lit("| "));
+            } else if matches!(e, SyntaxElement::Token(t) if core_format::comments::token_has_comments(cx.grammar, t)) {
+                // (a comment after the bar: the bar stays at the end of its line)
+                parts.push(doc::lit(" "));
+                parts.push(el(cx, e)?);
             } else {
                 bar = true;
             }
