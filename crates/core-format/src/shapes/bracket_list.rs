@@ -68,6 +68,9 @@ pub struct BracketStyle {
     /// it when they fit `cap` on one line and the whole does not: the list breaks only around
     /// them (`{` newline `a, b, ..` newline `}`).
     pub rest_inline: bool,
+    /// The separators and padding that only a broken list has ask the list's own group, not the
+    /// group around them (the cells stand in conditional layouts of their own).
+    pub scoped: bool,
 }
 
 /// The items that fill the lines instead of one per line (`short_array_element_width_threshold`).
@@ -195,6 +198,16 @@ fn comment_pads(cx: &FormatCtx<'_>, items: &[Item], docs: &[Doc]) -> Vec<usize> 
     pads
 }
 
+/// `broken` when the list breaks, else `flat`: asked of the list's own group when `scoped`, else
+/// of the group the cell is in (cheaper to measure).
+fn if_broken(style: &BracketStyle, gid: doc::GroupId, broken: Doc, flat: Doc) -> Doc {
+    if style.scoped {
+        doc::if_break_in(gid, broken, flat)
+    } else {
+        doc::if_break(broken, flat)
+    }
+}
+
 /// Each item with the separator after it.
 fn cells(
     cx: &FormatCtx<'_>,
@@ -227,16 +240,17 @@ fn cells(
                 if more {
                     cell.push((p.tok)(c));
                 } else {
-                    cell.push(doc::if_break_in(gid, (p.tok)(c), doc::nil()));
+                    cell.push(if_broken(style, gid, (p.tok)(c), doc::nil()));
                 }
             }
             (None, false) if !style.no_trailing => {
-                cell.push(doc::if_break_in(gid, doc::lit(","), doc::nil()));
+                cell.push(if_broken(style, gid, doc::lit(","), doc::nil()));
             }
             _ => {}
         }
         if pads[n] > 0 {
-            cell.push(doc::if_break_in(
+            cell.push(if_broken(
+                style,
                 gid,
                 doc::text(" ".repeat(pads[n])),
                 doc::nil(),
@@ -302,7 +316,7 @@ fn body(
                 parts.push(doc::hardline());
             } else if blank {
                 // (a list on one line loses the blank, a broken one keeps it)
-                parts.push(doc::if_break_in(gid, doc::line(), doc::nil()));
+                parts.push(if_broken(style, gid, doc::line(), doc::nil()));
             }
         }
         parts.push(c);
