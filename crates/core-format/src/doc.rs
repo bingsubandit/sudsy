@@ -303,6 +303,30 @@ impl Doc {
         }
     }
 
+    /// The number of lines the group at the end of the spine takes when it breaks at each of its
+    /// own lines (the arguments of a call that ends a path: one per line), the line it starts on
+    /// included; 1 when the spine ends in no group.
+    pub fn tail_lines(&self) -> usize {
+        fn own(d: &Doc) -> usize {
+            match d {
+                Doc::Line | Doc::SoftLine => 1,
+                Doc::Concat(ps) => ps.iter().map(own).sum(),
+                Doc::Indent(d) | Doc::Align(_, d) | Doc::Label(_, d) | Doc::Cap(_, d) => own(d),
+                _ => 0,
+            }
+        }
+        match self {
+            Doc::Concat(ps) => ps
+                .iter()
+                .rposition(|p| !matches!(p, Doc::Text(_) | Doc::Nil))
+                .map_or(1, |i| ps[i].tail_lines()),
+            Doc::Label(_, d) | Doc::Fallback(_, d) | Doc::Indent(d) => d.tail_lines(),
+            Doc::Shared(s) => s.doc.tail_lines(),
+            Doc::Group(g) => 1 + own(&g.contents),
+            _ => 1,
+        }
+    }
+
     /// The width of the document up to its first possible line break.
     pub fn head_width(&self) -> usize {
         self.head(false)

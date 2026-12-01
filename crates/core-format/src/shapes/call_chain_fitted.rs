@@ -82,6 +82,9 @@ pub(super) fn fitted(
     ))
 }
 
+/// A last link whose arguments take this many lines stays on the line of the links before it.
+const OVERFLOW_LINES: usize = 5;
+
 /// The links after the first `take` ones, below the head `parent` (which holds those).
 fn layout(parent: Doc, docs: &[Doc], take: usize, tries: usize, policy: &ChainPolicy) -> Doc {
     let all = docs.len();
@@ -125,7 +128,16 @@ fn layout(parent: Doc, docs: &[Doc], take: usize, tries: usize, policy: &ChainPo
         } else {
             lines(docs)
         };
-        let below = doc::fits_below(1, widest, lines(&flats), otherwise);
+        // (a last link that takes at least `OVERFLOW_LINES` lines stays on the head's line rather
+        // than moving below it)
+        let below = doc::fits_below(1, widest, lines(&flats), otherwise.clone());
+        let below = if overflow_ok && docs[n - 1].tail_lines() >= OVERFLOW_LINES {
+            // (when the links fit the rest of the line the last one is no overflow: it is one line)
+            let all_flat = ws.iter().sum::<usize>();
+            doc::fits_at_cursor_line(all_flat, below, otherwise)
+        } else {
+            below
+        };
         let id = doc::new_group_id();
         let inner = doc::concat(vec![
             parent,
@@ -146,6 +158,7 @@ fn layout(parent: Doc, docs: &[Doc], take: usize, tries: usize, policy: &ChainPo
         // (a link that fits on one line but not within the width goes below the head)
         let too_wide = all > 1
             && policy.width > 0
+            && docs[0].tail_lines() < OVERFLOW_LINES
             && docs[0]
                 .flat_width()
                 .is_some_and(|w| head_width.saturating_add(w).saturating_add(tries) > policy.width);
