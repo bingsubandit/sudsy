@@ -72,6 +72,9 @@ pub struct BracedStyle<'a> {
     /// A body that does not fit on the head's line but fits on one line in braces goes into
     /// braces, even where a kept body could run over the lines.
     pub next_line_first: bool,
+    /// The head is laid out on its own: a body that is not kept stays behind the last line of a
+    /// head that spans lines when it fits there.
+    pub head_alone: bool,
     /// A head with a child of this kind (a closure's return type) keeps its block body.
     pub keep_block: Option<SyntaxKind>,
     /// Bodies of these kinds (a `match`) stay on the head's line however their own head breaks.
@@ -199,9 +202,52 @@ pub fn braced_arrow(
         }
         _ => hug,
     };
-    let plain = match one_line {
-        Some(flat) => doc::conditional_group(vec![with(flat), moved]),
-        None => moved,
+    let plain = if style.head_alone {
+        // (the head is laid out on its own; the body follows its last line: on it when it fits,
+        // else in braces, or as the hugged form of a kept body)
+        let tail = |body: Doc| doc::concat(vec![doc::lit(" "), body, sep.clone()]);
+        let braced_tail = |body: Doc| {
+            doc::concat(vec![
+                doc::lit(" {"),
+                doc::indent(doc::concat(vec![doc::hardline(), body])),
+                doc::hardline(),
+                doc::lit("}"),
+            ])
+        };
+        let hug = if always {
+            tail(printed.clone())
+        } else if kept {
+            doc::conditional_group(vec![
+                tail(on_head.clone().broken_tail()),
+                tail(doc::group_broken(on_head.clone())),
+                braced_tail(printed.clone()),
+            ])
+        } else {
+            braced_tail(printed.clone())
+        };
+        let moved = match (&one_line, style.next_line_first) {
+            (Some(flat), true) => {
+                let width = flat.flat_width().unwrap_or(usize::MAX);
+                doc::fits_below(1, width, braced_tail(flat.clone()), hug)
+            }
+            _ => hug,
+        };
+        let rest = match one_line {
+            Some(flat) => {
+                let w = flat
+                    .flat_width()
+                    .unwrap_or(usize::MAX)
+                    .saturating_add(1 + sep.flat_width().unwrap_or(0));
+                doc::fits_at_cursor_line(w, tail(flat), moved)
+            }
+            None => moved,
+        };
+        doc::concat(vec![doc::fits_alone(head.clone()), rest])
+    } else {
+        match one_line {
+            Some(flat) => doc::conditional_group(vec![with(flat), moved]),
+            None => moved,
+        }
     };
     Ok(Some(Braced { plain, block }))
 }

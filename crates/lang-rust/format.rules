@@ -12,10 +12,10 @@ kind=LParen|LBracket / * : no
 kind=Pound / * : no
 kind=Bang&parent=Attr / * : no
 * / kind=Bang&parent=Attr : no
-kind=Bang&parent=MacroCall|MacroRules|MacroDef / kind=LBrace : yes
+kind=Bang&parent=MacroCall|MacroRules|MacroDef|MacroPat|MacroType / kind=LBrace : yes
 kind=Bang&parent=MacroRules / kind=Identifier : yes
-kind=Bang&parent=MacroCall|MacroRules|MacroDef / * : no
-* / kind=Bang&parent=MacroCall|MacroRules|MacroDef : no
+kind=Bang&parent=MacroCall|MacroRules|MacroDef|MacroPat|MacroType / * : no
+* / kind=Bang&parent=MacroCall|MacroRules|MacroDef|MacroPat|MacroType : no
 # Paths, fields and generic brackets.
 kind=Mut|Const&parent=PtrType / kind=ColonColon : yes
 kind=Colon|Comma|Arrow|FatArrow|Assign|Impl|For / kind=ColonColon : yes
