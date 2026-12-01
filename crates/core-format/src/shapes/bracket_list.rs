@@ -580,6 +580,9 @@ pub struct HugKinds<'a> {
     pub last: &'a [SyntaxKind],
     /// Kinds that hug only as the one item of the list.
     pub sole: &'a [SyntaxKind],
+    /// Kinds that hug as the one item when their own last argument is a `last` kind or an arrow with a
+    /// body of one (a block): `f(g(|x| { .. }))`.
+    pub sole_calls: &'a [SyntaxKind],
     /// The kind of an arrow (a closure) whose expanded form comes from `arrow`.
     pub arrow: Option<SyntaxKind>,
     /// Kinds that pass on what their last node does (a reference, a `?`, a cast).
@@ -636,8 +639,32 @@ pub fn overflow(
     if kinds.arrow == Some(kind) && inner == *n {
         return arrow(n).map(Some);
     }
-    if kinds.last.contains(&kind) || (its.len() == 1 && (combine || kinds.sole.contains(&kind))) {
+    let hugs_inside = || {
+        inner
+            .children()
+            .last()
+            .and_then(|args| args.children().last())
+            .is_some_and(|l| {
+                kinds.last.contains(&l.kind())
+                    || (kinds.arrow == Some(l.kind())
+                        && l.children()
+                            .last()
+                            .is_some_and(|b| kinds.last.contains(&b.kind()) && keeps_braces(&b)))
+            })
+    };
+    if kinds.last.contains(&kind)
+        || (its.len() == 1
+            && (combine
+                || kinds.sole.contains(&kind)
+                || (kinds.sole_calls.contains(&kind) && hugs_inside())))
+    {
         return cx.format(n).map(Some);
     }
     Ok(None)
+}
+
+/// Does a block hold more than one expression, so that it keeps its braces as a body?
+fn keeps_braces(block: &SyntaxNode) -> bool {
+    let mut kids = block.children();
+    kids.next().is_some() && (kids.next().is_some() || block.text().to_string().contains(';'))
 }

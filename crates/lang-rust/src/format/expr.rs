@@ -399,6 +399,7 @@ const HUG: shapes::HugKinds<'static> = shapes::HugKinds {
         k::ARRAY_EXPR,
         k::STRUCT_EXPR,
     ],
+    sole_calls: &[k::METHOD_CALL_EXPR],
     arrow: Some(k::CLOSURE_EXPR),
     wrappers: PEEL,
 };
@@ -425,6 +426,7 @@ const MACRO_HUG: shapes::HugKinds<'static> = shapes::HugKinds {
 const PAT_HUG: shapes::HugKinds<'static> = shapes::HugKinds {
     last: &[k::RECORD_PAT, k::TUPLE_STRUCT_PAT],
     sole: &[],
+    sole_calls: &[],
     arrow: None,
     wrappers: &[],
 };
@@ -807,6 +809,7 @@ fn meta_list(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
 const META_HUG: shapes::HugKinds<'static> = shapes::HugKinds {
     last: &[],
     sole: &[k::META_ITEM],
+    sole_calls: &[],
     arrow: None,
     wrappers: &[],
 };
