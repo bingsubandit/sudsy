@@ -224,7 +224,8 @@ impl Flow<'_> {
                 prev = last(cx, e);
             }
             let text = doc::concat(parts);
-            let width = text.flat_width()? + 1;
+            // (the last item has no comma: the closing bracket behind it takes no column of the table)
+            let width = text.flat_width()? + usize::from(comma.is_some());
             // (the comment after the comma, or after the last item when it has none)
             let anchor = comma.clone().unwrap_or(tail);
             let cs = comments::trailing_comments(g, &anchor);

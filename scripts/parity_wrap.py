@@ -439,15 +439,35 @@ def line_start(tree, i):
 
 def padding_of_other_line(ref, out, i, gr, go):
     """Two gaps of blanks, one of them padding (two blanks or more), and the line of token i starts at another token in
-    the two outputs: the padding aligns columns of a line that the reference's wrapping cut elsewhere, so its width follows
-    the wrap choice."""
+    the two outputs, or its statement wraps differently: the padding aligns columns of lines that the reference's wrapping
+    cut elsewhere, so its width follows the wrap choice."""
     if max(len(gr), len(go)) < 2 or b"\\" in gr + go:
         return False
     if gr.strip(b" ") or go.strip(b" ") or not gr or not go:
         return False
-    if line_start(ref, i) != line_start(out, i):
+    if line_start(ref, i) != line_start(out, i) or wrapped_within(ref, out, i):
         return True
     return out.kind[i] == "Comment" and comment_run(ref, i) != comment_run(out, i)
+
+
+def wrapped_within(ref, out, i):
+    """A wrap point of the statement that holds token i, before or after it, has a newline in one output only."""
+    s = next((j for j in range(i, -1, -1) if out.sb[j]), 0)
+    for k in range(s + 1, out.n):
+        if k > i and out.sb[k]:
+            break
+        exact = (
+            out.sb[k]
+            or out.eb[k - 1]
+            or out.mb[k - 1]
+            or out.br[k]
+            or out.br[k - 1]
+            or out.cm[k]
+            or out.cm[k - 1]
+        )
+        if not exact and (b"\n" in ref.gap(k)) != (b"\n" in out.gap(k)):
+            return True
+    return False
 
 
 def comment_run(tree, i):
