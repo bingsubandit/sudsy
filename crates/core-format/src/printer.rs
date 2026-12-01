@@ -530,6 +530,7 @@ impl<'a> Printer<'a> {
             bool,
             usize,
             Vec<(usize, usize)>,
+            HashMap<GroupId, Mode>,
         );
         fn save<'a>(p: &Printer<'a>) -> State<'a> {
             (
@@ -541,6 +542,7 @@ impl<'a> Printer<'a> {
                 p.remeasure,
                 p.keep,
                 p.excused.clone(),
+                p.group_modes.clone(),
             )
         }
         fn restore<'a>(p: &mut Printer<'a>, s: State<'a>) {
@@ -553,6 +555,7 @@ impl<'a> Printer<'a> {
                 p.remeasure,
                 p.keep,
                 p.excused,
+                p.group_modes,
             ) = s;
         }
         let start = self.out.len();
