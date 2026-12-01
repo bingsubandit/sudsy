@@ -29,6 +29,7 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
         }
         k::ASSIGN_EXPR => assign_expr(cx, node),
         k::IF_EXPR => if_expr(cx, node),
+        k::MATCH_EXPR | k::WHILE_EXPR | k::FOR_EXPR => headed(cx, node),
         k::MATCH_ARM_LIST => item::braced(cx, node),
         k::MATCH_ARM => arrow(cx, node, Some(k::FAT_ARROW), ARM_KEEP, Some(",")).map(|b| b.plain),
         k::CLOSURE_EXPR => arrow(cx, node, None, CLOSURE_KEEP, None).map(|b| b.plain),
@@ -246,6 +247,28 @@ impl shapes::BinaryHooks for Operators {
     }
 }
 
+/// `match x {`, `while c {`, `for p in x {`: the brace moves to a line of its own when the head
+/// does not fit on one line.
+fn headed(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
+    let els = kids(cx, node);
+    let (Some((body, head)), true) = (
+        els.split_last(),
+        els.first().is_some_and(|e| matches!(e, SyntaxElement::Token(t) if t.text().chars().all(char::is_alphabetic))),
+    ) else {
+        return generic(cx, node);
+    };
+    if head.len() < 2 {
+        return generic(cx, node);
+    }
+    cx.with_held_leading(node, true, || {
+        Ok(shapes::condition_head(
+            el(cx, &head[0])?,
+            seq(cx, &head[1..])?,
+            el(cx, body)?,
+        ))
+    })
+}
+
 /// `if cond {`: the brace moves to a line of its own when the condition does not fit on one line.
 fn if_expr(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     let d = shapes::conditional_chain(cx, &kids(cx, node), "if", "else", &|e| el(cx, e))?;
@@ -453,6 +476,7 @@ fn arrow(
         separator,
         next_line_first: separator.is_some(),
         keep_block: Some(k::RET_TYPE),
+        always: &[k::MATCH_EXPR, k::LOOP_EXPR],
     };
     let print = |els: &[SyntaxElement]| {
         let (lead, n) = super::lead(cx, node, els)?;
