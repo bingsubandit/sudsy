@@ -21,8 +21,8 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
         k::TOKEN_TREE => token_tree(cx, node),
         k::META_LIST => meta_list(cx, node),
         k::PATH => return type_path(cx, node),
-        k::LET_STMT => let_stmt(cx, node).map(|d| unfitting(cx, node, d)),
-        k::EXPR_STMT => expr_stmt(cx, node).map(|d| unfitting(cx, node, d)),
+        k::LET_STMT => let_stmt(cx, node).map(|d| unfitting(cx, node, d, true)),
+        k::EXPR_STMT => expr_stmt(cx, node).map(|d| unfitting(cx, node, d, false)),
         k::RET_TYPE => generic(cx, node).map(|d| d.clone().try_flattened().unwrap_or(d)),
         k::CLOSURE_PARAMS => closure_params(cx, node),
         k::ARG_LIST => args(cx, node),
@@ -274,13 +274,13 @@ impl shapes::BinaryHooks for Operators {
 }
 
 /// rustfmt leaves a statement as the source has it when it cannot fit the line width.
-fn unfitting(cx: &FormatCtx<'_>, node: &SyntaxNode, d: Doc) -> Doc {
+fn unfitting(cx: &FormatCtx<'_>, node: &SyntaxNode, d: Doc, lead_apart: bool) -> Doc {
     let text = node.text().to_string();
     if text.len() < SOURCE_MIN {
         return d;
     }
-    // (the comments in front of the statement print on their own)
-    let skip = cx.first_token(node).map_or(0, |t| {
+    // (the comments in front of a `let` print on their own; those of other statements are in `d`)
+    let skip = cx.first_token(node).filter(|_| lead_apart).map_or(0, |t| {
         usize::from(t.text_range().start() - node.text_range().start())
     });
     doc::fallback(text[skip..].trim(), d)
