@@ -837,3 +837,52 @@ pub fn argument_owner(node: &SyntaxNode, owners: &ArgumentOwners) -> Option<Stri
         None
     }
 }
+
+/// Is `node` an argument of a macro (of kind `call`) whose separators the formatter keeps? The
+/// contents of a macro named in `plain` (`vec!`) that is no argument of another macro are laid out
+/// as plain code.
+pub fn inside_macro(node: &SyntaxNode, call: SyntaxKind, plain: &[&str]) -> bool {
+    let calls: Vec<SyntaxNode> = node.ancestors().filter(|p| p.kind() == call).collect();
+    let mut inside = false;
+    for c in calls.iter().rev() {
+        let forced = first_word(c).is_some_and(|n| plain.contains(&n.as_str()));
+        inside = !(forced && !inside);
+    }
+    inside
+}
+
+/// The places where a path is a type, for [`type_path_without_colons`].
+pub struct TypePaths<'a> {
+    /// Parents of a path in the place of a type.
+    pub in_type: &'a [SyntaxKind],
+    /// Parents where the path is a type only after one of the `colon` tokens.
+    pub after_colon: &'a [SyntaxKind],
+    pub colon: &'a [SyntaxKind],
+    /// The `::` before generic arguments, and the arguments.
+    pub colons: SyntaxKind,
+    pub args: SyntaxKind,
+}
+
+/// A path in the place of a type loses the `::` before its generic arguments (`Option::<u8>` is
+/// `Option<u8>`); `None` for any other path. `print` lays out the remaining elements.
+pub fn type_path_without_colons(
+    cx: &FormatCtx<'_>,
+    node: &SyntaxNode,
+    places: &TypePaths<'_>,
+    print: &dyn Fn(&[SyntaxElement]) -> Result<Doc, FormatError>,
+) -> Option<Result<Doc, FormatError>> {
+    let parent = node.parent()?;
+    let kind = parent.kind();
+    let after_colon = node
+        .prev_sibling_or_token()
+        .is_some_and(|p| places.colon.contains(&p.kind()));
+    let in_type = places.in_type.contains(&kind) || places.after_colon.contains(&kind) && after_colon;
+    let els = crate::seq::kids(cx, node);
+    let at = els.len().checked_sub(2)?;
+    if !(in_type && els[at].kind() == places.colons && els[at + 1].kind() == places.args) {
+        return None;
+    }
+    let mut kept = els.clone();
+    kept.remove(at);
+    Some(print(&kept))
+}

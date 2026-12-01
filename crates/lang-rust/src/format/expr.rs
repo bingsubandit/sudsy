@@ -20,7 +20,33 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
         k::BLOCK => block_expr(cx, node),
         k::TOKEN_TREE => token_tree(cx, node),
         k::META_LIST => meta_list(cx, node),
-        k::PATH => return type_path(cx, node),
+        k::PATH => {
+            return shapes::type_path_without_colons(
+                cx,
+                node,
+                &shapes::TypePaths {
+                    in_type: &[
+                        k::TYPE_ALIAS,
+                        k::PARAM,
+                        k::RECORD_FIELD,
+                        k::TUPLE_FIELD,
+                        k::RET_TYPE,
+                        k::REF_TYPE,
+                        k::PTR_TYPE,
+                        k::SLICE_TYPE,
+                        k::ARRAY_TYPE,
+                        k::TUPLE_TYPE,
+                        k::PAREN_TYPE,
+                        k::GENERIC_ARGS,
+                    ],
+                    after_colon: &[k::LET_STMT, k::CAST_EXPR],
+                    colon: &[k::COLON, k::AS],
+                    colons: k::PATH_COLONS,
+                    args: k::GENERIC_ARGS,
+                },
+                &|e| seq(cx, e),
+            );
+        }
         k::LET_EXPR => let_rest(cx, node, &kids(cx, node)),
         k::LET_STMT => let_stmt(cx, node).map(|d| shapes::source_if_unfitting(cx, node, d, true, SOURCE_MIN)),
         k::EXPR_STMT => expr_stmt(cx, node).map(|d| shapes::source_if_unfitting(cx, node, d, false, SOURCE_MIN)),
@@ -44,7 +70,7 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
             &BracketStyle {
                 pad: true,
                 cap: STRUCT_WIDTH,
-                keep_trailing: inside_macro(node),
+                keep_trailing: shapes::inside_macro(node, k::MACRO_CALL, &["vec"]),
                 ..BASE
             },
         ),
@@ -80,7 +106,7 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
                     nested: if expr { NESTED } else { &[] },
                     peel: if expr { PEEL } else { &[] },
                     keep_trailing: matches!(node.kind(), k::TUPLE_EXPR | k::ARRAY_EXPR)
-                        && inside_macro(node),
+                        && shapes::inside_macro(node, k::MACRO_CALL, &["vec"]),
                     short: matches!(node.kind(), k::ARRAY_EXPR).then_some(SHORT),
                     ..BASE
                 },
@@ -95,40 +121,6 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
         k::GENERIC_ARGS => alone(list::list(cx, &kids(cx, node), &BASE)),
         _ => return None,
     })
-}
-
-/// A path in the place of a type loses the `::` before its generic arguments (`Option::<u8>` is
-/// `Option<u8>`); `None` for any other path.
-fn type_path(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
-    let parent = node.parent()?;
-    let after_colon = |n: &SyntaxNode| {
-        n.prev_sibling_or_token()
-            .is_some_and(|p| p.kind() == k::COLON || p.kind() == k::AS)
-    };
-    let in_type = match parent.kind() {
-        k::TYPE_ALIAS
-        | k::PARAM
-        | k::RECORD_FIELD
-        | k::TUPLE_FIELD
-        | k::RET_TYPE
-        | k::REF_TYPE
-        | k::PTR_TYPE
-        | k::SLICE_TYPE
-        | k::ARRAY_TYPE
-        | k::TUPLE_TYPE
-        | k::PAREN_TYPE
-        | k::GENERIC_ARGS => true,
-        k::LET_STMT | k::CAST_EXPR => after_colon(node),
-        _ => false,
-    };
-    let els = kids(cx, node);
-    let at = els.len().checked_sub(2)?;
-    if !(in_type && els[at].kind() == k::PATH_COLONS && els[at + 1].kind() == k::GENERIC_ARGS) {
-        return None;
-    }
-    let mut kept = els.clone();
-    kept.remove(at);
-    Some(seq(cx, &kept))
 }
 
 /// A pattern or a type is laid out for itself: it breaks only when it does not fit on its line
@@ -426,21 +418,6 @@ const FORMAT_MACROS: &[(&str, usize)] = &[
     ("debug_assert_ne!", 2),
 ];
 
-/// Does rustfmt format `node` as the argument of a macro (the separators of the source stay)? The
-/// contents of a `vec!` that is no argument of another macro are formatted as plain code.
-fn inside_macro(node: &SyntaxNode) -> bool {
-    let calls: Vec<SyntaxNode> = node
-        .ancestors()
-        .filter(|p| p.kind() == k::MACRO_CALL)
-        .collect();
-    let mut inside = false;
-    for call in calls.iter().rev() {
-        let forced = shapes::first_word(call).is_some_and(|n| n == "vec");
-        inside = !(forced && !inside);
-    }
-    inside
-}
-
 fn arrow(
     cx: &FormatCtx<'_>,
     node: &SyntaxNode,
@@ -536,7 +513,7 @@ fn args(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     );
     let style = BracketStyle {
         cap: CALL_WIDTH,
-        keep_trailing: inside_macro(node),
+        keep_trailing: shapes::inside_macro(node, k::MACRO_CALL, &["vec"]),
         nested: if shapes::sole_object_call(node, k::MACRO_CALL, k::TOKEN_TREE) {
             &[k::CALL_EXPR]
         } else {
