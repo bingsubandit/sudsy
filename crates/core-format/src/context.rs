@@ -1404,7 +1404,10 @@ pub fn leading_comments_doc_with(cs: &[Comment], st: &CommentStyle) -> Doc {
         // A comment that was on its own line starts one, wherever the formatter put the code
         // before it (a later one is on the line of the comment before it, or that comment ended
         // the line already).
-        if i == 0 && (st.keep_gap || st.align_lines) && continues_trailing(c) {
+        if i == 0
+            && (st.keep_gap || st.align_lines || st.continue_trailing)
+            && continues_trailing(c)
+        {
             // The next line of a comment that began after code stays under it.
             parts.push(continuing_comment_doc(c, st));
         } else {
