@@ -242,7 +242,7 @@ pub fn braced_arrow(
             }
             None => moved,
         };
-        doc::concat(vec![doc::fits_alone(head.clone()), rest])
+        doc::concat(vec![doc::fits_alone(head.clone()), doc::fits_stop(), rest])
     } else {
         match one_line {
             Some(flat) => doc::conditional_group(vec![with(flat), moved]),
