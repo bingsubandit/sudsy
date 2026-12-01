@@ -165,7 +165,7 @@ Lint: target 88.6% (53144 of 59979, 6835 missed, measured on f29ba2f0); rules by
 
 ## clang-format
 
-Format: unclassified 0 of 981 differing files (0%).
+Format: unclassified 0 of 979 differing files (0%).
 1. `comment-line-indent-or-join` (289 files): a comment on its own line (or right after `{`) whose indent or place differs: clang-format aligns it with the code it belongs to, Sudsy keeps the source indent Fix: comment_gap rows: a comment takes the indent of the next line of code in the shared comment engine
 2. `trailing-comment-spacing` (155 files): blanks before a trailing comment (SpacesBeforeTrailingComments) and the alignment of consecutive trailing comments Fix: align_trailing_comments run rules: where a run ends and how wide the pad is
 3. `continuation-indent-of-non-wrap-line` (96 files): indent of a line that is not a wrap point: a label (`put:`) clang-format indents with its block, the body after a loop macro, the items of a macro argument list Fix: ForEachMacros and StatementMacros as lang.yaml word lists read by the shared role pass; labels by the indent_goto_labels rows

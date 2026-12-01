@@ -303,7 +303,7 @@
       {
         tool: clang-tidy,
         name: clang-tidy,
-        blocked: "no clang-tidy catalog and no measured target yet"
+        blocked: "no target: the default checks are compiler diagnostics that need a compile database and a C++ front end (development/parity.md)"
       }
     ]
 - language: Ruby

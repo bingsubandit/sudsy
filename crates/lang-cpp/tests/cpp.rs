@@ -1660,3 +1660,10 @@ fn a_lambda_brace_on_its_own_line_does_not_move_the_body_on_a_second_format() {
     let once = fmt(src);
     assert_eq!(fmt(&once), once);
 }
+
+/// `operator new(`, `operator co_await(` take no space before the parenthesis inside a type operator.
+#[test]
+fn an_operator_name_takes_no_space_before_its_parameters_inside_a_type_operator() {
+    let src = "using A = decltype(operator co_await(x));\nusing B = decltype(y.operator co_await());\nbool c = noexcept(::operator new(0));\nusing D = A<decltype(operator co_await(x))>;\nvoid f() noexcept(noexcept(::operator new(0))) {}\n";
+    assert_eq!(fmt(src), src);
+}

@@ -76,6 +76,12 @@ impl Cx<'_> {
         }
         if self.word(s, b, "using") {
             let end = self.simple_end(a, b);
+            // (the operand of a `decltype` in an alias is an expression)
+            for i in a..end {
+                if self.type_operator(i, end) && self.open(i + 1, end, k::LPAR) {
+                    self.operand_group(i + 1);
+                }
+            }
             return Some((
                 end,
                 (!self.has_block(a, end)).then_some(k::SIMPLE_DECLARATION),
@@ -402,12 +408,12 @@ impl Cx<'_> {
     /// A function whose parameter list is the group at `lp`: parameters, trailing specifiers,
     /// constructor initializers and the body or `;`.
     /// `decltype`, `typeof` and `__typeof__` stand for a type.
-    fn type_operator(&self, q: usize, b: usize) -> bool {
+    pub(super) fn type_operator(&self, q: usize, b: usize) -> bool {
         self.word(q, b, "decltype") || self.word(q, b, "typeof") || self.word(q, b, "__typeof__")
     }
 
     /// The `( )` of a type operator at `lp` holds an expression (casts in it are read); the token after it.
-    fn operand_group(&mut self, lp: usize) -> usize {
+    pub(super) fn operand_group(&mut self, lp: usize) -> usize {
         let (lo, hi) = self.inner(lp);
         self.list(lo, hi);
         self.skip(lp)
@@ -423,8 +429,11 @@ impl Cx<'_> {
         let mut q = self.skip(lp);
         loop {
             if self.word(q, b, "noexcept") || self.word(q, b, "throw") {
+                let noexcept = self.word(q, b, "noexcept");
                 q += 1;
-                if self.open(q, b, k::LPAR) {
+                if noexcept && self.open(q, b, k::LPAR) {
+                    q = self.operand_group(q);
+                } else if self.open(q, b, k::LPAR) {
                     q = self.skip(q);
                 }
             } else if self.word(q, b, "const")

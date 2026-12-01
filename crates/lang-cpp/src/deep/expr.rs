@@ -578,7 +578,13 @@ impl Cx<'_> {
                 && let Some(e) = self.template_end(q, b, false)
                 && self.after_template(e, b, decl)
             {
-                // Template arguments are tokens of the name; they get a node of their own.
+                // Template arguments are tokens of the name; they get a node of their own
+                // (an operand of `decltype` in them is read as an expression).
+                for i in q..e {
+                    if self.type_operator(i, e) && self.open(i + 1, e, k::LPAR) {
+                        self.operand_group(i + 1);
+                    }
+                }
                 self.emit(q, e - 1, k::TEMPLATE_ARGUMENTS);
                 q = e;
             }
