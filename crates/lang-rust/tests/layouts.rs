@@ -71,3 +71,22 @@ fn a_comment_under_a_trailing_comment_continues_it() {
         "fn f() {\n    let x = 1; // first part\n    // second part\n}\n",
     );
 }
+
+/// shared: bracket_list `rest_inline`, the fields of a pattern with `..` stay on one line inside
+/// broken braces when they fit `struct_lit_width`
+#[test]
+fn a_pattern_with_dots_keeps_its_fields_on_one_line() {
+    check(
+        "fn f() {\n    match x {\n        EngineEvent::HookFinished { job_id, outcome, .. } => 1,\n        Foo { aaaaaaaa, bbbbbbbbbbb, .. } => 2,\n    }\n}\n",
+        "fn f() {\n    match x {\n        EngineEvent::HookFinished {\n            job_id, outcome, ..\n        } => 1,\n        Foo {\n            aaaaaaaa,\n            bbbbbbbbbbb,\n            ..\n        } => 2,\n    }\n}\n",
+    );
+}
+
+/// shared: braced_arrow, a block arm after a guard that moved below the pattern takes no `,`
+#[test]
+fn a_block_arm_after_a_broken_guard_takes_no_comma() {
+    check(
+        "fn f() {\n    match q {\n        Choice\n            if aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa && ssssssssssssssssssssssssssssssssssssssssssssssss =>\n        {\n            foo();\n        }\n    }\n}\n",
+        "fn f() {\n    match q {\n        Choice\n            if aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n                && ssssssssssssssssssssssssssssssssssssssssssssssss =>\n        {\n            foo();\n        }\n    }\n}\n",
+    );
+}
