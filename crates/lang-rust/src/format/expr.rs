@@ -320,7 +320,13 @@ fn if_expr(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     // (an empty block of an `if` with an `else` keeps its closing brace on a line of its own)
     let has_else = els.iter().any(|e| is_tok(e, "else"));
     let d = shapes::conditional_chain(cx, &els, "if", "else", &|e| match e {
-        SyntaxElement::Node(b) if has_else && b.kind() == k::BLOCK && kids(cx, b).len() == 2 => {
+        SyntaxElement::Node(b)
+            if has_else
+                && b.kind() == k::BLOCK
+                && kids(cx, b).len() == 2
+                && !b.text().to_string().contains("//")
+                && !b.text().to_string().contains("/*") =>
+        {
             Ok(doc::concat(vec![
                 doc::lit("{"),
                 doc::hardline(),
