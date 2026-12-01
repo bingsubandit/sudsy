@@ -8,7 +8,7 @@ Weight: the primary tool of a leg 4, a popular secondary 1, any other 0.25. Orde
 
 | Language | Leg | Weight | Now | Points | Needs | Causes | Difficulty | Score | Measured on |
 |---|---|---|---|---|---|---|---|---|---|
-| C / C++ | format clang-format | 4 | 81.4% | 3.6 | 238 files | `comment-line-indent-or-join` 288 | 3 | 4.76 | - |
+| C / C++ | format clang-format | 4 | 81.7% | 3.3 | 222 files | `comment-line-indent-or-join` 289 | 3 | 4.44 | - |
 | (not in support.yaml) | lint sqlfluff-fixtures | 0.25 | 59.6% | 25.4 | 11453 findings | `CP01` 4211, `LT01` 2805, `LT02` 2639, `PRS` 967 +1 more | 15 | 0.42 | 3cdf2fac |
 | C# | lint Roslynator | 0.25 | 0.4% | 84.6 | 9405 findings | `RCS1157` 1714, `RCS1118` 1422, `RCS1123` 827, `RCS1085` 760 +23 more | 75 | 0.28 | 66718389 |
 
@@ -166,25 +166,25 @@ Lint: target 88.6% (53144 of 59979, 6835 missed, measured on f29ba2f0); rules by
 
 ## clang-format
 
-Format: unclassified 0 of 1233 differing files (0%).
-1. `comment-line-indent-or-join` (288 files): a comment on its own line (or right after `{`) whose indent or place differs: clang-format aligns it with the code it belongs to, Sudsy keeps the source indent Fix: comment_gap rows: a comment takes the indent of the next line of code in the shared comment engine
-2. `trailing-comment-spacing` (152 files): blanks before a trailing comment (SpacesBeforeTrailingComments) and the alignment of consecutive trailing comments Fix: align_trailing_comments run rules: where a run ends and how wide the pad is
+Format: unclassified 0 of 1217 differing files (0%).
+1. `comment-line-indent-or-join` (289 files): a comment on its own line (or right after `{`) whose indent or place differs: clang-format aligns it with the code it belongs to, Sudsy keeps the source indent Fix: comment_gap rows: a comment takes the indent of the next line of code in the shared comment engine
+2. `trailing-comment-spacing` (155 files): blanks before a trailing comment (SpacesBeforeTrailingComments) and the alignment of consecutive trailing comments Fix: align_trailing_comments run rules: where a run ends and how wide the pad is
 3. `continuation-indent-of-non-wrap-line` (96 files): indent of a line that is not a wrap point: a label (`put:`) clang-format indents with its block, the body after a loop macro, the items of a macro argument list Fix: ForEachMacros and StatementMacros as lang.yaml word lists read by the shared role pass; labels by the indent_goto_labels rows
-4. `cast-space` (60 files): blank after a C cast (`(T) x`): clang-format writes `(T)x` (SpaceAfterCStyleCast false) Fix: [space] row after the `)` of a Cast; Cast is opaque in the deep parse, so give it its parts
-5. `braced-list-padding` (58 files): blanks inside braces of an initializer list (`{ 1, 2 }` against `{1, 2}`, `{ }` against `{}`; Cpp11BracedListStyle) Fix: [space] rows after `{` and before `}` of InitList nodes, one padding option
-6. `pointer-align` (54 files): `*` of a pointer declarator the tree does not show as one (a class head, a function type `void (*f)(int *)`, the arguments of `sizeof(void *)`, a declarator after a comma): clang-format puts it next to the name or the type (PointerAlignment), Sudsy keeps the source spacing Fix: pointer_alignment as [space] rows by parent kind (Declarator, Parameter, Cast); `a * b` stays an operator
-7. `binary-op-space` (53 files): blanks around a binary operator (`a*b`, `x+1`, `0 ... N-1`, in a `#if` condition too): clang-format writes one blank on each side, Sudsy keeps the source Fix: [space] rows for the operators of Binary nodes; directive conditions need the expression parse of `#if` lines
-8. `reference-align` (52 files): `&` and `&&` of a reference declarator, the same as pointer-align Fix: the same rows as pointer-align for `&` and `&&`
-9. `angle-space` (48 files): blanks next to `<` and `>`: template brackets (`F<int>`, `template <typename...>`) and comparisons in `#if` conditions Fix: [space] rows by node (TemplateArguments, TemplateParameters, Binary); directive conditions as in binary-op-space
-10. `space-before-paren` (48 files): blank before `(`: `if(` and `for(`, `sizeof (`, `decltype (`, `foreach (`, macro names (SpaceBeforeParens) Fix: space_before_parens exists; add the keyword and macro word lists as rows (sizeof, alignof, decltype, co_await, ForEachMacros)
+4. `cast-space` (59 files): blank after a C cast (`(T) x`): clang-format writes `(T)x` (SpaceAfterCStyleCast false) Fix: [space] row after the `)` of a Cast; Cast is opaque in the deep parse, so give it its parts
+5. `pointer-align` (54 files): `*` of a pointer declarator the tree does not show as one (a class head, a function type `void (*f)(int *)`, the arguments of `sizeof(void *)`, a declarator after a comma): clang-format puts it next to the name or the type (PointerAlignment), Sudsy keeps the source spacing Fix: pointer_alignment as [space] rows by parent kind (Declarator, Parameter, Cast); `a * b` stays an operator
+6. `binary-op-space` (53 files): blanks around a binary operator (`a*b`, `x+1`, `0 ... N-1`, in a `#if` condition too): clang-format writes one blank on each side, Sudsy keeps the source Fix: [space] rows for the operators of Binary nodes; directive conditions need the expression parse of `#if` lines
+7. `reference-align` (52 files): `&` and `&&` of a reference declarator, the same as pointer-align Fix: the same rows as pointer-align for `&` and `&&`
+8. `space-before-paren` (48 files): blank before `(`: `if(` and `for(`, `sizeof (`, `decltype (`, `foreach (`, macro names (SpaceBeforeParens) Fix: space_before_parens exists; add the keyword and macro word lists as rows (sizeof, alignof, decltype, co_await, ForEachMacros)
+9. `angle-space` (47 files): blanks next to `<` and `>`: template brackets (`F<int>`, `template <typename...>`) and comparisons in `#if` conditions Fix: [space] rows by node (TemplateArguments, TemplateParameters, Binary); directive conditions as in binary-op-space
+10. `braced-list-padding` (47 files): blanks inside braces of an initializer list (`{ 1, 2 }` against `{1, 2}`, `{ }` against `{}`; Cpp11BracedListStyle) Fix: [space] rows after `{` and before `}` of InitList nodes, one padding option
 11. `spacing-rare` (46 files): blanks next to `[` `]`, `.`, `->`, `::`, padding inside `( )`, unary operators, `;` and `...` Fix: one [space] row each
-12. `comma-space` (45 files): blanks around `,` in macro parameter lists and in lists inside directives Fix: [space] Comma rows inside Directive nodes
+12. `comma-space` (44 files): blanks around `,` in macro parameter lists and in lists inside directives Fix: [space] Comma rows inside Directive nodes
 13. `statement-split-by-reference` (31 files): a statement or declarator part that clang-format puts on its own line (`) ;` after a macro call, attribute macros after `)`), Sudsy joins it Fix: StatementMacros and attribute macros as word lists; no rule needed for the others
-14. `ternary-colon-space` (31 files): GNU `a ?: b`: clang-format writes `?:`, Sudsy `? :` Fix: [space] row Question-Colon: no blank when adjacent
-15. `brace-own-line-in-reference` (28 files): a `{` clang-format puts on its own line (BraceWrapping of the style, also after a statement macro such as `for_each_cpu(i)`), Sudsy keeps it on the line Fix: a `name(args) {` is a function brace unless the name is in for_each_macros (done); what is left: the empty-body and init-list cases of the reference (`= {` after a wrap), `case X: {` and class heads wrapped by width
+14. `ternary-colon-space` (30 files): GNU `a ?: b`: clang-format writes `?:`, Sudsy `? :` Fix: [space] row Question-Colon: no blank when adjacent
+15. `brace-own-line-in-reference` (26 files): a `{` clang-format puts on its own line (BraceWrapping of the style, also after a statement macro such as `for_each_cpu(i)`), Sudsy keeps it on the line Fix: a `name(args) {` is a function brace unless the name is in for_each_macros (done); what is left: the empty-body and init-list cases of the reference (`= {` after a wrap), `case X: {` and class heads wrapped by width
 16. `brace-own-line-in-source` (26 files): a `{` on its own line in the source that clang-format attaches (a member function body, `extern "C"`, a lambda): the construct is not one of the `brace_wrapping` words Fix: check the `attach` kind sets for the member function in a class, the linkage specification and lines the deep parse leaves opaque
-17. `escaped-newline-align` (20 files): the `\` of a multi-line macro: the column it is padded to and the lines of the body clang-format re-wraps (AlignEscapedNewlines, ReflowComments off); Sudsy lays a body out as code but keeps the line breaks the author wrote inside a statement Fix: a payload mode of the shared directive layout that drops the source breaks inside a statement (a statement of the body is one flow, then wrapped)
-18. `blank-lines-other` (16 files): other blank-line cases: after `{` of a block, before an access specifier (EmptyLineBeforeAccessModifier) Fix: [blank] rows, one option each
+17. `escaped-newline-align` (19 files): the `\` of a multi-line macro: the column it is padded to and the lines of the body clang-format re-wraps (AlignEscapedNewlines, ReflowComments off); Sudsy lays a body out as code but keeps the line breaks the author wrote inside a statement Fix: a payload mode of the shared directive layout that drops the source breaks inside a statement (a statement of the body is one flow, then wrapped)
+18. `blank-lines-other` (13 files): other blank-line cases: after `{` of a block, before an access specifier (EmptyLineBeforeAccessModifier) Fix: [blank] rows, one option each
 19. `preprocessor-token-space` (12 files): blanks around `#` and `##` in a macro body Fix: [space] rows for Hash and HashHash inside Directive nodes
 20. `string-macro-space` (11 files): blank between a string literal and a macro name after it in C (`"a"B`, `"%"PRIx64`): clang-format writes one blank, Sudsy keeps the source Fix: [space] row String-Ident
 21. `assignment-space` (9 files): blanks around `=` and compound assignments the parse does not see as an Assignment (designated initializers `.f=1`, default arguments) Fix: [space] rows for the initializer parts of Declarator and Parameter
@@ -197,21 +197,21 @@ Format: unclassified 0 of 1233 differing files (0%).
 28. `format-off` (2 files): text under `clang-format off`: clang-format keeps it as written, Sudsy formats it Fix: read `clang-format off` and `on` as the ranges of the shared ignore mechanism (core-format ignore.rs foreign markers)
 29. `sort-using-declarations` (2 files): `using` declarations that clang-format sorts (SortUsingDeclarations; a reorder of tokens) Fix: an option in shared Rust next to import ordering, or turn it off in the styles like SortIncludes
 Ranked sets (greedy, `scripts/parity_gaps.py`: fix the causes from the top together; files equal after each):
-1. spacing Ident|Question in Ternary: +7 files, 7 equal after it
-2. spacing Rpar|Question in Ternary: +8 files, 15 equal after it
-3. comment-gap Semi|Comment in Directive: +7 files, 22 equal after it
-4. spacing Comma|Lbrace in InitList: +7 files, 29 equal after it
-5. spacing Comma|Ident in Call: +7 files, 36 equal after it
-6. blank-lines Rpar|Lbrace in Block: +7 files, 43 equal after it
-7. spacing Comma|Number in InitList: +6 files, 49 equal after it
-8. spacing Comma|Ident in InitList: +10 files, 59 equal after it
-9. comment-gap Comma|Comment in InitList: +7 files, 66 equal after it
-10. comment-gap Lbrace|Comment in InitList: +9 files, 75 equal after it
-11. brace-placement Rbrace|Keyword in IfStatement: +7 files, 82 equal after it
-12. brace-placement Lbrace|Rbrace in Block: +6 files, 88 equal after it
-13. brace-placement Rpar|Lbrace in Block: +8 files, 96 equal after it
-14. statement-join Lbrace|Ident in Directive: +6 files, 102 equal after it
-15. comment-gap Comment|Keyword in QualifiedName: +6 files, 108 equal after it
+1. comment-gap Semi|Comment in Directive: +8 files, 8 equal after it
+2. spacing Comma|Number in InitList: +7 files, 15 equal after it
+3. spacing Comma|Ident in InitList: +10 files, 25 equal after it
+4. comment-gap Comma|Comment in InitList: +8 files, 33 equal after it
+5. comment-gap Lbrace|Comment in InitList: +7 files, 40 equal after it
+6. spacing Comma|Ident in Call: +8 files, 48 equal after it
+7. spacing Ident|Question in Ternary: +7 files, 55 equal after it
+8. spacing Rpar|Question in Ternary: +8 files, 63 equal after it
+9. blank-lines Rpar|Lbrace in Block: +7 files, 70 equal after it
+10. brace-placement Lbrace|Rbrace in Block: +6 files, 76 equal after it
+11. brace-placement Rpar|Lbrace in Block: +8 files, 84 equal after it
+12. statement-join Lbrace|Ident in Directive: +6 files, 90 equal after it
+13. comment-gap Comment|Keyword in QualifiedName: +6 files, 96 equal after it
+14. spacing Star|Ident in Binary: +6 files, 102 equal after it
+15. comment-gap Comment|Rbrace in Block: +6 files, 108 equal after it
 
 ## cmake-lint
 

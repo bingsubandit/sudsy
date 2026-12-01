@@ -312,7 +312,9 @@ impl Flow<'_> {
         }
         if !broken
             && gap
-            && cx.options.flag(core_config::opt::ALIGN_TERNARY_OPERATORS, false)
+            && cx
+                .options
+                .flag(core_config::opt::ALIGN_TERNARY_OPERATORS, false)
             && self.rules.is_some_and(|r| r.align_gap(b))
         {
             return Some(doc::lit(comments::GAP_MARK));

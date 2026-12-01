@@ -1,6 +1,6 @@
 # C/C++ format: width-driven wrapping
 
-Measured on clang-format 20.1.8, 6,639 files, 5,407 equal (81.4%); 85% is 5,644 (237 more).
+Measured on clang-format 20.1.8, 6,639 files, 5,422 equal (81.7%); 85% is 5,644 (222 more).
 
 ## What the formatter does today
 
@@ -23,4 +23,4 @@ Sudsy does not imitate clang-format's penalty wrapping, and no option exists onl
 
 ## Ranked plan of the other causes
 
-`differences.yaml sets:` holds the greedy cover of the remaining gap records (45 causes of 3 to 11 files each, 255 files; 237 needed). The first ones: ternary `?` padding in a wrapped chain, comma gaps in tables (`, {`, `, 1`: columns the reference pads), trailing and in-list comments (`/*name=*/`, `// text` after `,` or `;`), `} else` and `{ }` placement, `{` after `)` in a block. Regenerate with `scripts/parity_gaps.py --steps 45 --yaml`.
+`differences.yaml sets:` holds the greedy cover of the remaining gap records (45 causes of 3 to 12 files each, 254 files; 222 needed). Done: the `?` column of a ternary chain (`align_ternary_operators`), a blank line before `else` (`keep_blank_before_else`), braced items as table cells, trailing comments of `#else` and `#elif`. Open: comment gaps in braced and parameter lists (range-v3 `template(...)(requires` heads are a reference misparse, 16 files), `{ }` and `) {` placement, comma gaps in tables the reference wraps in its own way. The first ones: ternary `?` padding in a wrapped chain, comma gaps in tables (`, {`, `, 1`: columns the reference pads), trailing and in-list comments (`/*name=*/`, `// text` after `,` or `;`), `} else` and `{ }` placement, `{` after `)` in a block. Regenerate with `scripts/parity_gaps.py --steps 45 --yaml`.

@@ -186,12 +186,9 @@ impl Flow<'_> {
                 || (comma.is_some() && !comments::trailing_comments(g, &tail).is_empty())
                 || cur.iter().any(|e| match e {
                     // (a braced group of the item is a cell of its own when it is one line)
-                    SyntaxElement::Node(n) => n.descendants_with_tokens().any(|d| {
-                        d.as_token().is_some_and(|t| {
-                            matches!(t.text(), "." | "[")
-                                || !comments::trailing_comments(g, t).is_empty()
-                        })
-                    }),
+                    SyntaxElement::Node(n) => n
+                        .descendants_with_tokens()
+                        .any(|d| d.as_token().is_some_and(|t| matches!(t.text(), "." | "["))),
                     SyntaxElement::Token(t) => matches!(t.text(), "{" | "}"),
                 })
             {

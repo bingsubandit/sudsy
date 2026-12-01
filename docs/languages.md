@@ -537,7 +537,7 @@ The status and the numbers of every language are in the generated table "Languag
 
 <!-- generated:measured-c-c -->
 - **Measured:** In progress.
-  - Format, clang-format: 81% of the files identical (5,406 of 6,639 files).
+  - Format, clang-format: 81% of the files identical (5,422 of 6,639 files).
   - Lint, clang-tidy: not measured.
   - clang-format: line wrapping is not compared.
 <!-- /generated -->

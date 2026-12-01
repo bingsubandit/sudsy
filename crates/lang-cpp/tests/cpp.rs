@@ -516,6 +516,14 @@ fn the_question_marks_of_a_ternary_chain_over_lines_line_up() {
 }
 
 #[test]
+fn braced_items_of_a_long_list_are_cells_of_its_table() {
+    let src = "S t[] = {\n    {1111111, 22}, {33333333, 4}, {5, 6666666},\n    {7, 8}, {9, 10}, {11, 12}, {1, 2}, {3, 4}, {5, 6}, {7, 8},\n};\n";
+    let out = fmt(src);
+    assert!(out.contains("{1111111, 22}, {33333333, 4}"), "{out}");
+    assert!(out.contains("{11, 12},      {1, 2}"), "{out}");
+}
+
+#[test]
 fn extern_c_function_body_is_indented_and_a_no_break_space_ends_a_comment() {
     // a linkage specification in front of a function does not make its body a scope
     let src = "extern \"C\" int f(int a) {\n  g();\n  return 1;\n}\n";

@@ -1118,8 +1118,7 @@ impl SpaceRules {
     /// Is `b` a token of an `align_gap` kind in a node over several lines (the `?` of a wrapped ternary
     /// chain)? Its gap is then a mark that lines it up with the same token of the lines around it.
     pub fn align_gap(&self, b: &SyntaxToken) -> bool {
-        self.hug[10].contains(&b.kind())
-            && b.parent().is_some_and(|p| p.text().contains_char('\n'))
+        self.hug[10].contains(&b.kind()) && b.parent().is_some_and(|p| p.text().contains_char('\n'))
     }
 
     /// Does the language have `name_break` kinds?
