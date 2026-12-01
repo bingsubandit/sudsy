@@ -544,7 +544,10 @@ fn arrow(
     keep: &'static [SyntaxKind],
     separator: Option<&'static str>,
 ) -> Result<shapes::Braced, FormatError> {
+    let guard_group = (separator.is_some() && node.children().any(|c| c.kind() == k::MATCH_GUARD))
+        .then(doc::new_group_id);
     let style = shapes::BracedStyle {
+        head_group: guard_group,
         keep,
         separator,
         next_line_first: separator.is_some(),
@@ -575,7 +578,22 @@ fn arrow(
     };
     let print = |els: &[SyntaxElement]| {
         let (lead, n) = super::lead(cx, node, els)?;
-        Ok(doc::concat(vec![lead, seq(cx, &els[n..])?]))
+        let els = &els[n..];
+        // (a head with a guard: the guard goes below the pattern when the head does not fit one line)
+        let split = guard_group.and_then(|id| {
+            let g = els.iter().position(|e| e.kind() == k::MATCH_GUARD)?;
+            Some((id, g))
+        });
+        let Some((id, g)) = split else {
+            return Ok(doc::concat(vec![lead, seq(cx, els)?]));
+        };
+        let guard = doc::indent(doc::concat(vec![doc::line(), el(cx, &els[g])?]));
+        let tail = seq(cx, &els[g + 1..])?;
+        Ok(doc::concat(vec![
+            lead,
+            seq(cx, &els[..g])?,
+            doc::group_with_id(id, doc::concat(vec![guard, doc::lit(" "), tail])),
+        ]))
     };
     match shapes::braced_arrow(cx, node, &print, arrow, &style)? {
         Some(b) => Ok(b),
@@ -621,8 +639,10 @@ fn or_pat(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
         first = false;
     }
     // (rustfmt fills alternatives that are all short; else one per line when they do not fit)
-    let short =
-        |t: &str| t.len() <= 7 || !t.contains(['(', '{', '[', '@', '\n']) && !t.starts_with('&');
+    let short = |t: &str| {
+        t.len() <= 7
+            || t.len() <= 20 && !t.contains(['(', '{', '[', '@', '\n']) && !t.starts_with('&')
+    };
     let commented = els.iter().any(|e| {
         matches!(e, SyntaxElement::Token(t) if core_format::comments::token_has_comments(cx.grammar, t))
     });

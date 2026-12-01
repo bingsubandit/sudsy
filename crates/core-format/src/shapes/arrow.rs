@@ -75,6 +75,9 @@ pub struct BracedStyle<'a> {
     /// The head is laid out on its own: a body that is not kept stays behind the last line of a
     /// head that spans lines when it fits there.
     pub head_alone: bool,
+    /// The head is a group of this id: when it spans lines, the body goes in braces under it, the
+    /// opening brace on a line of its own (`head_alone`).
+    pub head_group: Option<doc::GroupId>,
     /// A head with a child of this kind (a closure's return type) keeps its block body.
     pub keep_block: Option<SyntaxKind>,
     /// A block whose only statement is an expression of one of these kinds (a macro call, which
@@ -145,7 +148,12 @@ pub fn braced_arrow(
         // (a block with words in front of its brace, `unsafe { .. }`, takes the separator)
         let plain = body
             .as_node()
-            .and_then(|n| n.first_token())
+            .and_then(|n| {
+                n.descendants_with_tokens().find_map(|e| match e {
+                    SyntaxElement::Token(t) if !cx.grammar.is_trivia(t.kind()) => Some(t),
+                    _ => None,
+                })
+            })
             .is_none_or(|t| t.text() == "{");
         // (the separator the printer drops leaves its comment behind)
         let left = style
@@ -155,9 +163,13 @@ pub fn braced_arrow(
                 SyntaxElement::Token(t) => Some(cx.trailing_comments_doc(t)),
                 SyntaxElement::Node(_) => None,
             });
+        let gap = match style.head_group {
+            Some(id) => doc::if_break_in(id, doc::hardline(), doc::lit(" ")),
+            None => doc::lit(" "),
+        };
         let d = doc::concat(vec![
             head,
-            doc::lit(" "),
+            gap,
             printed,
             if plain { Doc::Nil } else { sep },
             left.unwrap_or(Doc::Nil),
@@ -248,7 +260,26 @@ pub fn braced_arrow(
             }
             None => moved,
         };
-        doc::concat(vec![doc::fits_alone(head.clone()), doc::fits_stop(), rest])
+        let rest = match style.head_group {
+            Some(id) => doc::if_break_in(
+                id,
+                doc::concat(vec![
+                    doc::hardline(),
+                    doc::lit("{"),
+                    doc::indent(doc::concat(vec![doc::hardline(), printed.clone()])),
+                    doc::hardline(),
+                    doc::lit("}"),
+                ]),
+                rest,
+            ),
+            None => rest,
+        };
+        let head = if style.head_group.is_some() {
+            head.clone()
+        } else {
+            doc::fits_alone(head.clone())
+        };
+        doc::concat(vec![head, doc::fits_stop(), rest])
     } else {
         match one_line {
             Some(flat) => doc::conditional_group(vec![with(flat), moved]),
