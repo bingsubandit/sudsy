@@ -8,6 +8,7 @@
 use super::P;
 use super::ty::Mode;
 use crate::generated::kind as k;
+use crate::lexer::lex;
 use core_syntax::grammars;
 use core_syntax::parse::{self, Operator, Pratt, climb};
 use core_syntax::{Checkpoint, SyntaxKind};
@@ -426,7 +427,16 @@ impl P<'_> {
         if self.at(k::BANG) && self.nth_open(1) {
             self.bump();
             let brace = self.at(k::L_BRACE);
-            self.token_tree();
+            if !brace && self.macro_args_are_exprs() {
+                // (the arguments read as expressions: they are laid out as a call's or an array's)
+                if self.at(k::L_PAREN) {
+                    self.arg_list();
+                } else {
+                    self.array_expr();
+                }
+            } else {
+                self.token_tree();
+            }
             if brace {
                 self.brace_macro_end = self.p.pos;
             }
@@ -435,6 +445,48 @@ impl P<'_> {
             self.struct_fields();
             self.wrap(cp, k::STRUCT_EXPR);
         }
+    }
+
+    /// Whether the tokens between the delimiters of the group at the cursor are a comma separated
+    /// list of expressions (a `;` between two is the `[value; length]` form): a trial parse of
+    /// them on a tree that is thrown away.
+    fn macro_args_are_exprs(&self) -> bool {
+        let (mut i, mut depth) = (self.p.pos, 0usize);
+        loop {
+            match self.p.kind_at(i) {
+                k::L_PAREN | k::L_BRACKET | k::L_BRACE => depth += 1,
+                k::R_PAREN | k::R_BRACKET | k::R_BRACE => {
+                    depth -= 1;
+                    if depth == 0 {
+                        break;
+                    }
+                }
+                k::EOF => return false,
+                _ => {}
+            }
+            i += 1;
+        }
+        let (open, close) = (self.p.tok(self.p.pos), self.p.tok(i));
+        let bracket = self.at(k::L_BRACKET);
+        let sub = &self.p.src[open.end..close.start];
+        let (tokens, errors) = lex(sub);
+        if !errors.is_empty() {
+            return false;
+        }
+        let mut q = P {
+            p: parse::Parser::new(sub, (tokens, errors), k::TRIVIA_MASK, k::EOF),
+            no_struct: false,
+            pre: None,
+            brace_macro_end: usize::MAX,
+        };
+        q.p.start(k::SOURCE_FILE);
+        parse::comma_list(&mut q, k::EOF, |p| {
+            p.expr_attrs();
+            if bracket && p.eat(k::SEMI) {
+                p.expr_attrs();
+            }
+        });
+        q.at_eof() && q.p.errors.is_empty()
     }
 
     fn struct_fields(&mut self) {
