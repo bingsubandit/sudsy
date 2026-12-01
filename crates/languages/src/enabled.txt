@@ -10,7 +10,7 @@ lang-go on
 lang-gradle off
 lang-graphql on
 lang-hcl on
-lang-helm off
+lang-helm on
 lang-html on
 lang-ini on
 lang-java on
