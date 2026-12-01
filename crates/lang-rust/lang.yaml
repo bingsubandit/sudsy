@@ -18,7 +18,7 @@ options:
       doc: "The edition of rustfmt's style: `one` (editions 2015 to 2021) orders names in a `use` by snake case, camel case, screaming case; `two` (edition 2024) orders them by code points with digit runs as numbers."
   - assignment_layout: ["below"]
   - assignment_hug_kinds:
-      [[IfExpr, MatchExpr, Block, LoopExpr, WhileExpr, ForExpr, ClosureExpr]]
+      [[IfExpr, MatchExpr, Block, LoopExpr, WhileExpr, ForExpr]]
   - member_chain_style: ["fitted"]
   - member_chain_short_head: [4]
   - member_chain_width: [60]

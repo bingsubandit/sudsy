@@ -257,26 +257,14 @@ fn render(layout: AssignLayout, left: Doc, op: Doc, right: Doc, levels: usize) -
             doc::lit(" "),
             right,
         ])),
-        BelowIfFits => match right.flat_width() {
-            Some(w) => {
-                let id = doc::new_group_id();
-                let flat = doc::concat(vec![op.clone(), doc::lit(" "), right.clone()]);
-                let below = doc::fits_below(
-                    levels,
-                    w,
-                    indented(levels, doc::concat(vec![doc::line(), right.clone()])),
-                    doc::concat(vec![doc::lit(" "), right]),
-                );
-                doc::concat(vec![
-                    left,
-                    doc::group_with_id(
-                        id,
-                        doc::if_break_in(id, doc::concat(vec![op, below]), flat),
-                    ),
-                ])
-            }
-            None => doc::concat(vec![left, op, doc::lit(" "), right]),
-        },
+        BelowIfFits => doc::concat(vec![
+            left,
+            op,
+            doc::prefer_below(
+                doc::concat(vec![doc::lit(" "), right.clone()]),
+                indented(levels, doc::concat(vec![doc::hardline(), right])),
+            ),
+        ]),
         Fluid => {
             let id = doc::new_group_id();
             let mut tail = right;

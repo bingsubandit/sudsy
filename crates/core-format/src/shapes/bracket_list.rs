@@ -376,7 +376,13 @@ pub fn bracket_list_hugging(
                 };
                 kind = k;
             }
+            // (a call without arguments has no lines to break: only the width of the line limits it)
             style.nested.contains(&kind)
+                && !node.as_ref().is_some_and(|n| {
+                    n.children()
+                        .last()
+                        .is_some_and(|args| args.children_with_tokens().count() == 2)
+                })
         });
     let capped = style.cap > 0 && (n > 1 || style.pad || sole_nested);
     let widths: Vec<Option<usize>> = docs.iter().map(Doc::flat_width).collect();

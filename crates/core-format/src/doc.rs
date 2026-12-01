@@ -108,6 +108,20 @@ pub struct FitsBelow {
     pub probe: Doc,
     pub fits: Doc,
     pub otherwise: Doc,
+    /// `otherwise` is a layout on the line of what came before, `fits` the same below it; the
+    /// printer lays out both and picks like rustfmt (`prefer_below`).
+    pub prefer: bool,
+}
+
+impl FitsBelow {
+    /// The layout that measures and flattens: `fits` (or, of a preference, `otherwise`).
+    fn same_line(&self) -> &Doc {
+        if self.prefer {
+            &self.otherwise
+        } else {
+            &self.fits
+        }
+    }
 }
 
 /// Names a group so that [`Doc::IndentIfBreak`] can ask whether it was printed broken.
@@ -265,7 +279,7 @@ impl Doc {
             | Doc::IndentIfBreak(_, d) => d.flat_width()?,
             Doc::IfBreak { flat, .. } => flat.flat_width()?,
             Doc::Shared(s) => s.doc.flat_width()?,
-            Doc::FitsBelow(f) => f.fits.flat_width()?,
+            Doc::FitsBelow(f) => f.same_line().flat_width()?,
             _ => return None,
         })
     }
@@ -562,7 +576,7 @@ impl Doc {
             | Doc::Cap(_, d)
             | Doc::IndentIfBreak(_, d) => d.flattened(),
             Doc::Shared(s) => s.doc.clone().flattened(),
-            Doc::FitsBelow(f) => f.fits.flattened(),
+            Doc::FitsBelow(f) => f.same_line().clone().flattened(),
             other => other,
         })
     }
@@ -606,7 +620,7 @@ impl Doc {
                 | Doc::Fallback(_, d)
                 | Doc::IndentIfBreak(_, d) => d.try_flattened()?,
                 Doc::IfBreak { flat, .. } => flat.try_flattened()?,
-                Doc::FitsBelow(f) => f.fits.try_flattened()?,
+                Doc::FitsBelow(f) => f.same_line().clone().try_flattened()?,
                 Doc::Shared(s) if !s.forced => s.doc.clone().try_flattened()?,
                 Doc::Shared(_) => return None,
             })
@@ -1063,6 +1077,21 @@ pub fn fits_below(levels: usize, width: usize, fits: Doc, otherwise: Doc) -> Doc
         probe: Doc::Reserve(width),
         fits,
         otherwise,
+        prefer: false,
+    }))
+}
+
+/// `same_line` as it prints behind what is on the line, or `below` (starting with its own line
+/// break): rustfmt's choice of a right side. The first stands when it is one line; else the
+/// second when it is one line, has fewer lines (two or more), or its first line does not end
+/// in the opening bracket the first one's does, and it fits the width.
+pub fn prefer_below(same_line: Doc, below: Doc) -> Doc {
+    Doc::FitsBelow(Box::new(FitsBelow {
+        levels: 0,
+        probe: Doc::Nil,
+        fits: below,
+        otherwise: same_line,
+        prefer: true,
     }))
 }
 
@@ -1088,6 +1117,7 @@ pub fn fits_below_line(levels: usize, width: usize, fits: Doc, otherwise: Doc) -
         probe: Doc::Concat(vec![Doc::Reserve(width), Doc::HardLine]),
         fits,
         otherwise,
+        prefer: false,
     }))
 }
 

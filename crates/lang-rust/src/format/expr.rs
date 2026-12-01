@@ -701,8 +701,21 @@ impl shapes::ChainHooks for Links<'_> {
 }
 
 fn chain(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
-    shapes::call_chain(cx, node, &shapes::ChainPolicy::of(cx.options), &Links(cx))
+    let d = shapes::call_chain(cx, node, &shapes::ChainPolicy::of(cx.options), &Links(cx))?;
+    // (rustfmt counts the `?` that ends a chain of calls twice against the width of its line)
+    let calls = node
+        .children()
+        .next()
+        .is_some_and(|c| matches!(c.kind(), k::METHOD_CALL_EXPR | k::AWAIT_EXPR | k::FIELD_EXPR));
+    Ok(if node.kind() == k::TRY_EXPR && calls {
+        doc::concat(vec![d, doc::reserve(TRY_EXTRA)])
+    } else {
+        d
+    })
 }
+
+/// The columns more that a `?` ending a chain takes.
+const TRY_EXTRA: usize = 2;
 
 /// `unsafe { .. }`, `async move { .. }`, `'a: { .. }`: the words, then the braces.
 fn block_expr(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {

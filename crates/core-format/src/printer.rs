@@ -304,6 +304,7 @@ struct Printer<'a> {
 }
 
 static HARD_LINE: Doc = Doc::HardLine;
+static NO_DOC: Doc = Doc::Nil;
 
 /// Does the pending suffix end in text that starts with `//` or `#`?
 fn ends_in_line_comment(d: &Doc) -> bool {
@@ -510,6 +511,99 @@ impl<'a> Printer<'a> {
         }
     }
 
+    /// Prints `first` (behind what is on the line) when it takes one line; else lays out `below`
+    /// too and keeps the one rustfmt prefers (see [`doc::prefer_below`]).
+    fn prefer(
+        &mut self,
+        first: &'a Doc,
+        below: &'a Doc,
+        indent: usize,
+        mode: Mode,
+        cmds: &mut Vec<Cmd<'a>>,
+    ) {
+        type State<'a> = (usize, usize, Vec<Cmd<'a>>, Option<usize>, usize, bool, usize, Vec<(usize, usize)>);
+        fn save<'a>(p: &Printer<'a>) -> State<'a> {
+            (
+                p.pos,
+                p.reserved,
+                p.suffixes.clone(),
+                p.suffix_at,
+                p.line_level,
+                p.remeasure,
+                p.keep,
+                p.excused.clone(),
+            )
+        }
+        fn restore<'a>(p: &mut Printer<'a>, s: State<'a>) {
+            (
+                p.pos,
+                p.reserved,
+                p.suffixes,
+                p.suffix_at,
+                p.line_level,
+                p.remeasure,
+                p.keep,
+                p.excused,
+            ) = s;
+        }
+        let start = self.out.len();
+        let before = save(self);
+        let base = cmds.len();
+        let mut run = |p: &mut Printer<'a>, d: &'a Doc, cmds: &mut Vec<Cmd<'a>>| {
+            p.fallbacks += 1;
+            cmds.push(Cmd {
+                indent,
+                mode,
+                item: Item::Doc(d),
+            });
+            while cmds.len() > base {
+                let c = cmds.pop().expect("a command");
+                p.step(c, cmds);
+            }
+            p.fallbacks -= 1;
+        };
+        run(self, first, cmds);
+        let one = self.out[start..].to_string();
+        // (one line that fits, with what follows it on the line)
+        if !one.contains('\n') && !self.too_wide(start) {
+            let width = self.width_left();
+            let room = fits(
+                &mut self.measure,
+                Cmd {
+                    indent,
+                    mode: Mode::Flat,
+                    item: Item::Doc(&NO_DOC),
+                },
+                cmds,
+                width,
+                false,
+                &self.group_modes,
+                !self.suffixes.is_empty(),
+            );
+            if room {
+                return;
+            }
+        }
+        let after_first = save(self);
+        restore(self, before);
+        self.out.truncate(start);
+        run(self, below, cmds);
+        let lines = |s: &str| s.matches('\n').count();
+        let first_line = |s: &str| s.trim_start().lines().next().unwrap_or("").trim_end().to_string();
+        let (orig, next) = (&one, &self.out[start..]);
+        let (orig_first, next_first) = (first_line(orig), first_line(next));
+        let ends = |l: &str, c: char| l.ends_with(c);
+        let prefer_next = lines(next) == 1
+            || lines(orig) > lines(next)
+            || ['(', '{', '['].iter().any(|c| ends(&orig_first, *c) && !ends(&next_first, *c));
+        if prefer_next && !self.too_wide(start) {
+            return;
+        }
+        self.out.truncate(start);
+        self.out.push_str(&one);
+        restore(self, after_first);
+    }
+
     /// Is a line of the output from `start` on wider than the limit?
     fn too_wide(&self, start: usize) -> bool {
         let from = self.out[..start].rfind('\n').map_or(0, |i| i + 1);
@@ -593,6 +687,13 @@ impl<'a> Printer<'a> {
             }
             Doc::Text(s) => self.write(s),
             Doc::Reserve(n) => self.reserved += n,
+            Doc::FitsBelow(f) if f.prefer => {
+                if mode == Mode::Flat {
+                    push(cmds, indent, mode, &f.otherwise);
+                } else {
+                    self.prefer(&f.otherwise, &f.fits, indent, mode, cmds);
+                }
+            }
             Doc::FitsBelow(f) => {
                 let mut below = indent;
                 let at_cursor = f.levels == doc::AT_CURSOR;
@@ -1031,7 +1132,10 @@ fn fits<'a>(
                 }
             }
             Doc::Reserve(n) => width -= *n as isize,
-            Doc::FitsBelow(f) => m.stack.push((mode, Item::Doc(&f.fits))),
+            Doc::FitsBelow(f) => m.stack.push((
+                mode,
+                Item::Doc(if f.prefer { &f.otherwise } else { &f.fits }),
+            )),
             Doc::Verbatim(s) => {
                 fresh = fresh && s.is_empty();
                 if let Some(answer) = measure(s, &mut width) {
