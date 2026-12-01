@@ -439,14 +439,9 @@ fn block_of(
     } else {
         Vec::new()
     };
+    let header_comment = open_inside && header_line_comment(cx, &c.open);
     let Some(first) = c.slots.first() else {
-        let ends = ends_of(
-            cx,
-            &c.open,
-            &c.close,
-            &moved,
-            open_inside && header_line_comment(cx, &c.open),
-        );
+        let ends = ends_of(cx, &c.open, &c.close, &moved, header_comment);
         return Ok(braces_of(cx, ends, &c.close, None, false, &moved, style));
     };
     let lead_blank = if moved.is_empty() {
@@ -456,7 +451,7 @@ fn block_of(
         cx.first_token(&first.node)
             .is_some_and(|t| comments::blank_lines_before(g, &t) > 0)
     };
-    let ends = ends_of(cx, &c.open, &c.close, &moved, open_inside);
+    let ends = ends_of(cx, &c.open, &c.close, &moved, header_comment);
     // (a body that holds a block of its own, `SCOPE_EXIT { a(); };`, is no short body; a lambda's is)
     let nested = |n: &SyntaxNode| {
         n.descendants().any(|d| {

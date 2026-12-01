@@ -296,12 +296,19 @@ impl<'a> Printer<'a> {
         self.suffix_at = Some(self.out.len());
         for mut c in self.suffixes.drain(..).rev() {
             if matches!(c.item, Item::Doc(d) if std::ptr::eq(d, &HARD_LINE)) {
-                // (before a soft line break: the deeper of the indent the comment was queued at and the break's)
-                if !keep_deeper
-                    || self.indents.levels[c.indent].width < self.indents.levels[indent].width
-                {
-                    c.indent = indent;
-                }
+                // (before a soft line break: the deeper of the indent the comment was queued at and
+                // the break's; before a hard one: the deeper of the line's and the break's, so a
+                // comment after a statement stands at the statement's indent, not a closing brace's)
+                let from = if keep_deeper {
+                    c.indent
+                } else {
+                    self.line_level
+                };
+                c.indent = if self.indents.levels[from].width > self.indents.levels[indent].width {
+                    from
+                } else {
+                    indent
+                };
             }
             cmds.push(c);
         }
