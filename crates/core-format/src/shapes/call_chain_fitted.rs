@@ -47,8 +47,17 @@ pub(super) fn fitted(
     let (mut parent, links) = link_docs(w, doc::concat(lead), links)?;
     let calls = links.iter().filter(|(_, c)| *c).count();
     let docs: Vec<Doc> = links.into_iter().map(|(d, _)| d).collect();
-    if calls == 0 || docs.is_empty() {
-        return Ok(doc::concat(std::iter::once(parent).chain(docs).collect()));
+    if docs.is_empty() {
+        return Ok(parent);
+    }
+    if calls == 0 {
+        // (links that are no calls follow the head, each on a line of its own when it spans lines)
+        let id = doc::new_group_id();
+        let broken = docs.iter().flat_map(|d| [doc::line(), d.clone()]).collect();
+        return Ok(doc::concat(vec![
+            doc::group_with_id(id, parent),
+            doc::if_break_in(id, doc::concat(broken), doc::concat(docs)),
+        ]));
     }
     // A short head of a statement keeps the first links.
     let mut take = 0;

@@ -50,6 +50,8 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
                             .parent()
                             .is_some_and(|p| p.kind() == k::TUPLE_STRUCT_PAT),
                     cap: CALL_WIDTH,
+                    keep_trailing: matches!(node.kind(), k::TUPLE_EXPR | k::ARRAY_EXPR)
+                        && node.ancestors().any(|p| p.kind() == k::MACRO_CALL),
                     short: matches!(node.kind(), k::ARRAY_EXPR).then_some(SHORT),
                     ..BASE
                 },
@@ -323,8 +325,7 @@ fn callee_text(node: &SyntaxNode) -> Option<String> {
     let parent = node.parent()?;
     match parent.kind() {
         k::MACRO_CALL => {
-            let first = parent.first_child_or_token()?;
-            Some(format!("{}!", first.to_string().trim()))
+            Some(format!("{}!", first_text(&parent)?))
         }
         k::METHOD_CALL_EXPR => {
             let mut prev = node.prev_sibling_or_token();
@@ -343,11 +344,18 @@ fn callee_text(node: &SyntaxNode) -> Option<String> {
                 text.push_str(&c.to_string());
                 cur = c.next_sibling_or_token();
             }
-            Some(text.trim().to_string())
+            Some(format!(".{}", text.trim()))
         }
-        k::CALL_EXPR => Some(parent.first_child_or_token()?.to_string().trim().to_string()),
+        k::CALL_EXPR => first_text(&parent),
         _ => None,
     }
+}
+
+/// The text of the first child that is not blank (the callee, past the trivia before it).
+fn first_text(node: &SyntaxNode) -> Option<String> {
+    node.children_with_tokens()
+        .map(|c| c.to_string().trim().to_string())
+        .find(|t| !t.is_empty())
 }
 
 fn arrow(
@@ -393,7 +401,7 @@ fn args(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     let callee = callee_text(node);
     let style = BracketStyle {
         cap: CALL_WIDTH,
-        keep_trailing: node.parent().is_some_and(|p| p.kind() == k::MACRO_CALL),
+        keep_trailing: node.ancestors().any(|p| p.kind() == k::MACRO_CALL),
         nested: NESTED,
         peel: PEEL,
         short: Some(SHORT),
