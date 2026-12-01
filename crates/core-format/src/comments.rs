@@ -1188,6 +1188,14 @@ pub fn token_has_comment(g: &Grammar, tok: &SyntaxToken) -> bool {
     !leading_comments(g, tok).is_empty() || has_trailing_comment(g, tok)
 }
 
+/// `node`, or its parent when the parent wraps it and has the grammar tag `tag` (`export`): the
+/// trivia of the whole construct start at the wrapper.
+pub fn wrapped_by(g: &Grammar, node: &SyntaxNode, tag: &str) -> SyntaxNode {
+    node.parent()
+        .filter(|p| g.has_tag(p.kind(), tag))
+        .unwrap_or_else(|| node.clone())
+}
+
 /// A line comment (not a block one) follows the token on its line: it waits for the end of the line.
 pub fn has_line_comment_after(g: &Grammar, tok: &SyntaxToken) -> bool {
     trailing_comments(g, tok)

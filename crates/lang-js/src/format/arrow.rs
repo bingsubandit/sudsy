@@ -234,7 +234,7 @@ fn arrow(node: &SyntaxNode, cx: &FormatCtx<'_>, flags: u32) -> R {
         .ok_or_else(|| shape_error("arrow without body"))?;
     let body_u = un(&body);
     let is_chain = sigs.len() > 1;
-    let comments = has_comment(cx, &body);
+    let comments = has_comment(cx, &body) || !after_arrow.is_empty();
     let same_line = !super::ast::has_leading_comment(cx, &body)
         && after_arrow.is_empty()
         && (matches!(
@@ -253,7 +253,7 @@ fn arrow(node: &SyntaxNode, cx: &FormatCtx<'_>, flags: u32) -> R {
     let jsx_container = p
         .as_ref()
         .is_some_and(|p| p.kind() == k::JSX_EXPRESSION_CONTAINER);
-    let soft_line = (expand_last || jsx_container) && !comments && after_arrow.is_empty();
+    let soft_line = (expand_last || jsx_container) && !comments;
     let trailing_comma = if expand_last {
         super::util::trailing_comma(cx, true)
     } else {

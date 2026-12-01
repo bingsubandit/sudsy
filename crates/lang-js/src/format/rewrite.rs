@@ -65,10 +65,7 @@ pub(crate) fn rewrite(
         {
             // The node starts with the trivia in front of its first token: those are not header.
             // (`export // c` in front of a decorator belongs to the header of the class)
-            let held = decl
-                .parent()
-                .filter(|p| grammar.has_tag(p.kind(), "export"))
-                .unwrap_or_else(|| decl.clone());
+            let held = comments::wrapped_by(grammar, &decl, "export");
             let Some(start) = first_token(grammar, &held).map(|t| t.text_range().start()) else {
                 continue;
             };

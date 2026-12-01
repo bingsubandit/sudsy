@@ -1032,6 +1032,37 @@ impl<'a> FormatCtx<'a> {
             })
     }
 
+    /// Does a comment on a line of its own (or one that spans lines, which ends a line for ASI)
+    /// stand in front of `n` or of a node that starts it (the left side of a call, member,
+    /// binary, ...; a parenthesized node's content)?
+    pub fn has_leading_own_line_comment(&self, n: &SyntaxNode) -> bool {
+        let mut cur = n.clone();
+        loop {
+            let first = self.first_token(&cur);
+            if first.as_ref().is_some_and(|t| {
+                comments::leading_comments(self.grammar, t)
+                    .iter()
+                    .any(|c| c.breaks_after > 0 || c.text().contains('\n'))
+            }) {
+                return true;
+            }
+            let next = if self.grammar.has_tag(cur.kind(), "parenthesized") {
+                cur.children().next()
+            } else {
+                cur.first_child().filter(|c| self.first_token(c) == first)
+            };
+            match next {
+                Some(c) => cur = c,
+                None => return false,
+            }
+        }
+    }
+
+    /// A group of `d` that is broken when `applies` and such a comment stands in front of `n`.
+    pub fn group_broken_by_comment_before(&self, applies: bool, d: Doc, n: &SyntaxNode) -> Doc {
+        doc::group_broken_if(applies && self.has_leading_own_line_comment(n), d)
+    }
+
     /// `build` with the line comment after `tok` (if any) moved behind what it builds: the comment
     /// waits for the end of the line and breaks no group of the document.
     pub fn with_line_comment_after_held<E>(
