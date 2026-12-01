@@ -19,7 +19,7 @@ stage=$(mktemp -d)/"$name"
 mkdir -p "$stage" "$out"
 cp "$exe" "$stage/"
 cp -r "$worker" "$stage/csharp-worker"
-cp LICENSE CHANGELOG.md "$stage/"
+cp LICENSE THIRD-PARTY-NOTICES.md CHANGELOG.md "$stage/"
 out=$(cd "$out" && pwd)
 case "$platform" in
   win32-*) (cd "$(dirname "$stage")" && 7z a -tzip -bso0 "$out/$name.zip" "$name") ;;

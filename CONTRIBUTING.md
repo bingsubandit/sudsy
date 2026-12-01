@@ -1,6 +1,6 @@
 # Contributing
 
-Contributions are welcome under the project's [MIT license](LICENSE).
+Contributions are welcome under the project's [MIT license](LICENSE) and the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Sign-off (DCO)
 

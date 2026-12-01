@@ -12,3 +12,8 @@ tests/conformance/php-deps/symfony/monorepo/
 .cargo/tmp/*
 !.cargo/tmp/.gitkeep
 __pycache__/
+
+# Windows build leftovers of tree-sitter generate
+*.obj
+*.exp
+*.lib

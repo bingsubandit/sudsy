@@ -77,6 +77,7 @@ Current state only; history is in git. Update the doc of the area you change in 
 | [development/rule-texts.md](development/rule-texts.md) | The `description` and `why` texts of a rule: where they live, how to write them, three examples |
 | [development/site.md](development/site.md) | The public rule documentation site: build, data sources, deploy switch |
 | [development/ci-release.md](development/ci-release.md) | CI jobs, release process, placeholders |
+| [development/release-checklist.md](development/release-checklist.md) | What a release needs beyond the code: done and open items |
 | [roadmap.md](roadmap.md) | Deliberately not built or deferred |
 | [bugs.md](bugs.md) | Known open bugs: symptom, cause, suggested fix |
 | [first-use.md](first-use.md) | First-use sweep of 29 well-known repos with default settings: crashes, unstable and refused files, lint false positives, minimal inputs |

@@ -119,7 +119,12 @@ def npm(version, assets, out, tmp, **_):
                 },
                 "os": [os_],
                 "cpu": [cpu],
-                "files": [exe(p), "csharp-worker", "LICENSE"],
+                "files": [
+                    exe(p),
+                    "csharp-worker",
+                    "LICENSE",
+                    "THIRD-PARTY-NOTICES.md",
+                ],
                 "publishConfig": {"access": "public"},
             },
         )
@@ -128,6 +133,7 @@ def npm(version, assets, out, tmp, **_):
     shutil.copy(PKG / "npm/bin.js", d / "bin/sudsy.js")
     (d / "bin/sudsy.js").chmod(0o755)
     shutil.copy(ROOT / "LICENSE", d / "LICENSE")
+    shutil.copy(ROOT / "THIRD-PARTY-NOTICES.md", d / "THIRD-PARTY-NOTICES.md")
     shutil.copy(PKG / "README.md", d / "README.md")
     write_json(
         d / "package.json",
@@ -140,7 +146,7 @@ def npm(version, assets, out, tmp, **_):
             "repository": {"type": "git", "url": f"git+https://github.com/{REPO}.git"},
             "homepage": f"https://github.com/{REPO}",
             "bin": {"sudsy": "bin/sudsy.js"},
-            "files": ["bin", "LICENSE", "README.md"],
+            "files": ["bin", "LICENSE", "THIRD-PARTY-NOTICES.md", "README.md"],
             "optionalDependencies": {
                 f"{NPM_SCOPE}/cli-{p}": version for p in PLATFORMS
             },
@@ -167,8 +173,8 @@ def pypi(version, assets, out, tmp, **_):
         for f in sorted(src.rglob("*")):
             rel = f.relative_to(src).as_posix()
             if f.is_file() and rel not in ("CHANGELOG.md",):
-                if rel == "LICENSE":
-                    files[f"{dist}/licenses/LICENSE"] = (f.read_bytes(), 0o644)
+                if rel in ("LICENSE", "THIRD-PARTY-NOTICES.md"):
+                    files[f"{dist}/licenses/{rel}"] = (f.read_bytes(), 0o644)
                 else:
                     files[f"sudsy/bin/{rel}"] = (
                         f.read_bytes(),
@@ -181,7 +187,7 @@ def pypi(version, assets, out, tmp, **_):
         classifiers = "".join(f"Classifier: {c}\n" for c in CLASSIFIERS)
         files[f"{dist}/METADATA"] = (
             f"Metadata-Version: 2.4\nName: sudsy\nVersion: {version}\nSummary: {DESC}\n"
-            f"License-Expression: MIT\nLicense-File: LICENSE\nKeywords: {','.join(META['keywords'])}\n"
+            f"License-Expression: MIT\nLicense-File: LICENSE\nLicense-File: THIRD-PARTY-NOTICES.md\nKeywords: {','.join(META['keywords'])}\n"
             f"{classifiers}Project-URL: Homepage, https://github.com/{REPO}\n"
             f"Requires-Python: >=3.8\nDescription-Content-Type: text/markdown\n\n{(PKG / 'README.md').read_text()}".encode(),
             0o644,

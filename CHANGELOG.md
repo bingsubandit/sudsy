@@ -2,6 +2,38 @@
 
 ## [Unreleased]
 
+### Languages
+
+- 38 languages now (36 in 0.0.4): 32 ready, 6 with early support. New with early support: Helm chart templates (`templates/**/*.yaml`, `.yml`, `.tpl`; Go template actions are laid out, the text between them stays as written, so the format cannot change meaning) and Rust (a hand-written parser for every edition, `*.rs`; the formatter leaves files as written for now).
+- C/C++ format matches clang-format on 80% of the files of the parity corpus; comment lists, directive lines in braced lists and `case` comments are laid out like clang-format.
+- PHP (88% of PHP-CS-Fixer on format, 36% of PHPStan on lint), Gradle, Mako and C/C++ stay "in progress" in the support table.
+
+### Format
+
+- Output that was not stable or no longer parsed on real-world code is fixed: a second `format` changed JavaScript/TypeScript, Python, Kotlin, CSS, C#, Java, C and Protobuf files, and `format` produced code that did not parse for some JavaScript/TypeScript and Kotlin inputs, CSS numbers glued to words (`py0.5`) and preprocessor directives in front of a list separator.
+- Inputs that were refused are read: shell here-strings and here-document operators, SQL identity options, YAML quoted scalars continued in column 0, XML files the old grammar rejected, JSONC config files, Python 3.15 `lazy import`, C# `#:` directives and an unclosed `///` doc comment, notebooks whose output holds many `[`.
+- Files of another dialect or a template language (JavaScript Flow, zsh, Jinja in HTML and SQL, Python 2, a non-INI `.cfg`) are skipped with exit status 0 and one summary line per kind (`841 Flow files skipped (Flow is not supported)`); the JSON report lists them as `skipped`.
+- A walk leaves out minified files (a `.min.` name, or very long lines) and says how many in one `note:` line; `skip_minified: false` turns it off. Files named on the command line are always handled.
+
+### Lint
+
+- The suppression comments of other tools work: `noqa`, `eslint-disable`, `stylelint-disable`, `rubocop:disable`, `markdownlint-disable` and the markers of yamllint, revive, Checkstyle, PHPStan, sqlfluff, tflint, htmlhint and html-validate silence the Sudsy rule that replaces the rule they name.
+- Fewer false positives on the first real-world repositories tried: Dockerfile, Markdown, CSS (CSS Modules, Sass `@import`, embedded code), Python (match guards, joined annotations, `TYPE_CHECKING` names), C# (member initializers) and `.editorconfig` (`:hint` severity).
+- Kubernetes: six more kube-linter checks in `yaml/kubernetes` (host namespaces, privileged containers, privilege escalation, `NET_RAW`, job TTL, `extensions/v1beta1`); the preset now reports 89.9% of kube-linter's findings.
+- Less takes `@import` anywhere, as SCSS does.
+
+### Performance
+
+- Very large repositories fit in memory: `check` and `format --check` of the Linux kernel, DefinitelyTyped, TypeScript and Kubernetes repositories stay under 4 GB (the Linux tree was killed at that cap before). Parse trees live for one file's pass.
+
+### GitHub Action
+
+- `uses: bingsubandit/sudsy@v0` follows the latest release, and a pinned tag installs its own release. A .NET runtime is installed only with `dotnet: true`.
+
+### Project
+
+- `SECURITY.md`, `CODE_OF_CONDUCT.md` and issue forms. `THIRD-PARTY-NOTICES.md` lists every vendored grammar and crate and ships in the archives, the npm and PyPI packages and the VS Code extension.
+
 ### Init
 
 - `sudsy init` sets up every language it finds: the languages question and `--languages` are gone, one line says what was found. Style and lint are asked only when another tool's config was found (keep your tools' settings or Sudsy's defaults; Sudsy's default rule set or the rule sets of your tools); with nothing found the config holds Sudsy's defaults, and `--preset` picks a preset. "Choose per language" is gone.

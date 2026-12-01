@@ -1,6 +1,6 @@
 # Sudsy documentation
 
-Sudsy is a formatter and linter for 26 languages in one binary. Start with the [project README](../README.md) for install and a quick try.
+Sudsy is a formatter and linter for 38 languages in one binary (32 ready, 6 with early support). Start with the [project README](../README.md) for install and a quick try.
 
 | Page | Read it to |
 |---|---|

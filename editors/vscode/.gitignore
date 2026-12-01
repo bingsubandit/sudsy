@@ -4,4 +4,5 @@ server/
 schemas/
 *.vsix
 LICENSE
+THIRD-PARTY-NOTICES.md
 icon.png

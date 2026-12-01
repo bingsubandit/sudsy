@@ -40,7 +40,7 @@ npx @sudsylint/sudsy check src/      # or: uvx sudsy check src/
 a.py:1:1: error[format]: the file is not formatted; run `sudsy format`
 a.py:1:8: warning[unused-import]: `os` imported but unused
 a.py:3:6: warning[none-comparison]: compare to None with `is` or `is not`, not `==` or `!=`
-b.js:3:18: warning[no-debugger]: Unexpected 'debugger' statement.
+b.js:3:18: warning[no-debugger]: a call that stops in a debugger was left in the code
 ```
 
 With no config, lint reports likely bugs only, never style. `sudsy format` rewrites the files. `sudsy fix` applies safe fixes, then formats.

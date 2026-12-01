@@ -17,6 +17,10 @@ copyFileSync(
 );
 copyFileSync(join(root, '../../LICENSE'), join(root, 'LICENSE'));
 copyFileSync(
+  join(root, '../../THIRD-PARTY-NOTICES.md'),
+  join(root, 'THIRD-PARTY-NOTICES.md'),
+);
+copyFileSync(
   join(root, '../../assets/logo/soap_3d.png'),
   join(root, 'icon.png'),
 );
