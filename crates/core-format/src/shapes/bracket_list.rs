@@ -295,7 +295,8 @@ pub fn bracket_list_hugging(
         soft,
         close_d.clone(),
     ];
-    if style.vertical || comment_breaks(cx, &its) {
+    // (an item on several lines puts every item on a line of its own)
+    if style.vertical || comment_breaks(cx, &its) || widths.iter().any(Option::is_none) {
         parts.push(doc::break_parent());
     }
     let expanded = doc::group_with_id(gid, doc::concat(parts));
@@ -378,7 +379,7 @@ fn special_layout(
     let n = its.len();
     if n <= before
         || comment_breaks(cx, its)
-        || !its[..before]
+        || !its
             .iter()
             .all(|i| i.els.len() == 1 && is_simple(&i.els[0], &simple, true))
     {
