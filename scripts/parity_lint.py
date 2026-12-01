@@ -441,13 +441,13 @@ def rule_fixtures(tool, sudsy, version, prefix, exe):
     rules = json.dumps({r: "error" for r in mapping})
     if tool == "eslint":
         (work / "eslint.config.mjs").write_text(
-            f"export default [{{ linterOptions: {{ noInlineConfig: true }}, rules: {rules} }}];\n",
+            f"export default [{{ rules: {rules} }}];\n",
             encoding="utf-8",
         )
     if tool == "typescript-eslint":
         (work / "eslint.config.mjs").write_text(
             'import tseslint from "typescript-eslint";\n'
-            f'export default [{{ linterOptions: {{ noInlineConfig: true }}, files: ["**/*.ts", "**/*.tsx"], languageOptions: {{ parser: tseslint.parser }}, plugins: {{ "@typescript-eslint": tseslint.plugin }}, rules: {rules} }}];\n',
+            f'export default [{{ files: ["**/*.ts", "**/*.tsx"], languageOptions: {{ parser: tseslint.parser }}, plugins: {{ "@typescript-eslint": tseslint.plugin }}, rules: {rules} }}];\n',
             encoding="utf-8",
         )
     if tool in PLUGINS:

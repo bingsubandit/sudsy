@@ -1936,10 +1936,11 @@
           "{files}"
         ],
         "files": {
-          "eslint.config.mjs": "import js from \"@eslint/js\";\nexport default [{ linterOptions: { noInlineConfig: true } }, js.configs.recommended];\n"
+          "eslint.config.mjs": "import js from \"@eslint/js\";\nexport default [js.configs.recommended];\n"
         },
         "parse": {
           "format": "json",
+          "rule_message": { "^Definition for rule": "None" },
           "levels": ["", "messages"],
           "file": "0.filePath",
           "rule": "1.ruleId",

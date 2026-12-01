@@ -9,6 +9,10 @@ differences:
   empty-catch-position: gap  an empty `catch` is reported at the `catch` clause; ESLint `no-empty` reports its block (PSScriptAnalyzer and Checkstyle report the clause, so the position is not changed)
 files:
   comparisons/assign eslint:no-assignment-in-condition 4: cond-parens
+  comparisons/assign.fixed eslint:no-assignment-in-condition 4: cond-parens
+  comparisons/assign.fixed eslint:no-self-assign 1: self-assign-bracket-key
+  comparisons/assign.fixed eslint:no-self-assign 2: self-assign-destructuring
+  comparisons/assign.fixed sudsy:no-self-assign 2: self-assign-destructuring
   comparisons/compare eslint:no-constant-comparison 3: constant-comparison-scope
   comparisons/constant eslint:no-constant-condition 2: constant-comparison-scope
   comparisons/constant sudsy:no-constant-comparison 2: constant-comparison-scope
@@ -56,5 +60,5 @@ files:
   corpus/three.js/src/renderers/webgpu/utils/WebGPUTextureUtils.js eslint:no-empty-block 1032: empty-catch-position
   corpus/three.js/src/renderers/webgpu/utils/WebGPUTextureUtils.js sudsy:no-empty-block 1032: empty-catch-position
 target: 100.0
-measured: {covered: 4413, total: 4413, main: '7514c1f3'}  # of the target; `main`: the origin/main commit the measured tree is based on
+measured: {covered: 4409, total: 4409, main: 'd5043d40'}  # of the target; `main`: the origin/main commit the measured tree is based on
 missed: {}  # rule -> findings that count as missing, layout left after `sudsy format` included; covered + these = total (COVERAGE_WRITE=1 scripts/parity.sh coverage <tool> writes both)
