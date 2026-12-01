@@ -54,7 +54,7 @@ The status and the numbers of every language are in the generated table "Languag
 <!-- generated:measured-javascript-typescript -->
 - **Measured:** Ready.
   - Format, Prettier: 95% of the files identical (2,357 of 2,456 files).
-  - Lint, ESLint: 100% of its findings also reported (4,413 of 4,413 findings).
+  - Lint, ESLint: 100% of its findings also reported (4,409 of 4,409 findings).
   - Lint, typescript-eslint: 100% of its findings also reported (3,050 of 3,050 findings).
 <!-- /generated -->
 
