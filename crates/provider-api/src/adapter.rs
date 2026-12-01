@@ -158,7 +158,21 @@ impl<'a> Attach<'a> {
                     .next_back()
                     .is_some_and(is_line_break),
             };
-            let cut = (self.gap.iter().position(ends_line)).map_or(self.gap.len(), |i| i + 1);
+            // (a comment on the last line of a continued text, after its `\`, goes on with the line before)
+            let is_cont = |c: &Tok| src.as_bytes()[c.start as usize] == b'\\';
+            let continued = |i: usize| {
+                let rest = &self.gap[i + 1..];
+                let line = rest.iter().position(|c| ends_line(c) || is_cont(c));
+                is_cont(&self.gap[i])
+                    && line.is_some_and(|n| ends_line(&rest[n]) && !is_cont(&rest[n]))
+                    && rest[..line.unwrap_or(0)].iter().any(|c| {
+                        let t = &src[c.start as usize..];
+                        t.starts_with("/*") || t.starts_with("//")
+                    })
+            };
+            let cut = (0..self.gap.len())
+                .find(|&i| ends_line(&self.gap[i]) && !continued(i))
+                .map_or(self.gap.len(), |i| i + 1);
             self.gap[..cut].iter().for_each(|c| emit(b, c));
             self.carry.extend_from_slice(&self.gap[cut..]);
         }

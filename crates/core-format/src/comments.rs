@@ -252,6 +252,16 @@ impl CommentStyle {
         if after_open {
             return crate::doc::Doc::Nil;
         }
+        // (a comment on the line a `\` continuation leads to stays on its own line)
+        if let SyntaxElement::Token(t) = &c.element {
+            let mut p = t.prev_token();
+            if p.as_ref().is_some_and(|p| p.text().trim().is_empty()) {
+                p = p.and_then(|p| p.prev_token());
+            }
+            if p.is_some_and(|p| p.text().starts_with('\\')) {
+                return crate::doc::hardline();
+            }
+        }
         if self.align_lines && ends_its_line(c) {
             return match self.gap {
                 1 => crate::doc::lit(GAP_MARK),
@@ -652,8 +662,27 @@ fn run_after(g: &Grammar, tok: &SyntaxToken) -> Vec<SyntaxElement> {
     run
 }
 
-fn trailing_cut(run: &[SyntaxElement]) -> usize {
-    run.iter().position(ends_line).map_or(run.len(), |i| i + 1)
+fn is_continuation(e: &SyntaxElement) -> bool {
+    matches!(e, SyntaxElement::Token(t) if t.text().starts_with('\\'))
+}
+
+fn trailing_cut(g: &Grammar, run: &[SyntaxElement]) -> usize {
+    // (a comment on the last line of a continued text, after its `\`, goes on with the line before)
+    let continued = |i: usize| {
+        let rest = &run[i + 1..];
+        let line = rest
+            .iter()
+            .position(|e| ends_line(e) || is_continuation(e));
+        matches!(&run[i], SyntaxElement::Token(_))
+            && is_continuation(&run[i])
+            && line.is_some_and(|n| ends_line(&rest[n]) && !is_continuation(&rest[n]))
+            && rest[..line.unwrap_or(0)]
+                .iter()
+                .any(|e| is_comment_like(g, e.kind()))
+    };
+    (0..run.len())
+        .find(|&i| ends_line(&run[i]) && !continued(i))
+        .map_or(run.len(), |i| i + 1)
 }
 
 /// Does the run between `prev` and the next token belong to that next token as a whole? So it
@@ -681,7 +710,7 @@ pub fn trailing_trivia(g: &Grammar, tok: &SyntaxToken) -> Vec<SyntaxElement> {
     if glued(g, tok, &run) {
         return Vec::new();
     }
-    run.truncate(trailing_cut(&run));
+    run.truncate(trailing_cut(g, &run));
     run
 }
 
@@ -690,7 +719,7 @@ pub fn leading_trivia(g: &Grammar, tok: &SyntaxToken) -> Vec<SyntaxElement> {
     let (mut run, prev) = run_before(g, tok);
     let cut = match prev {
         Some(SyntaxElement::Token(prev)) if glued(g, &prev, &run) => 0,
-        Some(_) => trailing_cut(&run),
+        Some(_) => trailing_cut(g, &run),
         None => 0,
     };
     run.drain(..cut);

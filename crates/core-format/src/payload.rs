@@ -73,7 +73,7 @@ pub(crate) fn layout(
             } else {
                 lines
             };
-            let several = several_lines(cx, &items);
+            let several = several_lines(cx, &items) || comment_line(cx, node);
             // (the comment behind a one-line body does not move it)
             let lines = if several {
                 lines
@@ -121,6 +121,21 @@ fn several_lines(cx: &FormatCtx<'_>, items: &[SyntaxNode]) -> bool {
         statements += usize::from(cx.grammar.has_tag(n.kind(), "statement"));
     }
     statements > 1
+}
+
+/// Does a comment stand alone on a continued line of the directive (`x; \\\n  /**/`)? The
+/// reference tool keeps the lines of such a body.
+fn comment_line(cx: &FormatCtx<'_>, node: &SyntaxNode) -> bool {
+    let mut after_break = false;
+    node.descendants_with_tokens().any(|e| {
+        let Some(t) = e.as_token() else { return false };
+        let g = cx.grammar;
+        let comment = g.is_trivia(t.kind()) && t.text().starts_with("/*");
+        let hit = comment && after_break;
+        after_break = g.is_trivia(t.kind()) && t.text().starts_with('\\')
+            || after_break && t.text().trim().is_empty();
+        hit
+    })
 }
 
 /// Does the directive hold a comment the backslashes of its lines would break: a block comment
