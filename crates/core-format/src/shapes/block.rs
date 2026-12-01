@@ -678,7 +678,9 @@ fn sequence_items(
 ) -> Doc {
     let mut parts = Vec::new();
     for i in 0..items.len() {
-        if i > 0 && keep_same_line && shares_line(cx, &items[i - 1], &items[i]) {
+        if i > 0 && label_then_empty(cx, &items[i - 1], &items[i]) {
+            // (`fail:;`)
+        } else if i > 0 && keep_same_line && shares_line(cx, &items[i - 1], &items[i]) {
             parts.push(doc::lit(" "));
         } else if i > 0 {
             parts.push(gap(
@@ -697,6 +699,14 @@ fn sequence_items(
         }
     }
     doc::concat(parts)
+}
+
+/// A label and the empty statement that follows it on the line of its colon (`fail:;`) stay together.
+fn label_then_empty(cx: &FormatCtx<'_>, prev: &Rendered, next: &Rendered) -> bool {
+    let g = cx.grammar;
+    g.has_tag(prev.last.kind(), "goto-target")
+        && g.has_tag(next.first.kind(), "empty-statement")
+        && shares_line(cx, prev, next)
 }
 
 /// Do two neighbouring items stand on one source line, each of them written on one line, with

@@ -950,6 +950,15 @@ fn case(
         if items.is_empty() {
             return Ok(head);
         }
+        // An empty statement on the line of the colon stays there (`case 0:;`).
+        if let [empty] = &items[..]
+            && cx.grammar.has_tag(empty.kind(), "empty-statement")
+            && let Some(SyntaxElement::Token(c)) = els.get(colon)
+            && !comments::break_after(cx.grammar, c)
+            && cx.first_token(empty).is_some_and(|t| comments::leading_comments(cx.grammar, &t).is_empty())
+        {
+            return Ok(doc::concat(vec![head, statements(cx, &items)?]));
+        }
         // A block as the only body opens on the line of the label.
         if let [block] = &items[..]
             && cx.grammar.has_tag(block.kind(), "block")

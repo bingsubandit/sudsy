@@ -154,7 +154,7 @@ pub const OPTION_KINDS: core_format::rules::OptionKinds = &[
     ("brace_wrapping", "attach_apart", "", &["Directive"]),
     ("brace_wrapping", "attach_call", "function", &["Call"]),
     ("brace_wrapping", "attach_in", "", &["Block"]),
-    ("for_each_macros", "loop_call", "control", &["Call"]),
+    ("for_each_macros", "loop_call", "control", &["Call", "FunctionDeclaration"]),
     ("short_functions", "fit", "", &["FunctionDeclaration", "Line"]),
     ("short_ifs", "head", "", &["Condition"]),
     ("short_ifs", "join", "", &["IfStatement"]),

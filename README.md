@@ -156,7 +156,7 @@ Corpora, tool versions and the main differences per language: [docs/languages.md
 | Ruby                    | 6             | RuboCop            | [224](https://docs.rubocop.org/rubocop/cops_layout.html)                                                              |
 | GraphQL                 | 6             | Prettier           | [5](https://prettier.io/docs/options)                                                                                 |
 | Protobuf                | 4             | buf format         | [0](https://buf.build/docs/reference/cli/buf/format/)                                                                 |
-| C / C++                 | 52            | clang-format       | [257](https://clang.llvm.org/docs/ClangFormatStyleOptions.html)                                                       |
+| C / C++                 | 54            | clang-format       | [257](https://clang.llvm.org/docs/ClangFormatStyleOptions.html)                                                       |
 | PHP                     | 7             | PHP-CS-Fixer       | [390](https://cs.symfony.com/doc/rules/index.html)                                                                    |
 
 <!-- /generated -->

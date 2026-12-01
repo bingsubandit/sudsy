@@ -203,7 +203,7 @@ options:
       doc: "Names of macros that are used as loops: `name(args) {` is a `control` brace. Any other `name(args) {` is a function definition for `brace_wrapping`."
       kinds:
         loop_call:
-          control: [Call]
+          control: [Call, FunctionDeclaration]
   - align_with_tabs:
       default: false
       doc: "With `indent_style: tab`, the alignment of continuation lines uses tabs for each whole indent width and spaces for the rest."

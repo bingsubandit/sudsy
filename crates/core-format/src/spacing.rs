@@ -1356,6 +1356,10 @@ impl SpaceRules {
             return Some((chosen.option, loops.unwrap_or(chosen).word.as_str()));
         }
         let construct = block.parent()?;
+        // (a loop macro the parse took for a function head: `for_each(x) {` in a body of an unknown shape)
+        if let Some(l) = self.loop_call(&construct, options) {
+            return Some((l.option, l.word.as_str()));
+        }
         let mut of = self
             .attach
             .iter()

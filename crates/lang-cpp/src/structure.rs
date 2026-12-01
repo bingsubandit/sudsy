@@ -447,7 +447,8 @@ impl Builder<'_> {
     /// Whether the `{` at `i` opens a block (a body or a scope) rather than an initializer.
     fn block_brace(&self, i: usize) -> bool {
         let Some(p) = self.prev_code(i) else {
-            return true;
+            // (the first token of a text: the body of `#define X(a) {a, #a}` holds values, not statements)
+            return self.has_top_level_semi(i);
         };
         let line = self.frames.last().filter(|f| f.open == Open::Line);
         let (flags, count) = line.map_or((0, 0), |f| (f.flags, f.count));
