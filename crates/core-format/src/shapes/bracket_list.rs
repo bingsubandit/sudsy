@@ -376,10 +376,17 @@ pub fn bracket_list_hugging(
         });
         hug.push(doc::lit(" "));
     }
+    // (the separator after the last item stays where the source has one)
+    let kept: Option<Doc> = match &its[n - 1].comma {
+        Some(c) if style.keep_trailing => Some((p.tok)(c)),
+        _ => None,
+    };
     let mut flat = hug.clone();
     flat.push(docs[n - 1].clone());
+    flat.extend(kept.clone());
     flat.push(close_d.clone());
     hug.push(doc::group_broken(last_doc));
+    hug.extend(kept);
     hug.push(close_d);
     let flat = doc::concat(flat);
     let flat = if capped {
