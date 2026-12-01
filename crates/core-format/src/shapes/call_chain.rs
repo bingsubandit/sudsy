@@ -968,7 +968,7 @@ fn prettier(
     // `groups[0]` is the first group.
     groups.insert(0, first_group);
 
-    let in_statement = w.hooks.statement(node);
+    let in_statement = w.hooks.statement(node) && !cx.is_hugged(node.text_range());
     let has_computed = groups
         .get(1)
         .and_then(|g| g.first())
@@ -1111,4 +1111,21 @@ fn prettier(
         ])
     };
     Ok(doc::label(CHAIN_LABEL, result))
+}
+
+/// A chain `node` of kind `outer` whose first child is a node of kind `inner` (a `?` ending a
+/// chain of calls) counts `extra` columns more against the width of its line (a reserve after `d`).
+pub fn postfix_counted(
+    node: &SyntaxNode,
+    d: Doc,
+    outer: core_syntax::SyntaxKind,
+    inner: core_syntax::SyntaxKind,
+    extra: usize,
+) -> Doc {
+    let calls = node.children().next().is_some_and(|c| c.kind() == inner);
+    if node.kind() == outer && calls {
+        doc::concat(vec![d, doc::reserve(extra)])
+    } else {
+        d
+    }
 }

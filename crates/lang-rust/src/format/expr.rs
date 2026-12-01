@@ -185,56 +185,20 @@ fn let_rest(cx: &FormatCtx<'_>, node: &SyntaxNode, els: &[SyntaxElement]) -> R {
         return seq(cx, els);
     }
     let lhs = seq(cx, &els[..eq])?;
-    let mut d = assign(cx, node, lhs, "=", &els[eq + 1])?;
-    let else_parts = els
-        .iter()
-        .position(|e| e.kind() == k::LET_ELSE)
-        .and_then(|le| {
-            let SyntaxElement::Node(l) = &els[le] else {
-                return None;
-            };
-            let lk = kids(cx, l);
-            let [w, SyntaxElement::Node(b)] = lk.as_slice() else {
-                return None;
-            };
-            let mut parts = vec![
-                Part::Text(seq(cx, &els[..le]).ok()?),
-                Part::Text(doc::lit(" ")),
-                Part::Text(el(cx, w).ok()?),
-                Part::Text(doc::lit(" ")),
-                Part::Block(b.clone()),
-            ];
-            for e in &els[le + 1..] {
-                parts.push(Part::Text(el(cx, e).ok()?));
-            }
-            Some(parts)
-        });
-    // (`else` stays behind a head that ends in closing brackets only, or on a head of one line;
-    // else it stands on a line of its own, as the brace of an `if`)
-    let id = doc::new_group_id();
-    let mut head = vec![d];
-    let mut tail = Vec::new();
-    for e in &els[eq + 2..] {
-        let part = el(cx, e)?;
-        if e.kind() == k::LET_ELSE {
-            tail.push(doc::if_break_in(id, doc::hardline(), doc::lit(" ")));
-        } else if !is_tok(e, ";") {
-            head.push(doc::lit(" "));
-        }
-        if tail.is_empty() {
-            head.push(part);
-        } else {
-            tail.push(part);
-        }
-    }
-    d = doc::concat(vec![
-        doc::group_with_id(id, doc::concat(head)),
-        doc::concat(tail),
-    ]);
-    Ok(match else_parts {
-        Some(p) => shapes::one_line_compound(cx, p, &[k::EXPR_STMT], IF_ELSE_WIDTH, d),
-        None => d,
-    })
+    let assigned = assign(cx, node, lhs, "=", &els[eq + 1])?;
+    shapes::let_else(
+        cx,
+        els,
+        eq + 1,
+        assigned,
+        &shapes::LetElse {
+            kind: k::LET_ELSE,
+            statements: &[k::EXPR_STMT],
+            width: IF_ELSE_WIDTH,
+        },
+        &|e| el(cx, e),
+        &|e| seq(cx, e),
+    )
 }
 
 /// `return`, `break` and `continue` at the end of a block get their `;` unless the block is on
@@ -318,23 +282,12 @@ fn headed(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
 /// `if cond {`: the brace moves to a line of its own when the condition does not fit on one line.
 fn if_expr(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     let els = kids(cx, node);
-    // (an empty block of an `if` with an `else` keeps its closing brace on a line of its own)
     let has_else = els.iter().any(|e| is_tok(e, "else"));
-    let d = shapes::conditional_chain(cx, &els, "if", "else", &|e| match e {
-        SyntaxElement::Node(b)
-            if has_else
-                && b.kind() == k::BLOCK
-                && kids(cx, b).len() == 2
-                && !b.text().to_string().contains("//")
-                && !b.text().to_string().contains("/*") =>
-        {
-            Ok(doc::concat(vec![
-                doc::lit("{"),
-                doc::hardline(),
-                doc::lit("}"),
-            ]))
+    let d = shapes::conditional_chain(cx, &els, "if", "else", &|e| {
+        match has_else.then(|| shapes::empty_block_apart(cx, e, k::BLOCK)).flatten() {
+            Some(d) => Ok(d),
+            None => el(cx, e),
         }
-        _ => el(cx, e),
     })?;
     // (style edition two puts an `if` on one line also as a statement or the end of a block)
     let two = matches!(style_edition(cx.options), StyleEdition::Two);
@@ -544,10 +497,8 @@ fn arrow(
     keep: &'static [SyntaxKind],
     separator: Option<&'static str>,
 ) -> Result<shapes::Braced, FormatError> {
-    let guard_group = (separator.is_some() && node.children().any(|c| c.kind() == k::MATCH_GUARD))
-        .then(doc::new_group_id);
     let style = shapes::BracedStyle {
-        head_group: guard_group,
+        guard: separator.map(|_| k::MATCH_GUARD),
         keep,
         separator,
         next_line_first: separator.is_some(),
@@ -570,30 +521,12 @@ fn arrow(
                 return Ok(None);
             }
             // (a chain after the head does not start a line, so its short head stays alone)
-            let before = HUGGED.with(|h| h.replace(Some(n.text_range())));
-            let d = el(cx, body);
-            HUGGED.with(|h| h.set(before));
-            d.map(Some)
+            cx.with_hugged(n.text_range(), || el(cx, body)).map(Some)
         }),
     };
     let print = |els: &[SyntaxElement]| {
         let (lead, n) = super::lead(cx, node, els)?;
-        let els = &els[n..];
-        // (a head with a guard: the guard goes below the pattern when the head does not fit one line)
-        let split = guard_group.and_then(|id| {
-            let g = els.iter().position(|e| e.kind() == k::MATCH_GUARD)?;
-            Some((id, g))
-        });
-        let Some((id, g)) = split else {
-            return Ok(doc::concat(vec![lead, seq(cx, els)?]));
-        };
-        let guard = doc::indent(doc::concat(vec![doc::line(), el(cx, &els[g])?]));
-        let tail = seq(cx, &els[g + 1..])?;
-        Ok(doc::concat(vec![
-            lead,
-            seq(cx, &els[..g])?,
-            doc::group_with_id(id, doc::concat(vec![guard, doc::lit(" "), tail])),
-        ]))
+        Ok(doc::concat(vec![lead, seq(cx, &els[n..])?]))
     };
     match shapes::braced_arrow(cx, node, &print, arrow, &style)? {
         Some(b) => Ok(b),
@@ -610,65 +543,19 @@ fn arrow(
 /// `a | b | c`: on one line when it fits, else one alternative per line with the `|` in front (the
 /// lines of the pattern of a match arm stand at its indentation).
 fn or_pat(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
-    let els = kids(cx, node);
-    let mut parts = Vec::new();
-    let mut first = true;
-    let mut bar = false;
-    for e in &els {
-        if is_tok(e, "|") {
-            if first {
-                parts.push(doc::lit("| "));
-            } else if matches!(e, SyntaxElement::Token(t) if core_format::comments::token_has_comments(cx.grammar, t))
-            {
-                // (a comment after the bar: the bar stays at the end of its line)
-                parts.push(doc::lit(" "));
-                parts.push(el(cx, e)?);
-            } else {
-                bar = true;
-            }
-            continue;
-        }
-        if !first {
-            parts.push(doc::line());
-            if bar {
-                parts.push(doc::lit("| "));
-            }
-        }
-        bar = false;
-        parts.push(el(cx, e)?);
-        first = false;
-    }
-    // (rustfmt fills alternatives that are all short; else one per line when they do not fit)
-    let short = |t: &str| {
-        t.len() <= 7
-            || t.len() <= 20 && !t.contains(['(', '{', '[', '@', '\n']) && !t.starts_with('&')
-    };
-    let commented = els.iter().any(|e| {
-        matches!(e, SyntaxElement::Token(t) if core_format::comments::token_has_comments(cx.grammar, t))
-    });
-    let simple = !commented
-        && els
-            .iter()
-            .filter(|e| !is_tok(e, "|"))
-            .all(|e| short(&e.to_string()));
-    let body = if simple {
-        let mut items = Vec::new();
-        let mut cur = Vec::new();
-        for p in parts {
-            if matches!(p, doc::Doc::Line) {
-                items.push(doc::concat(std::mem::take(&mut cur)));
-                items.push(p);
-            } else {
-                cur.push(p);
-            }
-        }
-        items.push(doc::concat(cur));
-        doc::fill(items)
-    } else {
-        doc::group(doc::concat(parts))
-    };
-    let arm = node.parent().is_some_and(|p| p.kind() == k::MATCH_ARM);
-    Ok(if arm { body } else { doc::indent(body) })
+    shapes::fill::alternatives(
+        cx,
+        node,
+        &shapes::fill::AlternativeStyle {
+            bar: "|",
+            short: 7,
+            plain: 20,
+            complex: &['(', '{', '[', '@', '\n'],
+            not_first: &['&'],
+            flush_in: &[k::MATCH_ARM],
+        },
+        &|e| el(cx, e),
+    )
 }
 
 /// `|a, b|`: a blank after each comma, none inside the bars.
@@ -683,17 +570,6 @@ fn closure_params(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     Ok(doc::concat(parts))
 }
 
-/// Is the only argument a macro call of an object (`json!({..})`)? rustfmt cannot read it as
-/// expressions and leaves it as written: it has no width of its own.
-fn verbatim_sole(args: &SyntaxNode) -> bool {
-    let mut nodes = args.children();
-    matches!((nodes.next(), nodes.next()), (Some(m), None)
-    if m.kind() == k::MACRO_CALL && m.children().any(|c| {
-        c.kind() == k::TOKEN_TREE
-            && c.text().to_string().trim_start_matches('(').trim_start().starts_with('{')
-    }))
-}
-
 /// The arguments of a call: on one line within `fn_call_width`, the last one (a closure or a
 /// block) running over the lines, or one per line.
 fn args(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
@@ -702,7 +578,7 @@ fn args(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     let style = BracketStyle {
         cap: CALL_WIDTH,
         keep_trailing: inside_macro(node),
-        nested: if verbatim_sole(node) {
+        nested: if shapes::sole_object_call(node, k::MACRO_CALL, k::TOKEN_TREE) {
             &[k::CALL_EXPR]
         } else {
             NESTED
@@ -729,45 +605,20 @@ fn args(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     list::list_with(cx, &els, &style, overflow)
 }
 
-thread_local! {
-    /// The chain that is printed behind the head of an arm or a closure.
-    static HUGGED: std::cell::Cell<Option<core_syntax::TextRange>> = const { std::cell::Cell::new(None) };
-}
-
-/// A chain of Rust: its tokens print with their comments deferred, and a short head keeps its links
-/// only as a whole statement.
+/// A chain of Rust: its tokens print with their comments deferred.
 struct Links<'a>(&'a FormatCtx<'a>);
 
 impl shapes::ChainHooks for Links<'_> {
     fn element(&self, e: &SyntaxElement, _: bool) -> Option<R> {
         Some(el(self.0, e))
     }
-
-    fn statement(&self, chain: &SyntaxNode) -> bool {
-        if HUGGED.with(|h| h.get()) == Some(chain.text_range()) {
-            return false;
-        }
-        // (a chain that is not at the start of a line keeps its head alone: the printer asks)
-        true
-    }
 }
 
 fn chain(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     let d = shapes::call_chain(cx, node, &shapes::ChainPolicy::of(cx.options), &Links(cx))?;
     // (rustfmt counts the `?` that ends a chain of calls twice against the width of its line)
-    let calls = node
-        .children()
-        .next()
-        .is_some_and(|c| c.kind() == k::METHOD_CALL_EXPR);
-    Ok(if node.kind() == k::TRY_EXPR && calls {
-        doc::concat(vec![d, doc::reserve(TRY_EXTRA)])
-    } else {
-        d
-    })
+    Ok(shapes::postfix_counted(node, d, k::TRY_EXPR, k::METHOD_CALL_EXPR, 2))
 }
-
-/// The columns more that a `?` ending a chain takes.
-const TRY_EXTRA: usize = 2;
 
 /// `unsafe { .. }`, `async move { .. }`, `'a: { .. }`: the words, then the braces.
 fn block_expr(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {

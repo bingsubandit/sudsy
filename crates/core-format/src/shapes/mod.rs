@@ -64,13 +64,13 @@ pub use call_arguments::{
 };
 pub use call_chain::{
     CHAIN_LABEL, ChainHooks, ChainPolicy, NoHooks, is_flat as flat_chain,
-    member_chain as call_chain, soft_group_count as chain_soft_groups,
+    member_chain as call_chain, postfix_counted, soft_group_count as chain_soft_groups,
 };
 pub use chain::{MemberChain, ends_in_line_comment, gap_after_operator, member_chain};
 pub use commands::{Commands, command_list};
 pub use compound::{
     Join, Part, body as compound_body, condition_head, condition_head_with, conditional_chain,
-    continuation as compound_continuation, one_line_compound,
+    LetElse, continuation as compound_continuation, empty_block_apart, let_else, one_line_compound,
 };
 pub use conditional::{
     Around, ConditionalHooks, ConditionalPolicy, NoConditionalHooks, conditional, marked_branch,
@@ -105,7 +105,9 @@ pub use parens::{
     unwrap, wrap,
 };
 pub use section::section;
-pub use signature::{Signature, parameter_list, signature};
+pub use signature::{
+    DeclarationHooks, DeclarationKinds, Signature, declaration, parameter_list, signature,
+};
 
 use crate::FormatCtx;
 use crate::comments::{self, Comment, CommentKind};
@@ -754,4 +756,16 @@ pub fn dangling_comments_in(
         parts.push(crate::context::comment_doc_in(c, st));
     }
     doc::concat(parts)
+}
+
+/// Is the only argument of `args` a node of kind `call` with a `tree` child whose text (after its
+/// opening parenthesis) starts with `{`? Such an argument (`json!({..})`) cannot be read as
+/// expressions, stays as written and has no width of its own.
+pub fn sole_object_call(args: &SyntaxNode, call: SyntaxKind, tree: SyntaxKind) -> bool {
+    let mut nodes = args.children();
+    matches!((nodes.next(), nodes.next()), (Some(m), None)
+    if m.kind() == call && m.children().any(|c| {
+        c.kind() == tree
+            && c.text().to_string().trim_start_matches('(').trim_start().starts_with('{')
+    }))
 }

@@ -64,7 +64,7 @@ pub(super) fn fitted(
     // A short head of a line keeps the first links.
     let mut take = 0;
     let mut merged = parent.clone();
-    if hooks.statement(node) {
+    if hooks.statement(node) && !w.cx.is_hugged(node.text_range()) {
         let mut width = parent.flat_width().unwrap_or(usize::MAX);
         while take < docs.len() && width <= policy.short_head {
             width = width.saturating_add(docs[take].flat_width().unwrap_or(usize::MAX));

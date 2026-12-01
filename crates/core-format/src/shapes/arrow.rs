@@ -75,9 +75,10 @@ pub struct BracedStyle<'a> {
     /// The head is laid out on its own: a body that is not kept stays behind the last line of a
     /// head that spans lines when it fits there.
     pub head_alone: bool,
-    /// The head is a group of this id: when it spans lines, the body goes in braces under it, the
-    /// opening brace on a line of its own (`head_alone`).
-    pub head_group: Option<doc::GroupId>,
+    /// A head with a child of this kind (a match guard) puts it below the rest of the head when
+    /// the head does not fit one line; the body then goes in braces under it, the opening brace on
+    /// a line of its own (`head_alone`).
+    pub guard: Option<SyntaxKind>,
     /// A head with a child of this kind (a closure's return type) keeps its block body.
     pub keep_block: Option<SyntaxKind>,
     /// A block whose only statement is an expression of one of these kinds (a macro call, which
@@ -130,7 +131,24 @@ pub fn braced_arrow(
             (head, body, &[][..])
         }
     };
-    let head = print(head)?;
+    let guard_at = style
+        .guard
+        .and_then(|g| head.iter().position(|e| e.kind() == g));
+    let head_group = guard_at.map(|_| doc::new_group_id());
+    let head = match (guard_at, head_group) {
+        (Some(g), Some(id)) => doc::concat(vec![
+            print(&head[..g])?,
+            doc::group_with_id(
+                id,
+                doc::concat(vec![
+                    doc::indent(doc::concat(vec![doc::line(), print(&head[g..=g])?])),
+                    doc::lit(" "),
+                    print(&head[g + 1..])?,
+                ]),
+            ),
+        ]),
+        _ => print(head)?,
+    };
     let unwrapped = match style.keep_block {
         Some(k) if els.iter().any(|e| e.kind() == k) => None,
         _ => sole_expression(cx, body, style.bare),
@@ -163,7 +181,7 @@ pub fn braced_arrow(
                 SyntaxElement::Token(t) => Some(cx.trailing_comments_doc(t)),
                 SyntaxElement::Node(_) => None,
             });
-        let gap = match style.head_group {
+        let gap = match head_group {
             Some(id) => doc::if_break_in(id, doc::hardline(), doc::lit(" ")),
             None => doc::lit(" "),
         };
@@ -260,7 +278,7 @@ pub fn braced_arrow(
             }
             None => moved,
         };
-        let rest = match style.head_group {
+        let rest = match head_group {
             Some(id) => doc::if_break_in(
                 id,
                 doc::concat(vec![
@@ -274,7 +292,7 @@ pub fn braced_arrow(
             ),
             None => rest,
         };
-        let head = if style.head_group.is_some() {
+        let head = if head_group.is_some() {
             head.clone()
         } else {
             doc::fits_alone(head.clone())

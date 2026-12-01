@@ -151,147 +151,36 @@ fn where_clause(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
 fn signature(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     let els = kids(cx, node);
     let (lead, n) = lead(cx, node, &els)?;
-    let els = &els[n..];
-    let is_fn = node.kind() == k::FN_ITEM;
-    let stop = els
-        .iter()
-        .position(|e| e.kind() == k::WHERE_CLAUSE || is_body(e.kind()))
-        .unwrap_or(els.len());
-    let (pre, post) = els.split_at(stop);
-    let params_id = doc::new_group_id();
-    let style = BracketStyle {
-        id: Some(params_id),
+    let style = |id| BracketStyle {
+        id: Some(id),
         ..BASE
     };
-    let print = |e: &SyntaxElement| match e {
-        // (no parameters: the parentheses part when the header is too long)
-        SyntaxElement::Node(p) if p.kind() == k::PARAM_LIST && kids(cx, p).len() == 2 => {
-            Ok(doc::group_with_id(
-                params_id,
-                doc::concat(vec![doc::lit("("), doc::softline(), doc::lit(")")]),
-            ))
-        }
-        SyntaxElement::Node(p) if p.kind() == k::PARAM_LIST => list::list(cx, &kids(cx, p), &style),
-        // (flat as long as the parameters are, so that they break before the type does)
-        SyntaxElement::Node(r) if r.kind() == k::RET_TYPE => {
-            let d = generic(cx, r)?;
-            Ok(doc::if_break_in(params_id, d.clone(), d.flattened()))
-        }
-        _ => el(cx, e),
-    };
-    let seq_by =
-        |els: &[SyntaxElement]| core_format::seq::plain(cx, super::ROWS.get().space(), els, print);
-    let (clause, body) = match post.first() {
-        Some(SyntaxElement::Node(w)) if w.kind() == k::WHERE_CLAUSE => (Some(w), &post[1..]),
-        _ => (None, post),
-    };
-    let empty = match body {
-        [SyntaxElement::Node(b)] => b
-            .text()
-            .to_string()
-            .chars()
-            .filter(|c| !c.is_whitespace())
-            .eq("{}".chars()),
-        _ => false,
-    };
-    let has_ret = pre.iter().any(|e| e.kind() == k::RET_TYPE);
-    // (an `impl` with nothing in it keeps `where` and its one line on the header)
-    let snug = if is_fn { !has_ret } else { empty };
-    let clause_doc = match clause {
-        Some(w) => {
-            let space = match (is_fn, snug) {
-                (true, true) => doc::if_break_in(params_id, doc::lit(" "), doc::hardline()),
-                (false, true) => doc::lit(" "),
-                _ => doc::hardline(),
-            };
-            let semi = matches!(body, [t] if is_tok(t, ";"));
-            let tail = if body.is_empty() || semi {
-                doc::nil()
-            } else {
-                doc::hardline()
-            };
-            let comma = (is_fn && !semi) || (!is_fn && !empty);
-            shapes::clause_lines(cx, w, &|e| el(cx, e), space, comma, tail)?
-        }
-        None => doc::nil(),
-    };
-    let braces = doc::concat(vec![doc::lit("{"), doc::hardline(), doc::lit("}")]);
-    // (what follows the header: `broken` when an `impl` header moved its `for` below)
-    let rest = |broken: bool| -> R {
-        let mut parts = vec![clause_doc.clone()];
-        if empty {
-            parts.push(if clause.is_some() {
-                braces.clone()
-            } else if is_fn {
-                doc::concat(vec![
-                    doc::lit(" "),
-                    doc::if_break_in(params_id, braces.clone(), doc::lit("{}")),
-                ])
-            } else if broken {
-                doc::concat(vec![doc::hardline(), braces.clone()])
-            } else {
-                doc::lit(" {}")
-            });
-        } else if matches!(body, [t] if is_tok(t, ";")) {
-            parts.push(el(cx, &body[0])?);
-        } else if !body.is_empty() {
-            if clause.is_none() {
-                parts.push(if is_fn || !broken {
-                    doc::lit(" ")
-                } else {
-                    doc::hardline()
-                });
-            }
-            parts.push(seq_by(body)?);
-        }
-        Ok(doc::concat(parts))
-    };
-    // (an `impl` header that does not fit moves its `for` below, unless its type has at most one
-    // generic argument)
-    let for_at = pre.iter().position(|e| is_tok(e, "for")).filter(|_| !is_fn);
-    let heads: Vec<Doc> = match for_at {
-        None => vec![seq_by(pre)?],
-        Some(at) => {
-            let (left, right) = (seq_by(&pre[..at])?, seq_by(&pre[at..])?);
-            let flat = doc::concat(vec![left.clone(), doc::lit(" "), right.clone()]);
-            if pre[at..].iter().any(|e| e.to_string().contains(',')) {
-                let moved = doc::indent(doc::concat(vec![doc::hardline(), right]));
-                vec![flat, doc::concat(vec![left, moved])]
-            } else {
-                vec![flat]
-            }
-        }
-    };
-    let mut cands = Vec::new();
-    if let (false, true, Some(w)) = (is_fn, empty, clause) {
-        // (an `impl` with a `where` clause and nothing in it: one line when it fits, else the
-        // clause on lines of its own)
-        let print_el = |e: &SyntaxElement| el(cx, e);
-        let words = kids(cx, w);
-        let mut one = vec![doc::lit(" "), print_el(&words[0])?, doc::lit(" ")];
-        let mut preds = Vec::new();
-        for e in words.iter().skip(1).filter(|e| !is_tok(e, ",")) {
-            preds.push(print_el(e)?);
-        }
-        let preds_len = preds.len();
-        one.push(doc::join(&doc::lit(", "), preds));
-        let one = doc::concat(one);
-        let own = shapes::clause_lines(cx, w, &print_el, doc::hardline(), true, doc::hardline())?;
-        let line = doc::concat(vec![heads[0].clone(), one, doc::lit(" {}")]);
-        // (only a clause of one predicate)
-        cands.extend(line.try_flattened().filter(|_| preds_len == 1));
-        for h in heads {
-            cands.push(doc::concat(vec![h, own.clone(), braces.clone()]));
-        }
-    } else {
-        for (i, h) in heads.into_iter().enumerate() {
-            cands.push(doc::concat(vec![h, rest(i > 0)?]));
-        }
-    }
-    let body = if cands.len() == 1 {
-        cands.remove(0)
-    } else {
-        doc::conditional_group(cands)
-    };
+    let body = shapes::declaration(
+        cx,
+        &els[n..],
+        &shapes::DeclarationKinds {
+            function: node.kind() == k::FN_ITEM,
+            clause: k::WHERE_CLAUSE,
+            params: k::PARAM_LIST,
+            ret: k::RET_TYPE,
+            bodies: BODIES,
+        },
+        &shapes::DeclarationHooks {
+            print: &|e| el(cx, e),
+            params: &|p, id| list::list(cx, &kids(cx, p), &style(id)),
+            ret: &|r| generic(cx, r),
+            plain: &|els, print| core_format::seq::plain(cx, super::ROWS.get().space(), els, print),
+        },
+    )?;
     Ok(doc::concat(vec![lead, body]))
 }
+
+/// The kinds of node that hold the body of an item.
+const BODIES: &[SyntaxKind] = &[
+    k::BLOCK,
+    k::ASSOC_ITEM_LIST,
+    k::ITEM_LIST,
+    k::EXTERN_ITEM_LIST,
+    k::RECORD_FIELD_LIST,
+    k::VARIANT_LIST,
+];

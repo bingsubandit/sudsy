@@ -264,3 +264,89 @@ mod tests {
         assert_eq!(render(Join::Never), "if (a)\n  b();");
     }
 }
+
+/// A block of kind `block` with no statement and no comment, as an element of a conditional chain
+/// with an `else`: its closing brace stands on a line of its own.
+pub fn empty_block_apart(cx: &FormatCtx<'_>, e: &SyntaxElement, block: SyntaxKind) -> Option<Doc> {
+    let SyntaxElement::Node(b) = e else {
+        return None;
+    };
+    let text = b.text().to_string();
+    (b.kind() == block
+        && crate::seq::kids(cx, b).len() == 2
+        && !text.contains("//")
+        && !text.contains("/*"))
+    .then(|| doc::concat(vec![doc::lit("{"), doc::hardline(), doc::lit("}")]))
+}
+
+/// What a `let` with an `else` needs to know of its grammar.
+pub struct LetElse<'a> {
+    /// The kind of the `else` part (a word and a block).
+    pub kind: SyntaxKind,
+    /// The kinds of statement a one-line form may hold in its block.
+    pub statements: &'a [SyntaxKind],
+    /// The most columns of the one-line form.
+    pub width: usize,
+}
+
+/// The tokens after the initializer of a `let` (`els`, from the one after the `=`), `assigned`
+/// the printed `lhs = init`: the `else` stays behind a head that ends in closing brackets only, or
+/// on a head of one line; else it stands on a line of its own, as the brace of an `if`. The whole
+/// statement goes on one line when it fits `style.width`.
+pub fn let_else(
+    cx: &FormatCtx<'_>,
+    els: &[SyntaxElement],
+    init: usize,
+    assigned: Doc,
+    style: &LetElse<'_>,
+    print: &dyn Fn(&SyntaxElement) -> Result<Doc, crate::FormatError>,
+    print_all: &dyn Fn(&[SyntaxElement]) -> Result<Doc, crate::FormatError>,
+) -> Result<Doc, crate::FormatError> {
+    let else_parts = els
+        .iter()
+        .position(|e| e.kind() == style.kind)
+        .and_then(|le| {
+            let SyntaxElement::Node(l) = &els[le] else {
+                return None;
+            };
+            let lk = crate::seq::kids(cx, l);
+            let [w, SyntaxElement::Node(b)] = lk.as_slice() else {
+                return None;
+            };
+            let mut parts = vec![
+                Part::Text(print_all(&els[..le]).ok()?),
+                Part::Text(doc::lit(" ")),
+                Part::Text(print(w).ok()?),
+                Part::Text(doc::lit(" ")),
+                Part::Block(b.clone()),
+            ];
+            for e in &els[le + 1..] {
+                parts.push(Part::Text(print(e).ok()?));
+            }
+            Some(parts)
+        });
+    let id = doc::new_group_id();
+    let mut head = vec![assigned];
+    let mut tail = Vec::new();
+    for e in &els[init + 1..] {
+        let part = print(e)?;
+        if e.kind() == style.kind {
+            tail.push(doc::if_break_in(id, doc::hardline(), doc::lit(" ")));
+        } else if !crate::seq::is_tok(e, ";") {
+            head.push(doc::lit(" "));
+        }
+        if tail.is_empty() {
+            head.push(part);
+        } else {
+            tail.push(part);
+        }
+    }
+    let d = doc::concat(vec![
+        doc::group_with_id(id, doc::concat(head)),
+        doc::concat(tail),
+    ]);
+    Ok(match else_parts {
+        Some(p) => one_line_compound(cx, p, style.statements, style.width, d),
+        None => d,
+    })
+}
