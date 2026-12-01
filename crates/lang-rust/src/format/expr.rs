@@ -629,6 +629,17 @@ fn closure_params(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     Ok(doc::concat(parts))
 }
 
+/// Is the only argument a macro call of an object (`json!({..})`)? rustfmt cannot read it as
+/// expressions and leaves it as written: it has no width of its own.
+fn verbatim_sole(args: &SyntaxNode) -> bool {
+    let mut nodes = args.children();
+    matches!((nodes.next(), nodes.next()), (Some(m), None)
+        if m.kind() == k::MACRO_CALL && m.children().any(|c| {
+            c.kind() == k::TOKEN_TREE
+                && c.text().to_string().trim_start_matches('(').trim_start().starts_with('{')
+        }))
+}
+
 /// The arguments of a call: on one line within `fn_call_width`, the last one (a closure or a
 /// block) running over the lines, or one per line.
 fn args(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
@@ -637,7 +648,7 @@ fn args(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     let style = BracketStyle {
         cap: CALL_WIDTH,
         keep_trailing: inside_macro(node),
-        nested: NESTED,
+        nested: if verbatim_sole(node) { &[k::CALL_EXPR] } else { NESTED },
         peel: PEEL,
         short: Some(SHORT),
         special: callee
