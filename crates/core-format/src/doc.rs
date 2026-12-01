@@ -196,7 +196,12 @@ impl Doc {
                 }
                 cols(s)
             }
-            Doc::Verbatim(s) => cols(s),
+            Doc::Verbatim(s) => {
+                if s.contains('\n') {
+                    return None;
+                }
+                cols(s)
+            }
             Doc::Reserve(n) => *n,
             Doc::Line => 1,
             Doc::Concat(ps) | Doc::Fill(ps) => {
