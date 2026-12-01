@@ -261,10 +261,7 @@ pub fn print_counting(doc: &mut Doc, opts: &PrintOptions) -> (String, usize, Pri
         remeasure: false,
         group_modes: HashMap::new(),
         keep: 0,
-        measure: Measure {
-            fresh: true,
-            ..Measure::default()
-        },
+        measure: Measure::default(),
         excused: Vec::new(),
         fallbacks: 0,
     };
@@ -385,7 +382,6 @@ impl<'a> Printer<'a> {
         let level = &self.indents.levels[indent];
         self.out.push_str(&level.text);
         self.pos = level.width;
-        self.measure.fresh = true;
     }
 
     /// The column where the comment that ended the previous line starts (see [`Outdent::Suffix`]).
@@ -452,7 +448,6 @@ impl<'a> Printer<'a> {
     }
 
     fn write(&mut self, s: &str) {
-        self.measure.fresh = self.measure.fresh && s.is_empty();
         let at = self.out.len();
         self.out.push_str(s);
         match s.rfind('\n') {
@@ -622,6 +617,7 @@ impl<'a> Printer<'a> {
             false,
             &self.group_modes,
             !self.suffixes.is_empty(),
+            self.pos == self.indents.levels[self.line_level].width,
         )
     }
 
@@ -740,6 +736,7 @@ impl<'a> Printer<'a> {
                     false,
                     &self.group_modes,
                     !self.suffixes.is_empty(),
+                    self.pos == self.indents.levels[self.line_level].width,
                 );
                 push(
                     cmds,
@@ -939,6 +936,7 @@ impl<'a> Printer<'a> {
                         false,
                         &self.group_modes,
                         !self.suffixes.is_empty(),
+                        self.pos == self.indents.levels[self.line_level].width,
                     )
                 {
                     if let Some(id) = g.id {
@@ -963,6 +961,7 @@ impl<'a> Printer<'a> {
                             false,
                             &self.group_modes,
                             !self.suffixes.is_empty(),
+                            self.pos == self.indents.levels[self.line_level].width,
                         )
                     });
                     match chosen {
@@ -992,6 +991,7 @@ impl<'a> Printer<'a> {
             true,
             &self.group_modes,
             !self.suffixes.is_empty(),
+            self.pos == self.indents.levels[self.line_level].width,
         );
         let [whitespace, rest @ ..] = rest else {
             let m = if content_fits {
@@ -1023,6 +1023,7 @@ impl<'a> Printer<'a> {
             true,
             &self.group_modes,
             !self.suffixes.is_empty(),
+            self.pos == self.indents.levels[self.line_level].width,
         );
         if first_two_fit {
             cmds.extend([remaining, ws(Mode::Flat), content_cmd(Mode::Flat)]);
@@ -1066,8 +1067,6 @@ fn wrap_line_comment(text: &str, col: usize, limit: usize) -> Vec<String> {
 struct Measure<'a> {
     stack: Vec<(Mode, Item<'a>)>,
     steps: usize,
-    /// The cursor of the printer is at the start of its line (see [`doc::at_line_start`]).
-    fresh: bool,
     /// The modes of the groups with an id entered by the measure (a document not printed yet).
     entered: Vec<(doc::GroupId, Mode)>,
 }
@@ -1094,12 +1093,13 @@ fn fits<'a>(
     must_be_flat: bool,
     groups: &HashMap<GroupId, Mode>,
     mut suffix: bool,
+    fresh: bool,
 ) -> bool {
     let mut width = width;
     let mut rest_idx = rest.len();
     m.stack.clear();
     m.entered.clear();
-    let (fresh, start_width) = (m.fresh, width);
+    let start_width = width;
     m.stack.push((next.mode, next.item));
     while width >= 0 {
         m.steps += 1;
