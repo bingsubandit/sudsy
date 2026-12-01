@@ -50,10 +50,16 @@ pub fn body(
 /// `keyword condition body` with a braced body: the keyword and the condition form a group, and the
 /// body (its opening brace) goes on a line of its own when that group breaks, else after a blank.
 pub fn condition_head(keyword: Doc, condition: Doc, body: Doc) -> Doc {
+    condition_head_with(keyword, condition, body, doc::hardline())
+}
+
+/// [`condition_head`] where the brace of a head that broke follows `brace_break`
+/// ([`doc::closer_break`]: it stays on the line of a condition that ends in closing brackets).
+pub fn condition_head_with(keyword: Doc, condition: Doc, body: Doc, brace_break: Doc) -> Doc {
     let id = doc::new_group_id();
     doc::concat(vec![
         doc::group_with_id(id, doc::concat(vec![keyword, doc::lit(" "), condition])),
-        doc::if_break_in(id, doc::hardline(), doc::lit(" ")),
+        doc::if_break_in(id, brace_break, doc::lit(" ")),
         body,
     ])
 }
@@ -79,10 +85,11 @@ pub fn conditional_chain(
         let after_else = i > 0 && is(&els[i - 1], otherwise);
         match e {
             _ if is(e, head) && i + 2 < els.len() => {
-                parts.push(condition_head(
+                parts.push(condition_head_with(
                     print(e)?,
                     print(&els[i + 1])?,
                     print(&els[i + 2])?,
+                    doc::closer_break(),
                 ));
                 i += 2;
             }

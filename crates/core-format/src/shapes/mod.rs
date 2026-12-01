@@ -69,7 +69,7 @@ pub use call_chain::{
 pub use chain::{MemberChain, ends_in_line_comment, gap_after_operator, member_chain};
 pub use commands::{Commands, command_list};
 pub use compound::{
-    Join, Part, body as compound_body, condition_head, conditional_chain,
+    Join, Part, body as compound_body, condition_head, condition_head_with, conditional_chain,
     continuation as compound_continuation, one_line_compound,
 };
 pub use conditional::{

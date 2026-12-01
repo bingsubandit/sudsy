@@ -965,6 +965,16 @@ pub fn fallback(source: &str, d: Doc) -> Doc {
     Doc::Fallback(Arc::from(source), Box::new(d))
 }
 
+/// The label of [`closer_break`].
+pub const CLOSER_BREAK: &str = "closer-break";
+
+/// A hard line, unless the line before it ends in closing brackets only (`)`, `]`, `}`, `?`,
+/// `>`, blanks): then a blank (rustfmt's `last_line_extendable`: the brace of a `match` or `if`
+/// stays behind the closing line of its head).
+pub fn closer_break() -> Doc {
+    label(CLOSER_BREAK, hardline())
+}
+
 /// See [`Doc::Cap`].
 pub fn cap(columns: usize, d: Doc) -> Doc {
     Doc::Cap(columns, Box::new(d))

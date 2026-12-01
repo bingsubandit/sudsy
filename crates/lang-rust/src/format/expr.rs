@@ -274,10 +274,11 @@ fn headed(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
         return generic(cx, node);
     }
     cx.with_held_leading(node, true, || {
-        Ok(shapes::condition_head(
+        Ok(shapes::condition_head_with(
             el(cx, &head[0])?,
             seq(cx, &head[1..])?,
             el(cx, body)?,
+            doc::closer_break(),
         ))
     })
 }
