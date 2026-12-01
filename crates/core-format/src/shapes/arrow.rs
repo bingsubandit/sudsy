@@ -63,7 +63,7 @@ pub fn arrow_body(
 }
 
 /// The options of [`braced_arrow`].
-pub struct BracedStyle {
+pub struct BracedStyle<'a> {
     /// Bodies of these kinds stay on the head's line as they are (they lay out their own lines).
     pub keep: &'static [SyntaxKind],
     /// A separator printed after a body that stays on the head's line (the source's token is
@@ -76,6 +76,9 @@ pub struct BracedStyle {
     pub keep_block: Option<SyntaxKind>,
     /// Bodies of these kinds (a `match`) stay on the head's line however their own head breaks.
     pub always: &'static [SyntaxKind],
+    /// The body as it prints when it follows the head on its line instead of starting a line
+    /// (`None`: as it prints on a line of its own).
+    pub hugged: Option<&'a dyn Fn(&SyntaxElement) -> Result<Option<Doc>, FormatError>>,
 }
 
 /// An arrow with a body that is laid out two ways.
@@ -95,7 +98,7 @@ pub fn braced_arrow(
     node: &SyntaxNode,
     print: &dyn Fn(&[SyntaxElement]) -> Result<Doc, FormatError>,
     arrow: Option<SyntaxKind>,
-    style: &BracedStyle,
+    style: &BracedStyle<'_>,
 ) -> Result<Option<Braced>, FormatError> {
     let els = seq::kids(cx, node);
     let (head, body, rest) = match arrow {
@@ -143,6 +146,10 @@ pub fn braced_arrow(
         }));
     }
     let kept = style.keep.contains(&body.kind());
+    let on_head = match style.hugged {
+        Some(h) if kept => h(body)?.unwrap_or_else(|| printed.clone()),
+        _ => printed.clone(),
+    };
     let one_line = printed.clone().try_flattened();
     let sep = match style.separator {
         Some(sep) => match rest.iter().find(|e| seq::is_tok(e, sep)) {
@@ -166,7 +173,11 @@ pub fn braced_arrow(
     let hug = if style.always.contains(&body.kind()) {
         with(printed.clone())
     } else if kept {
-        doc::conditional_group(vec![with(printed.clone().broken_tail()), block.clone()])
+        doc::conditional_group(vec![
+            with(on_head.clone().broken_tail()),
+            with(doc::group_broken(on_head.clone())),
+            block.clone(),
+        ])
     } else {
         block.clone()
     };
