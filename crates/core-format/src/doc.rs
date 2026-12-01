@@ -134,6 +134,14 @@ pub fn fill_gap(ws: Doc) -> Doc {
 
 pub(crate) const FILL_GAP: &str = "fill-gap";
 
+pub(crate) const FITS_STOP: &str = "fits-stop";
+
+/// A point that ends what a measure of the document in front of it sees: what follows does not
+/// count against that document's width (a head laid out without its body).
+pub fn fits_stop() -> Doc {
+    label(FITS_STOP, nil())
+}
+
 pub fn new_group_id() -> GroupId {
     static NEXT: AtomicU32 = AtomicU32::new(0);
     GroupId(NEXT.fetch_add(1, Ordering::Relaxed))

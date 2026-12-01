@@ -999,6 +999,7 @@ fn fits<'a>(
             Doc::Nil | Doc::BreakParent => {}
             Doc::LineSuffix(_) => suffix = true,
             Doc::Shared(s) => m.stack.push((mode, Item::Doc(&s.doc))),
+            Doc::Label(doc::FITS_STOP, _) => return true,
             Doc::IndentIfBreak(_, d) | Doc::Label(_, d) | Doc::Fallback(_, d) => m.stack.push((mode, Item::Doc(d))),
             Doc::Cap(n, d) => {
                 // (printed flat, the contents fit one line of at most `n` columns)
