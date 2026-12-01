@@ -103,7 +103,16 @@ pub(super) use core_format::seq::is_tok;
 
 /// The elements one after the other with the spacing of the `[space]` rows.
 pub(super) fn seq(cx: &FormatCtx<'_>, els: &[SyntaxElement]) -> R {
-    core_format::seq::plain(cx, ROWS.get().space(), els, |e| el(cx, e))
+    seq_with(cx, els, &|e| el(cx, e))
+}
+
+/// [`seq`] where `print` lays out each element.
+pub(super) fn seq_with(
+    cx: &FormatCtx<'_>,
+    els: &[SyntaxElement],
+    print: &dyn Fn(&SyntaxElement) -> R,
+) -> R {
+    core_format::seq::plain(cx, ROWS.get().space(), els, print)
 }
 
 /// The attributes of a node on lines of their own (the attributes of a parameter or a type
@@ -122,7 +131,12 @@ pub(super) fn lead(
 ) -> Result<(Doc, usize), FormatError> {
     let inline = matches!(
         node.kind(),
-        k::PARAM | k::SELF_PARAM | k::TYPE_PARAM | k::LIFETIME_PARAM | k::CONST_PARAM
+        k::PARAM
+            | k::SELF_PARAM
+            | k::TYPE_PARAM
+            | k::LIFETIME_PARAM
+            | k::CONST_PARAM
+            | k::TUPLE_FIELD
     );
     let sep = if inline {
         doc::lit(" ")

@@ -17,9 +17,10 @@ kind=Bang&parent=MacroRules / kind=Identifier : yes
 kind=Bang&parent=MacroCall|MacroRules|MacroDef / * : no
 * / kind=Bang&parent=MacroCall|MacroRules|MacroDef : no
 # Paths, fields and generic brackets.
+kind=Mut|Const&parent=PtrType / kind=ColonColon : yes
 kind=Colon|Comma|Arrow|FatArrow|Assign / kind=ColonColon : yes
-kind=ColonColon|Dot / * : no
-* / kind=ColonColon|Dot : no
+kind=ColonColon|PathColons|Dot / * : no
+* / kind=ColonColon|PathColons|Dot : no
 kind=Lifetime|Arrow / kind=Lt&parent=QPath : yes
 * / kind=Lt&parent=GenericArgs|GenericParams|QPath : no
 kind=Lt&parent=GenericArgs|GenericParams|QPath / * : no

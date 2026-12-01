@@ -62,6 +62,8 @@ pub struct BracketStyle {
     /// In a filled list, an item whose text holds this (`::` of a path) stands on a line of its
     /// own (empty: none).
     pub own_line: &'static str,
+    /// The id of the group of the list (a caller asks whether it broke); a fresh one when `None`.
+    pub id: Option<doc::GroupId>,
 }
 
 /// The items that fill the lines instead of one per line (`short_array_element_width_threshold`).
@@ -295,7 +297,7 @@ pub fn bracket_list_hugging(
                         && w.is_some_and(|w| w <= sh.width)
                 })
         });
-    let gid = doc::new_group_id();
+    let gid = style.id.unwrap_or_else(doc::new_group_id);
     let cell_docs = cells(p, &its, &docs, style, gid);
     let inner = body(cx, &its, cell_docs.clone(), style, mixed, doc::line(), false);
     let inner = if capped {
