@@ -22,8 +22,8 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
         k::META_LIST => meta_list(cx, node),
         k::PATH => return type_path(cx, node),
         k::LET_EXPR => let_rest(cx, node, &kids(cx, node)),
-        k::LET_STMT => let_stmt(cx, node).map(|d| unfitting(cx, node, d, true)),
-        k::EXPR_STMT => expr_stmt(cx, node).map(|d| unfitting(cx, node, d, false)),
+        k::LET_STMT => let_stmt(cx, node).map(|d| shapes::source_if_unfitting(cx, node, d, true, SOURCE_MIN)),
+        k::EXPR_STMT => expr_stmt(cx, node).map(|d| shapes::source_if_unfitting(cx, node, d, false, SOURCE_MIN)),
         k::RET_TYPE => generic(cx, node).map(|d| d.clone().try_flattened().unwrap_or(d)),
         k::CLOSURE_PARAMS => closure_params(cx, node),
         k::ARG_LIST => args(cx, node),
@@ -238,19 +238,6 @@ impl shapes::BinaryHooks for Operators {
     }
 }
 
-/// rustfmt leaves a statement as the source has it when it cannot fit the line width.
-fn unfitting(cx: &FormatCtx<'_>, node: &SyntaxNode, d: Doc, lead_apart: bool) -> Doc {
-    let text = node.text().to_string();
-    if text.len() < SOURCE_MIN {
-        return d;
-    }
-    // (the comments in front of a `let` print on their own; those of other statements are in `d`)
-    let skip = cx.first_token(node).filter(|_| lead_apart).map_or(0, |t| {
-        usize::from(t.text_range().start() - node.text_range().start())
-    });
-    doc::fallback(text[skip..].trim(), d)
-}
-
 /// The statements shorter than this many bytes always fit.
 const SOURCE_MIN: usize = 40;
 
@@ -448,46 +435,10 @@ fn inside_macro(node: &SyntaxNode) -> bool {
         .collect();
     let mut inside = false;
     for call in calls.iter().rev() {
-        let forced = first_text(call).is_some_and(|n| n == "vec");
+        let forced = shapes::first_word(call).is_some_and(|n| n == "vec");
         inside = !(forced && !inside);
     }
     inside
-}
-
-/// The name the arguments of `node` (an `ArgList`) belong to: a callee, a method or a macro.
-fn callee_text(node: &SyntaxNode) -> Option<String> {
-    let parent = node.parent()?;
-    match parent.kind() {
-        k::MACRO_CALL => Some(format!("{}!", first_text(&parent)?)),
-        k::METHOD_CALL_EXPR => {
-            let mut prev = node.prev_sibling_or_token();
-            while let Some(p) = &prev
-                && p.kind() != k::DOT
-            {
-                prev = p.prev_sibling_or_token();
-            }
-            let dot = prev?;
-            let mut text = String::new();
-            let mut cur = dot.next_sibling_or_token();
-            while let Some(c) = cur {
-                if c.text_range().start() >= node.text_range().start() {
-                    break;
-                }
-                text.push_str(&c.to_string());
-                cur = c.next_sibling_or_token();
-            }
-            Some(format!(".{}", text.trim()))
-        }
-        k::CALL_EXPR => first_text(&parent),
-        _ => None,
-    }
-}
-
-/// The text of the first child that is not blank (the callee, past the trivia before it).
-fn first_text(node: &SyntaxNode) -> Option<String> {
-    node.children_with_tokens()
-        .map(|c| c.to_string().trim().to_string())
-        .find(|t| !t.is_empty() && !t.starts_with("//") && !t.starts_with("/*"))
 }
 
 fn arrow(
@@ -574,7 +525,15 @@ fn closure_params(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
 /// block) running over the lines, or one per line.
 fn args(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     let els = kids(cx, node);
-    let callee = callee_text(node);
+    let callee = shapes::argument_owner(
+        node,
+        &shapes::ArgumentOwners {
+            macro_call: k::MACRO_CALL,
+            method_call: k::METHOD_CALL_EXPR,
+            call: k::CALL_EXPR,
+            dot: k::DOT,
+        },
+    );
     let style = BracketStyle {
         cap: CALL_WIDTH,
         keep_trailing: inside_macro(node),

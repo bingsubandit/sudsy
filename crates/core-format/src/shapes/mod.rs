@@ -769,3 +769,71 @@ pub fn sole_object_call(args: &SyntaxNode, call: SyntaxKind, tree: SyntaxKind) -
             && c.text().to_string().trim_start_matches('(').trim_start().starts_with('{')
     }))
 }
+
+/// A language that leaves a statement as the source has it when it cannot fit the line width: `d`
+/// of a statement of at least `min` bytes gets the source text as its fallback (`lead_apart`: the
+/// comments in front of the first token print on their own and are not part of it).
+pub fn source_if_unfitting(
+    cx: &FormatCtx<'_>,
+    node: &SyntaxNode,
+    d: Doc,
+    lead_apart: bool,
+    min: usize,
+) -> Doc {
+    let text = node.text().to_string();
+    if text.len() < min {
+        return d;
+    }
+    let skip = cx.first_token(node).filter(|_| lead_apart).map_or(0, |t| {
+        usize::from(t.text_range().start() - node.text_range().start())
+    });
+    doc::fallback(text[skip..].trim(), d)
+}
+
+/// The first text of `node` that is not a comment (a macro's or callee's name).
+pub fn first_word(node: &SyntaxNode) -> Option<String> {
+    node.children_with_tokens()
+        .map(|c| c.to_string().trim().to_string())
+        .find(|t| !t.is_empty() && !t.starts_with("//") && !t.starts_with("/*"))
+}
+
+/// The kinds of the nodes that own an argument list.
+pub struct ArgumentOwners {
+    pub macro_call: SyntaxKind,
+    pub method_call: SyntaxKind,
+    pub call: SyntaxKind,
+    /// The token between a receiver and the method name.
+    pub dot: SyntaxKind,
+}
+
+/// The name the arguments `node` belong to: `name!` of a macro, `.name` of a method, the callee
+/// text of a call.
+pub fn argument_owner(node: &SyntaxNode, owners: &ArgumentOwners) -> Option<String> {
+    let parent = node.parent()?;
+    let kind = parent.kind();
+    if kind == owners.macro_call {
+        Some(format!("{}!", first_word(&parent)?))
+    } else if kind == owners.method_call {
+        let mut prev = node.prev_sibling_or_token();
+        while let Some(p) = &prev
+            && p.kind() != owners.dot
+        {
+            prev = p.prev_sibling_or_token();
+        }
+        let dot = prev?;
+        let mut text = String::new();
+        let mut cur = dot.next_sibling_or_token();
+        while let Some(c) = cur {
+            if c.text_range().start() >= node.text_range().start() {
+                break;
+            }
+            text.push_str(&c.to_string());
+            cur = c.next_sibling_or_token();
+        }
+        Some(format!(".{}", text.trim()))
+    } else if kind == owners.call {
+        first_word(&parent)
+    } else {
+        None
+    }
+}
