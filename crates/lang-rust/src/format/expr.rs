@@ -491,6 +491,22 @@ fn arrow(
         next_line_first: separator.is_some(),
         keep_block: Some(k::RET_TYPE),
         always: &[k::MATCH_EXPR, k::LOOP_EXPR],
+        hugged: Some(&|body: &SyntaxElement| {
+            let SyntaxElement::Node(n) = body else {
+                return Ok(None);
+            };
+            if !matches!(
+                n.kind(),
+                k::METHOD_CALL_EXPR | k::FIELD_EXPR | k::TRY_EXPR | k::AWAIT_EXPR
+            ) {
+                return Ok(None);
+            }
+            // (a chain after the head does not start a line, so its short head stays alone)
+            let before = HUGGED.with(|h| h.replace(Some(n.text_range())));
+            let d = el(cx, body);
+            HUGGED.with(|h| h.set(before));
+            d.map(Some)
+        }),
     };
     let print = |els: &[SyntaxElement]| {
         let (lead, n) = super::lead(cx, node, els)?;
@@ -551,6 +567,11 @@ fn args(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     list::list_with(cx, &els, &style, overflow)
 }
 
+thread_local! {
+    /// The chain that is printed behind the head of an arm or a closure.
+    static HUGGED: std::cell::Cell<Option<core_syntax::TextRange>> = const { std::cell::Cell::new(None) };
+}
+
 /// A chain of Rust: its tokens print with their comments deferred, and a short head keeps its links
 /// only as a whole statement.
 struct Links<'a>(&'a FormatCtx<'a>);
@@ -561,6 +582,9 @@ impl shapes::ChainHooks for Links<'_> {
     }
 
     fn statement(&self, chain: &SyntaxNode) -> bool {
+        if HUGGED.with(|h| h.get()) == Some(chain.text_range()) {
+            return false;
+        }
         // (a closure or arm body that breaks goes into a block as a statement)
         chain
             .parent()
