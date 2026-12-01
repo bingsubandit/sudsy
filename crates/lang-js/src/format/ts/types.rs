@@ -418,16 +418,7 @@ fn intersection(node: &SyntaxNode, cx: &FormatCtx<'_>) -> R {
     let mut parts = Vec::new();
     let mut was_indented = false;
     for (i, (op, m)) in members.iter().enumerate() {
-        let mut d = cx.format(m)?;
-        // A line comment after the `(` of a member waits for the end of the line: it does not
-        // break the operator before it.
-        if cx.first_token(m).is_some_and(|t| {
-            core_format::comments::trailing_comments(cx.grammar, &t)
-                .iter()
-                .any(|c| c.kind != core_format::comments::CommentKind::Block)
-        }) {
-            d = d.without_break_parents();
-        }
+        let d = cx.unbroken_by_line_comment_after(cx.format(m)?, cx.first_token(m));
         if i == 0 {
             parts.push(d);
             continue;

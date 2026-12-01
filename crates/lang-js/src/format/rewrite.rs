@@ -236,9 +236,7 @@ pub(crate) fn rewrite(
                     .find(|t| t.kind() == k::SEMICOLON);
                 // (block comments after the `;` stay on the line, in front of what follows)
                 if let Some(semi) = semi
-                    && comments::trailing_comments(grammar, &semi)
-                        .iter()
-                        .all(|c| c.kind == comments::CommentKind::Block)
+                    && !comments::has_line_comment_after(grammar, &semi)
                 {
                     let mut prev = semi.prev_token();
                     while let Some(t) = prev.clone().filter(|t| grammar.is_trivia(t.kind())) {

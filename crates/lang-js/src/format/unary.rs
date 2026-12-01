@@ -58,12 +58,11 @@ fn unary(node: &SyntaxNode, cx: &FormatCtx<'_>) -> R {
             .then(|| cx.first_token(&arg))
             .flatten();
         match lead {
-            Some(t) => {
-                cx.hold_leading(&t);
-                let inner = cx.format(&core_syntax::roles::un(&arg))?;
-                let comments = cx.held_leading(&t);
-                shapes::enclosed(lit("("), concat(vec![comments, inner]), lit(")"))
-            }
+            Some(t) => shapes::enclosed(
+                lit("("),
+                cx.with_leading_held(Some(t), || cx.format(&core_syntax::roles::un(&arg)))?,
+                lit(")"),
+            ),
             None => shapes::enclosed(lit("("), cx.format(&arg)?, lit(")")),
         }
     } else {
@@ -136,14 +135,7 @@ fn commented_parenthesized(
     let lead = (inner.kind() == k::ARROW_FUNCTION_EXPRESSION)
         .then(|| cx.first_token(&inner))
         .flatten();
-    if let Some(t) = &lead {
-        cx.hold_leading(t);
-    }
-    let content = cx.format(&inner)?;
-    parts.push(match &lead {
-        Some(t) => concat(vec![cx.held_leading(t), content]),
-        None => content,
-    });
+    parts.push(cx.with_leading_held(lead, || cx.format(&inner))?);
     for (_, close) in pairs.iter().rev() {
         for c in &leading_comments(cx.grammar, close) {
             parts.extend([hardline(), comment_doc(c)]);
@@ -240,12 +232,7 @@ fn sequence(node: &SyntaxNode, cx: &FormatCtx<'_>) -> R {
         && parent(node)
             .is_some_and(|p| matches!(p.kind(), k::RETURN_STATEMENT | k::THROW_STATEMENT))
         && super::ast::has_leading_own_line_comment(cx, &held);
-    let all = concat(parts);
-    Ok(if commented {
-        core_format::doc::group_broken(all)
-    } else {
-        group(all)
-    })
+    Ok(core_format::doc::group_broken_if(commented, concat(parts)))
 }
 
 /// `return a;`, `throw b;`: a binary or sequence argument that does not fit goes in parentheses

@@ -67,27 +67,7 @@ fn variable_declaration(node: &SyntaxNode, cx: &FormatCtx<'_>) -> R {
                     .any(|c| matches!(&c, SyntaxElement::Token(t) if t.text() == "="));
                 declarators.push((comma.take(), cx.format(n)?));
             }
-            SyntaxElement::Token(t) if t.kind() == k::COMMA => {
-                // (block comments in front of the comma stay after the declarator, as they do
-                // when written there)
-                let lead = core_format::comments::leading_comments(cx.grammar, t);
-                comma = Some(
-                    if !lead.is_empty()
-                        && lead
-                            .iter()
-                            .all(|c| c.kind == core_format::comments::CommentKind::Block)
-                    {
-                        let mut parts = Vec::new();
-                        for c in &lead {
-                            parts.extend([lit(" "), core_format::context::comment_doc(c)]);
-                        }
-                        parts.extend([cx.token_text(t), cx.trailing_comments_doc(t)]);
-                        concat(parts)
-                    } else {
-                        cx.token(t)
-                    },
-                );
-            }
+            SyntaxElement::Token(t) if t.kind() == k::COMMA => comma = Some(cx.separator(t)),
             _ => {}
         }
     }
@@ -262,18 +242,9 @@ pub(crate) fn parameters_in(
     elems: &[SyntaxElement],
     ungrouped: Option<bool>,
 ) -> R {
-    // A line comment after the `)` waits for the end of the line: it does not break the list.
-    let after = elems.last().and_then(token_of).filter(|t| {
-        comments::trailing_comments(cx.grammar, t)
-            .iter()
-            .any(|c| c.kind != comments::CommentKind::Block)
-    });
-    if let Some(t) = after {
-        cx.hold_trailing(t);
-        let d = parameters_of(cx, elems, ungrouped)?;
-        return Ok(concat(vec![d, cx.held_trailing(t).without_break_parents()]));
-    }
-    parameters_of(cx, elems, ungrouped)
+    cx.with_line_comment_after_held(elems.last().and_then(token_of).cloned(), || {
+        parameters_of(cx, elems, ungrouped)
+    })
 }
 
 fn parameters_of(cx: &FormatCtx<'_>, elems: &[SyntaxElement], ungrouped: Option<bool>) -> R {

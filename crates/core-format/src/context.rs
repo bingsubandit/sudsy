@@ -1032,6 +1032,65 @@ impl<'a> FormatCtx<'a> {
             })
     }
 
+    /// `build` with the line comment after `tok` (if any) moved behind what it builds: the comment
+    /// waits for the end of the line and breaks no group of the document.
+    pub fn with_line_comment_after_held<E>(
+        &self,
+        tok: Option<SyntaxToken>,
+        build: impl FnOnce() -> Result<Doc, E>,
+    ) -> Result<Doc, E> {
+        let tok = tok.filter(|t| comments::has_line_comment_after(self.grammar, t));
+        let Some(t) = tok else {
+            return build();
+        };
+        self.hold_trailing(&t);
+        let d = build()?;
+        Ok(doc::concat(vec![
+            d,
+            self.held_trailing(&t).without_break_parents(),
+        ]))
+    }
+
+    /// `d` where a line comment after `tok` breaks none of its groups.
+    pub fn unbroken_by_line_comment_after(&self, d: Doc, tok: Option<SyntaxToken>) -> Doc {
+        match tok {
+            Some(t) if comments::has_line_comment_after(self.grammar, &t) => {
+                d.without_break_parents()
+            }
+            _ => d,
+        }
+    }
+
+    /// `build` with the comments in front of `tok` (if any) printed in front of what it builds
+    /// instead of where the token stands (inside, after a delimiter the caller adds).
+    pub fn with_leading_held<E>(
+        &self,
+        tok: Option<SyntaxToken>,
+        build: impl FnOnce() -> Result<Doc, E>,
+    ) -> Result<Doc, E> {
+        let Some(t) = tok else {
+            return build();
+        };
+        self.hold_leading(&t);
+        let d = build()?;
+        Ok(doc::concat(vec![self.held_leading(&t), d]))
+    }
+
+    /// A separator token (`,`) whose block comments in front of it stay behind the item before it:
+    /// `a /* c */,`; any other comments stay where [`FormatCtx::token`] puts them.
+    pub fn separator(&self, tok: &SyntaxToken) -> Doc {
+        let lead = comments::leading_comments(self.grammar, tok);
+        if lead.is_empty() || !lead.iter().all(|c| c.kind == CommentKind::Block) {
+            return self.token(tok);
+        }
+        let mut parts = Vec::new();
+        for c in &lead {
+            parts.extend([doc::lit(" "), comment_doc_in(c, &self.comment_style)]);
+        }
+        parts.extend([self.token_text(tok), self.trailing_comments_doc(tok)]);
+        doc::concat(parts)
+    }
+
     /// Ends [`FormatCtx::detach_trailing`]: the comments of a token that was printed without them
     /// (the caller prints them), none when the token was not printed through the context (its
     /// comments are part of what was printed).

@@ -822,6 +822,15 @@ pub fn shared(mut d: Doc) -> Doc {
 }
 
 /// A group that is broken regardless of whether it fits.
+/// A group that is broken when `broken`.
+pub fn group_broken_if(broken: bool, contents: Doc) -> Doc {
+    if broken {
+        group_broken(contents)
+    } else {
+        group(contents)
+    }
+}
+
 pub fn group_broken(contents: Doc) -> Doc {
     Doc::Group(Box::new(Group {
         contents,

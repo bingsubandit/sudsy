@@ -25,22 +25,11 @@ use core_syntax::{SyntaxNode, SyntaxToken};
 pub(crate) fn format(node: &SyntaxNode, cx: &FormatCtx<'_>) -> Result<Option<Doc>, FormatError> {
     Ok(Some(match node.kind() {
         k::JSX_ELEMENT | k::JSX_FRAGMENT => {
-            // A line comment after the `<` goes after the element: it must not make the element
-            // break into parentheses.
-            let lt = cx.first_token(node).filter(|t| {
-                core_format::comments::trailing_comments(cx.grammar, t)
-                    .iter()
-                    .any(|c| c.kind != core_format::comments::CommentKind::Block)
-            });
-            if let Some(t) = &lt {
-                cx.hold_trailing(t);
-            }
-            let elem = element(node, cx)?;
-            let d = wrap_in_parens(node, cx, elem);
-            match &lt {
-                Some(t) => concat(vec![d, cx.held_trailing(t)]),
-                None => d,
-            }
+            // (a line comment after the `<` goes after the element)
+            cx.with_line_comment_after_held(cx.first_token(node), || {
+                let elem = element(node, cx)?;
+                Ok::<Doc, FormatError>(wrap_in_parens(node, cx, elem))
+            })?
         }
         k::JSX_OPENING_ELEMENT => opening(node, cx)?,
         k::JSX_ATTRIBUTE => attribute(node, cx)?,

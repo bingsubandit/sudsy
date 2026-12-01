@@ -1188,6 +1188,13 @@ pub fn token_has_comment(g: &Grammar, tok: &SyntaxToken) -> bool {
     !leading_comments(g, tok).is_empty() || has_trailing_comment(g, tok)
 }
 
+/// A line comment (not a block one) follows the token on its line: it waits for the end of the line.
+pub fn has_line_comment_after(g: &Grammar, tok: &SyntaxToken) -> bool {
+    trailing_comments(g, tok)
+        .iter()
+        .any(|c| c.kind != CommentKind::Block)
+}
+
 pub fn trailing_comments(g: &Grammar, tok: &SyntaxToken) -> Vec<Comment> {
     if !comment_follows(g, tok) {
         return Vec::new();
