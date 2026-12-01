@@ -198,16 +198,28 @@ fn let_rest(cx: &FormatCtx<'_>, node: &SyntaxNode, els: &[SyntaxElement]) -> R {
             }
             Some(parts)
         });
-    let mut parts = Vec::new();
+    // (`else` stays behind a head that ends in closing brackets only, or on a head of one line;
+    // else it stands on a line of its own, as the brace of an `if`)
+    let id = doc::new_group_id();
+    let mut head = vec![d];
+    let mut tail = Vec::new();
     for e in &els[eq + 2..] {
-        if !is_tok(e, ";") {
-            parts.push(doc::lit(" "));
+        let part = el(cx, e)?;
+        if e.kind() == k::LET_ELSE {
+            tail.push(doc::if_break_in(id, doc::closer_break(), doc::lit(" ")));
+        } else if !is_tok(e, ";") {
+            head.push(doc::lit(" "));
         }
-        parts.push(el(cx, e)?);
+        if tail.is_empty() {
+            head.push(part);
+        } else {
+            tail.push(part);
+        }
     }
-    if !parts.is_empty() {
-        d = doc::concat(vec![d, doc::concat(parts)]);
-    }
+    d = doc::concat(vec![
+        doc::group_with_id(id, doc::concat(head)),
+        doc::concat(tail),
+    ]);
     Ok(match else_parts {
         Some(p) => shapes::one_line_compound(cx, p, &[k::EXPR_STMT], IF_ELSE_WIDTH, d),
         None => d,
