@@ -56,6 +56,7 @@ impl NodeFormatter for RustFormatter {
         CommentStyle {
             trailing_counts_after: &[")", "]", "}", ","],
             annotation_free: true,
+            annotation_blank: true,
             ..CommentStyle::default()
         }
     }

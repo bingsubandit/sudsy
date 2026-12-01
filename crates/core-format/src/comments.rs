@@ -120,6 +120,8 @@ pub struct CommentStyle {
     /// A comment after an annotation (the closing token of a node tagged `annotation`) does not
     /// count in the width of the line.
     pub annotation_free: bool,
+    /// A blank line between an annotation and what follows it stays.
+    pub annotation_blank: bool,
     /// The lines of a block comment lose their trailing blanks (`comment_trim_lines`).
     pub trim_lines: bool,
     /// A comment loses only trailing ASCII whitespace; a no-break space stays
@@ -182,6 +184,7 @@ impl Default for CommentStyle {
             reflow_width: None,
             trailing_counts_after: &[],
             annotation_free: false,
+            annotation_blank: false,
             trim_lines: false,
             keep_unicode_blanks: false,
             reindent: false,

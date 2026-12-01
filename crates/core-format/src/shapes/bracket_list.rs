@@ -248,15 +248,15 @@ fn owns(i: &Item, style: &BracketStyle) -> bool {
     !style.own_line.is_empty() && i.els.iter().any(|e| e.to_string().contains(style.own_line))
 }
 
-/// The items one after the other, `sep` between them: filled when `mixed`.
+/// The items one after the other, `line` between them: filled when `mixed`.
 fn body(
     cx: &FormatCtx<'_>,
     items: &[Item],
     cells: Vec<Doc>,
     style: &BracketStyle,
     mixed: bool,
-    sep: Doc,
     hard: bool,
+    gid: doc::GroupId,
 ) -> Doc {
     if mixed {
         let mut parts = Vec::new();
@@ -268,9 +268,9 @@ fn body(
                         doc::hardline()
                     } else if n < last {
                         // (rustfmt asks one column more of an item that another follows)
-                        doc::fill_gap(sep.clone())
+                        doc::fill_gap(doc::line())
                     } else {
-                        sep.clone()
+                        doc::line()
                     },
                 );
             }
@@ -281,14 +281,17 @@ fn body(
     let mut parts = Vec::new();
     for (n, (i, c)) in items.iter().zip(cells).enumerate() {
         if n > 0 {
-            parts.push(sep.clone());
-            if style.vertical
-                && i.els
-                    .first()
-                    .and_then(|e| first(cx, e))
-                    .is_some_and(|t| comments::blank_lines_before(cx.grammar, &t) > 0)
-            {
+            parts.push(doc::line());
+            let blank = i
+                .els
+                .first()
+                .and_then(|e| first(cx, e))
+                .is_some_and(|t| comments::blank_lines_before(cx.grammar, &t) > 0);
+            if blank && style.vertical {
                 parts.push(doc::hardline());
+            } else if blank {
+                // (a list on one line loses the blank, a broken one keeps it)
+                parts.push(doc::if_break_in(gid, doc::line(), doc::nil()));
             }
         }
         parts.push(c);
@@ -324,12 +327,7 @@ pub fn bracket_list_hugging(
         SyntaxElement::Token(t) => comments::leading_comments(cx.grammar, t),
         SyntaxElement::Node(_) => Vec::new(),
     };
-    let closer = |t: &SyntaxToken| {
-        doc::concat(vec![
-            cx.token_text(t),
-            cx.trailing_comments_doc(t),
-        ])
-    };
+    let closer = |t: &SyntaxToken| doc::concat(vec![cx.token_text(t), cx.trailing_comments_doc(t)]);
     if let (false, SyntaxElement::Token(t)) = (dangling.is_empty(), close) {
         let comments = super::dangling_comments_in(&cx.comment_style, &dangling, false);
         let mut parts = vec![(p.el)(open)?];
@@ -345,8 +343,12 @@ pub fn bracket_list_hugging(
             .collect::<Result<_, _>>()?;
         let gid = doc::new_group_id();
         let cells = cells(cx, p, &its, &docs, style, gid);
-        let inner = body(cx, &its, cells, style, false, doc::line(), false);
-        parts.push(doc::indent(doc::concat(vec![doc::hardline(), inner, comments])));
+        let inner = body(cx, &its, cells, style, false, false, gid);
+        parts.push(doc::indent(doc::concat(vec![
+            doc::hardline(),
+            inner,
+            comments,
+        ])));
         parts.push(doc::hardline());
         parts.push(closer(t));
         return Ok(doc::group_with_id(gid, doc::concat(parts)));
@@ -398,15 +400,7 @@ pub fn bracket_list_hugging(
         });
     let gid = style.id.unwrap_or_else(doc::new_group_id);
     let cell_docs = cells(cx, p, &its, &docs, style, gid);
-    let inner = body(
-        cx,
-        &its,
-        cell_docs.clone(),
-        style,
-        mixed,
-        doc::line(),
-        false,
-    );
+    let inner = body(cx, &its, cell_docs.clone(), style, mixed, false, gid);
     let inner = if capped {
         doc::cap(style.cap, inner)
     } else {
@@ -415,7 +409,7 @@ pub fn bracket_list_hugging(
     // (the items that stand on their own line break the list: one line only when all fit)
     let own_lines = mixed && its.iter().any(|i| owns(i, style));
     let inner_broken = if own_lines {
-        body(cx, &its, cell_docs.clone(), style, mixed, doc::line(), true)
+        body(cx, &its, cell_docs.clone(), style, mixed, true, gid)
     } else {
         inner.clone()
     };

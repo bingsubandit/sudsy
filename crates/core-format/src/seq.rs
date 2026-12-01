@@ -201,7 +201,7 @@ pub fn token_deferring_comments(cx: &FormatCtx<'_>, t: &SyntaxToken, closers: &[
     let mut parts = vec![lead, cx.token_text(t)];
     let ends = closers.contains(&t.text())
         && !(cx.comment_style.annotation_free
-            && t.ancestors().any(|p| {
+            && t.parent_ancestors().any(|p| {
                 cx.grammar.has_tag(p.kind(), "annotation")
                     && cx.last_token(&p).is_some_and(|l| l == *t)
             }));

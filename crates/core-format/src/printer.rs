@@ -521,7 +521,16 @@ impl<'a> Printer<'a> {
         mode: Mode,
         cmds: &mut Vec<Cmd<'a>>,
     ) {
-        type State<'a> = (usize, usize, Vec<Cmd<'a>>, Option<usize>, usize, bool, usize, Vec<(usize, usize)>);
+        type State<'a> = (
+            usize,
+            usize,
+            Vec<Cmd<'a>>,
+            Option<usize>,
+            usize,
+            bool,
+            usize,
+            Vec<(usize, usize)>,
+        );
         fn save<'a>(p: &Printer<'a>) -> State<'a> {
             (
                 p.pos,
@@ -549,7 +558,7 @@ impl<'a> Printer<'a> {
         let start = self.out.len();
         let before = save(self);
         let base = cmds.len();
-        let mut run = |p: &mut Printer<'a>, d: &'a Doc, cmds: &mut Vec<Cmd<'a>>| {
+        let run = |p: &mut Printer<'a>, d: &'a Doc, cmds: &mut Vec<Cmd<'a>>| {
             cmds.push(Cmd {
                 indent,
                 mode,
@@ -571,13 +580,22 @@ impl<'a> Printer<'a> {
         self.out.truncate(start);
         run(self, below, cmds);
         let lines = |s: &str| s.matches('\n').count();
-        let first_line = |s: &str| s.trim_start().lines().next().unwrap_or("").trim_end().to_string();
+        let first_line = |s: &str| {
+            s.trim_start()
+                .lines()
+                .next()
+                .unwrap_or("")
+                .trim_end()
+                .to_string()
+        };
         let (orig, next) = (&one, &self.out[start..]);
         let (orig_first, next_first) = (first_line(orig), first_line(next));
         let ends = |l: &str, c: char| l.ends_with(c);
         let prefer_next = lines(next) == 1
             || lines(orig) > lines(next)
-            || ['(', '{', '['].iter().any(|c| ends(&orig_first, *c) && !ends(&next_first, *c));
+            || ['(', '{', '[']
+                .iter()
+                .any(|c| ends(&orig_first, *c) && !ends(&next_first, *c));
         if prefer_next && !self.too_wide(start) && self.room(indent, cmds) {
             return;
         }

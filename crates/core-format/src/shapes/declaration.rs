@@ -217,6 +217,15 @@ pub fn lead_annotations_sep(
                 sep.clone()
             },
         ]);
+        if !same_line
+            && cx.comment_style.annotation_blank
+            && els
+                .get(i + 1)
+                .and_then(|n| first(cx, n))
+                .is_some_and(|t| comments::blank_lines_before(cx.grammar, &t) > 0)
+        {
+            parts.push(doc::hardline());
+        }
     }
     Ok((doc::concat(parts), lead))
 }
