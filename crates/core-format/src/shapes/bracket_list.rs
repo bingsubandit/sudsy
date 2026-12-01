@@ -337,6 +337,8 @@ pub fn bracket_list_hugging(
         cx, &its, &widths, &cell_docs, style, &open_d, &close_d, &expanded,
     ) {
         // (the format-string layout takes the place of one item per line, not of the single line)
+        // (a string on several lines is no single line: only the layout remains)
+        Some(special) if widths.iter().any(Option::is_none) => special,
         Some(special) => doc::conditional_group(vec![
             doc::concat(vec![open_d.clone(), inner_flat, close_d.clone()]),
             special,
@@ -500,6 +502,13 @@ pub fn overflow(
     let Some(item) = its.last().filter(|i| i.els.len() == 1) else {
         return Ok(None);
     };
+    // (a token on several lines, a string, is the one item that hugs when its kind is in `sole`)
+    if let (1, Some(e @ SyntaxElement::Token(t))) = (its.len(), item.els.first())
+        && kinds.sole.contains(&t.kind())
+        && t.text().contains('\n')
+    {
+        return crate::seq::el(cx, e).map(Some);
+    }
     let Some(SyntaxElement::Node(n)) = item.els.first() else {
         return Ok(None);
     };

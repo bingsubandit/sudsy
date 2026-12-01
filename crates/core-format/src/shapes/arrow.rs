@@ -174,9 +174,14 @@ pub fn braced_arrow(
             doc::lit("}"),
         ])
     };
-    let block = braced(printed.clone());
+    let always = style.always.contains(&body.kind());
+    let block = if always {
+        with(printed.clone())
+    } else {
+        braced(printed.clone())
+    };
     // (a body that is not kept on the head's line stays there only when it is one line)
-    let hug = if style.always.contains(&body.kind()) {
+    let hug = if always {
         with(printed.clone())
     } else if kept {
         doc::conditional_group(vec![
