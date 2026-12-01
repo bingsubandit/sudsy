@@ -68,6 +68,8 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
                             .parent()
                             .is_some_and(|p| p.kind() == k::TUPLE_STRUCT_PAT),
                     cap: CALL_WIDTH,
+                    nested: if expr { NESTED } else { &[] },
+                    peel: if expr { PEEL } else { &[] },
                     keep_trailing: matches!(node.kind(), k::TUPLE_EXPR | k::ARRAY_EXPR)
                         && inside_macro(node),
                     short: matches!(node.kind(), k::ARRAY_EXPR).then_some(SHORT),
@@ -304,8 +306,19 @@ fn headed(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
 
 /// `if cond {`: the brace moves to a line of its own when the condition does not fit on one line.
 fn if_expr(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
-    let d = shapes::conditional_chain(cx, &kids(cx, node), "if", "else", &|e| el(cx, e))?;
     let els = kids(cx, node);
+    // (an empty block of an `if` with an `else` keeps its closing brace on a line of its own)
+    let has_else = els.iter().any(|e| is_tok(e, "else"));
+    let d = shapes::conditional_chain(cx, &els, "if", "else", &|e| match e {
+        SyntaxElement::Node(b) if has_else && b.kind() == k::BLOCK && kids(cx, b).len() == 2 => {
+            Ok(doc::concat(vec![
+                doc::lit("{"),
+                doc::hardline(),
+                doc::lit("}"),
+            ]))
+        }
+        _ => el(cx, e),
+    })?;
     // (style edition two puts an `if` on one line also as a statement or the end of a block)
     let two = matches!(style_edition(cx.options), StyleEdition::Two);
     let sub = !node.parent().is_some_and(|p| {
