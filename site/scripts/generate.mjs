@@ -382,14 +382,14 @@ put(
       .join('\n\n'),
 );
 
-// Set up with an AI agent: the decision guide for `sudsy init`, its lists read from the init code.
+// Set up with an AI agent: the decision guide for `sudsy init`, its lists read from the init code. Only the Markdown
+// twin /setup.md exists (agents fetch it; the "AI agent" install tab gives its URL), no HTML page.
 const setup = setupPage();
 checkFlags(setup);
-put(
-  'setup.md',
+twin(
+  'setup',
   {
     title: 'Set up with an AI agent',
-    slug: 'setup',
     description:
       'What an AI agent looks at in a repository to answer the questions of `sudsy init`, and the one command it runs.',
   },

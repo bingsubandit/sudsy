@@ -3,8 +3,7 @@
 // `agent` adds the copy box for an AI agent; `id` keeps the tab ids of several instances apart. The first panel shows without JavaScript.
 import { Code } from '@astrojs/starlight/components';
 import { channels, nextStep } from '../../scripts/install.mjs';
-import AgentBox from './AgentBox.astro';
-const { id, agent = false } = Astro.props;
+const { id } = Astro.props;
 ---
 <div class="install" data-tabs>
   <div class="tab-list js-only" role="tablist" aria-label="Install with">
@@ -15,13 +14,12 @@ const { id, agent = false } = Astro.props;
   {channels.map((c, i) => (
     <div role="tabpanel" id={`${id}-panel-${i}`} aria-labelledby={`${id}-tab-${i}`} hidden={i !== 0} tabindex="0">
       {c.command && (
-        <Code code={c.command} lang="sh" frame="terminal" />
+        <Code code={c.command} lang={c.lang ?? 'sh'} frame="terminal" />
       )}
       {c.note && <p class="install-note" set:html={c.note} />}
-      <p class="install-note next-step" set:html={nextStep.html} />
+      {!c.agent && <p class="install-note next-step" set:html={nextStep.html} />}
     </div>
   ))}
-  {agent && <AgentBox />}
 </div>
 <script>
   import '../scripts/tabs.js';

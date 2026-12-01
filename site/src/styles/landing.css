@@ -131,13 +131,6 @@ body:has(.landing) main {
   justify-items: start;
   min-width: 0;
 }
-.eyebrow {
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--sl-color-text-accent);
-}
 .hero h1 {
   font-size: clamp(2.25rem, 5.4vw, 3.75rem);
   color: var(--sl-color-white);

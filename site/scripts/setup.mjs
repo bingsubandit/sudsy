@@ -1,4 +1,4 @@
-// The page "Set up with an AI agent" (/setup/): a decision guide for `sudsy init`. Its tool, config-file, preset and
+// The guide "Set up with an AI agent" (/setup.md): a decision guide for `sudsy init`. Its tool, config-file, preset and
 // flag lists are read from what init uses: the config-file constants and the `Tool` enum and `InitArgs` of
 // crates/cli/src/init/ (parsed as text), and the presets of docs/ai/parity/site.json. `checkFlags` fails the build
 // when the page names a flag the CLI lacks.
@@ -58,6 +58,8 @@ const SOURCES = {
   stylecop: ['stylecop.rs', ['FILES'], [], 'lint (C# style rules)'],
   stylelint: ['stylelint.rs', ['FILES'], ['JS_CONFIGS'], 'lint'],
   csharpier: ['csharpier.rs', ['FILES'], [], 'style'],
+  ruff: ['ruff.rs', ['FILES'], [], 'style and lint', ['pyproject.toml']],
+  black: ['black.rs', [], [], 'style', ['pyproject.toml']],
   'html-validate': ['html.rs', ['HTML_VALIDATE_FILES'], [], 'lint'],
   htmlhint: ['html.rs', ['HTMLHINT_FILES'], [], 'lint'],
   'html-eslint': ['eslint.rs', ['FILES'], [], 'lint'],
@@ -71,10 +73,10 @@ export function tools() {
       `site/scripts/setup.mjs: SOURCES and the Tool enum of crates/cli/src/init/mod.rs differ (${missing})`,
     );
   return names.map((name) => {
-    const [file, files, js, sets] = SOURCES[name];
+    const [file, files, js, sets, extra = []] = SOURCES[name];
     const c = consts(file);
     const list = (keys) => keys.flatMap((k) => c[k] ?? []);
-    return { name, files: list(files), js: list(js), sets };
+    return { name, files: [...list(files), ...extra], js: list(js), sets };
   });
 }
 
@@ -140,7 +142,7 @@ Use the way the repository installs its tools:
 |---|---|---|
 ${toolRows.join('\n')}
 
-JavaScript configs of ${list(jsTools)} are read only with \`--run-tools\`; without it init says so and skips them. \`.editorconfig\` needs no flag. No \`--from\` exists for other tools (for example ruff or black in \`pyproject.toml\`): use the preset of the language.
+JavaScript configs of ${list(jsTools)} are read only with \`--run-tools\`; without it init says so and skips them. \`.editorconfig\` needs no flag. No \`--from\` exists for other tools: use the preset of the language.
 
 ### Presets for \`--preset\`
 

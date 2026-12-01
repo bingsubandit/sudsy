@@ -7,12 +7,7 @@ import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { agentPrompt, channels, nextStep } from '../scripts/install.mjs';
 import { checkFlags, initFlags } from '../scripts/setup.mjs';
-import {
-  beforeAfter,
-  counts,
-  replaced,
-  speedRows,
-} from '../scripts/landing.mjs';
+import { beforeAfter, counts, speedRows } from '../scripts/landing.mjs';
 import { claimText, lintClaim } from '../scripts/speed.mjs';
 
 // SITE_PORT: another checkout may be serving on 4399; SITE_NO_SERVER tests a server that is already running.
@@ -578,7 +573,7 @@ test('getting started: install commands equal the README, tabs and steps exist',
     readme.indexOf('## Why'),
   );
   const commands = [
-    ...install.matchAll(/^\| (?:npm|PyPI|Homebrew|Scoop) \| (.*) \|$/gm),
+    ...install.matchAll(/^\| (?:npm|PyPI|Homebrew|Scoop) +\| (.*?) +\|$/gm),
   ].flatMap((m) => [...m[1].matchAll(/`([^`]+)`/g)].map((c) => c[1]));
   assert.ok(commands.length >= 5);
   const shown = channels
@@ -586,7 +581,7 @@ test('getting started: install commands equal the README, tabs and steps exist',
     .join('\n');
   for (const c of commands)
     assert.ok(shown.includes(c), `README command missing on the page: ${c}`);
-  for (const c of channels.filter((x) => x.command))
+  for (const c of channels.filter((x) => x.command && !x.agent))
     assert.ok(
       commands.includes(c.command),
       `the page has a command the README does not: ${c.command}`,
@@ -598,6 +593,7 @@ test('getting started: install commands equal the README, tabs and steps exist',
     'Homebrew',
     'Scoop',
     'Binary',
+    'AI agent',
   ]);
   assert.equal(await page.locator('main h2').count(), 7);
   const twin = await (await fetch(`${B}/getting-started.md`)).text();
@@ -724,22 +720,18 @@ test('no horizontal overflow on desktop and phone', async () => {
   await page.setViewportSize({ width: 1280, height: 720 });
 });
 
-test('the landing page: title, heading, eyebrow and tagline come from the data', async () => {
+test('the landing page: title, heading and tagline come from the data', async () => {
   const c = counts();
-  const r = replaced();
   await page.goto(`${B}/`);
   assert.equal(
     await page.title(),
     'Sudsy: one formatter and linter for every language',
   );
   assert.equal(
-    await page.locator('h1').innerText(),
+    await page.locator('h1:visible').innerText(),
     'One formatter and linter for every language in your repo.',
   );
-  assert.equal(
-    await page.locator('.hero .eyebrow').innerText(),
-    `Replaces ${r.names.join(', ')} and ${r.more} more`,
-  );
+  assert.equal(await page.locator('.eyebrow').count(), 0);
   assert.equal(
     await page.locator('.hero .tagline').innerText(),
     `Keeps your current style (${c.presets} presets), ${c.rules} rules, editor and CI built in.`,
@@ -748,13 +740,17 @@ test('the landing page: title, heading, eyebrow and tagline come from the data',
   assert.equal(await page.title(), 'Getting started | Sudsy');
 });
 
-test('the next step and the agent line: README, tabs, twins; the setup page names only real flags', async () => {
+test('the next step and the agent line: README, tabs, twins; setup.md names only real flags, no setup page', async () => {
   const readme = readFileSync(
     new URL('../../README.md', import.meta.url),
     'utf8',
   );
   assert.ok(readme.includes(nextStep.text), 'README next step');
-  assert.ok(readme.includes(`\`${agentPrompt}\``), 'README agent line');
+  assert.ok(
+    readme.includes(`| AI agent | \`${agentPrompt}\``),
+    'README agent row',
+  );
+  assert.ok(!readme.includes(`line: \`${agentPrompt}`), 'no separate line');
   assert.ok(readme.indexOf(nextStep.text) < readme.indexOf('## Why'));
   for (const url of ['/', '/getting-started/']) {
     await page.goto(`${B}${url}`);
@@ -762,11 +758,15 @@ test('the next step and the agent line: README, tabs, twins; the setup page name
       await page.locator('.install .next-step').first().innerText(),
       nextStep.text.replace(/`/g, ''),
     );
-    assert.equal(
-      await page.locator('.agent-box pre').first().innerText(),
-      agentPrompt,
+    assert.equal(await page.locator('.agent-box').count(), 0);
+    const tab = page.locator('.install [role=tab]', { hasText: 'AI agent' });
+    await tab.first().click();
+    const panel = page.locator(
+      `#${await tab.first().getAttribute('aria-controls')}`,
     );
-    assert.ok((await page.locator('.agent-box .copy button').count()) >= 1);
+    assert.equal(await panel.locator('pre').innerText(), agentPrompt);
+    assert.ok((await panel.locator('.copy button').count()) >= 1);
+    assert.equal(await panel.locator('.next-step').count(), 0);
   }
   const start = await (await fetch(`${B}/getting-started.md`)).text();
   assert.ok(start.includes(nextStep.text) && start.includes(agentPrompt));
@@ -780,11 +780,9 @@ test('the next step and the agent line: README, tabs, twins; the setup page name
   assert.ok(
     (await (await fetch(`${B}/llms.txt`)).text()).includes('/setup.md'),
   );
-  await page.goto(`${B}/setup/`);
-  assert.equal(
-    await page.locator('main h1, h1').first().innerText(),
-    'Set up with an AI agent',
-  );
+  assert.equal((await fetch(`${B}/setup/`)).status, 404);
+  await page.goto(`${B}/getting-started/`);
+  assert.equal(await page.locator('a[href$="/setup/"]').count(), 0);
 });
 
 test('the header search finds rules', async () => {
@@ -1096,9 +1094,7 @@ test('landing page: install tabs switch by click and keyboard, copy works; comma
     assert.ok(await page.locator(`#${id}-panel-2`).isVisible());
     await page.locator(`#${id}-tab-2`).press('End');
     assert.ok(
-      (await page.locator(`#${id}-panel-4`).innerText()).includes(
-        'GitHub releases',
-      ),
+      (await page.locator(`#${id}-panel-5`).innerText()).includes(agentPrompt),
     );
   }
   for (const c of channels.filter((x) => x.command))

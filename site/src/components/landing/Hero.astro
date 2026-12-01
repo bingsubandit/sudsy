@@ -1,18 +1,16 @@
 ---
 import soap from '../../../../assets/logo/soap_color.svg';
 import InstallTabs from '../InstallTabs.astro';
-import { counts, replaced } from '../../../scripts/landing.mjs';
+import { counts } from '../../../scripts/landing.mjs';
 import { base } from '../../../config.mjs';
 const c = counts();
-const r = replaced();
 ---
 <section class="hero" aria-labelledby="hero-title">
   <div class="page-wrap hero-grid">
     <div class="hero-text">
-      <p class="eyebrow">Replaces {r.names.join(', ')} and {r.more} more</p>
       <h1 id="hero-title">One formatter and linter for every language in your repo.</h1>
       <p class="tagline">Keeps your current style ({c.presets} presets), {c.rules} rules, editor and CI built in.</p>
-      <InstallTabs id="hero" agent />
+      <InstallTabs id="hero" />
       <div class="actions">
         <a class="button primary" href={`${base}/getting-started/`}>Get started</a>
         <a class="button" href={`${base}/rules/`}>Rules</a>

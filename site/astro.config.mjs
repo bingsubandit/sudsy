@@ -42,7 +42,6 @@ export default defineConfig({
       ],
       sidebar: [
         { label: 'Getting started', link: '/getting-started/' },
-        { label: 'Set up with an AI agent', link: '/setup/' },
         { label: 'Command line', link: '/cli/' },
         { label: 'Rules', link: '/rules/' },
         { label: 'Languages', link: '/languages/' },
