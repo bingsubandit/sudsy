@@ -44,6 +44,47 @@ pub struct BracketStyle {
     pub mixed: bool,
     /// An item that starts with a token of one of these texts takes no separator when last.
     pub last_texts: &'static [&'static str],
+    /// The separator after the last item is the source's: kept on one line and broken alike,
+    /// never added (a macro call's arguments).
+    pub keep_trailing: bool,
+    /// Kinds of an item that, as the only one, is limited by `cap` like a list of several (a call
+    /// inside a call): the width of the item counts, its callee included.
+    pub nested: &'static [SyntaxKind],
+    /// Kinds that pass on what the last node inside them is (a reference, a `?`): `nested` looks
+    /// through them.
+    pub peel: &'static [SyntaxKind],
+    /// Items that are all simple and short fill the lines when the list breaks.
+    pub short: Option<Short>,
+    /// The list is the arguments of a macro whose format string follows this many items: when the
+    /// list breaks and the items before and after the string each fit on a line, they stay on
+    /// one line each, the string on a line of its own between them.
+    pub special: Option<usize>,
+}
+
+/// The items that fill the lines instead of one per line (`short_array_element_width_threshold`).
+#[derive(Clone, Copy)]
+pub struct Short {
+    /// An item is at most this many columns wide.
+    pub width: usize,
+    pub simple: Simplicity,
+}
+
+/// What a simple item is: a bare token of a `leaves` kind, or a node of a `wrappers` kind whose
+/// own nodes are simple (a reference, a field access, an index, a unary operator, a cast).
+#[derive(Clone, Copy)]
+pub struct Simplicity {
+    pub leaves: &'static [SyntaxKind],
+    pub wrappers: &'static [SyntaxKind],
+}
+
+fn is_simple(e: &SyntaxElement, s: &Simplicity, top: bool) -> bool {
+    match e {
+        SyntaxElement::Token(t) => !top || s.leaves.contains(&t.kind()),
+        SyntaxElement::Node(n) => {
+            s.wrappers.contains(&n.kind())
+                && n.children_with_tokens().all(|c| is_simple(&c, s, false))
+        }
+    }
 }
 
 /// An item of a list: its elements and the separator after it.
@@ -96,15 +137,14 @@ fn comment_breaks(cx: &FormatCtx<'_>, items: &[Item]) -> bool {
     })
 }
 
-/// The items one after the other, a separator and `sep` after each.
-fn body(
-    cx: &FormatCtx<'_>,
+/// Each item with the separator after it.
+fn cells(
     p: &Print<'_>,
     items: &[Item],
     docs: &[Doc],
     style: &BracketStyle,
-    sep: Doc,
-) -> Doc {
+    gid: doc::GroupId,
+) -> Vec<Doc> {
     let mut cells: Vec<Doc> = Vec::new();
     for (n, (i, d)) in items.iter().zip(docs).enumerate() {
         let mut cell = vec![d.clone()];
@@ -121,21 +161,35 @@ fn body(
             continue;
         }
         match (&i.comma, more) {
+            (Some(c), false) if style.keep_trailing => cell.push((p.tok)(c)),
+            (None, false) if style.keep_trailing => {}
             (Some(c), _) if more || !style.no_trailing => {
                 if more {
                     cell.push((p.tok)(c));
                 } else {
-                    cell.push(doc::if_break((p.tok)(c), doc::nil()));
+                    cell.push(doc::if_break_in(gid, (p.tok)(c), doc::nil()));
                 }
             }
             (None, false) if !style.no_trailing => {
-                cell.push(doc::if_break(doc::lit(","), doc::nil()));
+                cell.push(doc::if_break_in(gid, doc::lit(","), doc::nil()));
             }
             _ => {}
         }
         cells.push(doc::concat(cell));
     }
-    if style.mixed {
+    cells
+}
+
+/// The items one after the other, `sep` between them: filled when `mixed`.
+fn body(
+    cx: &FormatCtx<'_>,
+    items: &[Item],
+    cells: Vec<Doc>,
+    style: &BracketStyle,
+    mixed: bool,
+    sep: Doc,
+) -> Doc {
+    if mixed {
         let mut parts = Vec::new();
         for (n, c) in cells.into_iter().enumerate() {
             if n > 0 {
@@ -193,19 +247,48 @@ pub fn bracket_list_hugging(
         .iter()
         .map(|i| item_doc(p, i))
         .collect::<Result<_, _>>()?;
+    let n = its.len();
     let soft = if style.pad {
         doc::line()
     } else {
         doc::softline()
     };
-    let inner = body(cx, p, &its, &docs, style, doc::line());
-    // (a single item has the rest of the line: rustfmt's one-argument rule)
-    let inner = if style.cap > 0 && !(its.len() == 1 && !style.pad) {
+    // (a single item has the rest of the line, unless it is a call inside a call)
+    let sole_nested = n == 1
+        && its[0].els.first().is_some_and(|e| {
+            let mut kind = e.kind();
+            let mut node = e.as_node().cloned();
+            while style.peel.contains(&kind) {
+                node = node.and_then(|n| n.children().last());
+                let Some(k) = node.as_ref().map(|n| n.kind()) else {
+                    break;
+                };
+                kind = k;
+            }
+            style.nested.contains(&kind)
+        });
+    let capped = style.cap > 0 && (n > 1 || style.pad || sole_nested);
+    let widths: Vec<Option<usize>> = docs.iter().map(Doc::flat_width).collect();
+    // (every item simple and short: the items fill the lines)
+    let mixed = style.mixed
+        || style.short.is_some_and(|sh| {
+            n > 1
+                && its.iter().zip(&widths).all(|(i, w)| {
+                    i.els.len() == 1
+                        && is_simple(&i.els[0], &sh.simple, true)
+                        && w.is_some_and(|w| w <= sh.width)
+                })
+        });
+    let gid = doc::new_group_id();
+    let cell_docs = cells(p, &its, &docs, style, gid);
+    let inner = body(cx, &its, cell_docs.clone(), style, mixed, doc::line());
+    let inner = if capped {
         doc::cap(style.cap, inner)
     } else {
         inner
     };
     let (open_d, close_d) = ((p.el)(open)?, (p.el)(close)?);
+    let inner_flat = inner.clone();
     let mut parts = vec![
         open_d.clone(),
         doc::indent(doc::concat(vec![soft.clone(), inner])),
@@ -215,11 +298,41 @@ pub fn bracket_list_hugging(
     if style.vertical || comment_breaks(cx, &its) {
         parts.push(doc::break_parent());
     }
-    let expanded = doc::group(doc::concat(parts));
+    let expanded = doc::group_with_id(gid, doc::concat(parts));
+    let expanded = match special_layout(
+        cx, &its, &widths, &cell_docs, style, &open_d, &close_d, &expanded,
+    ) {
+        // (the format-string layout takes the place of one item per line, not of the single line)
+        Some(special) => doc::conditional_group(vec![
+            doc::concat(vec![open_d.clone(), inner_flat, close_d.clone()]),
+            special,
+        ]),
+        None => expanded,
+    };
     let Some(last_doc) = overflow else {
         return Ok(expanded);
     };
-    let n = its.len();
+    // (a last item wider than what the width of the list leaves it breaks its own list)
+    let others: Option<usize> = widths[..n - 1]
+        .iter()
+        .try_fold(0usize, |a, w| Some(a + (*w)?));
+    let Some(others) = others else {
+        return Ok(expanded);
+    };
+    let share = others + 2 * (n - 1);
+    let last_doc = match last_doc.flat_width() {
+        Some(w) if (n > 1 || sole_nested) && style.cap > 0 && share + w > style.cap => {
+            last_doc.broken_tail()
+        }
+        _ => last_doc,
+    };
+    // (the items before the last and the first line of the last fit the width of the list)
+    if (n > 1 || sole_nested)
+        && style.cap > 0
+        && share + last_doc.hugged_head_width() > style.cap
+    {
+        return Ok(expanded);
+    }
     let mut hug = vec![open_d];
     for (i, d) in docs[..n - 1].iter().enumerate() {
         hug.push(d.clone());
@@ -234,11 +347,89 @@ pub fn bracket_list_hugging(
     flat.push(close_d.clone());
     hug.push(doc::group_broken(last_doc));
     hug.push(close_d);
+    let flat = doc::concat(flat);
+    let flat = if capped {
+        doc::cap(style.cap, flat)
+    } else {
+        flat
+    };
     Ok(doc::conditional_group(vec![
-        doc::concat(flat),
+        flat,
         doc::concat(hug),
         expanded,
     ]))
+}
+
+/// The layout of a macro's arguments with the format string on a line of its own: the items before
+/// it on one line, the string, the items after it on one line; `None` when the list is not of
+/// that shape.
+#[allow(clippy::too_many_arguments)]
+fn special_layout(
+    cx: &FormatCtx<'_>,
+    its: &[Item],
+    widths: &[Option<usize>],
+    cells: &[Doc],
+    style: &BracketStyle,
+    open: &Doc,
+    close: &Doc,
+    otherwise: &Doc,
+) -> Option<Doc> {
+    let (before, simple) = (style.special?, style.short?.simple);
+    let n = its.len();
+    if n <= before
+        || comment_breaks(cx, its)
+        || !its[..before]
+            .iter()
+            .all(|i| i.els.len() == 1 && is_simple(&i.els[0], &simple, true))
+    {
+        return None;
+    }
+    // (the width of the items of a range on one line, with the separator after each)
+    let line_width = |range: std::ops::Range<usize>| -> Option<usize> {
+        let mut w = 0;
+        for (k, i) in range.enumerate() {
+            w += widths[i]? + usize::from(i + 1 < n || its[i].comma.is_some()) + usize::from(k > 0);
+        }
+        Some(w)
+    };
+    let (head_w, tail_w) = (line_width(0..before)?, line_width(before + 1..n)?);
+    let run = |range: std::ops::Range<usize>| {
+        let mut v = Vec::new();
+        for (k, i) in range.enumerate() {
+            if k > 0 {
+                v.push(doc::lit(" "));
+            }
+            v.push(cells[i].clone());
+        }
+        doc::concat(v)
+    };
+    let mut lines: Vec<Doc> = Vec::new();
+    if before > 0 {
+        lines.push(run(0..before));
+    }
+    lines.push(cells[before].clone());
+    if before + 1 < n {
+        lines.push(run(before + 1..n));
+    }
+    let special = doc::concat(vec![
+        open.clone(),
+        doc::indent(doc::concat(vec![
+            doc::hardline(),
+            doc::join(&doc::hardline(), lines),
+        ])),
+        doc::hardline(),
+        close.clone(),
+    ]);
+    let tail_fit = if before + 1 < n {
+        doc::fits_below_line(1, tail_w, special, otherwise.clone())
+    } else {
+        special
+    };
+    Some(if before > 0 {
+        doc::fits_below_line(1, head_w, tail_fit, otherwise.clone())
+    } else {
+        tail_fit
+    })
 }
 
 /// The kinds of last item that may stay on the opening delimiter's line while their own lines
@@ -250,15 +441,19 @@ pub struct HugKinds<'a> {
     pub sole: &'a [SyntaxKind],
     /// The kind of an arrow (a closure) whose expanded form comes from `arrow`.
     pub arrow: Option<SyntaxKind>,
+    /// Kinds that pass on what their last node does (a reference, a `?`, a cast).
+    pub wrappers: &'a [SyntaxKind],
 }
 
 /// The document of the last item in its hugging layout, or `None` when it does not hug: a node of
 /// `kinds.arrow` printed by `arrow`, one of `kinds.last`, or the only item of a kind in
-/// `kinds.sole`, as the language prints it.
+/// `kinds.sole`, as the language prints it. `combine`: the list is the one argument of a callee
+/// whose name is shorter than an indentation, which hugs whatever it is.
 pub fn overflow(
     cx: &FormatCtx<'_>,
     its: &[Item],
     kinds: &HugKinds<'_>,
+    combine: bool,
     arrow: &dyn Fn(&SyntaxNode) -> R,
 ) -> Result<Option<Doc>, FormatError> {
     let Some(item) = its.last().filter(|i| i.els.len() == 1) else {
@@ -267,11 +462,20 @@ pub fn overflow(
     let Some(SyntaxElement::Node(n)) = item.els.first() else {
         return Ok(None);
     };
-    let kind = n.kind();
-    if kinds.arrow == Some(kind) {
+    let mut inner = n.clone();
+    while kinds.wrappers.contains(&inner.kind()) {
+        let Some(next) = inner.children().last() else {
+            break;
+        };
+        inner = next;
+    }
+    let kind = inner.kind();
+    if kinds.arrow == Some(kind) && inner == *n {
         return arrow(n).map(Some);
     }
-    if kinds.last.contains(&kind) || (its.len() == 1 && kinds.sole.contains(&kind)) {
+    if kinds.last.contains(&kind)
+        || (its.len() == 1 && (combine || kinds.sole.contains(&kind)))
+    {
         return cx.format(n).map(Some);
     }
     Ok(None)

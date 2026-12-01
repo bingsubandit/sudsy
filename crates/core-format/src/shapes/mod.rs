@@ -55,7 +55,7 @@ pub use block::{
     statements_after_break, terminator_when_broken,
 };
 pub use bracket_list::{
-    BracketStyle, HugKinds, Item as ListItem, Print, bracket_list, bracket_list_hugging,
+    BracketStyle, HugKinds, Item as ListItem, Print, Short, Simplicity, bracket_list, bracket_list_hugging,
     items as list_items, overflow as list_overflow,
 };
 pub use call_arguments::{
