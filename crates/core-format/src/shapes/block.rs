@@ -701,7 +701,11 @@ fn sequence_items(
         let item = doc::concat(item);
         // (the other branch of a conditional inside a statement continues it)
         parts.push(if i > 0 && continues_statement(cx, &items[i].first) {
-            doc::indent(item)
+            let (hang, step) = (
+                cx.options.int(core_config::opt::CONTINUATION_INDENT).max(1),
+                cx.options.int(core_config::opt::INDENT_SIZE).max(1),
+            );
+            (0..(hang / step).max(1)).fold(item, |d, _| doc::indent(d))
         } else {
             item
         });
