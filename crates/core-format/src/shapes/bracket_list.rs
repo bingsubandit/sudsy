@@ -423,7 +423,13 @@ pub fn bracket_list_hugging(
                         && w.is_some_and(|w| w <= sh.width)
                 })
         });
-    let gid = style.id.unwrap_or_else(doc::new_group_id);
+    let gid = style.id.unwrap_or_else(|| {
+        if style.scoped || style.rest_inline {
+            doc::new_group_id()
+        } else {
+            doc::LINE_START
+        }
+    });
     let cell_docs = cells(cx, p, &its, &docs, style, gid);
     let inner = body(cx, &its, cell_docs.clone(), style, mixed, false, gid);
     let inner = if capped {
@@ -451,7 +457,12 @@ pub fn bracket_list_hugging(
     if style.vertical || comment_breaks(cx, &its) || widths.iter().any(Option::is_none) {
         parts.push(doc::break_parent());
     }
-    let expanded = doc::group_with_id(gid, doc::concat(parts));
+    // (a list nobody asks about needs no id: measuring a group with one costs more)
+    let expanded = if style.scoped || style.id.is_some() || style.rest_inline {
+        doc::group_with_id(gid, doc::concat(parts))
+    } else {
+        doc::group(doc::concat(parts))
+    };
     let expanded = if own_lines && !style.vertical {
         doc::conditional_group(vec![
             doc::concat(vec![open_d.clone(), inner_flat.clone(), close_d.clone()]),

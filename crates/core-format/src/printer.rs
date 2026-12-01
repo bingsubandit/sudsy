@@ -728,11 +728,41 @@ impl<'a> Printer<'a> {
                 item: Item::Seq(parts),
             }),
             Item::Doc(Doc::Nil) => {}
+            Item::Doc(Doc::Shared(s)) => cmds.push(Cmd {
+                item: Item::Doc(&s.doc),
+                ..cmd
+            }),
+            Item::Doc(Doc::Cap(_, d)) => cmds.push(Cmd {
+                item: Item::Doc(d),
+                ..cmd
+            }),
+            Item::Doc(Doc::Label(l, d)) if !matches!(*l, doc::PAD | doc::CLOSER_BREAK) => cmds
+                .push(Cmd {
+                    item: Item::Doc(d),
+                    ..cmd
+                }),
+            Item::Doc(Doc::Indent(d)) => {
+                let indent = self.indents.indent(indent);
+                cmds.push(Cmd {
+                    indent,
+                    mode,
+                    item: Item::Doc(d),
+                })
+            }
+            Item::Doc(Doc::IfBreak {
+                broken,
+                flat,
+                group: None,
+            }) => cmds.push(Cmd {
+                item: Item::Doc(if mode == Mode::Break { broken } else { flat }),
+                ..cmd
+            }),
+            Item::Doc(Doc::Reserve(n)) => self.reserved += n,
             _ => self.step_more(cmd, cmds),
         }
     }
 
-    #[inline(never)]
+    #[inline(always)]
     fn step_more(&mut self, cmd: Cmd<'a>, cmds: &mut Vec<Cmd<'a>>) {
         let Cmd { indent, mode, item } = cmd;
         let doc = match item {
