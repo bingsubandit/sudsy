@@ -451,14 +451,13 @@ impl<'a> Printer<'a> {
         }
     }
 
-    #[inline]
     fn write(&mut self, s: &str) {
-        let at = self.out.len();
         self.out.push_str(s);
         match s.rfind('\n') {
             Some(i) => {
                 if self.fallbacks > 0 {
                     let first = s.find('\n').unwrap_or(i);
+                    let at = self.out.len() - s.len();
                     self.excused.push((at + first + 1, self.out.len()));
                 }
                 self.pos = str_width(&s[i + 1..], self.opts.indent_width);
@@ -1093,6 +1092,7 @@ impl<'a> Printer<'a> {
         }
     }
 
+    #[inline(always)]
     fn fill(&mut self, indent: usize, mode: Mode, parts: &'a [Doc], cmds: &mut Vec<Cmd<'a>>) {
         let cmd = |mode, item| Cmd { indent, mode, item };
         let width = self.width_left();
