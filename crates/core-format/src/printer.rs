@@ -190,6 +190,26 @@ impl Indents {
     }
 }
 
+/// The line without a comment that ends it (a `//` outside a string).
+fn code_of(line: &str) -> &str {
+    let t = line.trim_start();
+    if t.starts_with("//") || t.starts_with("/*") || t.starts_with('*') {
+        return "";
+    }
+    let mut quotes = 0;
+    let b = line.as_bytes();
+    for i in 0..b.len().saturating_sub(1) {
+        match b[i] {
+            b'"' => quotes += 1,
+            b'/' if b[i + 1] == b'/' && quotes % 2 == 0 && i > 0 && b[i - 1] == b' ' => {
+                return line[..i].trim_end();
+            }
+            _ => {}
+        }
+    }
+    line
+}
+
 fn str_width(s: &str, tab: usize) -> usize {
     // Printable ASCII is one column per byte.
     if s.bytes().all(|b| (0x20..0x7f).contains(&b)) {
@@ -242,6 +262,8 @@ pub fn print_counting(doc: &mut Doc, opts: &PrintOptions) -> (String, usize, Pri
         group_modes: HashMap::new(),
         keep: 0,
         measure: Measure::default(),
+        excused: Vec::new(),
+        fallbacks: 0,
     };
     p.run(doc);
     let stats = PrintStats {
@@ -271,6 +293,11 @@ struct Printer<'a> {
     keep: usize,
     /// Work list of [`fits`], kept between calls.
     measure: Measure<'a>,
+    /// Output ranges whose lines may be wider than the limit: verbatim text after its first line
+    /// and what a [`Doc::Fallback`] printed as its text. Kept while a fallback is open.
+    excused: Vec<(usize, usize)>,
+    /// How many [`Doc::Fallback`] are open.
+    fallbacks: usize,
 }
 
 static HARD_LINE: Doc = Doc::HardLine;
@@ -420,14 +447,78 @@ impl<'a> Printer<'a> {
     }
 
     fn write(&mut self, s: &str) {
+        let at = self.out.len();
         self.out.push_str(s);
         match s.rfind('\n') {
             Some(i) => {
+                if self.fallbacks > 0 {
+                    let first = s.find('\n').unwrap_or(i);
+                    self.excused.push((at + first + 1, self.out.len()));
+                }
                 self.pos = str_width(&s[i + 1..], self.opts.indent_width);
                 self.reserved = 0;
             }
             None => self.pos += str_width(s, self.opts.indent_width),
         }
+    }
+
+    /// Prints `d`; when a line of it is wider than the limit (comments at the end of lines and
+    /// verbatim text apart), prints `text` instead.
+    fn fallback(&mut self, text: &str, d: &'a Doc, indent: usize, mode: Mode) {
+        let start = self.out.len();
+        let saved = (
+            self.pos,
+            self.reserved,
+            self.suffixes.clone(),
+            self.suffix_at,
+            self.line_level,
+            self.remeasure,
+            self.keep,
+        );
+        self.fallbacks += 1;
+        let mut sub = vec![Cmd {
+            indent,
+            mode,
+            item: Item::Doc(d),
+        }];
+        while let Some(c) = sub.pop() {
+            self.step(c, &mut sub);
+        }
+        self.fallbacks -= 1;
+        if !self.too_wide(start) {
+            return;
+        }
+        self.out.truncate(start);
+        self.excused.retain(|e| e.1 <= start);
+        (
+            self.pos,
+            self.reserved,
+            self.suffixes,
+            self.suffix_at,
+            self.line_level,
+            self.remeasure,
+            self.keep,
+        ) = saved;
+        self.write(text);
+        if self.fallbacks > 0 {
+            self.excused.push((start, self.out.len()));
+        }
+    }
+
+    /// Is a line of the output from `start` on wider than the limit?
+    fn too_wide(&self, start: usize) -> bool {
+        let from = self.out[..start].rfind('\n').map_or(0, |i| i + 1);
+        let mut at = from;
+        for line in self.out[from..].split('\n') {
+            let end = at + line.len();
+            let skipped = self.excused.iter().any(|e| e.0 <= end && at < e.1);
+            let code = code_of(line);
+            if !skipped && str_width(code, self.opts.indent_width) > self.opts.line_width {
+                return true;
+            }
+            at = end + 1;
+        }
+        false
     }
 
     fn step(&mut self, cmd: Cmd<'a>, cmds: &mut Vec<Cmd<'a>>) {
@@ -467,6 +558,7 @@ impl<'a> Printer<'a> {
                 self.out.push_str(&" ".repeat(target - self.pos));
                 self.pos = target;
             }
+            Doc::Fallback(text, d) => self.fallback(text, d, indent, mode),
             Doc::Label(_, d) | Doc::Cap(_, d) => push(cmds, indent, mode, d),
             Doc::LineSuffixBoundary => {
                 if !self.suffixes.is_empty() {
@@ -875,7 +967,7 @@ fn fits<'a>(
             Doc::Nil | Doc::BreakParent => {}
             Doc::LineSuffix(_) => suffix = true,
             Doc::Shared(s) => m.stack.push((mode, Item::Doc(&s.doc))),
-            Doc::IndentIfBreak(_, d) | Doc::Label(_, d) => m.stack.push((mode, Item::Doc(d))),
+            Doc::IndentIfBreak(_, d) | Doc::Label(_, d) | Doc::Fallback(_, d) => m.stack.push((mode, Item::Doc(d))),
             Doc::Cap(n, d) => {
                 // (printed flat, the contents fit one line of at most `n` columns)
                 if mode == Mode::Flat && d.flat_width().is_none_or(|w| w > *n) {

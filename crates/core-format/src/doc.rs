@@ -79,6 +79,10 @@ pub enum Doc {
     /// Prints as its contents; printed flat, the contents must be at most this many columns wide
     /// on one line, or the group around it does not fit (rustfmt's `fn_call_width`).
     Cap(usize, Box<Doc>),
+    /// Prints as its contents, unless a line of them is wider than the limit of the printer
+    /// (not counting a trailing `//` comment, nor a line of a fallback inside): then it prints
+    /// the text (rustfmt leaves a statement it cannot fit as the source has it).
+    Fallback(Arc<str>, Box<Doc>),
     /// A hard line when a line suffix is pending, else nothing: what follows must not move before
     /// the comment (it does not break the enclosing groups).
     LineSuffixBoundary,
@@ -156,7 +160,7 @@ impl Doc {
             Doc::Group(g) => g.broken || g.contents.will_break(),
             Doc::Indent(x)
             | Doc::Align(_, x)
-            | Doc::Label(_, x)
+            | Doc::Label(_, x) | Doc::Fallback(_, x)
             | Doc::IndentIfBreak(_, x)
             | Doc::LineSuffix(x) => x.will_break(),
             Doc::IfBreak { broken, flat, .. } => broken.will_break() || flat.will_break(),
@@ -176,7 +180,7 @@ impl Doc {
             }
             Doc::Indent(d)
             | Doc::Align(_, d)
-            | Doc::Label(_, d)
+            | Doc::Label(_, d) | Doc::Fallback(_, d)
             | Doc::Cap(_, d)
             | Doc::IndentIfBreak(_, d)
             | Doc::LineSuffix(d) => d.has_break_point(),
@@ -224,7 +228,7 @@ impl Doc {
                 }
                 w
             }
-            Doc::Indent(d) | Doc::Align(_, d) | Doc::Label(_, d) | Doc::IndentIfBreak(_, d) => {
+            Doc::Indent(d) | Doc::Align(_, d) | Doc::Label(_, d) | Doc::Fallback(_, d) | Doc::IndentIfBreak(_, d) => {
                 d.flat_width()?
             }
             Doc::IfBreak { flat, .. } => flat.flat_width()?,
@@ -251,6 +255,7 @@ impl Doc {
                 Doc::Concat(ps)
             }
             Doc::Label(t, d) => Doc::Label(t, Box::new(d.broken_tail())),
+            Doc::Fallback(t, d) => Doc::Fallback(t, Box::new(d.broken_tail())),
             Doc::Indent(d) => Doc::Indent(Box::new(d.broken_tail())),
             Doc::Shared(s) => s.doc.clone().broken_tail(),
             Doc::Group(mut g) => {
@@ -302,7 +307,7 @@ impl Doc {
                 },
                 Doc::Indent(d)
                 | Doc::Align(_, d)
-                | Doc::Label(_, d)
+                | Doc::Label(_, d) | Doc::Fallback(_, d)
                 | Doc::Cap(_, d)
                 | Doc::IndentIfBreak(_, d) => walk(d, w, hug),
                 Doc::IfBreak { flat, .. } => walk(flat, w, hug),
@@ -320,7 +325,7 @@ impl Doc {
         match self {
             Doc::HardLine => true,
             Doc::Concat(ps) => ps.last().is_some_and(Doc::ends_in_hardline),
-            Doc::Indent(d) | Doc::Align(_, d) | Doc::Label(_, d) => d.ends_in_hardline(),
+            Doc::Indent(d) | Doc::Align(_, d) | Doc::Label(_, d) | Doc::Fallback(_, d) => d.ends_in_hardline(),
             _ => false,
         }
     }
@@ -343,7 +348,7 @@ impl Doc {
                 }
                 Doc::Indent(d)
                 | Doc::Align(_, d)
-                | Doc::Label(_, d)
+                | Doc::Label(_, d) | Doc::Fallback(_, d)
                 | Doc::Cap(_, d)
                 | Doc::IndentIfBreak(_, d) => {
                     return walk(d, w);
@@ -397,6 +402,7 @@ impl Doc {
                 Doc::Indent(x) => Doc::Indent(Box::new(walk(x, done)?)),
                 Doc::Align(n, x) => Doc::Align(*n, Box::new(walk(x, done)?)),
                 Doc::Label(l, x) => Doc::Label(l, Box::new(walk(x, done)?)),
+                Doc::Fallback(t, x) => Doc::Fallback(t.clone(), Box::new(walk(x, done)?)),
                 Doc::Shared(s) => walk(&s.doc, done)?,
                 Doc::FitsBelow(f) => {
                     *done = true;
@@ -430,7 +436,7 @@ impl Doc {
                 Doc::Group(g) => walk(&g.contents, w, widest, lines),
                 Doc::Indent(d)
                 | Doc::Align(_, d)
-                | Doc::Label(_, d)
+                | Doc::Label(_, d) | Doc::Fallback(_, d)
                 | Doc::Cap(_, d)
                 | Doc::IndentIfBreak(_, d) => {
                     walk(d, w, widest, lines);
@@ -459,7 +465,7 @@ impl Doc {
                 Doc::Group(g) => walk(&g.contents, w),
                 Doc::Indent(d)
                 | Doc::Align(_, d)
-                | Doc::Label(_, d)
+                | Doc::Label(_, d) | Doc::Fallback(_, d)
                 | Doc::Cap(_, d)
                 | Doc::IndentIfBreak(_, d) => {
                     walk(d, w);
@@ -486,7 +492,7 @@ impl Doc {
             }
             Doc::Indent(d)
             | Doc::Align(_, d)
-            | Doc::Label(_, d)
+            | Doc::Label(_, d) | Doc::Fallback(_, d)
             | Doc::Cap(_, d)
             | Doc::IndentIfBreak(_, d) => d.flattened(),
             Doc::Shared(s) => s.doc.clone().flattened(),
@@ -530,7 +536,7 @@ impl Doc {
                 }
                 Doc::Indent(d)
                 | Doc::Align(_, d)
-                | Doc::Label(_, d)
+                | Doc::Label(_, d) | Doc::Fallback(_, d)
                 | Doc::IndentIfBreak(_, d) => d.try_flattened()?,
                 Doc::IfBreak { flat, .. } => flat.try_flattened()?,
                 Doc::FitsBelow(f) => f.fits.try_flattened()?,
@@ -598,6 +604,7 @@ impl Doc {
                 d => Doc::Label(l, Box::new(d.strip(groups, reserves))),
             },
             Doc::Label(l, d) => Doc::Label(l, Box::new(d.strip(groups, reserves))),
+            Doc::Fallback(t, d) => Doc::Fallback(t, Box::new(d.strip(groups, reserves))),
             Doc::Cap(n, d) => Doc::Cap(n, Box::new(d.strip(groups, reserves))),
             Doc::IndentIfBreak(id, d) => {
                 Doc::IndentIfBreak(id, Box::new(d.strip(groups, reserves)))
@@ -654,7 +661,7 @@ impl Doc {
                 | Doc::Indent(d)
                 | Doc::Align(_, d)
                 | Doc::LineSuffix(d)
-                | Doc::Label(_, d)
+                | Doc::Label(_, d) | Doc::Fallback(_, d)
                 | Doc::Cap(_, d)
                 | Doc::IndentIfBreak(_, d) => pending.push(*d),
                 Doc::IfBreak { broken, flat, .. } => pending.extend([*broken, *flat]),
@@ -690,7 +697,7 @@ impl Doc {
             | Doc::SoftLine
             | Doc::LineSuffixBoundary => false,
             Doc::Shared(s) => s.forced,
-            Doc::Label(_, d) | Doc::Cap(_, d) | Doc::IndentIfBreak(_, d) => d.propagate_breaks(),
+            Doc::Label(_, d) | Doc::Fallback(_, d) | Doc::Cap(_, d) | Doc::IndentIfBreak(_, d) => d.propagate_breaks(),
             Doc::Concat(parts) | Doc::Fill(parts) => parts
                 .iter_mut()
                 .fold(false, |forced, d| d.propagate_breaks() | forced),
@@ -952,6 +959,11 @@ pub fn pad(n: usize) -> Doc {
 
 /// The tag of the broken group of a hugged argument: [`Doc::unforced`] keeps it broken.
 pub const HUGGED: &str = "hugged-argument";
+
+/// See [`Doc::Fallback`].
+pub fn fallback(source: &str, d: Doc) -> Doc {
+    Doc::Fallback(Arc::from(source), Box::new(d))
+}
 
 /// See [`Doc::Cap`].
 pub fn cap(columns: usize, d: Doc) -> Doc {
