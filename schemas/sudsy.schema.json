@@ -19741,6 +19741,16 @@
                     ],
                     "type": "string"
                   },
+                  "binary_break_kinds": {
+                    "default": [
+                      "LetExpr"
+                    ],
+                    "description": "Node kinds of an operand that make a chain break at its operators whatever its width (`a && let Some(x) = y && b`); an operator stays on the line of a left side no longer than an indentation.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
                   "binary_group_single": {
                     "default": true,
                     "description": "A single binary operation (`a(...) == b`) whose parent, left and right side are no operation of its kind breaks before its operator only when the operator and the right side do not fit on the line where the left side ends, however the left side breaks (an operator at the start of a line only; one at the end always does this).",
@@ -21478,6 +21488,16 @@
                 "below"
               ],
               "type": "string"
+            },
+            "binary_break_kinds": {
+              "default": [
+                "LetExpr"
+              ],
+              "description": "Node kinds of an operand that make a chain break at its operators whatever its width (`a && let Some(x) = y && b`); an operator stays on the line of a left side no longer than an indentation.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
             "binary_group_single": {
               "default": true,

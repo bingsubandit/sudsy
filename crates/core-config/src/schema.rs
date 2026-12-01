@@ -1047,6 +1047,14 @@ pub mod shared {
         )
     }
 
+    pub fn binary_break_kinds(default: &[&str]) -> OptionDef {
+        OptionDef::words(
+            opt::BINARY_BREAK_KINDS,
+            default,
+            "Node kinds of an operand that make a chain break at its operators whatever its width (`a && let Some(x) = y && b`); an operator stays on the line of a left side no longer than an indentation.",
+        )
+    }
+
     pub fn binary_inline_right_kinds(default: &[&str]) -> OptionDef {
         OptionDef::words(
             opt::BINARY_INLINE_RIGHT_KINDS,

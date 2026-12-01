@@ -8,6 +8,8 @@ pub const ASSIGNMENT_HUG_KINDS: core_config::OptId = core_config::opt::ASSIGNMEN
 #[allow(dead_code)]
 pub const BINARY_GROUP_SINGLE: core_config::OptId = core_config::opt::BINARY_GROUP_SINGLE;
 #[allow(dead_code)]
+pub const BINARY_BREAK_KINDS: core_config::OptId = core_config::opt::BINARY_BREAK_KINDS;
+#[allow(dead_code)]
 pub const MEMBER_CHAIN_STYLE: core_config::OptId = core_config::opt::MEMBER_CHAIN_STYLE;
 #[allow(dead_code)]
 pub const MEMBER_CHAIN_SHORT_HEAD: core_config::OptId = core_config::opt::MEMBER_CHAIN_SHORT_HEAD;
@@ -38,6 +40,7 @@ pub fn option_schema() -> core_config::OptionSchema {
         core_config::shared::assignment_layout("below"),
         core_config::shared::assignment_hug_kinds(&["IfExpr", "MatchExpr", "Block", "LoopExpr", "WhileExpr", "ForExpr"]),
         core_config::shared::binary_group_single(true),
+        core_config::shared::binary_break_kinds(&["LetExpr"]),
         core_config::shared::member_chain_style("fitted"),
         core_config::shared::member_chain_short_head(4),
         core_config::shared::member_chain_width(60),

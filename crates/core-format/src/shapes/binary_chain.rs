@@ -59,6 +59,10 @@ pub struct BinaryPolicy {
     pub open_kinds: Vec<String>,
     /// Kinds of right operands that stay on the operator's line.
     pub inline_right_kinds: Vec<String>,
+    /// Kinds of operands that break the chain at its operators, whatever its width.
+    pub break_kinds: Vec<String>,
+    /// The width of an indentation.
+    pub indent_width: usize,
 }
 
 impl BinaryPolicy {
@@ -76,6 +80,11 @@ impl BinaryPolicy {
                 .strings(core_config::opt::BINARY_INLINE_RIGHT_KINDS)
                 .map(String::from)
                 .collect(),
+            break_kinds: options
+                .strings(core_config::opt::BINARY_BREAK_KINDS)
+                .map(String::from)
+                .collect(),
+            indent_width: options.uint(core_config::opt::INDENT_SIZE, 4),
             open_kinds: options
                 .strings(core_config::opt::BINARY_OPEN_KINDS)
                 .map(String::from)
@@ -319,6 +328,16 @@ pub fn binary_chain(
     };
     let mut tail: Vec<Doc> = Vec::with_capacity(steps * if end { 2 } else { 4 } + 1);
     let mut prev = first;
+    // (a chain with an operand of a `break_kinds` kind breaks before each operand, but one that
+    // follows a left side no longer than an indentation)
+    let breaking = !end
+        && !policy.break_kinds.is_empty()
+        && std::iter::once(first)
+            .chain((0..steps).map(|k| operand_of(order(k))))
+            .any(|e| {
+                node_kind(e).is_some_and(|k| policy.break_kinds.iter().any(|b| b == g.name(k)))
+            });
+    let mut left_width = Some(0usize);
     for k in 0..steps {
         let l = &spine[order(k)];
         let target = operand_of(order(k));
@@ -342,8 +361,29 @@ pub fn binary_chain(
             tail.push(if group_step { doc::group(step) } else { step });
         } else {
             let before = last_token(cx, prev).is_some_and(|t| ends_in_line_comment(cx, &t));
+            let apart = if breaking {
+                let first_width = if k == 0 {
+                    operand(cx, hooks, first)?.flat_width()
+                } else {
+                    Some(0)
+                };
+                left_width = left_width.zip(first_width).map(|(a, b)| a + b);
+                let joined = left_width.is_some_and(|w| w <= policy.indent_width);
+                left_width = left_width
+                    .zip(target_doc.flat_width())
+                    .map(|(a, b)| a + b + l.op.text().len() + 2);
+                !joined
+            } else {
+                false
+            };
             let step = [
-                if before { doc::hardline() } else { doc::line() },
+                if before || apart {
+                    doc::hardline()
+                } else if breaking {
+                    doc::lit(" ")
+                } else {
+                    doc::line()
+                },
                 hooks.token(cx, &l.op),
                 if hooks.comment_ends_line(cx, &l.op) {
                     doc::hardline()
