@@ -94,7 +94,9 @@ fn a_return_ending_a_broken_block_gets_a_semicolon() {
 #[test]
 fn a_comment_after_the_bar_of_an_or_pattern_stays_there() {
     assert_eq!(
-        fmt("fn a() {\n    match t {\n        \"x\" | // c1\n        \"y\" => 1,\n        \"z\" => 2,\n    }\n}\n"),
+        fmt(
+            "fn a() {\n    match t {\n        \"x\" | // c1\n        \"y\" => 1,\n        \"z\" => 2,\n    }\n}\n"
+        ),
         "fn a() {\n    match t {\n        \"x\" | // c1\n        \"y\" => 1,\n        \"z\" => 2,\n    }\n}\n"
     );
 }
@@ -103,7 +105,9 @@ fn a_comment_after_the_bar_of_an_or_pattern_stays_there() {
 #[test]
 fn a_chain_wider_than_its_width_puts_its_last_link_below_the_head() {
     assert_eq!(
-        fmt("fn a() {\n    self.inner.write_all(&(24 + self.data_bytes).to_le_bytes(xxxxxxxxxxxxx))?;\n    self.inner.write_all(&(24 + self.data_bytes).to_le_bytes(xxxxxxxxx))?;\n}\n"),
+        fmt(
+            "fn a() {\n    self.inner.write_all(&(24 + self.data_bytes).to_le_bytes(xxxxxxxxxxxxx))?;\n    self.inner.write_all(&(24 + self.data_bytes).to_le_bytes(xxxxxxxxx))?;\n}\n"
+        ),
         "fn a() {\n    self.inner\n        .write_all(&(24 + self.data_bytes).to_le_bytes(xxxxxxxxxxxxx))?;\n    self.inner\n        .write_all(&(24 + self.data_bytes).to_le_bytes(xxxxxxxxx))?;\n}\n"
     );
 }
@@ -112,7 +116,9 @@ fn a_chain_wider_than_its_width_puts_its_last_link_below_the_head() {
 #[test]
 fn a_last_link_of_many_lines_stays_on_the_head_line() {
     assert_eq!(
-        fmt("fn a() {\n    if x {\n        if y {\n            if y {\n                self.renderer.draw_string(point, fg, bg, message_text.chars(), &size_info, glyph_cache);\n                self.scenes[i].render(graphics, &self.mouse, &self.held_keys, &self.controller);\n            }\n        }\n    }\n}\n"),
+        fmt(
+            "fn a() {\n    if x {\n        if y {\n            if y {\n                self.renderer.draw_string(point, fg, bg, message_text.chars(), &size_info, glyph_cache);\n                self.scenes[i].render(graphics, &self.mouse, &self.held_keys, &self.controller);\n            }\n        }\n    }\n}\n"
+        ),
         "fn a() {\n    if x {\n        if y {\n            if y {\n                self.renderer.draw_string(\n                    point,\n                    fg,\n                    bg,\n                    message_text.chars(),\n                    &size_info,\n                    glyph_cache,\n                );\n                self.scenes[i].render(graphics, &self.mouse, &self.held_keys, &self.controller);\n            }\n        }\n    }\n}\n"
     );
 }
@@ -121,7 +127,9 @@ fn a_last_link_of_many_lines_stays_on_the_head_line() {
 #[test]
 fn a_hugged_closure_that_starts_too_wide_moves_the_links_below_the_head() {
     assert_eq!(
-        fmt("fn a() {\n    if x {\n        if y {\n            self.swarm.dial(addr.clone()).map_err(|e| CommandError::DialFailed {\n                addr: addr.to_string(),\n                reason: e.to_string(),\n            })?;\n        }\n    }\n}\n"),
+        fmt(
+            "fn a() {\n    if x {\n        if y {\n            self.swarm.dial(addr.clone()).map_err(|e| CommandError::DialFailed {\n                addr: addr.to_string(),\n                reason: e.to_string(),\n            })?;\n        }\n    }\n}\n"
+        ),
         "fn a() {\n    if x {\n        if y {\n            self.swarm\n                .dial(addr.clone())\n                .map_err(|e| CommandError::DialFailed {\n                    addr: addr.to_string(),\n                    reason: e.to_string(),\n                })?;\n        }\n    }\n}\n"
     );
 }
@@ -139,7 +147,9 @@ fn a_multi_line_string_is_no_hugged_argument_of_a_call() {
 #[test]
 fn a_let_condition_uses_the_assignment_layout() {
     assert_eq!(
-        fmt("fn a() {\n    if let (Some(item_num), Some(filter_num)) = (item_value.as_f64(), gte.as_f64(), aaaaaaaaaaaaaaaaaaaaaa) {\n        1\n    }\n    while let Some(x) = self.some_long_function_name(argument_number_one, argument_number_two_long) {\n        2\n    }\n}\n"),
+        fmt(
+            "fn a() {\n    if let (Some(item_num), Some(filter_num)) = (item_value.as_f64(), gte.as_f64(), aaaaaaaaaaaaaaaaaaaaaa) {\n        1\n    }\n    while let Some(x) = self.some_long_function_name(argument_number_one, argument_number_two_long) {\n        2\n    }\n}\n"
+        ),
         "fn a() {\n    if let (Some(item_num), Some(filter_num)) =\n        (item_value.as_f64(), gte.as_f64(), aaaaaaaaaaaaaaaaaaaaaa)\n    {\n        1\n    }\n    while let Some(x) = self.some_long_function_name(argument_number_one, argument_number_two_long)\n    {\n        2\n    }\n}\n"
     );
 }
@@ -148,7 +158,9 @@ fn a_let_condition_uses_the_assignment_layout() {
 #[test]
 fn comments_after_the_items_of_a_list_line_up() {
     assert_eq!(
-        fmt("enum E {\n    Enviada, //solo lo puede modificar el vendedor\n    Recibida, //solo lo puede modificar el comprador\n    X,\n    Pendientexxxxx, // c\n\n    Y, // c\n    Zzzzzz, // d\n}\nstruct S {\n    width: usize, // w\n    height: usize, // h\n}\n"),
+        fmt(
+            "enum E {\n    Enviada, //solo lo puede modificar el vendedor\n    Recibida, //solo lo puede modificar el comprador\n    X,\n    Pendientexxxxx, // c\n\n    Y, // c\n    Zzzzzz, // d\n}\nstruct S {\n    width: usize, // w\n    height: usize, // h\n}\n"
+        ),
         "enum E {\n    Enviada,  //solo lo puede modificar el vendedor\n    Recibida, //solo lo puede modificar el comprador\n    X,\n    Pendientexxxxx, // c\n\n    Y,      // c\n    Zzzzzz, // d\n}\nstruct S {\n    width: usize,  // w\n    height: usize, // h\n}\n"
     );
 }
@@ -157,7 +169,9 @@ fn comments_after_the_items_of_a_list_line_up() {
 #[test]
 fn an_object_macro_as_the_only_argument_has_no_width_of_its_own() {
     assert_eq!(
-        fmt("fn a() {\n    if x {\n        if y {\n            if y {\n                fields.push(json!({\"field\": name, \"status\": \"missing or schema differs\"}));\n            }\n        }\n    }\n}\n"),
+        fmt(
+            "fn a() {\n    if x {\n        if y {\n            if y {\n                fields.push(json!({\"field\": name, \"status\": \"missing or schema differs\"}));\n            }\n        }\n    }\n}\n"
+        ),
         "fn a() {\n    if x {\n        if y {\n            if y {\n                fields.push(json!({\"field\": name, \"status\": \"missing or schema differs\"}));\n            }\n        }\n    }\n}\n"
     );
 }
@@ -170,7 +184,6 @@ fn an_empty_if_block_with_a_comment_keeps_it() {
         "fn a() {\n    if x {\n        // c\n    } else {\n        1\n    }\n}\n"
     );
 }
-
 
 /// shared: seq comments of a statement (`unfitting` keeps leading comments)
 #[test]
@@ -185,7 +198,9 @@ fn a_comment_in_front_of_an_expression_statement_stays_in_front() {
 #[test]
 fn a_loop_in_a_closure_block_keeps_its_braces() {
     assert_eq!(
-        fmt("fn a() {\n    let h = f(\"w\", move || {\n        loop {\n            x();\n            y();\n        }\n    });\n    let g = move || {\n        loop {\n            x();\n        }\n    };\n}\n"),
+        fmt(
+            "fn a() {\n    let h = f(\"w\", move || {\n        loop {\n            x();\n            y();\n        }\n    });\n    let g = move || {\n        loop {\n            x();\n        }\n    };\n}\n"
+        ),
         "fn a() {\n    let h = f(\"w\", move || loop {\n        x();\n        y();\n    });\n    let g = move || loop {\n        x();\n    };\n}\n"
     );
 }
@@ -194,7 +209,9 @@ fn a_loop_in_a_closure_block_keeps_its_braces() {
 #[test]
 fn a_comment_in_front_of_a_call_with_nested_calls_is_kept() {
     assert_eq!(
-        fmt("fn a() {\n    if let Some(run_id) = run_id {\n        // dismiss\n        notify(\n            Notification::new(\n                format!(\n                    \"\\\"{job_name}\\\" was due.\"\n                ),\n            )\n        )\n    }\n}\n"),
+        fmt(
+            "fn a() {\n    if let Some(run_id) = run_id {\n        // dismiss\n        notify(\n            Notification::new(\n                format!(\n                    \"\\\"{job_name}\\\" was due.\"\n                ),\n            )\n        )\n    }\n}\n"
+        ),
         "fn a() {\n    if let Some(run_id) = run_id {\n        // dismiss\n        notify(Notification::new(format!(\"\\\"{job_name}\\\" was due.\")))\n    }\n}\n"
     );
 }
@@ -203,7 +220,9 @@ fn a_comment_in_front_of_a_call_with_nested_calls_is_kept() {
 #[test]
 fn a_format_macro_puts_the_values_after_its_string_on_lines_of_their_own() {
     assert_eq!(
-        fmt("fn a() {\n    // Print\n    println!(\n        \"{:<35} {:>12} {:>12} {:>10} {:>8}\",\n        \"Metric\", \"A\", \"B\", \"Delta\", \"Change\"\n    );\n}\n"),
+        fmt(
+            "fn a() {\n    // Print\n    println!(\n        \"{:<35} {:>12} {:>12} {:>10} {:>8}\",\n        \"Metric\", \"A\", \"B\", \"Delta\", \"Change\"\n    );\n}\n"
+        ),
         "fn a() {\n    // Print\n    println!(\n        \"{:<35} {:>12} {:>12} {:>10} {:>8}\",\n        \"Metric\", \"A\", \"B\", \"Delta\", \"Change\"\n    );\n}\n"
     );
 }
@@ -212,7 +231,9 @@ fn a_format_macro_puts_the_values_after_its_string_on_lines_of_their_own() {
 #[test]
 fn a_let_else_goes_below_a_head_that_does_not_end_in_a_closer() {
     assert_eq!(
-        fmt("fn a() {\n    let Some(dir) = after.split_whitespace().next().and_then(|path| path.strip_suffix(\"/Cargo.toml\")) else {\n        return;\n    };\n    let Some(x) = y else { return };\n}\n"),
+        fmt(
+            "fn a() {\n    let Some(dir) = after.split_whitespace().next().and_then(|path| path.strip_suffix(\"/Cargo.toml\")) else {\n        return;\n    };\n    let Some(x) = y else { return };\n}\n"
+        ),
         "fn a() {\n    let Some(dir) = after\n        .split_whitespace()\n        .next()\n        .and_then(|path| path.strip_suffix(\"/Cargo.toml\"))\n    else {\n        return;\n    };\n    let Some(x) = y else { return };\n}\n"
     );
 }
@@ -230,7 +251,9 @@ fn a_single_line_if_else_fits_its_own_width() {
 #[test]
 fn a_sole_nested_call_in_a_list_has_the_width_of_a_call() {
     assert_eq!(
-        fmt("fn a() {\n    let t = S { tool_descriptors: vec![ToolDescriptor::pinned(\"t\", \"noop\", \"\", serde_json::json!({}))] };\n    let u = foo(ToolDescriptor::pinned(\"t\", \"noop\", \"\", serde_json::json!({})));\n    let u = [ToolDescriptor::pinned(\"t\", \"noop\", \"\", serde_json::json!({}))];\n}\n"),
+        fmt(
+            "fn a() {\n    let t = S { tool_descriptors: vec![ToolDescriptor::pinned(\"t\", \"noop\", \"\", serde_json::json!({}))] };\n    let u = foo(ToolDescriptor::pinned(\"t\", \"noop\", \"\", serde_json::json!({})));\n    let u = [ToolDescriptor::pinned(\"t\", \"noop\", \"\", serde_json::json!({}))];\n}\n"
+        ),
         "fn a() {\n    let t = S {\n        tool_descriptors: vec![ToolDescriptor::pinned(\n            \"t\",\n            \"noop\",\n            \"\",\n            serde_json::json!({}),\n        )],\n    };\n    let u = foo(ToolDescriptor::pinned(\n        \"t\",\n        \"noop\",\n        \"\",\n        serde_json::json!({}),\n    ));\n    let u = [ToolDescriptor::pinned(\n        \"t\",\n        \"noop\",\n        \"\",\n        serde_json::json!({}),\n    )];\n}\n"
     );
 }
@@ -239,7 +262,9 @@ fn a_sole_nested_call_in_a_list_has_the_width_of_a_call() {
 #[test]
 fn an_empty_if_block_stays_on_the_line_of_its_head() {
     assert_eq!(
-        fmt("fn a() {\n    if self.is_fixed() {} else if self.end == 1 {\n        x();\n    }\n    if a {} else {}\n    if a {}\n    if a { b(); } else {}\n}\n"),
+        fmt(
+            "fn a() {\n    if self.is_fixed() {} else if self.end == 1 {\n        x();\n    }\n    if a {} else {}\n    if a {}\n    if a { b(); } else {}\n}\n"
+        ),
         "fn a() {\n    if self.is_fixed() {\n    } else if self.end == 1 {\n        x();\n    }\n    if a {\n    } else {\n    }\n    if a {}\n    if a {\n        b();\n    } else {\n    }\n}\n"
     );
 }
@@ -248,7 +273,9 @@ fn an_empty_if_block_stays_on_the_line_of_its_head() {
 #[test]
 fn an_or_pattern_goes_one_alternative_per_line_and_the_body_follows_the_last() {
     assert_eq!(
-        fmt("fn a() {\n    match x {\n        HirOp::LlamaDecoderBlock { .. } | HirOp::SwiGLU | HirOp::Attention { .. } | HirOp::GatedDeltaNet { .. } | HirOp::Qwen35MtpHead { .. } => block_labels.push(label),\n        HirOp::LlamaDecoderBlock { .. } | HirOp::SwiGLU | HirOp::Attention { .. } | HirOp::GatedDeltaNet { .. } | HirOp::Qwen35MtpHead { .. } => a(label),\n        HirOp::LlamaDecoderBlock { .. } | HirOp::SwiGLU | HirOp::Attention { .. } | HirOp::GatedDeltaNet { .. } | HirOp::Qwen35MtpHead { .. } => 1,\n        HirOp::SwiGLU => block_labels.push(label),\n    }\n}\n"),
+        fmt(
+            "fn a() {\n    match x {\n        HirOp::LlamaDecoderBlock { .. } | HirOp::SwiGLU | HirOp::Attention { .. } | HirOp::GatedDeltaNet { .. } | HirOp::Qwen35MtpHead { .. } => block_labels.push(label),\n        HirOp::LlamaDecoderBlock { .. } | HirOp::SwiGLU | HirOp::Attention { .. } | HirOp::GatedDeltaNet { .. } | HirOp::Qwen35MtpHead { .. } => a(label),\n        HirOp::LlamaDecoderBlock { .. } | HirOp::SwiGLU | HirOp::Attention { .. } | HirOp::GatedDeltaNet { .. } | HirOp::Qwen35MtpHead { .. } => 1,\n        HirOp::SwiGLU => block_labels.push(label),\n    }\n}\n"
+        ),
         "fn a() {\n    match x {\n        HirOp::LlamaDecoderBlock { .. }\n        | HirOp::SwiGLU\n        | HirOp::Attention { .. }\n        | HirOp::GatedDeltaNet { .. }\n        | HirOp::Qwen35MtpHead { .. } => block_labels.push(label),\n        HirOp::LlamaDecoderBlock { .. }\n        | HirOp::SwiGLU\n        | HirOp::Attention { .. }\n        | HirOp::GatedDeltaNet { .. }\n        | HirOp::Qwen35MtpHead { .. } => a(label),\n        HirOp::LlamaDecoderBlock { .. }\n        | HirOp::SwiGLU\n        | HirOp::Attention { .. }\n        | HirOp::GatedDeltaNet { .. }\n        | HirOp::Qwen35MtpHead { .. } => 1,\n        HirOp::SwiGLU => block_labels.push(label),\n    }\n}\n"
     );
 }
@@ -257,8 +284,9 @@ fn an_or_pattern_goes_one_alternative_per_line_and_the_body_follows_the_last() {
 #[test]
 fn a_format_macro_with_a_long_string_breaks_one_argument_per_line() {
     assert_eq!(
-        fmt("fn a() {\n    if x {\n        // PropagateVersion is meaningless if there is no version\n        assert!(\n            !cmd.is_propagate_version_set(),\n            \"Command {}: No version information via Command::version or Command::long_version to propagate\",\n            cmd.get_name(),\n        );\n    }\n}\n"),
+        fmt(
+            "fn a() {\n    if x {\n        // PropagateVersion is meaningless if there is no version\n        assert!(\n            !cmd.is_propagate_version_set(),\n            \"Command {}: No version information via Command::version or Command::long_version to propagate\",\n            cmd.get_name(),\n        );\n    }\n}\n"
+        ),
         "fn a() {\n    if x {\n        // PropagateVersion is meaningless if there is no version\n        assert!(\n            !cmd.is_propagate_version_set(),\n            \"Command {}: No version information via Command::version or Command::long_version to propagate\",\n            cmd.get_name(),\n        );\n    }\n}\n"
     );
 }
-

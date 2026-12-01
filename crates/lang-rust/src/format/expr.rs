@@ -593,7 +593,8 @@ fn or_pat(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
         if is_tok(e, "|") {
             if first {
                 parts.push(doc::lit("| "));
-            } else if matches!(e, SyntaxElement::Token(t) if core_format::comments::token_has_comments(cx.grammar, t)) {
+            } else if matches!(e, SyntaxElement::Token(t) if core_format::comments::token_has_comments(cx.grammar, t))
+            {
                 // (a comment after the bar: the bar stays at the end of its line)
                 parts.push(doc::lit(" "));
                 parts.push(el(cx, e)?);
@@ -634,10 +635,10 @@ fn closure_params(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
 fn verbatim_sole(args: &SyntaxNode) -> bool {
     let mut nodes = args.children();
     matches!((nodes.next(), nodes.next()), (Some(m), None)
-        if m.kind() == k::MACRO_CALL && m.children().any(|c| {
-            c.kind() == k::TOKEN_TREE
-                && c.text().to_string().trim_start_matches('(').trim_start().starts_with('{')
-        }))
+    if m.kind() == k::MACRO_CALL && m.children().any(|c| {
+        c.kind() == k::TOKEN_TREE
+            && c.text().to_string().trim_start_matches('(').trim_start().starts_with('{')
+    }))
 }
 
 /// The arguments of a call: on one line within `fn_call_width`, the last one (a closure or a
@@ -648,7 +649,11 @@ fn args(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     let style = BracketStyle {
         cap: CALL_WIDTH,
         keep_trailing: inside_macro(node),
-        nested: if verbatim_sole(node) { &[k::CALL_EXPR] } else { NESTED },
+        nested: if verbatim_sole(node) {
+            &[k::CALL_EXPR]
+        } else {
+            NESTED
+        },
         peel: PEEL,
         short: Some(SHORT),
         special: callee

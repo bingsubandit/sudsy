@@ -177,7 +177,12 @@ fn comment_pads(cx: &FormatCtx<'_>, items: &[Item], docs: &[Doc]) -> Vec<usize> 
             start += 1;
             continue;
         }
-        let widest = widths[start..end].iter().flatten().copied().max().unwrap_or(0);
+        let widest = widths[start..end]
+            .iter()
+            .flatten()
+            .copied()
+            .max()
+            .unwrap_or(0);
         for k in start..end {
             pads[k] = widest - widths[k].unwrap_or(widest);
         }
@@ -227,7 +232,11 @@ fn cells(
             _ => {}
         }
         if pads[n] > 0 {
-            cell.push(doc::if_break_in(gid, doc::text(" ".repeat(pads[n])), doc::nil()));
+            cell.push(doc::if_break_in(
+                gid,
+                doc::text(" ".repeat(pads[n])),
+                doc::nil(),
+            ));
         }
         cells.push(doc::concat(cell));
     }
