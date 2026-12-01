@@ -21,6 +21,7 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
         k::TOKEN_TREE => token_tree(cx, node),
         k::META_LIST => meta_list(cx, node),
         k::PATH => return type_path(cx, node),
+        k::LET_EXPR => let_rest(cx, node, &kids(cx, node)),
         k::LET_STMT => let_stmt(cx, node).map(|d| unfitting(cx, node, d, true)),
         k::EXPR_STMT => expr_stmt(cx, node).map(|d| unfitting(cx, node, d, false)),
         k::RET_TYPE => generic(cx, node).map(|d| d.clone().try_flattened().unwrap_or(d)),
