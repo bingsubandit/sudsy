@@ -397,8 +397,6 @@ const HUG: shapes::HugKinds<'static> = shapes::HugKinds {
         k::TUPLE_EXPR,
         k::ARRAY_EXPR,
         k::STRUCT_EXPR,
-        k::STRING,
-        k::RAW_STRING,
     ],
     arrow: Some(k::CLOSURE_EXPR),
     wrappers: PEEL,
