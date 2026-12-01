@@ -59,7 +59,7 @@ impl P<'_> {
                 if mode == Mode::Type && self.lt_at(0) {
                     self.generic_args();
                 } else if self.at(k::COLON_COLON) && self.nth(1) == k::LT {
-                    self.bump();
+                    self.bump_as(k::PATH_COLONS);
                     self.generic_args();
                 } else if mode == Mode::Type && self.at(k::L_PAREN) {
                     self.paren_args();

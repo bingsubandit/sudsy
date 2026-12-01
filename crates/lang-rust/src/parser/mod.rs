@@ -149,6 +149,11 @@ impl<'a> P<'a> {
         self.p.bump();
     }
 
+    /// The current token entered in the tree as `kind`.
+    fn bump_as(&mut self, kind: SyntaxKind) {
+        self.p.bump_as(kind);
+    }
+
     fn eat(&mut self, kind: SyntaxKind) -> bool {
         self.p.eat(kind)
     }
