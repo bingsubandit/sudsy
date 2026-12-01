@@ -320,9 +320,15 @@ pub fn one_statement_block(
     {
         return None;
     }
-    let comment = block
-        .descendants_with_tokens()
-        .any(|e| matches!(&e, SyntaxElement::Token(t) if cx.grammar.has_tag(t.kind(), "comment")));
+    // (comments in front of the block belong to it in the tree, but not to its inside)
+    let (SyntaxElement::Token(o), SyntaxElement::Token(c)) = (open, close) else {
+        return None;
+    };
+    let inside = o.text_range().end()..c.text_range().start();
+    let comment = block.descendants_with_tokens().any(|e| {
+        matches!(&e, SyntaxElement::Token(t) if cx.grammar.has_tag(t.kind(), "comment")
+            && inside.contains(&t.text_range().start()))
+    });
     if comment {
         return None;
     }
