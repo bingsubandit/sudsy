@@ -117,6 +117,9 @@ pub struct CommentStyle {
     /// Tokens after which the width of a comment at the end of the line counts when a group on that
     /// line is measured (a token that cannot break afterwards, like `;`).
     pub trailing_counts_after: &'static [&'static str],
+    /// A comment after an annotation (the closing token of a node tagged `annotation`) does not
+    /// count in the width of the line.
+    pub annotation_free: bool,
     /// The lines of a block comment lose their trailing blanks (`comment_trim_lines`).
     pub trim_lines: bool,
     /// A comment loses only trailing ASCII whitespace; a no-break space stays
@@ -178,6 +181,7 @@ impl Default for CommentStyle {
             max_blank_after: 1,
             reflow_width: None,
             trailing_counts_after: &[],
+            annotation_free: false,
             trim_lines: false,
             keep_unicode_blanks: false,
             reindent: false,

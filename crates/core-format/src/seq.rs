@@ -199,7 +199,12 @@ pub fn token_deferring_comments(cx: &FormatCtx<'_>, t: &SyntaxToken, closers: &[
         cx.leading_comments_doc(t)
     };
     let mut parts = vec![lead, cx.token_text(t)];
-    let ends = closers.contains(&t.text());
+    let ends = closers.contains(&t.text())
+        && !(cx.comment_style.annotation_free
+            && t.ancestors().any(|p| {
+                cx.grammar.has_tag(p.kind(), "annotation")
+                    && cx.last_token(&p).is_some_and(|l| l == *t)
+            }));
     for c in &trailing {
         let text = doc::text(cx.comment_style.line_text(c).into_owned());
         if c.kind == CommentKind::Block {
