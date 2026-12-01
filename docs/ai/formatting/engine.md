@@ -36,6 +36,7 @@ Options declared by more than one language, generated from the option schemas; p
 | `access_modifier_outdent` | int 0-16 | cpp `2`, c `2` |
 | `align_after_open_bracket` | `align`, `dont_align`, `always_break` | cpp `align`, c `align` |
 | `align_escaped_newlines` | `right`, `left`, `dont_align` | cpp `right`, c `right` |
+| `align_ternary_operators` | bool | cpp `true`, c `true` |
 | `align_trailing_comments` | bool | cpp `true`, c `true` |
 | `align_with_tabs` | bool | cpp `false`, c `false` |
 | `array_bracket_spacing` | bool | json `false`, toml `false`, yaml `false`, github-actions `false`, jupyter `false` |

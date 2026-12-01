@@ -310,6 +310,13 @@ impl Flow<'_> {
                 return (space && !glued).then(|| doc::lit(" "));
             }
         }
+        if !broken
+            && gap
+            && cx.options.flag(core_config::opt::ALIGN_TERNARY_OPERATORS, false)
+            && self.rules.is_some_and(|r| r.align_gap(b))
+        {
+            return Some(doc::lit(comments::GAP_MARK));
+        }
         match self
             .pointer_blank(cx, a, b)
             .or_else(|| self.pad_blank(cx, a, b))

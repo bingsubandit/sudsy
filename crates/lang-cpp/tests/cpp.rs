@@ -507,6 +507,15 @@ fn a_blank_line_before_else_keeps_it_on_its_own_line() {
 }
 
 #[test]
+fn the_question_marks_of_a_ternary_chain_over_lines_line_up() {
+    let src = "int x = k == 1 ? 10\n        : kind == 22 ? 20\n                     : 0;\nint y = a ? b : c;\n";
+    assert_eq!(
+        fmt(src),
+        "int x = k == 1       ? 10\n        : kind == 22 ? 20\n                     : 0;\nint y = a ? b : c;\n"
+    );
+}
+
+#[test]
 fn extern_c_function_body_is_indented_and_a_no_break_space_ends_a_comment() {
     // a linkage specification in front of a function does not make its body a scope
     let src = "extern \"C\" int f(int a) {\n  g();\n  return 1;\n}\n";

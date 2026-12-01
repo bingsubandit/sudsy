@@ -570,7 +570,7 @@ pub struct SpaceRules {
     /// mark and a name is an operand, not a cast (`#define S(n) ((n) * SIZE)`).
     binary: [Vec<SyntaxKind>; 8],
     /// The `hug_brace_after` (what a `{` follows when its list hugs: a type name, not `=`).
-    hug: [Vec<SyntaxKind>; 10],
+    hug: [Vec<SyntaxKind>; 11],
 }
 
 /// The kind sets of padded braces: `pad_list` (the nodes whose braces are padded), `pad_open` and
@@ -777,6 +777,7 @@ impl SpaceRules {
                 "verbatim_split",
                 "comment_flush",
                 "body_base",
+                "align_gap",
             ]
             .map(set),
             index: Index::build(&space),
@@ -1112,6 +1113,13 @@ impl SpaceRules {
     /// not from the hanging line it starts (`body_base`: the right side of an assignment)?
     pub fn body_base(&self, kind: SyntaxKind) -> bool {
         self.hug[9].contains(&kind)
+    }
+
+    /// Is `b` a token of an `align_gap` kind in a node over several lines (the `?` of a wrapped ternary
+    /// chain)? Its gap is then a mark that lines it up with the same token of the lines around it.
+    pub fn align_gap(&self, b: &SyntaxToken) -> bool {
+        self.hug[10].contains(&b.kind())
+            && b.parent().is_some_and(|p| p.text().contains_char('\n'))
     }
 
     /// Does the language have `name_break` kinds?

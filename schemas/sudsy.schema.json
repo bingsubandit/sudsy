@@ -9947,6 +9947,11 @@
               ],
               "type": "string"
             },
+            "align_ternary_operators": {
+              "default": true,
+              "description": "The `?` of the lines of a ternary chain written over several lines line up in one column.",
+              "type": "boolean"
+            },
             "align_trailing_comments": {
               "default": true,
               "description": "Align the trailing comments of consecutive lines.",
@@ -10459,6 +10464,11 @@
                 "dont_align"
               ],
               "type": "string"
+            },
+            "align_ternary_operators": {
+              "default": true,
+              "description": "The `?` of the lines of a ternary chain written over several lines line up in one column.",
+              "type": "boolean"
             },
             "align_trailing_comments": {
               "default": true,
@@ -14758,6 +14768,11 @@
                     ],
                     "type": "string"
                   },
+                  "align_ternary_operators": {
+                    "default": true,
+                    "description": "The `?` of the lines of a ternary chain written over several lines line up in one column.",
+                    "type": "boolean"
+                  },
                   "align_trailing_comments": {
                     "default": true,
                     "description": "Align the trailing comments of consecutive lines.",
@@ -15270,6 +15285,11 @@
                       "dont_align"
                     ],
                     "type": "string"
+                  },
+                  "align_ternary_operators": {
+                    "default": true,
+                    "description": "The `?` of the lines of a ternary chain written over several lines line up in one column.",
+                    "type": "boolean"
                   },
                   "align_trailing_comments": {
                     "default": true,
