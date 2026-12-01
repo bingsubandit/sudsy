@@ -39,7 +39,7 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
             },
         ),
         k::USE_TREE_LIST => {
-            // (a list with a list inside has one item per line, any other fills the lines)
+            // (a list with a list inside always breaks; a path with `::` has its own line)
             let nested = node
                 .children()
                 .any(|c| c.descendants().any(|d| d.kind() == k::USE_TREE_LIST));
@@ -48,7 +48,8 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
                 &kids(cx, node),
                 &BracketStyle {
                     vertical: nested,
-                    mixed: !nested,
+                    mixed: true,
+                    own_line: "::",
                     ..BASE
                 },
             )

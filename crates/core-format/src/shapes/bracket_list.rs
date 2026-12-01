@@ -59,6 +59,9 @@ pub struct BracketStyle {
     /// list breaks and the items before and after the string each fit on a line, they stay on
     /// one line each, the string on a line of its own between them.
     pub special: Option<usize>,
+    /// In a filled list, an item whose text holds this (`::` of a path) stands on a line of its
+    /// own (empty: none).
+    pub own_line: &'static str,
 }
 
 /// The items that fill the lines instead of one per line (`short_array_element_width_threshold`).
@@ -180,6 +183,14 @@ fn cells(
     cells
 }
 
+/// Does the item stand on a line of its own in a filled list (`BracketStyle::own_line`)?
+fn owns(i: &Item, style: &BracketStyle) -> bool {
+    !style.own_line.is_empty()
+        && i.els
+            .iter()
+            .any(|e| e.to_string().contains(style.own_line))
+}
+
 /// The items one after the other, `sep` between them: filled when `mixed`.
 fn body(
     cx: &FormatCtx<'_>,
@@ -188,12 +199,17 @@ fn body(
     style: &BracketStyle,
     mixed: bool,
     sep: Doc,
+    hard: bool,
 ) -> Doc {
     if mixed {
         let mut parts = Vec::new();
         for (n, c) in cells.into_iter().enumerate() {
             if n > 0 {
-                parts.push(sep.clone());
+                parts.push(if hard && (owns(&items[n - 1], style) || owns(&items[n], style)) {
+                    doc::hardline()
+                } else {
+                    sep.clone()
+                });
             }
             parts.push(c);
         }
@@ -281,17 +297,24 @@ pub fn bracket_list_hugging(
         });
     let gid = doc::new_group_id();
     let cell_docs = cells(p, &its, &docs, style, gid);
-    let inner = body(cx, &its, cell_docs.clone(), style, mixed, doc::line());
+    let inner = body(cx, &its, cell_docs.clone(), style, mixed, doc::line(), false);
     let inner = if capped {
         doc::cap(style.cap, inner)
     } else {
         inner
     };
+    // (the items that stand on their own line break the list: one line only when all fit)
+    let own_lines = mixed && its.iter().any(|i| owns(i, style));
+    let inner_broken = if own_lines {
+        body(cx, &its, cell_docs.clone(), style, mixed, doc::line(), true)
+    } else {
+        inner.clone()
+    };
     let (open_d, close_d) = ((p.el)(open)?, (p.el)(close)?);
     let inner_flat = inner.clone();
     let mut parts = vec![
         open_d.clone(),
-        doc::indent(doc::concat(vec![soft.clone(), inner])),
+        doc::indent(doc::concat(vec![soft.clone(), inner_broken])),
         soft,
         close_d.clone(),
     ];
@@ -300,6 +323,14 @@ pub fn bracket_list_hugging(
         parts.push(doc::break_parent());
     }
     let expanded = doc::group_with_id(gid, doc::concat(parts));
+    let expanded = if own_lines && !style.vertical {
+        doc::conditional_group(vec![
+            doc::concat(vec![open_d.clone(), inner_flat.clone(), close_d.clone()]),
+            expanded,
+        ])
+    } else {
+        expanded
+    };
     let expanded = match special_layout(
         cx, &its, &widths, &cell_docs, style, &open_d, &close_d, &expanded,
     ) {
