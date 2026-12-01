@@ -484,7 +484,7 @@ fn callee_text(node: &SyntaxNode) -> Option<String> {
 fn first_text(node: &SyntaxNode) -> Option<String> {
     node.children_with_tokens()
         .map(|c| c.to_string().trim().to_string())
-        .find(|t| !t.is_empty())
+        .find(|t| !t.is_empty() && !t.starts_with("//") && !t.starts_with("/*"))
 }
 
 fn arrow(
