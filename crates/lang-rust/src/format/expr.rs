@@ -69,6 +69,7 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
             &kids(cx, node),
             &BracketStyle {
                 pad: true,
+                rest_inline: node.kind() == k::RECORD_PAT_FIELD_LIST,
                 cap: STRUCT_WIDTH,
                 keep_trailing: shapes::inside_macro(node, k::MACRO_CALL, &["vec"]),
                 ..BASE

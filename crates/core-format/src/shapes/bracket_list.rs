@@ -64,6 +64,10 @@ pub struct BracketStyle {
     pub own_line: &'static str,
     /// The id of the group of the list (a caller asks whether it broke); a fresh one when `None`.
     pub id: Option<doc::GroupId>,
+    /// A last item that ends the list (`last_texts`: `..`) stays on the line of the items before
+    /// it when they fit `cap` on one line and the whole does not: the list breaks only around
+    /// them (`{` newline `a, b, ..` newline `}`).
+    pub rest_inline: bool,
 }
 
 /// The items that fill the lines instead of one per line (`short_array_element_width_threshold`).
@@ -243,6 +247,13 @@ fn cells(
     cells
 }
 
+/// Does the item end the list (it starts with one of `BracketStyle::last_texts`)?
+fn cells_end_list(i: &Item, style: &BracketStyle) -> bool {
+    i.els.first().is_some_and(
+        |e| matches!(e, SyntaxElement::Token(t) if style.last_texts.contains(&t.text())),
+    )
+}
+
 /// Does the item stand on a line of its own in a filled list (`BracketStyle::own_line`)?
 fn owns(i: &Item, style: &BracketStyle) -> bool {
     !style.own_line.is_empty() && i.els.iter().any(|e| e.to_string().contains(style.own_line))
@@ -415,6 +426,7 @@ pub fn bracket_list_hugging(
     };
     let (open_d, close_d) = ((p.el)(open)?, (p.el)(close)?);
     let inner_flat = inner.clone();
+    let soft_d = soft.clone();
     let mut parts = vec![
         open_d.clone(),
         doc::indent(doc::concat(vec![soft.clone(), inner_broken])),
@@ -430,6 +442,43 @@ pub fn bracket_list_hugging(
         doc::conditional_group(vec![
             doc::concat(vec![open_d.clone(), inner_flat.clone(), close_d.clone()]),
             expanded,
+        ])
+    } else {
+        expanded
+    };
+    let rest_last = style.rest_inline
+        && n > 1
+        && cells_end_list(&its[n - 1], style)
+        && widths.iter().all(Option::is_some)
+        && !comment_breaks(cx, &its);
+    let expanded = if rest_last && !style.vertical {
+        let apart = doc::new_group_id();
+        let items = body(cx, &its[..n - 1], cell_docs[..n - 1].to_vec(), style, false, false, apart);
+        let items = doc::group_with_id(apart, doc::cap(style.cap.max(1), items));
+        let x = doc::concat(vec![
+            items,
+            doc::if_break_in(apart, doc::hardline(), doc::lit(" ")),
+            cell_docs[n - 1].clone(),
+        ]);
+        let broken = doc::group_with_id(
+            gid,
+            doc::concat(vec![
+                open_d.clone(),
+                doc::indent(doc::concat(vec![soft_d.clone(), x])),
+                soft_d,
+                close_d.clone(),
+            ]),
+        );
+        let pad = if style.pad { doc::lit(" ") } else { Doc::Nil };
+        doc::conditional_group(vec![
+            doc::concat(vec![
+                open_d.clone(),
+                pad.clone(),
+                inner_flat.clone(),
+                pad,
+                close_d.clone(),
+            ]),
+            broken,
         ])
     } else {
         expanded
