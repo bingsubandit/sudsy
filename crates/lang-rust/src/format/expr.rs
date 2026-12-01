@@ -18,8 +18,8 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
         k::BLOCK => block_expr(cx, node),
         k::TOKEN_TREE => token_tree(cx, node),
         k::PATH => return type_path(cx, node),
-        k::LET_STMT => let_stmt(cx, node),
-        k::EXPR_STMT => expr_stmt(cx, node),
+        k::LET_STMT => let_stmt(cx, node).map(|d| unfitting(node, d)),
+        k::EXPR_STMT => expr_stmt(cx, node).map(|d| unfitting(node, d)),
         k::RET_TYPE => generic(cx, node).map(|d| d.clone().try_flattened().unwrap_or(d)),
         k::CLOSURE_PARAMS => closure_params(cx, node),
         k::ARG_LIST => args(cx, node),
@@ -39,6 +39,7 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
             &BracketStyle {
                 pad: true,
                 cap: STRUCT_WIDTH,
+                keep_trailing: inside_macro(node),
                 ..BASE
             },
         ),
@@ -246,6 +247,18 @@ impl shapes::BinaryHooks for Operators {
         tok(cx, t)
     }
 }
+
+/// rustfmt leaves a statement as the source has it when it cannot fit the line width.
+fn unfitting(node: &SyntaxNode, d: Doc) -> Doc {
+    let text = node.text().to_string();
+    if text.len() < SOURCE_MIN {
+        return d;
+    }
+    doc::fallback(text.trim(), d)
+}
+
+/// The statements shorter than this many bytes always fit.
+const SOURCE_MIN: usize = 40;
 
 /// `match x {`, `while c {`, `for p in x {`: the brace moves to a line of its own when the head
 /// does not fit on one line.
@@ -599,18 +612,18 @@ fn block_expr(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     ))
 }
 
-/// The tokens of a macro call or attribute: on one line, a blank after each comma and none before
-/// it, the other blanks as the source has them; a tree on several lines or with comments stays.
+/// The tokens of an attribute: on one line, a blank after each comma and none before it, the
+/// other blanks as the source has them; a tree on several lines or with comments stays. The
+/// tokens of a macro call that are no expressions stay as the source has them.
 fn token_tree(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     let attr = node.parent().is_some_and(|p| p.kind() == k::ATTR);
-    let call = node.parent().is_some_and(|p| p.kind() == k::MACRO_CALL);
     let spacing = shapes::TokenSpacing {
         closers: &[")", "]", ","],
         openers: &["(", "["],
         blank_after: &[","],
-        blank_around: if attr { &["="] } else { &[] },
+        blank_around: &["="],
     };
-    Ok((attr || call)
+    Ok(attr
         .then(|| shapes::spaced_tokens(cx, node, &spacing))
         .flatten()
         .unwrap_or_else(|| shapes::verbatim(cx, node)))
