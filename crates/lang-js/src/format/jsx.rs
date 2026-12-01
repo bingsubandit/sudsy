@@ -510,6 +510,16 @@ fn wrap_in_parens(node: &SyntaxNode, cx: &FormatCtx<'_>, elem: Doc) -> Doc {
     let Some(p) = parent(node) else {
         return elem;
     };
+    // `( // c` then the element: the pair holds the comment and the element.
+    if node.parent().is_some_and(|q| {
+        q.kind() == k::PARENTHESIZED_EXPRESSION
+            && q.first_token().is_some_and(|open| {
+                let c = core_format::comments::trailing_comments(cx.grammar, &open);
+                !c.is_empty() && c.iter().all(|c| c.kind == core_format::comments::CommentKind::Line)
+            })
+    }) {
+        return elem;
+    }
     if matches!(
         p.kind(),
         k::ARRAY_EXPRESSION

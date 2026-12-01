@@ -146,13 +146,26 @@ pub fn parenthesized(
             && trail.iter().all(|c| c.kind == CommentKind::Line)
             && hooks.leads_own_lines(cx, &child);
         let after_open = if own_lines {
+            // (the child takes no parentheses of its own: this pair holds the comments)
             cx.hold_trailing(&open);
-            doc::concat(
+            let comments = doc::concat(
                 trail
                     .iter()
                     .flat_map(|c| [crate::context::comment_doc(c), doc::hardline()])
                     .collect(),
-            )
+            );
+            return Ok(doc::concat(vec![
+                cx.leading_comments_doc(&open),
+                doc::lit("("),
+                doc::indent(doc::concat(vec![
+                    doc::hardline(),
+                    comments,
+                    cx.format(&child)?,
+                ])),
+                doc::hardline(),
+                doc::lit(")"),
+                cx.trailing_comments_doc(&close),
+            ]));
         } else if !trail.is_empty() && trail.iter().all(|c| c.kind == CommentKind::Line) {
             // (at the end of the line: no break of the group around, the next format has none)
             cx.hold_trailing(&open);
