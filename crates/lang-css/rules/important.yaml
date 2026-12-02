@@ -30,3 +30,6 @@ rule:
   regex: '!\s*(?i:important)$'
   inside: { kind: AtRule, regex: '^@(?:-[a-zA-Z]+-)?(?i:keyframes)\b' }
 token: { kind: [Ident], regex: '^(?i:important)$' }
+fix-regex: '^(?<V>[\s\S]*?)\s*!\s*(?i:important)$'
+fix: '$V'
+fix-kind: safe

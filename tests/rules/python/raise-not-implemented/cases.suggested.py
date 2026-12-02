@@ -1,4 +1,4 @@
-raise NotImplemented
+raise NotImplementedError
 
 
 

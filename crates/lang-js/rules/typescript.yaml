@@ -147,3 +147,7 @@ example: "function f<T extends unknown>() {}   # reported"
 severity: warn
 category: suspicious
 rule: { kind: TSTypeParameter, regex: '^(?<NAME>[\w$]+)\s+extends\s+(?<C>any|unknown)\s*(=.*)?$' }
+fix-regex: '^[\w$]+(?<C>\s+extends\s+(?:any|unknown))'
+fix: ''
+fix-on: $C
+fix-kind: unsafe

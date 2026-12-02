@@ -30,6 +30,8 @@ severity: warn
 category: correctness
 rule:
   pattern: 'assert ($A, $$$B)'
+fix: 'assert $A, $$$B'
+fix-kind: unsafe
 ---
 id: if-tuple
 message: 'this condition is always true: it is a non-empty tuple'
@@ -66,3 +68,7 @@ rule:
   any:
     - { pattern: 'raise NotImplemented' }
     - { pattern: 'raise NotImplemented($$$ARGS)' }
+fix-regex: '^raise\s+(?<N>NotImplemented)'
+fix: NotImplementedError
+fix-on: $N
+fix-kind: safe

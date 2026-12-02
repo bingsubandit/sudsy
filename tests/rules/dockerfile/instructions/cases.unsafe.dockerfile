@@ -8,15 +8,14 @@ WORKDIR /app
 WORKDIR $HOME
 EXPOSE 8080 70000
 EXPOSE 80/tcp 443
-CMD node server.js
 CMD ["node", "server.js"]
 ENTRYPOINT /run.sh
 ONBUILD CMD echo hi
-ONBUILD ONBUILD RUN x
+ONBUILD RUN x
 ONBUILD MAINTAINER x
 LABEL maintainer="a@b.c"
 COPY --from=0 / /
-COPY a b /dest
+COPY a b /dest/
 COPY a b /dest/
 COPY a /dest
 ADD app.js /app/

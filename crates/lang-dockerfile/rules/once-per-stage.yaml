@@ -14,6 +14,7 @@ why: >-
 example: 'CMD a   CMD b'
 severity: warn
 category: suspicious
+fix-kind: unsafe
 ---
 id: single-entrypoint
 family: once-per-stage
@@ -30,6 +31,7 @@ why: >-
   Delete all but the one you mean.
 example: 'ENTRYPOINT a   ENTRYPOINT b'
 category: suspicious
+fix-kind: unsafe
 ---
 id: single-healthcheck
 family: once-per-stage
@@ -44,3 +46,4 @@ why: >-
   check than the file suggests.
 example: 'HEALTHCHECK CMD a   HEALTHCHECK CMD b'
 category: suspicious
+fix-kind: unsafe

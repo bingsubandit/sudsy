@@ -37,6 +37,9 @@ rule:
     any:
       - { kind: IdentifierReference }
       - { kind: ParenthesizedExpression, regex: '^\(\s*[\w$]+\s*\)$' }
+fix: ''
+fix-statement: true
+fix-kind: unsafe
 ---
 id: no-octal
 message: "Octal literals should not be used."
@@ -133,6 +136,9 @@ rule:
 constraints:
   F: { regex: '^async\b' }
 report-on: $F
+fix-regex: '^(?<A>new\s+Promise\s*\(\s*)async\b\s*(?<R>[\s\S]*)$'
+fix: '$A$R'
+fix-kind: unsafe
 ---
 id: no-unsafe-negation
 message: "Unexpected negating the left operand of an `in` or `instanceof` operator."

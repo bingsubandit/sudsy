@@ -31,6 +31,7 @@
 //! rules: collapsible-if, needless-bool, if-with-same-arms, boolean-conditional, twisted-conditional, negated-comparison, double-negation, redundant-cast, jump-outside, identical-operands, repeat-once, constant-first, assert-false, nested-with, lonely-if, superfluous-else
 //! reads: family:simplify
 
+use crate::text_fix::TextFix;
 use crate::tree::significant_range;
 use crate::{Edit, Family, Params, Rule, RuleContext, RuleMeta};
 use core_syntax::roles::{code_text, code_tokens, outer, un};
@@ -92,6 +93,8 @@ struct Simplify {
     check: Check,
     tags: Vec<&'static str>,
     whole_file: bool,
+    /// `fix-regex` and `fix` params: the fix of a plain report, written over its text.
+    fix: Option<TextFix>,
 }
 
 fn words(p: &mut Params, key: &str) -> Vec<String> {
@@ -195,6 +198,7 @@ fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String
         check,
         tags,
         whole_file: p.flag("whole-file")?,
+        fix: TextFix::read_for(&mut p, meta)?,
     };
     p.done()?;
     Ok(Box::new(rule))
@@ -298,7 +302,12 @@ impl Rule for Simplify {
             }
         };
         if let Some(name) = hit {
-            self.report(ctx, range(), &name, None);
+            let at = range();
+            let edits = self
+                .fix
+                .as_ref()
+                .and_then(|f| f.edits(&ctx.file.text[at], at));
+            self.report(ctx, at, &name, edits);
         }
     }
 }

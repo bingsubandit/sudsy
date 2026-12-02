@@ -1,6 +1,6 @@
 id: no-dupe-class-members
 family: check
-params: { check: dupe-class-members }
+params: { check: dupe-class-members, fix-statement: true }
 message: "Duplicate name '{name}'."
 description: >-
   Reports a class member whose name is already used by another member of the class: two methods, two
@@ -15,6 +15,7 @@ why: >-
 example: "class A { b() {} b() {} }   # the second b is reported"
 severity: error
 category: suspicious
+fix-kind: unsafe
 ---
 id: no-dupe-else-if
 family: check

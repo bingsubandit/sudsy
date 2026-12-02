@@ -26,8 +26,8 @@ def immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=None)
     pass
 
 
-assert False
-assert False, "message"
+raise AssertionError()
+raise AssertionError("message")
 assert 0
 getattr(x, "name")
 getattr(x, "__private")

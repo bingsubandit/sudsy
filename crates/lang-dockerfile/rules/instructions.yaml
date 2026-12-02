@@ -122,6 +122,10 @@ category: correctness
 rule:
   kind: Instruction
   regex: '(?is)^onbuild[ \t\r\n\\]+(?:onbuild|from|maintainer)(?-u:\b)'
+fix-regex: '(?is)^onbuild[ \t]+(?<I>onbuild[ \t]+)'
+fix: ''
+fix-on: $I
+fix-kind: unsafe
 ---
 id: no-reserved-stage-name
 message: 'the stage name is a reserved word'
@@ -211,6 +215,10 @@ rule:
   all:
     - regex: '(?is)^copy[ \t\r\n]+(?:--[^ \t\r\n]+[ \t\r\n]+)*[^ \t\r\n\[-][^ \t\r\n]*[ \t\r\n]+[^ \t\r\n]+[ \t\r\n]+(?:[^ \t\r\n]+[ \t\r\n]+)*[^ \t\r\n]*[^/ \t\r\n][ \t\r\n]*$'
     - not: { regex: '<<' }
+fix-regex: '^[\s\S]*(?<L>[^/\s])\s*$'
+fix: '$L/'
+fix-on: $L
+fix-kind: unsafe
 ---
 id: numeric-user-id
 message: 'a non-numeric user may not be resolvable by the host; use a numeric id'

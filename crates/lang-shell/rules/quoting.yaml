@@ -55,6 +55,9 @@ severity: error
 category: correctness
 rule: { any: [{ kind: Command }, { kind: For }] }
 token: { needs: '$', kind: [Word, Concat], regex: '^[^"''`\\(]*\$(@|\{@\}|\{!?[A-Za-z_][A-Za-z0-9_]*\[@\]\})' }
+fix-regex: '^(?<W>\$(?:@|\{@\}|\{!?[A-Za-z_][A-Za-z0-9_]*\[@\]\}))$'
+fix: '"$W"'
+fix-kind: unsafe
 ---
 id: quote-star-expansion
 message: use "$@" (with quotes) to keep the arguments apart
@@ -70,6 +73,9 @@ severity: warn
 category: suspicious
 rule: { any: [{ kind: Command }, { kind: For }] }
 token: { needs: '$', kind: [Word, Concat], regex: '^[^"''`\\(]*\$(\*|\{\*\}|\{[A-Za-z_][A-Za-z0-9_]*\[\*\]\})' }
+fix-regex: '^(?<W>\$(?:\*|\{\*\}|\{[A-Za-z_][A-Za-z0-9_]*\[\*\]\}))$'
+fix: '"$W"'
+fix-kind: suggestion
 ---
 id: no-backticks
 message: use $(...) instead of backticks

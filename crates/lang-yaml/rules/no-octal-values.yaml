@@ -3,7 +3,7 @@ message: forbidden octal value
 description: >-
   Reports a plain `0755` (octal to YAML 1.1 parsers, decimal 755 to YAML 1.2) or `0o755` (octal to
   YAML 1.2, a string to YAML 1.1). Quoted and tagged scalars are not checked. The options `implicit`
-  and `explicit` choose which form is reported. No fix: the intended value is not known.
+  and `explicit` choose which form is reported.
 why: >-
   The same text is a different number to different parsers: a file mode written as `0755` is 493 to
   one and 755 to the other, so the permissions come out wrong without an error.
@@ -20,3 +20,7 @@ rule:
   any:
     - { option: implicit, regex: '^0[0-7]+$' }
     - { option: explicit, regex: '^0o[0-7]+$' }
+fix-regex: '^(?<V>[\s\S]+)$'
+fix: "'$V'"
+fix-title: Quote the value
+fix-kind: suggestion

@@ -545,7 +545,7 @@ category: style
 ---
 id: assert-false
 family: simplify
-params: { check: assert-false }
+params: { check: assert-false, fix-regex: '^assert\s+False\s*,?\s*(?<M>[\s\S]*?)\s*;?$', fix: 'raise AssertionError($M)' }
 message: "do not `assert False`: `python -O` removes it, raise `AssertionError()`"
 description: >-
   Reports an `assert` whose test is the literal `False`, with or without a message.
@@ -557,6 +557,7 @@ why: >-
 example: "assert False"
 severity: warn
 category: suspicious
+fix-kind: unsafe
 ---
 id: redundant-tuple-in-exception-handler
 family: check

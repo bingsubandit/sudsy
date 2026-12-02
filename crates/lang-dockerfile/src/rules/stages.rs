@@ -12,7 +12,7 @@
 use crate::generated::kind as k;
 use core_rules::tree::significant_range;
 use core_rules::unknown_reference::{self, Item, Scope};
-use core_rules::{Family, Params, Rule, RuleContext, RuleMeta, rule};
+use core_rules::{Family, Params, Rule, RuleContext, RuleMeta, remove_node, rule};
 use core_syntax::{SyntaxKind, SyntaxNode, SyntaxNodeExt, TextRange};
 
 /// A top-level instruction: its upper-case name; the arguments are read when a rule asks.
@@ -284,15 +284,19 @@ impl Rule for OncePerStage {
     }
 
     fn check(&self, doc: &SyntaxNode, ctx: &mut RuleContext<'_>) {
-        let mut seen = false;
+        let mut earlier: Option<Inst> = None;
         for i in instructions(doc) {
             if i.name == "FROM" {
-                seen = false;
+                earlier = None;
             } else if i.name == self.instruction {
-                if seen {
-                    ctx.report(i.range(ctx), self.message.clone());
+                if let Some(first) = earlier.take() {
+                    // only the last one takes effect: the fix deletes the one before this
+                    let (g, text) = (ctx.file.grammar, ctx.file.text);
+                    let edits = remove_node::statement(&first.node, g, text);
+                    let fix = edits.map(|e| ("Delete the instruction that is overridden", e));
+                    ctx.report_fix(i.range(ctx), self.message.clone(), fix);
                 }
-                seen = true;
+                earlier = Some(i);
             }
         }
     }
