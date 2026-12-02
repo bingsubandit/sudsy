@@ -425,9 +425,6 @@ struct Body {
     layout: Vec<LayoutEntry>,
     report_on: Option<ReportOn>,
     token: Option<TokenMatch>,
-    /// The regexes of the spec's top level (`regex`, `token.regex`): the file's text must hold a
-    /// match of each, or the rule is skipped.
-    required: Vec<core_rules::Required>,
 }
 
 /// The text of a rule, read in full when its patterns compile.
@@ -666,15 +663,8 @@ fn compile_body(
             .collect(),
         text,
     });
-    let required = (spec.rule.as_ref().and_then(|r| r.regex.as_deref()))
-        .into_iter()
-        .chain(spec.token.as_ref().and_then(|t| t.regex.as_deref()))
-        .filter(|r| !r.contains("${"))
-        .map(core_rules::Required::new)
-        .collect();
     Ok(Body {
         kinds,
-        required,
         metered: expr.superlinear(),
         templated: expr.templated(),
         expr,
@@ -1551,9 +1541,6 @@ impl Rule for PatternRule {
 
     fn applies_to_text(&self, text: &str) -> bool {
         self.needs_keys.iter().all(|k| text.contains(k.as_str()))
-            && self
-                .compiled()
-                .map_or(true, |b| b.required.iter().all(|r| r.holds_in(text)))
     }
 
     fn unavailable(&self) -> Option<String> {
@@ -1587,14 +1574,6 @@ impl Rule for PatternRule {
         }
         let local = TraversalCache::default();
         let ranges = ctx.ranges().unwrap_or(&local);
-        let whole = node.text_range();
-        if !body
-            .required
-            .iter()
-            .all(|r| ranges.may_match(r, file.text, whole))
-        {
-            return;
-        }
         let cx = Ctx {
             grammar: file.grammar,
             path: file.path,
