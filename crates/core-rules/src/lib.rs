@@ -134,7 +134,7 @@ pub use layout::{Attach, LayoutRole, attached, run_layout};
 pub use lines::LineIndex;
 pub use options::{Check, Opt, OptionDecl, RuleOptions};
 pub use project::{DirectoryScope, Fact, ProjectContext, ProjectFacts, Scope};
-pub use regex::{Meta, Re, RegexCache, meta_regex};
+pub use regex::{Meta, Re, RegexCache, Required, meta_regex};
 pub use rule::{
     BodyContext, EmbeddedTree, FileContext, Layer, Rule, RuleContext, RuleMeta, cell_of,
 };

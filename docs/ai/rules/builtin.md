@@ -179,12 +179,12 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `no-late-at-sign` | batch | style | off | unsafe | Reports an `@` in front of a command on any line but the first. Equivalent: blinter S029. |
 | `no-long-one-liner` | batch | style | off | none | Reports a line of more than 80 characters that joins commands with `&&` or `\|\|` outside quotes. Equivalent: blinter S024. |
 | `no-magic-numbers` | batch | style | off | none | Reports a number of three or more digits written in a command, which is not one of the common values (powers of two, ports, a thousand, a day in seconds) the rule lists. Equivalent: blinter S019. |
-| `no-non-ascii` | batch | suspicious | off | none | Reports a word or a comment with a character that is not ASCII. Equivalent: blinter W012. |
+| `no-non-ascii` | batch | suspicious | warn | none | Reports a word or a comment with a character that is not ASCII. Equivalent: blinter W012. |
 | `no-redundant-parens` | batch | style | off | none | Reports an `IF` without `ELSE` whose body is one command in parentheses on the same line, as in `if exist x (del x)`. Equivalent: blinter S028. |
 | `no-shift-in-block` | batch | suspicious | off | none | Reports a `shift` inside a block of several lines (`( ... )` after `if`, `for` or alone). Equivalent: blinter W052. |
 | `no-unconfirmed-delete-tree` | batch | suspicious | off | none | Reports `rmdir /s /q` (a directory tree deleted without asking), `format` with `/q`, and `shutdown` with a switch. Equivalent: blinter SEC003. |
 | `parse-time-variable-in-block` | batch | suspicious | off | none | Reports a `%errorlevel%`, `%random%`, `%time%` or `%date%` inside a parenthesised block. Equivalent: blinter W071 (partial). |
-| `quote-cd-variable` | batch | suspicious | off | none | Reports `%CD%` written in an argument without quotes. Equivalent: blinter SEC025. |
+| `quote-cd-variable` | batch | suspicious | warn | none | Reports `%CD%` written in an argument without quotes. Equivalent: blinter SEC025. |
 | `quote-if-operand` | batch | suspicious | off | none | Reports an `IF` that compares a plain `%name%` with `==` and does not put it in quotes (or brackets). Equivalent: blinter W005. |
 | `quote-if-operands-both` | batch | suspicious | off | none | Reports an `IF` that compares a plain `%name%` with `==` where the line has blanks around `==`, or the other side is an unquoted word of two or more characters. Equivalent: blinter E007, blinter W021. |
 | `stderr-redirect-last` | batch | suspicious | off | none | Reports a command that has more words or redirections after `2>&1` or `>&2`. Equivalent: blinter W066. |
@@ -429,7 +429,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `no-trailing-punctuation` | markdown | style | off | none | Reports a heading that ends with `.`, `,`, `;`, `:` or `!` (or the full-width forms). Equivalent: markdownlint MD026 (partial). |
 | `single-title` | markdown | style | off | none | Reports a second or later top-level heading (`# Title`) in a document. Equivalent: markdownlint MD025 (partial). |
 | `class-not-found` | php | correctness | off | none | Reports a class, interface or trait name written where a class is used (`new`, a type of a parameter, return value or property, `catch`, `instanceof`, the class of a static call or static property) that no file declares. Equivalent: phpstan class.notFound (partial). |
-| `implicit-nullable-parameter` | php | suspicious | off | none | Reports a parameter with a type that does not allow `null` and a `null` default (`int $a = null`). Equivalent: phpstan parameter.implicitlyNullable (partial). |
+| `implicit-nullable-parameter` | php | suspicious | warn | none | Reports a parameter with a type that does not allow `null` and a `null` default (`int $a = null`). Equivalent: phpstan parameter.implicitlyNullable (partial). |
 | `missing-return` | php | correctness | off | none | Reports a function or method whose native return type or `@return` tag is not `void` or `never` and whose end can be reached without a `return` or `throw`, on the last statement that reaches the end. Equivalent: phpstan return.missing (partial). |
 | `no-inner-function` | php | suspicious | warn | none | Reports a `function name() {}` statement in the body of a function, method or closure. Equivalent: phpstan function.inner (partial). |
 | `no-unset-hookable-property` | php | suspicious | warn | none | Reports `unset($this->name)` of a property the class declares when a subclass could give the property a hook (PHP 8.4): the class is not final and the property is not private, final, static or readonly. Equivalent: phpstan unset.possiblyHookedProperty (partial). |
@@ -595,12 +595,12 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `constant-definition-in-block` | ruby | suspicious | warn | none | Reports a constant, class or module defined directly in a block. Equivalent: rubocop Lint/ConstantDefinitionInBlock. |
 | `empty-when` | ruby | suspicious | off | none | Reports a `when` with no statements and no comment. Equivalent: rubocop Lint/EmptyWhen. |
 | `float-comparison` | ruby | suspicious | warn | none | Reports `==`, `!=`, `eql?` or `equal?` with a float on one side (a literal, `to_f`, arithmetic on a float), and a float in a `when`. Equivalent: rubocop Lint/FloatComparison. |
-| `hash-compare-by-identity` | ruby | suspicious | off | none | Reports a hash looked up with `x.object_id` as the key (`h[x.object_id]`, `key?`, `fetch`). Equivalent: rubocop Lint/HashCompareByIdentity. |
+| `hash-compare-by-identity` | ruby | suspicious | warn | none | Reports a hash looked up with `x.object_id` as the key (`h[x.object_id]`, `key?`, `fetch`). Equivalent: rubocop Lint/HashCompareByIdentity. |
 | `ineffective-access-modifier` | ruby | correctness | warn | unsafe | Reports `private` or `protected` before `def self.name`, which does not affect it. Equivalent: rubocop Lint/IneffectiveAccessModifier. |
-| `inherit-exception` | ruby | suspicious | off | none | Reports a class that inherits `Exception` directly (`class A < Exception`, `Class.new(Exception)`). Equivalent: rubocop Lint/InheritException. |
+| `inherit-exception` | ruby | suspicious | warn | none | Reports a class that inherits `Exception` directly (`class A < Exception`, `Class.new(Exception)`). Equivalent: rubocop Lint/InheritException. |
 | `interpolation-check` | ruby | suspicious | warn | unsafe | Reports a single-quoted string that holds `#{...}`. Equivalent: rubocop Lint/InterpolationCheck. |
 | `literal-in-interpolation` | ruby | suspicious | off | none | Reports a number, symbol, `true`, `false`, `nil` or string literal that is the whole content of a `#{...}`. Equivalent: rubocop Lint/LiteralInInterpolation. |
-| `missing-super` | ruby | suspicious | off | none | Reports `initialize` of a class with a parent other than `Object`, and the callbacks `inherited` and `method_added`, that do not call `super`. Equivalent: rubocop Lint/MissingSuper. |
+| `missing-super` | ruby | suspicious | warn | none | Reports `initialize` of a class with a parent other than `Object`, and the callbacks `inherited` and `method_added`, that do not call `super`. Equivalent: rubocop Lint/MissingSuper. |
 | `mixed-regexp-capture-types` | ruby | suspicious | warn | none | Reports a regexp literal that has both named groups (`(?<name>...)`) and plain groups (`(...)`). Equivalent: rubocop Lint/MixedRegexpCaptureTypes. |
 | `no-assignment-in-logical-condition` | ruby | suspicious | warn | none | Reports a condition that is a logical operation (`&&`, `\|\|`) with an assignment as the right operand not in parentheses (`if a && b = c`). |
 | `parentheses-as-grouped-expression` | ruby | suspicious | warn | none | Reports a space between a method name and a `(` that holds its only argument (`puts (x)`). Equivalent: rubocop Lint/ParenthesesAsGroupedExpression. |

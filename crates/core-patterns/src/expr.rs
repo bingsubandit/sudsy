@@ -644,8 +644,9 @@ impl Expr {
                 let range = cx.ranges.significant_range(node, cx.grammar);
                 let env = cx.env.as_ref()?.borrow();
                 let resolved = template(source, |m| regex::escape(&captured(m, &env, cx.text)));
+                let ascii = cx.ranges.ascii(cx.text);
                 cache
-                    .is_match(&resolved, &cx.text[range])
+                    .is_match_in(&resolved, &cx.text[range], ascii)
                     .then(Captures::new)
             }
             Expr::Doc(re) => {
@@ -734,8 +735,9 @@ impl Expr {
             }
             Expr::RegexOption(name, cache) => {
                 let range = cx.ranges.significant_range(node, cx.grammar);
+                let ascii = cx.ranges.ascii(cx.text);
                 cache
-                    .is_match(cx.options.string(name), &cx.text[range])
+                    .is_match_in(cx.options.string(name), &cx.text[range], ascii)
                     .then(Captures::new)
             }
             Expr::All(list) => {

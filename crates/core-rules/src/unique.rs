@@ -177,14 +177,55 @@ impl UniqueNames {
         kinds.contains(&kind)
     }
 
-    /// Calls `f` with the items below `node`: its children, and with `deep` what is below those
-    /// that are neither items nor containers.
-    fn each(&self, node: &SyntaxNode, grammar: &Grammar, f: &mut dyn FnMut(&SyntaxNode)) {
-        for child in node.children() {
-            if self.is_item(grammar, child.kind()) {
-                f(&child);
-            } else if self.deep && !grammar.has_tag(child.kind(), self.tags[0]) {
-                self.each(&child, grammar, f);
+    /// The items below `node`: its children, and with `deep` what is below those that are
+    /// neither items nor containers. The deep walk reads the green tree and makes a red node only
+    /// for an item.
+    fn items(&self, node: &SyntaxNode, grammar: &Grammar) -> Vec<SyntaxNode> {
+        if !self.deep {
+            return node
+                .children()
+                .filter(|c| self.is_item(grammar, c.kind()))
+                .collect();
+        }
+        let mut found = Vec::new();
+        self.collect_green(
+            &node.green(),
+            node.text_range().start().into(),
+            grammar,
+            &mut found,
+        );
+        found
+            .into_iter()
+            .filter_map(|(range, kind)| {
+                let at = node.covering_element(range);
+                let start = match at {
+                    rowan::NodeOrToken::Node(n) => Some(n),
+                    rowan::NodeOrToken::Token(t) => t.parent(),
+                };
+                start?
+                    .ancestors()
+                    .find(|a| a.kind() == kind && a.text_range() == range)
+            })
+            .collect()
+    }
+
+    fn collect_green(
+        &self,
+        node: &GreenNodeData,
+        start: u32,
+        grammar: &Grammar,
+        out: &mut Vec<(TextRange, SyntaxKind)>,
+    ) {
+        for (at, child) in green_children(node, start) {
+            let rowan::NodeOrToken::Node(child) = child else {
+                continue;
+            };
+            let kind = SyntaxKind(child.kind().0);
+            if self.is_item(grammar, kind) {
+                let len = u32::from(child.text_len());
+                out.push((TextRange::new(at.into(), (at + len).into()), kind));
+            } else if !grammar.has_tag(kind, self.tags[0]) {
+                self.collect_green(child, at, grammar, out);
             }
         }
     }
@@ -209,13 +250,14 @@ impl Rule for UniqueNames {
             return self.check_green(node, ctx);
         }
         // Most containers hold fewer than two items: count before reading any name.
-        let mut n = 0;
-        self.each(node, grammar, &mut |_| n += 1);
-        if n < 2 {
+        let items = self.items(node, grammar);
+        if items.len() < 2 {
             return;
         }
         let mut seen: Seen<'_> = HashMap::default();
-        self.each(node, grammar, &mut |item| self.visit(item, ctx, &mut seen));
+        for item in &items {
+            self.visit(item, ctx, &mut seen);
+        }
     }
 }
 

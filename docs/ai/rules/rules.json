@@ -9364,7 +9364,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a word or a comment with a character that is not ASCII.",
       "example": {
         "config": null,
@@ -9560,7 +9560,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports `%CD%` written in an argument without quotes.",
       "example": {
         "config": null,
@@ -22236,7 +22236,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a parameter with a type that does not allow `null` and a `null` default (`int $a = null`).",
       "example": {
         "config": null,
@@ -30604,7 +30604,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a hash looked up with `x.object_id` as the key (`h[x.object_id]`, `key?`, `fetch`).",
       "example": {
         "config": null,
@@ -30698,7 +30698,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a class that inherits `Exception` directly (`class A < Exception`, `Class.new(Exception)`).",
       "example": {
         "config": null,
@@ -30852,7 +30852,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports `initialize` of a class with a parent other than `Object`, and the callbacks `inherited` and `method_added`, that do not call `super`.",
       "example": {
         "config": null,

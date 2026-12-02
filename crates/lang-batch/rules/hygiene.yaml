@@ -8,7 +8,7 @@ why: >-
 
   To fix, write `"%CD%"`, or `set "dir=%CD%"` and use `"%dir%"`.
 example: "set here=%CD%"
-severity: off
+severity: warn
 category: suspicious
 rule:
   kind: Argument
@@ -57,7 +57,7 @@ why: >-
 
   To fix, use ASCII, or `chcp 65001` and a file saved as UTF-8 without a byte order mark.
 example: "echo café"
-severity: off
+severity: warn
 category: suspicious
 rule:
   kind: File

@@ -55,7 +55,7 @@ why: >-
 
   To fix, write the nullable type: `?int $a = null`.
 example: "function f(int $a = null) {}"
-severity: off
+severity: warn
 category: suspicious
 rule:
   kind: FunctionLikeParameter

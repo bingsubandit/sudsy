@@ -61,3 +61,4 @@ presets: [rubocop]
 lint-defaults:
   no-assignment-in-condition: warn
   no-broad-catch: off
+  unknown-rule-in-directive: warn

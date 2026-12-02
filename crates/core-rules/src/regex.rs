@@ -5,6 +5,8 @@
 use regex_automata::meta;
 use regex_automata::util::syntax;
 use regex_syntax::ParserBuilder;
+use regex_syntax::hir::literal::{ExtractKind, Extractor};
+use regex_syntax::hir::{Capture, Hir, HirKind, Repetition};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock};
 
@@ -154,6 +156,99 @@ impl Re {
     }
 }
 
+/// A necessary condition of a regex that is matched on parts of a file: the regex with its
+/// look-arounds (`^`, `$`, `\b`) taken out, which matches wherever the original does. A text it
+/// does not match holds no match of the original in any part, and a part that overlaps none of
+/// its matches (leftmost, one after the other) holds none either. It runs for ASCII text only
+/// (the form without Unicode): any other text, a pattern that needs Unicode and one that can
+/// match the empty text pass. It lets a rule skip a file, or a node, without matching it.
+#[derive(Debug)]
+pub struct Required {
+    source: String,
+    /// The relaxed regex, and whether its matches start with a literal (then finding all of them
+    /// is a fast scan). Only a pattern that starts with a literal or is one class is kept.
+    re: OnceLock<Option<(meta::Regex, bool)>>,
+}
+
+impl Required {
+    pub fn new(source: &str) -> Required {
+        Required {
+            source: source.into(),
+            re: OnceLock::new(),
+        }
+    }
+
+    /// The relaxed regex, when it can be used on `text`.
+    fn on(&self, text: &str) -> Option<&(meta::Regex, bool)> {
+        let re = self.re.get_or_init(|| {
+            let hir = ParserBuilder::new()
+                .unicode(false)
+                .utf8(false)
+                .build()
+                .parse(&self.source)
+                .ok()?;
+            let hir = without_looks(hir);
+            if hir.properties().minimum_len() == Some(0) {
+                return None;
+            }
+            let literal = Extractor::new()
+                .kind(ExtractKind::Prefix)
+                .extract(&hir)
+                .min_literal_len()
+                .is_some_and(|n| n >= 2);
+            // Any other pattern (a repeat of a class first) is slow to search for in a big text.
+            if !literal && !matches!(hir.kind(), HirKind::Class(_)) {
+                return None;
+            }
+            let re = meta::Builder::new()
+                .configure(meta::Config::new().dfa(false))
+                .build_from_hir(&hir)
+                .ok()?;
+            Some((re, literal))
+        });
+        re.as_ref().filter(|_| text.is_ascii())
+    }
+
+    /// Can the regex match somewhere in `text` (a whole file)?
+    pub fn holds_in(&self, text: &str) -> bool {
+        self.on(text).is_none_or(|(re, _)| re.is_match(text))
+    }
+
+    /// The `(start, end)` of each match of the relaxed regex in `text`, in order; `None` when it
+    /// cannot tell.
+    pub fn spans(&self, text: &str) -> Option<Vec<(u32, u32)>> {
+        let (re, literal) = self.on(text)?;
+        if !literal {
+            return None;
+        }
+        Some(
+            re.find_iter(text)
+                .map(|m| (m.start() as u32, m.end() as u32))
+                .collect(),
+        )
+    }
+}
+
+/// `hir` with every look-around replaced by the empty match.
+fn without_looks(hir: Hir) -> Hir {
+    let all = |v: Vec<Hir>| v.into_iter().map(without_looks).collect::<Vec<_>>();
+    match hir.into_kind() {
+        HirKind::Empty | HirKind::Look(_) => Hir::empty(),
+        HirKind::Literal(l) => Hir::literal(l.0),
+        HirKind::Class(c) => Hir::class(c),
+        HirKind::Repetition(r) => Hir::repetition(Repetition {
+            sub: Box::new(without_looks(*r.sub)),
+            ..r
+        }),
+        HirKind::Capture(c) => Hir::capture(Capture {
+            sub: Box::new(without_looks(*c.sub)),
+            ..c
+        }),
+        HirKind::Concat(v) => Hir::concat(all(v)),
+        HirKind::Alternation(v) => Hir::alternation(all(v)),
+    }
+}
+
 /// A regex with the Unicode syntax and captures, for patterns of the code (not of users) that
 /// need `find_iter`/`captures`; built like [`Re`]'s full form.
 pub type Meta = meta::Regex;
@@ -169,7 +264,7 @@ pub fn meta_regex(source: &str) -> Result<Meta, String> {
 /// it a pattern such as `(?:^|\s)\([^()]*\)\[[^\]]*\]` fails to match without Unicode.
 fn build(source: &str, unicode: bool) -> Result<meta::Regex, String> {
     meta::Regex::builder()
-        .configure(meta::Config::new().dfa(false))
+        .configure(meta::Config::new().dfa(false).auto_prefilter(false))
         .syntax(syntax::Config::new().unicode(unicode).utf8(unicode))
         .build(source)
         .map_err(|e| e.to_string())
@@ -258,6 +353,22 @@ mod tests {
         assert!(!cache.is_match(r"\b\B", "x"));
     }
 
+    /// `Required` never says no to a text that holds a match of the pattern at any place.
+    #[test]
+    fn required_is_a_necessary_condition() {
+        let r = super::Required::new(r"(?i)^shift\b");
+        assert!(r.holds_in("echo a\n  SHIFT\n"));
+        assert!(!r.holds_in("echo a\n"));
+        assert!(super::Required::new(r"[^\x00-\x7F]").holds_in("caf\u{e9}"));
+        assert!(!super::Required::new(r"[^\x00-\x7F]").holds_in("cafe"));
+        assert!(super::Required::new(r"\p{L}").holds_in("1"));
+        // Matches are found for a pattern that starts with a literal; a part overlaps one or not.
+        let r = super::Required::new(r"(?i)%cd%");
+        assert_eq!(r.spans("a %CD% b %cd%"), Some(vec![(2, 6), (9, 13)]));
+        assert_eq!(super::Required::new(r"\w+\s*=").spans("a = 1"), None);
+        assert_eq!(super::Required::new(r"^").spans("a"), None);
+    }
+
     /// A pattern whose Unicode form is over the size limit is an error from `new`, not a panic
     /// on non-ASCII text.
     #[test]
@@ -279,11 +390,17 @@ impl std::fmt::Debug for RegexCache {
 
 impl RegexCache {
     pub fn is_match(&self, source: &str, text: &str) -> bool {
+        self.is_match_in(source, text, false)
+    }
+
+    /// [`RegexCache::is_match`] on text that is a part of a file known to be ASCII
+    /// (`in_ascii_file`): the ASCII form of the regex serves any length of it.
+    pub fn is_match_in(&self, source: &str, text: &str, in_ascii_file: bool) -> bool {
         if source == NEVER {
             return false; // the default of an option that is off: nothing to build
         }
         self.get(source, || source.to_string())
-            .is_some_and(|re| re.is_match(text))
+            .is_some_and(|re| re.is_match_in(text, in_ascii_file))
     }
 
     /// Does `pattern` match all of `text` (ignoring case when `ignore_case`)? One cache serves one

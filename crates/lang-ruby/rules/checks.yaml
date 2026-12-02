@@ -100,7 +100,7 @@ category: suspicious
 ---
 id: missing-super
 family: check
-params: { check: missing-super }
+params: { check: missing-super, needs: "initialize,inherited,_added,_removed,_undefined" }
 message: "call `super` to invoke the callback `{name}` defined in the parent class"
 description: >-
   Reports `initialize` of a class with a parent other than `Object`, and the callbacks `inherited`
@@ -112,7 +112,7 @@ why: >-
 
   To fix, call `super`.
 example: "class A < B\n  def initialize; end\nend"
-severity: off
+severity: warn
 category: suspicious
 ---
 id: useless-access-modifier
@@ -167,7 +167,7 @@ category: suspicious
 ---
 id: hash-compare-by-identity
 family: check
-params: { check: hash-compare-by-identity }
+params: { check: hash-compare-by-identity, needs: object_id }
 message: "use `Hash#compare_by_identity` instead of `object_id` as the key"
 description: >-
   Reports a hash looked up with `x.object_id` as the key (`h[x.object_id]`, `key?`, `fetch`).
@@ -177,7 +177,7 @@ why: >-
 
   To fix, call `h.compare_by_identity` and use the object as the key.
 example: "h[x.object_id]"
-severity: off
+severity: warn
 category: suspicious
 ---
 id: useless-times
@@ -305,7 +305,7 @@ category: suspicious
 ---
 id: inherit-exception
 family: check
-params: { check: inherit-exception }
+params: { check: inherit-exception, needs: Exception }
 message: "inheriting from `Exception` makes the class hard to rescue: inherit from `StandardError`"
 description: >-
   Reports a class that inherits `Exception` directly (`class A < Exception`,
@@ -317,7 +317,7 @@ why: >-
 
   To fix, inherit from `StandardError`.
 example: "class A < Exception; end"
-severity: off
+severity: warn
 category: suspicious
 ---
 id: useless-method-definition

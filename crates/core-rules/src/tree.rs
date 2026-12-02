@@ -6,6 +6,7 @@
 
 use core_syntax::{Grammar, SyntaxKind, SyntaxNode, SyntaxToken, TextRange};
 use std::cell::{Cell, OnceCell, RefCell};
+use std::rc::Rc;
 
 /// The span of a node from its first token that is not trivia to the end of its last one:
 /// comments and blank space around the node are not part of it. Found from the two ends, so it
@@ -36,6 +37,9 @@ pub fn token_ranges(root: &SyntaxNode, grammar: &Grammar, kinds: &[&str]) -> Vec
         .collect()
 }
 
+/// The matches of a regex in the file text, or none when they cannot be told.
+type Spans = Option<Rc<Vec<(u32, u32)>>>;
+
 /// One kept answer: (asker, node kind, node range) and the answer.
 type Answer = ((usize, u32, TextRange), bool);
 
@@ -52,6 +56,8 @@ pub struct TraversalCache {
     /// Answers of yes/no questions about one node, by (asker, node kind, node range): a rule's
     /// `has` on a large node (the document) asked again for every node it is dispatched to.
     answers: RefCell<Vec<Answer>>,
+    /// The matches of each [`crate::Required`] asked about, by its address.
+    spans: RefCell<Vec<(usize, Spans)>>,
 }
 
 impl TraversalCache {
@@ -87,6 +93,25 @@ impl TraversalCache {
             found.sort_by_key(|n| n.text_range().start());
         }
         found
+    }
+
+    /// Can `required` match inside `range` of the file's `text`? False when no match of it
+    /// overlaps the range; the matches are found once per file.
+    pub fn may_match(&self, required: &crate::Required, text: &str, range: TextRange) -> bool {
+        let key = std::ptr::from_ref(required) as usize;
+        let known = self.spans.borrow().iter().find(|(k, _)| *k == key).cloned();
+        let spans = match known {
+            Some((_, spans)) => spans,
+            None => {
+                let spans = required.spans(text).map(Rc::new);
+                self.spans.borrow_mut().push((key, spans.clone()));
+                spans
+            }
+        };
+        let Some(spans) = spans else { return true };
+        let (start, end) = (u32::from(range.start()), u32::from(range.end()));
+        let first = spans.partition_point(|&(_, e)| e <= start);
+        spans.get(first).is_some_and(|&(s, _)| s < end)
     }
 
     /// The answer of `asker` (an address that names the question) about `node`: asked once per

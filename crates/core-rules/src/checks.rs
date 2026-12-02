@@ -28,6 +28,8 @@ pub struct NodeCheck {
     kinds: &'static [SyntaxKind],
     run: Run,
     whole_file: bool,
+    /// Param `needs`: the file's text holds one of these words, or the check is skipped.
+    needs: Vec<String>,
     fix: Option<TextFix>,
     /// `fix-statement`: the fix deletes the statement the report covers.
     delete_statement: bool,
@@ -53,6 +55,9 @@ pub fn build(
         kinds,
         run: *run,
         whole_file: p.flag("whole-file")?,
+        needs: p.optional("needs").map_or_else(Vec::new, |n| {
+            n.split(',').map(|w| w.trim().to_string()).collect()
+        }),
         fix: TextFix::read_for(&mut p, meta)?,
         delete_statement: p.flag("fix-statement")?,
         sentinel: SentinelFix::read_for(&mut p, meta)?,
@@ -76,6 +81,10 @@ impl Rule for NodeCheck {
 
     fn whole_file(&self) -> bool {
         self.whole_file
+    }
+
+    fn applies_to_text(&self, text: &str) -> bool {
+        self.needs.is_empty() || self.needs.iter().any(|w| text.contains(w.as_str()))
     }
 
     fn kinds(&self) -> &[SyntaxKind] {

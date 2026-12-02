@@ -9,7 +9,7 @@ static FORMAT: core_format::rules::LazyRules = core_format::rules::LazyRules::ne
 
 #[rustfmt::skip]
 pub fn provider() -> ParserProvider {
-    provider_of_composite(Spec { crate_name: env!("CARGO_PKG_NAME"), language: || core_packs::language!("gradle", tree_sitter_groovy::LANGUAGE), grammar: grammars::GRADLE, mapping: &MAPPING, extensions: &["gradle"], file_names: &[], schema: option_schema(), formatter: &FORMAT, hooks: &core_rules::DEFAULT_HOOKS, rules: rules::RULES, pattern_files: provider_api::pattern_files!(), families: &[scope::FAMILY], validate: None }, Some(COMPOSITE))
+    provider_of_composite(Spec { crate_name: env!("CARGO_PKG_NAME"), language: || core_packs::language!("gradle", tree_sitter_groovy::LANGUAGE), grammar: grammars::GRADLE, mapping: &MAPPING, extensions: &["gradle"], file_names: &[], schema: option_schema(), formatter: &FORMAT, hooks: &core_rules::DEFAULT_HOOKS, rules: rules::RULES, pattern_files: provider_api::pattern_files!(), families: &[scope::FAMILY], validate: None }, Some(COMPOSITE)).with_lint_defaults(&[("no-floating-version", "warn")])
 }
 
 pub const MAPPING: Mapping = Mapping {
