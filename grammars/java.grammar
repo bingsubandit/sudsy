@@ -5,6 +5,7 @@ language java 23 "Java"
 imports keywords "import" modifiers "static"
 roles
 rule boolean-literal-comparison level warn
+rule no-fallthrough allow_empty_case "true"
 // Binary operators, loosest first: `precedence <level> <assoc> "op"...` (core_syntax::Assoc).
 precedence 1 left "||"
 precedence 2 left "&&"

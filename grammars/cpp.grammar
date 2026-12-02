@@ -3,7 +3,7 @@
 // Format: see crates/core-syntax/src/grammar/mod.rs.
 
 language cpp 21 "C/C++"
-rule unreachable-code case_label_calls "true"
+rule unreachable-code case_label_calls "true" top_level "false"
 rule value-flow allocators "malloc" "calloc" "realloc" "strdup" "strndup" null_names "NULL" "nullptr" "0" "0L" noreturn "exit" "_exit" "abort" "_Exit" "quick_exit" skip_words "static" "extern" "thread_local" "constexpr" known_types "size_t" "ssize_t" "ptrdiff_t" "intptr_t" "uintptr_t" "int8_t" "int16_t" "int32_t" "int64_t" "uint8_t" "uint16_t" "uint32_t" "uint64_t" "u8" "u16" "u32" "u64" "s8" "s16" "s32" "s64" "off_t" "loff_t" "pid_t" "time_t" "FILE" tag_words "struct" "union" "enum" defines "define" alternatives "PpGroup" else_words "else" unevaluated "sizeof" "offsetof" "ARRAY_SIZE" "__builtin_offsetof" "typeof" "__typeof__" "alignof" "_Alignof" "decltype" "__alignof__"
 roles
 // Binary operators, loosest first: `precedence <level> <assoc> "op"...` (core_syntax::Assoc). Assignment, `?:` and `,` are not binary operators.

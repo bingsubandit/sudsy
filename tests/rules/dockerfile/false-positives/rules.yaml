@@ -1,0 +1,4 @@
+json-cmd-entrypoint: warn
+copy-many-needs-directory: warn
+no-secret-in-env: warn
+apt-get-yes: warn

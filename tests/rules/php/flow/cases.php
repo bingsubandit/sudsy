@@ -44,3 +44,9 @@ function outer_break() {
     while (true) { while (true) { break 2; } }
     g();
 }
+function goto_label() {
+    goto a;
+    return;
+    a:
+    g();
+}

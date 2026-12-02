@@ -185,7 +185,7 @@ node StmtWhile #statement #loop =
 node StmtIf #statement #conditional #branching =
     If condition=test:#expression Colon then=body:#statement* else=clauses:ElifElseClause*
 node StmtWith #statement #opaque #with #branching
-node StmtMatch #statement #switch =
+node StmtMatch #statement #switch #break-passes =
     Match subject:#expression Colon cases:MatchCase*
 node StmtRaise #statement #throw = Raise value=exc:#expression? From? cause:#expression?
 node StmtTry #statement #try #branching =

@@ -53,9 +53,9 @@ rule:
 id: json-cmd-entrypoint
 message: 'use the JSON form for CMD and ENTRYPOINT'
 description: >-
-  Reports a `CMD`, `ENTRYPOINT` or `HEALTHCHECK CMD` in shell form. That is `CMD node server.js`
-  instead of the JSON array form `CMD ["node", "server.js"]`. The same instruction after `ONBUILD`
-  is not reported.
+  Reports a `CMD` or `ENTRYPOINT` in shell form. That is `CMD node server.js` instead of the JSON
+  array form `CMD ["node", "server.js"]`. The same instruction after `ONBUILD` is not reported, and
+  neither is the `CMD` of a `HEALTHCHECK`, which Docker documents in shell form.
 why: >-
   The shell form runs the command as `/bin/sh -c "..."`, so the shell, not your program, is the main
   process of the container. `docker stop` sends SIGTERM to that shell, which usually does not pass
@@ -66,12 +66,12 @@ why: >-
   The JSON form starts the program directly. If you need a shell, write `["sh", "-c", "exec node
   server.js"]`.
 example: 'CMD node server.js'
-severity: off
+severity: warn
 category: suspicious
 rule:
   kind: Instruction
   regex: '(?is)^(?:cmd|entrypoint)[ \t\r\n]+[^\[[ \t\r\n]]'
-  not: { parent: { regex: '(?is)^onbuild(?-u:\b)' } }
+  not: { parent: { regex: '(?is)^(?:onbuild|healthcheck)(?-u:\b)' } }
 ---
 id: no-from-platform
 message: 'do not set --platform on FROM'
@@ -204,12 +204,13 @@ why: >-
   trailing slash for a file name. The build stops with an error that the destination of a copy of
   several sources must end with `/`.
 example: 'COPY a b /app'
-severity: off
+severity: error
 category: correctness
 rule:
   kind: Instruction
   all:
-    - regex: '(?is)^copy[ \t\r\n]+(?:--[^ \t\r\n]+[ \t\r\n]+)*[^ \t\r\n\[-][^ \t\r\n]*[ \t\r\n]+[^ \t\r\n]+[ \t\r\n]+(?:[^ \t\r\n]+[ \t\r\n]+)*[^ \t\r\n]*[^/ \t\r\n][ \t\r\n]*$'
+    # words are split by blanks and by a `\` that ends a line (the `W` below)
+    - regex: '(?is)^copy(?:[ \t\r\n]|\\[ \t]*\r?\n)+(?:--[^ \t\r\n\\]+(?:[ \t\r\n]|\\[ \t]*\r?\n)+)*[^ \t\r\n\\\[-][^ \t\r\n\\]*(?:[ \t\r\n]|\\[ \t]*\r?\n)+[^ \t\r\n\\]+(?:[ \t\r\n]|\\[ \t]*\r?\n)+(?:[^ \t\r\n\\]+(?:[ \t\r\n]|\\[ \t]*\r?\n)+)*[^ \t\r\n\\]*[^/ \t\r\n\\](?:[ \t\r\n]|\\[ \t]*\r?\n)*$'
     - not: { regex: '<<' }
 ---
 id: numeric-user-id
@@ -239,7 +240,7 @@ description: >-
   Reports an `ARG` or `ENV` whose name suggests a secret. The name contains `api_key`, `client_key`,
   `password`, `private`, `secret` or `token` (any case), or is one of a list of
   well-known credential variables such as `AWS_ACCESS_KEY_ID`. Only the name is read, so
-  `PASSWORD_FILE` and `PRIVATE_NET` are reported too, and the value is not looked at.
+  `PASSWORD_FILE` and `PRIVATE_NET` are reported too, and the value is not looked at. `GOPRIVATE`, a list of Go module paths, is not reported.
 why: >-
   The value of an `ENV` is stored in the image configuration, and the value of an `ARG` shows up in
   `docker history`. Anyone who can pull the image can read them (`docker inspect`, `docker
@@ -248,11 +249,13 @@ why: >-
   A secret needed only during the build belongs in a build secret (`RUN --mount=type=secret,id=name
   ...`); a runtime secret belongs in the environment of the running container or a secrets store.
 example: 'ENV DB_PASSWORD=x'
-severity: off
+severity: warn
 category: suspicious
 rule:
   kind: Instruction
-  any:
-    - regex: '(?is)^arg[ \t\r\n]+[A-Za-z0-9_]*(?:api_key|client_key|password|private|secret|token)[A-Za-z0-9_]*(?:[= \t\r\n]|$)'
-    - regex: '(?is)^env[ \t\r\n]+(?:[A-Za-z0-9_]+=[^ \t\r\n]*[ \t\r\n]+)*[A-Za-z0-9_]*(?:api_key|client_key|password|private|secret|token)[A-Za-z0-9_]*[= \t\r\n]'
-    - regex: '(?s)^(?i:arg|env)[ \t\r\n]+(?:[A-Za-z0-9_]+=[^ \t\r\n]*[ \t\r\n]+)*(?:APPLICATION_KEY|AWS_ACCESS_KEY_ID|CI_DEPLOY_USER|DOCKER_EMAIL|FACEBOOK_APP_ID|HEROKU_API_USER|OKTA_AUTHN_GROUPID|OKTA_CLIENT_ORGURL|OKTA_OAUTH2_CLIENTID|STRIPE_DEVICE_NAME|TRAVIS_OS_NAME|TRAVIS_SECURE_ENV_VARS|TRAVIS_SUDO)(?:[= \t\r\n]|$)'
+  all:
+    - not: { regex: '(?is)^(?:arg|env)[ \t\r\n]+(?:[A-Za-z0-9_]+=[^ \t\r\n]*[ \t\r\n]+)*GOPRIVATE(?:[= \t\r\n]|$)' }
+    - any:
+      - regex: '(?is)^arg[ \t\r\n]+[A-Za-z0-9_]*(?:api_key|client_key|password|private|secret|token)[A-Za-z0-9_]*(?:[= \t\r\n]|$)'
+      - regex: '(?is)^env[ \t\r\n]+(?:[A-Za-z0-9_]+=[^ \t\r\n]*[ \t\r\n]+)*[A-Za-z0-9_]*(?:api_key|client_key|password|private|secret|token)[A-Za-z0-9_]*[= \t\r\n]'
+      - regex: '(?s)^(?i:arg|env)[ \t\r\n]+(?:[A-Za-z0-9_]+=[^ \t\r\n]*[ \t\r\n]+)*(?:APPLICATION_KEY|AWS_ACCESS_KEY_ID|CI_DEPLOY_USER|DOCKER_EMAIL|FACEBOOK_APP_ID|HEROKU_API_USER|OKTA_AUTHN_GROUPID|OKTA_CLIENT_ORGURL|OKTA_OAUTH2_CLIENTID|STRIPE_DEVICE_NAME|TRAVIS_OS_NAME|TRAVIS_SECURE_ENV_VARS|TRAVIS_SUDO)(?:[= \t\r\n]|$)'

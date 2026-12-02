@@ -11,3 +11,15 @@ int b() {
   g();
 //^^^^ unreachable-code
 }
+int c() {
+  do {
+    g();
+#ifdef W
+    s = 1;
+  } while (s == 1);
+#else
+    s = 2;
+  } while (s == 2);
+#endif
+  return 3;
+}

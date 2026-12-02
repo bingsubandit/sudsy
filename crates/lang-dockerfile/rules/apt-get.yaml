@@ -1,19 +1,19 @@
 id: apt-get-yes
 family: run-command
 fix-kind: safe
-params: { program: 'apt-get', args: 'install', needs: '-y --yes --assume-yes -q*2 --quiet*2 -q=2', fix-insert: ' -y', fix-title: 'Add -y' }
+params: { program: 'apt-get', args: 'install', needs: '-y --yes --assume-yes -q*2 --quiet*2 -q=2', unless: '-s --simulate --just-print --dry-run --recon --no-act', fix-insert: ' -y', fix-title: 'Add -y' }
 message: 'use apt-get install -y to avoid a prompt'
 description: >-
   Reports an `apt-get install` that does not answer apt's prompts. The flags that do are `-y`,
   `--yes`, `--assume-yes` and `-qq` (also `-q=2` and `--quiet` twice), which implies yes; they may
   stand anywhere in the command (`apt-get -y install` is fine). Other `apt-get` commands are not
-  checked.
+  checked, and neither is a dry run (`-s`, `--simulate`, `--dry-run`).
 why: >-
   A build has no terminal to answer questions. When `apt-get` needs a confirmation, for example
   because the install pulls in additional packages, it prints `Do you want to continue? [Y/n]
   Abort.` and exits with an error, which fails the `RUN` and the build.
 example: 'RUN apt-get install curl'
-severity: off
+severity: warn
 category: correctness
 ---
 id: apt-get-no-recommends

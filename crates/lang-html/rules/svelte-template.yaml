@@ -92,7 +92,8 @@ params: { check: object-mustache, only: svelte }
 message: "an {phrase} in a text mustache renders as `[object Object]` or its source: use it in an attribute or in code"
 description: >-
   Reports an object, an array, a function or a class written in `{ }` among text. It reads the first
-  token of the expression, so an arrow function is not found.
+  token of the expression, so an arrow function is not found. A value in an attribute (`onclick={() =>
+  go()}`, `class={{ on: a }}`) is code and is not reported.
 why: >-
   It renders as `[object Object]` or as the source of the function, which is never what the page
   should show.

@@ -4,7 +4,7 @@ message: 'the clause catches too much: name the exceptions it handles'
 description: >-
   Reports a `catch`, `except` or `rescue` clause that catches everything (a clause with no type,
   when the `bare` option is set) or one of the broad `types`, when it does not raise the error again
-  and has no call that matches `handled`. Each language lists the broad types in its grammar's
+  and has no call that matches `handled` or `rethrown`. Each language lists the broad types in its grammar's
   `rule` row.
 why: >-
   A broad clause also catches errors that the code did not expect, a typo that raises `NameError` or
@@ -19,6 +19,7 @@ options:
   - { name: bare, type: bool, default: false, description: A clause with no type is broad }
   - { name: types, type: list, default: [], description: Types that are broad }
   - { name: handled, type: regex, default: '\b\B', description: A call that handles the error (logs its traceback) }
+  - { name: rethrown, type: regex, default: '\b\B', description: 'A call that raises the error again, as a statement of the clause or one side of `||` (Ruby: raise is a method, not a throw node)' }
 rule:
   role: catch
   any:
@@ -37,3 +38,11 @@ rule:
                       - not: { parent: { role: member-access, fields: { object: { regex: '' } } } }
         - not: { rethrows: true }
         - not: { has: { role: call, regex-option: handled } }
+        # a `rethrown` call that runs on every path: a statement of the clause itself or one side of `||`
+        - not:
+            has:
+              role: call
+              regex-option: rethrown
+              any:
+                - parent: { role: statements, parent: { role: catch } }
+                - parent: { role: binary }
