@@ -55,13 +55,13 @@ why: >-
 
   To fix, write the nullable type: `?int $a = null`.
 example: "function f(int $a = null) {}"
-severity: off
+severity: warn
 category: suspicious
 rule:
   kind: FunctionLikeParameter
   regex: '(?is)^(?:#\[.*?\]\s*)*(?:(?:public|protected|private|readonly)\s+)*(?<TYPE>[^$=]*?[^$=\s&.])\s*(?:&\s*)?(?:\.\.\.\s*)?\$\w+\s*=\s*null$'
 constraints:
-  TYPE: { not-regex: '(?i)[?#]|\bnull\b|^mixed$|^(?:(?:public|protected|private|readonly)\s*)+$' }
+  TYPE: { not-regex: '[?#]|(?i:\bnull\b|^mixed$)|^(?:public|protected|private|readonly|\s)+$' }
 ---
 id: no-unset-hookable-property
 message: "`unset` of `$this->${NAME}`: a subclass may give the property a hook, which cannot be unset"

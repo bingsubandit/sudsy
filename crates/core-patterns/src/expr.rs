@@ -372,6 +372,16 @@ fn same_words(a: &SyntaxElement, b: &SyntaxElement, g: &Grammar) -> bool {
 }
 
 impl Expr {
+    /// A regex that the text of any node the expression matches must contain, so that a file
+    /// whose text lacks a match of it has no node the expression matches.
+    pub fn required(&self) -> Option<&Re> {
+        match self {
+            Expr::Regex(re, _) if re.is_local() => Some(re),
+            Expr::All(list) => list.iter().find_map(Expr::required),
+            _ => None,
+        }
+    }
+
     /// `has e`. On the root the walk is asked again for every node the rule reaches (an
     /// `inside` document): once per file. A `${NAME}` regex reads what the node's other atoms
     /// captured, so those walks are not shared.
@@ -633,7 +643,7 @@ impl Expr {
             Expr::Regex(re, groups) => {
                 let range = cx.ranges.significant_range(node, cx.grammar);
                 let text = &cx.text[range];
-                let ascii = cx.ranges.ascii(cx.text);
+                let ascii = cx.ranges.ascii_in(cx.text, range);
                 if groups.is_empty() {
                     return re.is_match_in(text, ascii).then(Captures::new);
                 }
@@ -644,8 +654,9 @@ impl Expr {
                 let range = cx.ranges.significant_range(node, cx.grammar);
                 let env = cx.env.as_ref()?.borrow();
                 let resolved = template(source, |m| regex::escape(&captured(m, &env, cx.text)));
+                let ascii = cx.ranges.ascii_in(cx.text, range);
                 cache
-                    .is_match(&resolved, &cx.text[range])
+                    .is_match_in(&resolved, &cx.text[range], ascii)
                     .then(Captures::new)
             }
             Expr::Doc(re) => {
@@ -734,8 +745,9 @@ impl Expr {
             }
             Expr::RegexOption(name, cache) => {
                 let range = cx.ranges.significant_range(node, cx.grammar);
+                let ascii = cx.ranges.ascii_in(cx.text, range);
                 cache
-                    .is_match(cx.options.string(name), &cx.text[range])
+                    .is_match_in(cx.options.string(name), &cx.text[range], ascii)
                     .then(Captures::new)
             }
             Expr::All(list) => {

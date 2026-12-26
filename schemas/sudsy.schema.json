@@ -5325,7 +5325,7 @@
                       "additionalProperties": false,
                       "properties": {
                         "floating": {
-                          "default": "^\\w+\\s*\\(?\\s*[\\x22\\x27][^\\x22\\x27\\s:]+:[^\\x22\\x27\\s:]+:([^\\x22\\x27\\s:]*\\+|latest\\.(release|integration))(:[^\\x22\\x27\\s:]+)?[\\x22\\x27]",
+                          "default": "^[A-Za-z0-9_]+\\s*\\(?\\s*[\\x22\\x27][^\\x22\\x27\\s:]+:[^\\x22\\x27\\s:]+:([^\\x22\\x27\\s:]*\\+|latest\\.(release|integration))(:[^\\x22\\x27\\s:]+)?[\\x22\\x27]",
                           "description": "A regular expression for a declaration whose version floats",
                           "type": "string"
                         },

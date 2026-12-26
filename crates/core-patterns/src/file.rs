@@ -421,6 +421,19 @@ struct FixTemplate {
 }
 
 /// What compiling the patterns of a rule gives; needs the language's parser.
+impl Body {
+    /// A regex of the rule that every matching node's text must contain (see [`Expr::required`]):
+    /// the expression's, or the `token` regex, which is read in the text below the node.
+    fn required(&self) -> Option<&Re> {
+        self.expr
+            .required()
+            .or_else(|| match self.token.as_ref()?.regex.as_ref()? {
+                Rx::Fixed(re) if re.is_local() => Some(re),
+                _ => None,
+            })
+    }
+}
+
 struct Body {
     kinds: Vec<SyntaxKind>,
     expr: Expr,
@@ -1252,6 +1265,9 @@ impl Rule for LazyFamily {
     fn applies_to_text(&self, text: &str) -> bool {
         self.rule().applies_to_text(text)
     }
+    fn applies_to_file(&self, text: &str, ranges: &TraversalCache) -> bool {
+        self.rule().applies_to_file(text, ranges)
+    }
     fn reads_embedded(&self) -> bool {
         self.rule().reads_embedded()
     }
@@ -1557,6 +1573,17 @@ impl Rule for PatternRule {
         self.needs_keys.iter().all(|k| text.contains(k.as_str()))
     }
 
+    /// A file without a match of the rule's regex has no node for the rule (an ASCII file only:
+    /// the regex is built in the form the nodes use).
+    fn applies_to_file(&self, text: &str, ranges: &TraversalCache) -> bool {
+        self.applies_to_text(text)
+            && self
+                .compiled()
+                .ok()
+                .and_then(Body::required)
+                .is_none_or(|re| !ranges.ascii(text) || re.is_match_in(text, true))
+    }
+
     fn unavailable(&self) -> Option<String> {
         let why = self.failure.lock().unwrap().clone()?;
         Some(format!(
@@ -1586,8 +1613,14 @@ impl Rule for PatternRule {
                 return;
             }
         }
-        let local = TraversalCache::default();
-        let ranges = ctx.ranges().unwrap_or(&local);
+        let local;
+        let ranges = match ctx.ranges() {
+            Some(ranges) => ranges,
+            None => {
+                local = TraversalCache::default();
+                &local
+            }
+        };
         let cx = Ctx {
             grammar: file.grammar,
             path: file.path,

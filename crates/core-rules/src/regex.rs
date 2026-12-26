@@ -25,6 +25,7 @@ pub struct Re {
     ascii: OnceLock<Option<meta::Regex>>,
     /// `None` inside: the full form exceeds the regex size limit.
     full: OnceLock<Option<meta::Regex>>,
+    local: OnceLock<bool>,
 }
 
 impl Re {
@@ -69,6 +70,7 @@ impl Re {
             source: source.into(),
             ascii: OnceLock::new(),
             full: OnceLock::new(),
+            local: OnceLock::new(),
         }
     }
 
@@ -80,6 +82,32 @@ impl Re {
 
     pub fn is_match(&self, text: &str) -> bool {
         self.is_match_in(text, false)
+    }
+
+    /// Does a match in a part of a text imply a match in the whole text? False for a pattern with
+    /// an anchor or a word boundary (`^`, `$`, `\b`), which look at what is around the match.
+    /// Read from the text of the pattern (a `^` or `$` inside a class counts too), as parsing
+    /// again would cost more than the answer saves.
+    pub fn is_local(&self) -> bool {
+        *self.local.get_or_init(|| {
+            let b = self.source.as_bytes();
+            let mut i = 0;
+            while i < b.len() {
+                match b[i] {
+                    b'\\' => {
+                        if matches!(b.get(i + 1), Some(b'b' | b'B' | b'A' | b'z' | b'<' | b'>')) {
+                            return false;
+                        }
+                        i += 1;
+                    }
+                    b'$' => return false,
+                    b'^' if i == 0 || b[i - 1] != b'[' => return false,
+                    _ => {}
+                }
+                i += 1;
+            }
+            true
+        })
     }
 
     /// The name of each capture group 1.. (empty for an unnamed one), or nothing when no group
@@ -249,6 +277,22 @@ mod tests {
         assert!(Re::new("(").is_err() && Re::lazy("(").is_err());
     }
 
+    /// A pattern with an anchor or a word boundary may match a part of a text and not the whole.
+    #[test]
+    fn a_pattern_is_local_without_anchors_and_boundaries() {
+        for local in [
+            r"%cd%",
+            r"[^\x00-\x7F]",
+            r"(?i)-ExecutionPolicy\s+Bypass",
+            r"a\^b",
+        ] {
+            assert!(Re::unchecked(local).is_local(), "{local}");
+        }
+        for anchored in [r"^a", r"a$", r"\bnull\b", r"x\B", r"\Aa", r"a\z", r"(?m)^a"] {
+            assert!(!Re::unchecked(anchored).is_local(), "{anchored}");
+        }
+    }
+
     #[test]
     fn a_cache_matches_whole_text_with_or_without_case() {
         let cache = super::RegexCache::default();
@@ -279,11 +323,17 @@ impl std::fmt::Debug for RegexCache {
 
 impl RegexCache {
     pub fn is_match(&self, source: &str, text: &str) -> bool {
+        self.is_match_in(source, text, false)
+    }
+
+    /// [`RegexCache::is_match`] on text that is a part of a file known to be ASCII
+    /// (`in_ascii_file`): the ASCII form of the regex serves any length of it.
+    pub fn is_match_in(&self, source: &str, text: &str, in_ascii_file: bool) -> bool {
         if source == NEVER {
             return false; // the default of an option that is off: nothing to build
         }
         self.get(source, || source.to_string())
-            .is_some_and(|re| re.is_match(text))
+            .is_some_and(|re| re.is_match_in(text, in_ascii_file))
     }
 
     /// Does `pattern` match all of `text` (ignoring case when `ignore_case`)? One cache serves one

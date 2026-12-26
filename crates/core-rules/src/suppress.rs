@@ -495,11 +495,18 @@ crate::rule! {
             if !file.text.contains(marker) {
                 continue;
             }
+            // The comments that hold the marker are found from its places in the text, not by a
+            // walk over every token; one comment is read once.
+            let mut done = TextSize::new(0);
             for token in file
-                .root
-                .descendants_with_tokens()
-                .filter_map(|e| e.into_token())
-                .filter(|t| g.has_tag(t.kind(), "comment") && t.text().contains(marker))
+                .text
+                .match_indices(marker)
+                .filter_map(|(at, _)| file.root.token_at_offset(TextSize::new(at as u32)).right_biased())
+                .filter(|t| {
+                    let fresh = t.text_range().end() > done;
+                    done = done.max(t.text_range().end());
+                    fresh && g.has_tag(t.kind(), "comment") && t.text().contains(marker)
+                })
             {
                 let text = token.text();
                 let rest = &text[text.find(marker).unwrap_or(0) + marker.len()..];

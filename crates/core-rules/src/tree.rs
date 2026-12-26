@@ -45,7 +45,8 @@ type Answer = ((usize, u32, TextRange), bool);
 #[derive(Default)]
 pub struct TraversalCache {
     range: Cell<Option<(TextRange, TextRange)>>,
-    ascii: Cell<Option<bool>>,
+    /// The byte runs of the file text that are not ASCII, scanned on the first ask.
+    non_ascii: OnceCell<Vec<(u32, u32)>>,
     seen: RefCell<Vec<(&'static str, TextRange)>>,
     /// Every node of the file by kind, in document order, built on the first ask.
     by_kind: OnceCell<Vec<Vec<SyntaxNode>>>,
@@ -130,13 +131,48 @@ impl TraversalCache {
         new
     }
 
+    fn non_ascii(&self, text: &str) -> &[(u32, u32)] {
+        self.non_ascii.get_or_init(|| {
+            let mut runs: Vec<(u32, u32)> = Vec::new();
+            if text.is_ascii() {
+                return runs; // the usual file, found by the fast check
+            }
+            let bytes = text.as_bytes();
+            let mut at = 0;
+            while at < bytes.len() {
+                // Blocks of ASCII are skipped by the fast check; a block with a non-ASCII byte is read by byte.
+                let block = &bytes[at..bytes.len().min(at + 64)];
+                if block.is_ascii() {
+                    at += block.len();
+                    continue;
+                }
+                let start = at + block.iter().position(|b| !b.is_ascii()).unwrap_or(0);
+                let len = bytes[start..].iter().take_while(|b| !b.is_ascii()).count();
+                runs.push((start as u32, (start + len) as u32));
+                at = start + len;
+            }
+            runs
+        })
+    }
+
     /// Is the file's `text` ASCII? Scanned on the first ask.
     pub fn ascii(&self, text: &str) -> bool {
-        self.ascii.get().unwrap_or_else(|| {
-            let ascii = text.is_ascii();
-            self.ascii.set(Some(ascii));
-            ascii
-        })
+        self.non_ascii(text).is_empty()
+    }
+
+    /// Is the part `range` of the file's `text` ASCII? One scan of the file, then a search
+    /// per ask, so that a large node of a file with a few non-ASCII bytes is not scanned.
+    pub fn ascii_in(&self, text: &str, range: TextRange) -> bool {
+        let runs = self.non_ascii(text);
+        if runs.is_empty() {
+            return true;
+        }
+        if range.len() <= 1024.into() {
+            return text[range].is_ascii(); // a short part: one scan, as a short text is checked
+        }
+        let (start, end) = (u32::from(range.start()), u32::from(range.end()));
+        let i = runs.partition_point(|&(_, e)| e <= start);
+        runs.get(i).is_none_or(|&(s, _)| s >= end)
     }
 }
 

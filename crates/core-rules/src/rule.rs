@@ -451,6 +451,12 @@ pub trait Rule: Send + Sync {
         true
     }
 
+    /// [`Rule::applies_to_text`] for a rule that asks more of the file (the answers the rules
+    /// share, `ranges`). The default is `applies_to_text`.
+    fn applies_to_file(&self, text: &str, _ranges: &TraversalCache) -> bool {
+        self.applies_to_text(text)
+    }
+
     fn check(&self, _node: &SyntaxNode, _ctx: &mut RuleContext<'_>) {}
 
     /// File scope: once per file.

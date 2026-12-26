@@ -34,3 +34,5 @@ mapping:
   Dot: ". ?. ??. *. .& .@ ::"
   Open: "( [ { ?["
   Close: ") ] }"
+lint-defaults:
+  no-floating-version: warn

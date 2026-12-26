@@ -64,19 +64,12 @@ BUGOFF = {  # off for a bug named in docs/ai/bugs.md, which says when to turn it
     "python/unreachable-code",
     "js/no-empty-block",
 }
-COSTOFF = {  # precision and density meet the bar, the rule does not fit the +40% lint budget of its language bench
-    "batch/no-duplicate-label": "+2.9M instructions, +56% of the batch lint bench",
-    "batch/no-execution-policy-bypass": "+2.4M instructions, +47% of the batch lint bench",
-    "batch/no-non-ascii": "+9.8M instructions, +190% of the batch lint bench",
-    "batch/no-shift-in-block": "+2.0M instructions, +39% of the batch lint bench",
-    "batch/quote-cd-variable": "+3.4M instructions, +66% of the batch lint bench",
-    "go/redefines-builtin-id": "builds the scope model: +24M instructions, +176% of the go lint bench",
-    "php/implicit-nullable-parameter": "+4.3M instructions and 5,600 allocations, +20% and +109% of the php lint bench",
-    "ruby/hash-compare-by-identity": "+1.4M instructions, +16% of the ruby lint bench",
-    "ruby/missing-super": "+1.1M instructions, +12% of the ruby lint bench",
-    "ruby/inherit-exception": "+0.8M instructions and 60 allocations, +9% of the ruby lint bench",
-    "ruby/unknown-rule-in-directive": "+2.0M instructions, +22% of the ruby lint bench",
-    "gradle/no-floating-version": "builds Unicode regexes: +6.8M instructions, +54% of the gradle lint bench",
+COSTOFF = {  # precision and density meet the bar, the rule does not fit the +40% lint budget (instructions and allocations) of its language bench
+    "batch/no-duplicate-label": "+2.9M instructions, +47% of the batch lint bench",
+    "batch/no-execution-policy-bypass": "+1.5M instructions and 984 allocations, +25% and +247% of the batch lint bench",
+    "batch/no-shift-in-block": "+1.9M instructions and 238 allocations, +32% and +60% of the batch lint bench",
+    "batch/quote-cd-variable": "+2.6M instructions and 266 allocations, +42% and +67% of the batch lint bench",
+    "go/redefines-builtin-id": "builds the scope model: +22.7M instructions and 4,731 allocations, +167% and +486% of the go lint bench",
 }
 BAD = {
     "style",

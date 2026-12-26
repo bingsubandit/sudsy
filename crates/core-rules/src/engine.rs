@@ -165,12 +165,13 @@ pub(crate) fn traverse(
     changes: Option<&crate::format_diff::FormatChanges>,
 ) -> FileReport {
     let mut diagnostics = Vec::new();
+    let ranges = crate::tree::TraversalCache::default();
     // Sorted by kind: a handful of kinds, looked up once per node, so a binary search beats hashing.
     let mut by_kind: Vec<(SyntaxKind, Subscribed)> = Vec::new();
     // The groups of rules that share one run per node: the lead (first active) and the members.
     let mut clusters: Vec<Cluster> = Vec::new();
     for (i, a) in active.iter().enumerate() {
-        if !a.rule.applies_to_text(file.text) {
+        if !a.rule.applies_to_file(file.text, &ranges) {
             continue;
         }
         if let Some(name) = a.rule.cluster() {
@@ -200,7 +201,6 @@ pub(crate) fn traverse(
             }
         }
     }
-    let ranges = crate::tree::TraversalCache::default();
     let mut run = |index: usize, f: &mut dyn FnMut(&dyn Rule, &mut RuleContext<'_>)| {
         let a = &active[index];
         let mut ctx = RuleContext::new(
