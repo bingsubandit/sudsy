@@ -96,6 +96,7 @@ fn run(text: &str, rule: &Probe, collect: bool, bodies: &[SyntaxKind]) -> FileRe
         hooks: provider.rule_hooks(),
         embedded: &[],
         cells: &[],
+        known: &[],
         semantics: None,
     };
     let active = [ActiveRule {
@@ -317,6 +318,7 @@ fn a_cluster_runs_its_first_active_rule_and_reports_for_each_member() {
         hooks: provider.rule_hooks(),
         embedded: &[],
         cells: &[],
+        known: &[],
         semantics: None,
     };
     let member = |meta| Member {

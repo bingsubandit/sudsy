@@ -258,6 +258,10 @@ impl LanguageProvider for ParserProvider {
         Ok(self.parse.parse_file(file))
     }
 
+    fn formats_embedded(&self) -> bool {
+        self.key_embeds.is_some() || self.grammar.get().embed_rows().iter().any(|r| r.format)
+    }
+
     fn embedded(&self, root: &SyntaxNode, text: &str) -> Vec<Embedded> {
         let grammar = self.grammar.get();
         if let Some(spec) = self.key_embeds {

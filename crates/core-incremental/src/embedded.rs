@@ -154,6 +154,7 @@ pub(crate) fn lint_embedded(
             hooks: e.provider.rule_hooks(),
             embedded: &[],
             cells: &cells,
+            known: &e.region.known,
             semantics: None,
         };
         // An empty range maps to one place: its end side would land before the host text the
@@ -646,6 +647,7 @@ mod tests {
             joined: false,
             fragment: false,
             filled: Vec::new(),
+            known: Vec::new(),
         };
         let edit = |a: u32, b: u32, t: &str| {
             Edit::replace(core_syntax::TextRange::new(a.into(), b.into()), t)

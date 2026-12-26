@@ -141,6 +141,9 @@ pub struct FileContext<'a> {
     /// plain file. Rules with per-cell semantics read them: an import block ends at a cell's end,
     /// a cell's last expression is its output, top-level `await` runs in the kernel's loop.
     pub cells: &'a [TextRange],
+    /// Names the host adds to what the code's language knows ([`core_syntax::Embedded::known`]);
+    /// empty for a plain file.
+    pub known: &'a [String],
 }
 
 /// The number of the cell of [`FileContext::cells`] that holds the code of `node` (its leading

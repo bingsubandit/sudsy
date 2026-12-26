@@ -22,6 +22,7 @@
 - Fewer false positives on the first real-world repositories tried: Dockerfile, Markdown, CSS (CSS Modules, Sass `@import`, embedded code), Python (match guards, joined annotations, `TYPE_CHECKING` names), C# (member initializers) and `.editorconfig` (`:hint` severity).
 - Kubernetes: six more kube-linter checks in `yaml/kubernetes` (host namespaces, privileged containers, privilege escalation, `NET_RAW`, job TTL, `extensions/v1beta1`); the preset now reports 89.9% of kube-linter's findings.
 - Less takes `@import` anywhere, as SCSS does.
+- CSS rules now run on `<style>` blocks in Svelte, Vue and HTML files (and Angular templates), with the `css:` config section, pattern rules (`path` is the host file's) and suppression comments (`lang="scss"` and `lang="less"` use those languages' rules, other `lang` values are skipped). The CSS rules that are on by default now report in existing component files; `:global()`, `:deep()`, `:slotted()` and `v-bind()` are not reported.
 
 ### Performance
 

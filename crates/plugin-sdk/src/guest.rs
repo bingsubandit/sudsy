@@ -169,6 +169,7 @@ fn with_file<T>(
         hooks: &core_rules::DEFAULT_HOOKS,
         embedded: &[],
         cells: &[],
+        known: &[],
         semantics: decoded
             .semantics
             .as_ref()

@@ -103,6 +103,7 @@ pub(crate) fn context<'a>(provider: &'a dyn LanguageProvider, p: &'a Parsed) -> 
         embedded: &p.embedded,
         semantics: None,
         cells: &[],
+        known: &[],
     }
 }
 

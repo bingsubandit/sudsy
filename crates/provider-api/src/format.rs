@@ -349,6 +349,7 @@ fn rule_rewrite(
         hooks: provider.rule_hooks(),
         embedded: &[],
         cells: &[],
+        known: &[],
         semantics: None,
     };
     let diagnostics =

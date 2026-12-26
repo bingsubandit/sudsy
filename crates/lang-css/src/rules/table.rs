@@ -327,7 +327,7 @@ impl Table {
     }
 
     fn known(&self, name: &str, ctx: &RuleContext<'_>) -> bool {
-        if data::has(&self.data, name) {
+        if data::has(&self.data, name) || ctx.file.known.iter().any(|k| k == name) {
             return true;
         }
         match self.target {

@@ -805,6 +805,7 @@ fn embed_row(grammar: &Grammar, c: &mut Cursor<'_>) -> Result<EmbedRow, GrammarE
             "carve-first" => row.carve_first = kinds(c)?,
             "format" => row.format = true,
             "strip" => row.strip = true,
+            "known" => row.known = strings(c),
             "no-lint" => row.no_lint = true,
             "fragment" => row.fragment = true,
             other => return err(line, format!("unknown embed attribute `{other}`")),

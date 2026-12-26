@@ -22,6 +22,8 @@
 //!   file's leading `# name=c` directive names it), `carve-line-start "s"` (`s` after a break),
 //!   `carve-kind <Kind>...` (every node or token of the kind), `carve-first <Kind>...` (the first
 //!   character of each);
+//! - `known "n"...`: names the host's markup adds to what the language knows (lower case): its
+//!   unknown-name rules do not report them;
 //! - `format`, `strip`, `no-lint`, `fragment`: the [`Embedded`] flags.
 //!
 //! concept: embed-rows
@@ -62,6 +64,7 @@ pub struct EmbedRow {
     pub format: bool,
     pub strip: bool,
     pub no_lint: bool,
+    pub known: Vec<String>,
     pub fragment: bool,
 }
 
@@ -145,6 +148,7 @@ fn flags(row: &EmbedRow, region: &mut Embedded) {
     region.strip = row.strip;
     region.lint = !row.no_lint;
     region.fragment = row.fragment;
+    region.known.clone_from(&row.known);
 }
 
 fn embedded(

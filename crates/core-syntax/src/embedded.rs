@@ -47,6 +47,9 @@ pub struct Embedded {
     /// Parts of `carved` that the blanked text fills with `_` instead of blanks: a hole of the host
     /// that is glued to the text before it (`id="${x}"`) stays a word of the code.
     pub filled: Vec<TextRange>,
+    /// Names (lower case) that the host's markup adds to what the code's language knows: its
+    /// unknown-name rules do not report them (`:deep` in a Vue `<style>`).
+    pub known: Vec<String>,
 }
 
 impl Embedded {
@@ -80,6 +83,7 @@ impl Embedded {
             joined: false,
             fragment: false,
             filled: Vec::new(),
+            known: Vec::new(),
         }
     }
 

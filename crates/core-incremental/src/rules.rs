@@ -188,6 +188,7 @@ pub fn layout(db: &dyn Db, file: File) -> Result<DirectiveTable, Failure> {
         hooks: provider.rule_hooks(),
         embedded: &[],
         cells: &[],
+        known: &[],
         semantics: None,
     };
     run_layout(&context, &active).map_err(|e| Failure::message(Stage::Format, e))
@@ -316,6 +317,7 @@ fn lint_body(db: &dyn Db, file: File) -> Result<Linted, Failure> {
         hooks: &hooks,
         embedded: &trees,
         cells: &[],
+        known: &[],
         semantics: data.map(|data| SemanticView {
             data,
             summaries: &summaries,
@@ -381,6 +383,7 @@ pub fn run_given(
             hooks: &hooks,
             embedded: &[],
             cells: &[],
+            known: &[],
             semantics: None,
         };
         Ok(Some(

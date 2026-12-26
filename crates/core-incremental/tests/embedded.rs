@@ -9,10 +9,13 @@ use std::path::PathBuf;
 fn db(config: &str) -> Database {
     let providers: Vec<Box<dyn LanguageProvider>> = vec![
         Box::new(lang_html::provider()),
+        Box::new(lang_html::vue_provider()),
+        Box::new(lang_html::svelte_provider()),
         Box::new(lang_json::provider()),
         Box::new(lang_js::provider()),
         Box::new(lang_css::provider(lang_css::Dialect::Css)),
         Box::new(lang_css::provider(lang_css::Dialect::Scss)),
+        Box::new(lang_css::provider(lang_css::Dialect::Less)),
         Box::new(lang_yaml::provider()),
         Box::new(lang_markdown::provider()),
         Box::new(lang_dockerfile::provider()),
@@ -422,4 +425,56 @@ fn dockerfile_rewrites_are_options() {
         formatted(&on, "Dockerfile", text),
         "FROM a\nENV A=\"b c\"\nENV P=1 \\\n  Q=2\nLABEL k=v\nCOPY a /d/\n# x\n## y"
     );
+}
+
+#[test]
+fn style_blocks_are_linted_as_css_scss_or_less_at_host_positions() {
+    let hex = "css:\n  lint:\n    rules:\n      color-no-hex: error\n";
+    let db = db(hex);
+    let style =
+        |attr: &str, code: &str| format!("<p class=\"a\">x</p>\n<style{attr}>\n{code}\n</style>\n");
+    let rules = |path: &str, text: &str| found(&db, path, text);
+    let hit = vec![("color-no-hex".to_string(), "#fff".to_string())];
+    let css = ".a { color: #fff }";
+    for path in ["a.svelte", "a.vue", "a.html"] {
+        assert_eq!(rules(path, &style("", css)), hit, "{path}");
+    }
+    // The language of `lang`; any other is no code.
+    assert_eq!(
+        rules(
+            "a.vue",
+            &style(" lang=\"scss\"", ".a { .b { color: #fff } }")
+        ),
+        hit
+    );
+    assert_eq!(
+        rules(
+            "a.vue",
+            &style(" lang=\"less\"", ".a { .b { color: #fff } }")
+        ),
+        hit
+    );
+    assert!(rules("a.vue", &style(" lang=\"stylus\"", ".a\n  color #fff")).is_empty());
+    // The css config sets the level; suppression comments inside the block apply.
+    assert!(
+        found(
+            &self::db("css:\n  lint:\n    rules:\n      color-no-hex: off\n"),
+            "a.html",
+            &style("", css)
+        )
+        .is_empty()
+    );
+    let off = ".a {\n  /* sudsy-disable-next-line color-no-hex */\n  color: #fff;\n}";
+    assert!(rules("a.svelte", &style("", off)).is_empty());
+    // Component syntax is not a mistake, with the default rules.
+    let unknown = "css:\n  lint:\n    rules:\n      selector-pseudo-class-no-unknown: error\n      selector-pseudo-element-no-unknown: error\n      function-no-unknown: error\n";
+    let plain = self::db(unknown);
+    let none = |path: &str, text: &str| found(&plain, path, text);
+    let svelte = ":global(.a) { margin: 0 }\n.b :global(.c) { margin: 0 }";
+    assert!(none("a.svelte", &style("", svelte)).is_empty());
+    let vue = ".a :deep(.b) { margin: 0 }\n:slotted(.c) { margin: 0 }\n.d { width: v-bind(w); height: v-bind('s.h') }";
+    assert!(none("a.vue", &style(" scoped", vue)).is_empty());
+    // The names are known only in a component's `<style>`: a plain file still reports them.
+    let plain_css = none("a.css", ":global(.a) { margin: 0 }\n");
+    assert_eq!(plain_css.len(), 1, "{plain_css:?}");
 }

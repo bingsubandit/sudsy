@@ -65,6 +65,7 @@ fn with_context<R>(
         hooks: provider.rule_hooks(),
         embedded: &[],
         cells: &[],
+        known: &[],
         semantics: None,
     };
     Ok(Some(f(&context)))

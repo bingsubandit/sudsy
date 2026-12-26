@@ -86,6 +86,8 @@ node Interpolation #content #opaque = LBraceBrace Chunk? RBraceBrace
 node Chunk #content #opaque = value:#chunk
 // A Vue file's `<script>` and `<script setup>` are one JavaScript program (as the Vue compiler and `vue-eslint-parser` read them): one region from the first block to the last, the markup between them the host's. The host reads the parse itself, so the language's own rules do not run on it.
 embed Element language "js" dialect "vue" root named TagName "script" content Chunk attr "lang" "js" "ts" "tsx" "jsx" join no-lint
+// The code of a `<style>` block is CSS, `lang="scss"` or `lang="less"` is that language; any other `lang` is no code. Only its rules run on it (its formatting is the host's own embedding).
+embed Element language "css" named TagName "style" content Chunk attr "lang" "css" "scss" "less" known "deep" "global" "local" "slotted" "v-bind" "v-deep" "v-global" "v-slotted"
 node Element #content #opaque = start:#start-tag content:#content* end:EndTag?
 // `>` or `/>`: `<br>` and `<br />` are the same node.
 node StartTag #start-tag #mapping #opaque = Lt name:TagName entries:Attribute* #tag-end

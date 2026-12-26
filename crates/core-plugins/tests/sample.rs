@@ -147,6 +147,7 @@ fn the_project_phase_runs_in_the_plugin() {
             hooks: provider.rule_hooks(),
             embedded: &[],
             cells: &[],
+            known: &[],
             semantics: None,
         };
         facts.extend(&run_file(&file, &active, true).facts);

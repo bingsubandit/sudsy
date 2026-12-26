@@ -22,3 +22,4 @@ mod presets;
 mod report;
 mod semantic;
 mod skill;
+mod style_blocks;
