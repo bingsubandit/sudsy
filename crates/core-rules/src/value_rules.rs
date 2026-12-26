@@ -33,6 +33,7 @@ fn spec(g: &Grammar, kind: ValueKind) -> ValueSpec {
             "tag_words" => &mut spec.tag_words,
             "unevaluated" => &mut spec.unevaluated,
             "defines" => &mut spec.define_words,
+            "halts" => &mut spec.halt_words,
             "alternatives" => &mut spec.alternatives,
             "else_words" => &mut spec.else_words,
             _ => continue,

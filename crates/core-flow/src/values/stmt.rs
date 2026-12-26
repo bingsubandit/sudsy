@@ -76,7 +76,9 @@ impl Walker<'_> {
             self.forget(st);
         } else if self.first_word(n) == GOTO {
             *st = None;
-        } else if has("empty-statement") || has("directive") {
+        } else if has("directive") {
+            self.define_shadow(n, st);
+        } else if has("empty-statement") {
         } else if self.spec.alternatives.iter().any(|a| a == g.name(n.kind())) {
             self.alternatives(n, st);
         } else if has("inert") && self.expand_use(n, st) {
@@ -93,30 +95,57 @@ impl Walker<'_> {
         } else if g.has_tag(n.kind(), "opaque")
             && n.children().any(|c| g.has_tag(c.kind(), "block"))
         {
-            // a macro used as a statement with a body (`for_each_item(x, list) { ... }`): the body runs zero or more times
-            let before = st.clone();
-            self.frames.push(Frame {
-                is_loop: true,
-                breaks: None,
-                continues: None,
-            });
-            for c in n.children_with_tokens() {
-                match c {
-                    NodeOrToken::Node(c) if g.has_tag(c.kind(), "block") => self.stmt(&c, st),
-                    // the macro may assign its arguments (the cursor of an iterator)
-                    NodeOrToken::Node(c) => self.touch(&c, st),
-                    NodeOrToken::Token(t) => {
-                        if let Some(v) = self.var(&t) {
-                            Self::set(st, v, Fact::UNTRACKED);
-                        }
+            // a macro used as a statement with a body (`for_each_item(x, list) { ... }`): the body
+            // runs zero or more times, so it is a loop with a fixed point like any other
+            self.macro_loop(n, st);
+        } else {
+            self.touch(n, st);
+        }
+    }
+
+    /// A macro statement with a body: the body runs zero or more times, the state that comes back
+    /// from one run is the start of the next (a reset at the end of the body, `ps = s`, counts).
+    fn macro_loop(&mut self, n: &SyntaxNode, st: &mut St) {
+        let entry = st.clone();
+        let mut head = entry.clone();
+        self.quiet += 1;
+        for _ in 0..LOOP_RUNS {
+            let (back, _) = self.macro_run(n, head.clone());
+            let merged = join(entry.clone(), back);
+            if merged == head {
+                break;
+            }
+            head = merged;
+        }
+        self.quiet -= 1;
+        let (back, exit) = self.macro_run(n, head.clone());
+        *st = join(head, join(back, exit));
+    }
+
+    /// One run of the body of a macro loop from `s`: the state that comes back and the state of its breaks.
+    fn macro_run(&mut self, n: &SyntaxNode, mut s: St) -> (St, St) {
+        let g = self.g;
+        self.frames.push(Frame {
+            is_loop: true,
+            breaks: None,
+            continues: None,
+        });
+        for c in n.children_with_tokens() {
+            match c {
+                NodeOrToken::Node(c) if g.has_tag(c.kind(), "block") => self.stmt(&c, &mut s),
+                // the macro may assign its arguments (the cursor of an iterator)
+                NodeOrToken::Node(c) => self.touch(&c, &mut s),
+                NodeOrToken::Token(t) => {
+                    if let Some(v) = self.var(&t) {
+                        Self::set(&mut s, v, Fact::UNTRACKED);
                     }
                 }
             }
-            let frame = self.frames.pop();
-            let out = join(st.take(), frame.and_then(|f| join(f.breaks, f.continues)));
-            *st = join(before, out);
-        } else {
-            self.touch(n, st);
+        }
+        let frame = self.frames.pop();
+        match frame {
+            Some(f) => (join(s, f.continues), f.breaks),
+            None => (s, None),
         }
     }
 
@@ -136,6 +165,9 @@ impl Walker<'_> {
             for c in b.children() {
                 self.stmt(&c, &mut s);
             }
+            if self.halts(&b) {
+                s = None;
+            }
             ends.push(s);
         }
         *st = if default {
@@ -143,6 +175,33 @@ impl Walker<'_> {
         } else {
             ends.into_iter().fold(entry, join)
         };
+    }
+
+    /// `#define p ...` inside a function: `p` is a macro from here on, not the local of that name.
+    fn define_shadow(&mut self, n: &SyntaxNode, st: &mut St) {
+        let mut words = n
+            .descendants_with_tokens()
+            .filter_map(|e| e.into_token())
+            .filter(|t| !self.g.is_trivia(t.kind()) && t.text() != "#");
+        let defines = words
+            .next()
+            .is_some_and(|t| Self::in_list(&self.spec.define_words, t.text()));
+        if let Some(v) = words.next().filter(|_| defines).and_then(|t| self.var(&t)) {
+            Self::set(st, v, Fact::UNTRACKED);
+        }
+    }
+
+    /// Does a directive of `branch` stop the build (`#error`): no path leaves the branch?
+    fn halts(&self, branch: &SyntaxNode) -> bool {
+        branch
+            .children()
+            .filter(|d| self.g.has_tag(d.kind(), "directive"))
+            .any(|d| {
+                d.descendants_with_tokens()
+                    .filter_map(|e| e.into_token())
+                    .find(|t| !self.g.is_trivia(t.kind()) && t.text() != "#")
+                    .is_some_and(|t| Self::in_list(&self.spec.halt_words, t.text()))
+            })
     }
 
     /// Does the first directive of `branch` start with an `else` word (`#else`)?
@@ -479,6 +538,29 @@ impl Walker<'_> {
         prev.is_some_and(|p| self.spec.tag_words.iter().any(|w| w == p.text()))
     }
 
+    /// Does the group hold parameter declarations: an item that starts with a type word followed
+    /// by a name, a `*` or a type word (`int i`, `void *p`), which no expression has?
+    fn declares_names(&self, n: &SyntaxNode) -> bool {
+        let g = self.g;
+        let mut start = true;
+        let mut type_word = false;
+        for t in n.descendants_with_tokens().filter_map(|e| e.into_token()) {
+            if g.is_trivia(t.kind()) {
+                continue;
+            }
+            if type_word && (g.has_tag(t.kind(), "keyword") || t.text() == "*" || self.is_ident(&t))
+            {
+                return true;
+            }
+            type_word = start
+                && g.has_tag(t.kind(), "keyword")
+                && !Self::in_list(&self.spec.unevaluated, t.text())
+                && !Self::in_list(&self.spec.tag_words, t.text());
+            start = matches!(t.text(), "(" | ",");
+        }
+        false
+    }
+
     fn declarator(&mut self, d: &SyntaxNode, tracked: bool, ptr: bool, st: &mut St) {
         let g = self.g;
         let mut name = None;
@@ -489,9 +571,8 @@ impl Walker<'_> {
         for c in d.children_with_tokens() {
             match &c {
                 NodeOrToken::Token(t) if t.text() == "*" => star = true,
-                NodeOrToken::Token(t) if self.is_ident(t) && name.is_none() => {
-                    name = Some(t.clone())
-                }
+                // the last name wins: words before it (`__user *p`) are annotations
+                NodeOrToken::Token(t) if self.is_ident(t) => name = Some(t.clone()),
                 NodeOrToken::Node(n) if g.has_tag(n.kind(), "assignment") => {
                     if let Some(NodeOrToken::Token(t)) = g.slot(n, "left") {
                         name = Some(t);
@@ -515,15 +596,24 @@ impl Walker<'_> {
                 // a function pointer or prototype: its parameter names are not reads
                 NodeOrToken::Node(n) if g.has_tag(n.kind(), "parameter-list") => other = true,
                 NodeOrToken::Node(n) if !g.is_trivia(n.kind()) => {
-                    // `T x(args)`, `T x{...}`: a constructor call gives it a value
+                    // `T x(args)`, `T x{...}`: a constructor call gives it a value; the group of a
+                    // prototype (`int h(int i, void *p)`) declares names and reads nothing
                     other = true;
-                    self.eval(&c, st);
+                    if !self.declares_names(n) {
+                        self.eval(&c, st);
+                    }
                 }
                 _ => {}
             }
         }
         if let Some(i) = &init {
-            self.eval(i, st);
+            match i {
+                // `u64 *a = s.arr;`: a member of an array type decays to its address, no value is read
+                NodeOrToken::Node(m) if star && !array && g.has_tag(m.kind(), "member-access") => {
+                    self.touch(m, st)
+                }
+                _ => self.eval(i, st),
+            }
         }
         let Some(name) = name else {
             return;

@@ -59,6 +59,8 @@ pub struct Spec {
     pub alternatives: Vec<String>,
     /// The words that start the default branch of such a group (`else`).
     pub else_words: Vec<String>,
+    /// The directive words that stop the build (`error`): no path leaves a branch that has one.
+    pub halt_words: Vec<String>,
     /// The directive words that define a macro (`define`); none: macros are not expanded.
     pub define_words: Vec<String>,
     /// Operators whose operand is not evaluated (`sizeof`, `typeof`).

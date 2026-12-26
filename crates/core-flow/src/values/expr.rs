@@ -51,7 +51,7 @@ impl Walker<'_> {
             .unwrap_or_default()
     }
 
-    fn in_list(list: &[String], name: &str) -> bool {
+    pub(super) fn in_list(list: &[String], name: &str) -> bool {
         list.iter().any(|n| n == name)
     }
 
@@ -212,6 +212,9 @@ impl Walker<'_> {
             self.access(n, st);
         } else if has("function") {
             self.touch(n, st);
+        } else if has("block") {
+            // a statement expression (`({ T x; ...; x; })`): its declarations come first
+            self.stmt(n, st);
         } else {
             self.eval_children(n, st);
         }
