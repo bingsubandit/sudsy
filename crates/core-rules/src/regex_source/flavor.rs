@@ -28,6 +28,8 @@ pub struct Flavor {
     pub fixed: &'static [(char, usize)],
     /// Escape letters that may be followed by braced hex digits (`\u{41}`, `\x{41}`).
     pub braced: &'static str,
+    /// The flag that makes whitespace in the pattern insignificant (`x`), none: `'\0'`.
+    pub extended: char,
 }
 
 pub static FLAVORS: &[Flavor] = &[
@@ -42,6 +44,7 @@ pub static FLAVORS: &[Flavor] = &[
         properties: "pP",
         fixed: &[('x', 2), ('u', 4)],
         braced: "u",
+        extended: '\0',
     },
     Flavor {
         name: "pcre",
@@ -54,6 +57,7 @@ pub static FLAVORS: &[Flavor] = &[
         properties: "pP",
         fixed: &[('x', 2)],
         braced: "x",
+        extended: 'x',
     },
     Flavor {
         name: "python",
@@ -66,6 +70,7 @@ pub static FLAVORS: &[Flavor] = &[
         properties: "",
         fixed: &[('x', 2), ('u', 4), ('U', 8)],
         braced: "",
+        extended: '\0',
     },
     Flavor {
         name: "java",
@@ -78,6 +83,7 @@ pub static FLAVORS: &[Flavor] = &[
         properties: "pP",
         fixed: &[('x', 2), ('u', 4)],
         braced: "x",
+        extended: '\0',
     },
     Flavor {
         name: "dotnet",
@@ -90,6 +96,7 @@ pub static FLAVORS: &[Flavor] = &[
         properties: "pP",
         fixed: &[('x', 2), ('u', 4)],
         braced: "",
+        extended: '\0',
     },
     Flavor {
         name: "onigmo",
@@ -102,6 +109,7 @@ pub static FLAVORS: &[Flavor] = &[
         properties: "pP",
         fixed: &[('x', 2), ('u', 4)],
         braced: "xu",
+        extended: 'x',
     },
 ];
 

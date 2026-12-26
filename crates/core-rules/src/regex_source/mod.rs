@@ -101,6 +101,8 @@ struct Source {
     flavor: &'static Flavor,
     /// The offset of the pattern in the file when it is written there as it is (a literal).
     at: Option<usize>,
+    /// The flags make whitespace in the pattern insignificant (`/x`).
+    extended: bool,
 }
 
 impl Rule for RegexRule {
@@ -136,6 +138,7 @@ impl Rule for RegexRule {
                     self.hit(ctx, range, &found.join(", "));
                 }
             }
+            Check::Spaces if source.extended => {}
             Check::Spaces => {
                 for len in space_runs(&regex.items) {
                     self.hit(ctx, range, &len.to_string());
@@ -181,6 +184,8 @@ impl RegexRule {
                 pattern: body.to_string(),
                 flavor: flavor::named(&row.flavor)?,
                 at: Some(usize::from(token.text_range().start()) + row.quote.len_utf8()),
+                extended: flavor::named(&row.flavor)
+                    .is_some_and(|f| row.flags(text).contains(f.extended)),
             });
         }
         if self.check == Check::UselessEscape || g.regex_calls().is_empty() {
@@ -228,15 +233,18 @@ impl RegexRule {
             full: follow,
         };
         let value = eval.constant(&arg, 0)?;
-        let pattern = if row.delimited {
-            core_syntax::regex::undelimit(&value)?.to_string()
+        let flavor = flavor::named(&row.flavor)?;
+        let (pattern, flags) = if row.delimited {
+            let (p, f) = core_syntax::regex::split_delimited(&value)?;
+            (p.to_string(), f.to_string())
         } else {
-            value
+            (value, String::new())
         };
         Some(Source {
             pattern,
-            flavor: flavor::named(&row.flavor)?,
+            flavor,
             at: None,
+            extended: flags.contains(flavor.extended),
         })
     }
 

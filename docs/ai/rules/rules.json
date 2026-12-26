@@ -22280,11 +22280,11 @@
     {
       "category": "correctness",
       "default_level": "off",
-      "description": "Reports a function or method whose native return type or `@return` tag is not `void` or `never` and whose end can be reached without a `return` or `throw`, on the last statement that reaches the end. Generators are not reported, and a call that never returns (`exit`, `die`, a `@return never` function) is not seen.",
+      "description": "Reports a function or method whose native return type or `@return` tag is not `void` or `never` and whose end can be reached without a `return` or `throw`, on the last statement that reaches the end. Generators are not reported, and a call that never returns (`exit`, `die`, a call of a function of the file typed `never` or that always throws) ends the flow.",
       "example": {
         "config": null,
         "fixed": null,
-        "input": "<?php\nfunction a($x): int { if ($x) { return 1; } }\nfunction b($x): int { if ($x) { return 1; } elseif ($x > 1) { return 2; } else { return 3; } }\nfunction c($x): int { if ($x): return 1; else: throw new E(); endif; }\nfunction d($x): int { if ($x) { return 1; } exit; }\nfunction d2($x): int { if ($x) { return 1; } die(1); }\nfunction e($x): void { if ($x) { return; } }\nfunction f($x): iterable { if ($x) { yield 1; } }\n/** @return int */\nfunction g($x) { if ($x) { return 1; } }\n/** @return int|null */\nfunction h($x) { if ($x) { return 1; } }\nclass K { function __construct() { } }\n",
+        "input": "<?php\nfunction a($x): int { if ($x) { return 1; } }\nfunction b($x): int { if ($x) { return 1; } elseif ($x > 1) { return 2; } else { return 3; } }\nfunction c($x): int { if ($x): return 1; else: throw new E(); endif; }\nfunction d($x): int { if ($x) { return 1; } exit; }\nfunction d2($x): int { if ($x) { return 1; } die(1); }\nfunction e($x): void { if ($x) { return; } }\nfunction f($x): iterable { if ($x) { yield 1; } }\n/** @return int */\nfunction g($x) { if ($x) { return 1; } }\n/** @return int|null */\nfunction h($x) { if ($x) { return 1; } }\nclass K { function __construct() { } }\nfunction fail() { throw new E(); }\nfunction never1(): never { exit; }\nclass T {\n    function bad() { throw new E(); }\n    function m($x): int { static::bad(); }\n    function n($x): int { $this->bad(); }\n    function o($x): int { fail(); }\n    function p($x): int { never1(); }\n    function q($x): int { other(); }\n}\n",
         "language": "php",
         "other_lines": [],
         "spans": [
@@ -22297,6 +22297,11 @@
             "column": 18,
             "length": 21,
             "line": 10
+          },
+          {
+            "column": 27,
+            "length": 8,
+            "line": 22
           }
         ]
       },

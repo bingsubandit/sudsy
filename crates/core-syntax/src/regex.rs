@@ -24,6 +24,12 @@ impl RegexRow {
         let body = text.strip_prefix(self.quote)?;
         Some(&body[..body.rfind(self.quote)?])
     }
+
+    /// The flags after the pattern of a literal's text (`/a+/g` is `g`).
+    pub fn flags<'a>(&self, text: &'a str) -> &'a str {
+        text.rfind(self.quote)
+            .map_or("", |i| &text[i + self.quote.len_utf8()..])
+    }
 }
 
 /// Calls whose first argument is a regex source.
@@ -43,6 +49,11 @@ pub struct RegexCall {
 /// The pattern of a delimited regex string (`/a+/i` is `a+`): the first character opens it and
 /// the matching bracket, or the same character, closes it before the flags.
 pub fn undelimit(text: &str) -> Option<&str> {
+    split_delimited(text).map(|(body, _)| body)
+}
+
+/// The pattern and the flags of a delimited regex string (`/a+/i` is `a+` and `i`).
+pub fn split_delimited(text: &str) -> Option<(&str, &str)> {
     let open = text
         .chars()
         .next()
@@ -55,5 +66,6 @@ pub fn undelimit(text: &str) -> Option<&str> {
         c => c,
     };
     let body = &text[open.len_utf8()..];
-    Some(&body[..body.rfind(close)?])
+    let end = body.rfind(close)?;
+    Some((&body[..end], &body[end + close.len_utf8()..]))
 }

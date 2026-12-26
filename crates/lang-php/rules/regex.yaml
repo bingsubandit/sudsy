@@ -15,7 +15,7 @@ params: { check: spaces }
 message: "Spaces are hard to count. Use {{name}}."
 description: >-
   Reports two or more spaces outside a character class in the constant string given to `preg_match`
-  and the other `preg_` functions.
+  and the other `preg_` functions, unless the flags have `x` (extended: spaces are not matched).
 example: "preg_match('/a  b/', $s);   // reported"
 severity: off
 category: suspicious

@@ -13,3 +13,14 @@ function g($x) { if ($x) { return 1; } }
 /** @return int|null */
 function h($x) { if ($x) { return 1; } }
 class K { function __construct() { } }
+function fail() { throw new E(); }
+function never1(): never { exit; }
+class T {
+    function bad() { throw new E(); }
+    function m($x): int { static::bad(); }
+    function n($x): int { $this->bad(); }
+    function o($x): int { fail(); }
+    function p($x): int { never1(); }
+    function q($x): int { other(); }
+//                        ^^^^^^^^ missing-return
+}
