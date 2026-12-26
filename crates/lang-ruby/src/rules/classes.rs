@@ -211,8 +211,7 @@ type Scan = (Visibility, Option<SyntaxNode>);
 /// An access modifier that changes nothing: the same visibility again, or no method after it.
 pub fn useless_access_modifier(check: &NodeCheck, node: &SyntaxNode, ctx: &mut RuleContext<'_>) {
     let body = match node.kind() {
-        k::CALL if is_eval_call(node) => node.child(k::BLOCK),
-        k::CALL => None,
+        k::CALL => node.child(k::BLOCK),
         _ => Some(node.clone()),
     };
     let Some(statements) = body.and_then(|b| b.child(k::STATEMENTS)) else {
@@ -287,7 +286,8 @@ fn is_eval_call(call: &SyntaxNode) -> bool {
     )
 }
 
-/// A method the following modifier applies to: `def` (not `def self.x`), `attr_*`, `define_method`.
+/// A method the following modifier applies to: `def` (not `def self.x`), `attr_*`, `define_method`
+/// and the `def_node_matcher` family of rubocop-ast.
 fn defines_method(n: &SyntaxNode) -> bool {
     match n.kind() {
         k::DEF => !n.token(k::DOT).is_some(),
@@ -296,7 +296,13 @@ fn defines_method(n: &SyntaxNode) -> bool {
                 && method_name(n).is_some_and(|m| {
                     matches!(
                         m.text(),
-                        "attr" | "attr_reader" | "attr_writer" | "attr_accessor" | "define_method"
+                        "attr"
+                            | "attr_reader"
+                            | "attr_writer"
+                            | "attr_accessor"
+                            | "define_method"
+                            | "def_node_matcher"
+                            | "def_node_search"
                     )
                 })
         }
@@ -330,7 +336,9 @@ fn scan_scope(check: &NodeCheck, node: &SyntaxNode, state: &mut Scan, ctx: &mut 
         } else if defines_method(&c) {
             state.1 = None;
         } else if matches!(c.kind(), k::CLASS | k::MODULE | k::SINGLETON_CLASS)
-            || is_eval_call(&c)
+            // a block is the scope of whatever runs it (`params do`, `included do`): its modifiers
+            // are its own
+            || (c.kind() == k::CALL && c.child(k::BLOCK).is_some())
             || (c.kind() == k::DEF && c.token(k::DOT).is_some())
         {
             continue;

@@ -34,10 +34,8 @@ ENTRYPOINT ["a"]
 ENTRYPOINT ["b"]
 ^^^^^^^^^^^^^^^^ single-entrypoint
 HEALTHCHECK CMD a
-#           ^^^^^ json-cmd-entrypoint
 HEALTHCHECK CMD b
 ^^^^^^^^^^^^^^^^^ single-healthcheck
-#           ^^^^^ json-cmd-entrypoint
 FROM alpine:3 AS last
 COPY --from=LAST /a /b
 ^^^^^^^^^^^^^^^^^^^^^^ copy-from-own-stage

@@ -380,6 +380,12 @@ impl<'a> Builder<'a> {
         false
     }
 
+    /// Does a plain `break` directly in the loop or switch `n` leave it? Not in a `#break-passes`
+    /// switch (Kotlin `when`, Python `match`): the `break` is the one of the loop around.
+    fn takes_break(&self, n: &SyntaxNode) -> bool {
+        !self.g.has_tag(n.kind(), "break-passes")
+    }
+
     /// Is there a `break` in `n` (outside nested functions) that can leave the loop around `n`? A
     /// plain `break` of a nested loop or switch leaves that one; a `break` with a label or a level
     /// (any node after the keyword) is counted wherever it is.
@@ -397,11 +403,11 @@ impl<'a> Builder<'a> {
                     {
                         return true;
                     }
-                    Role::Loop | Role::Switch => nested += 1,
+                    Role::Loop | Role::Switch if self.takes_break(&c) => nested += 1,
                     _ => {}
                 },
                 WalkEvent::Leave(c) => {
-                    if matches!(role(self.g, &c), Role::Loop | Role::Switch) {
+                    if matches!(role(self.g, &c), Role::Loop | Role::Switch) && self.takes_break(&c) {
                         nested -= 1;
                     }
                 }
@@ -580,7 +586,11 @@ impl<'a> Builder<'a> {
     fn branches(&self, n: &SyntaxNode) -> (Vec<SyntaxNode>, Vec<SyntaxNode>) {
         let then = self.nodes(n, "then");
         match then.as_slice() {
-            [chain] if self.g.slot(chain, "then").is_some() => {
+            // a lone nested `if` is a statement, not a chain
+            [chain]
+                if self.g.slot(chain, "then").is_some()
+                    && role(self.g, chain) != Role::Conditional =>
+            {
                 (self.nodes(chain, "then"), self.nodes(chain, "else"))
             }
             _ => (then, self.nodes(n, "else")),
@@ -648,7 +658,10 @@ impl<'a> Builder<'a> {
         let subject = self.node(n, "subject");
         self.parts(&[subject]);
         let (dispatch, after) = (self.cur, self.new_block());
-        self.frames.push(Frame::Switch { brk: after });
+        let own_break = self.takes_break(n);
+        if own_break {
+            self.frames.push(Frame::Switch { brk: after });
+        }
         let falls = self.g.has_tag(n.kind(), "fallthrough");
         let (mut default, mut prev) = (false, None);
         for case in cases(self.g, n) {
@@ -658,7 +671,17 @@ impl<'a> Builder<'a> {
                 self.always(p, entry);
             }
             self.cur = entry;
-            default |= self.g.slot(&case, "test").is_none();
+            // no test, or a label that is the keyword `default` (Java's `SwitchLabel`)
+            default |= match self.g.slot(&case, "test") {
+                None => true,
+                Some(t) => {
+                    let span = match &t {
+                        SyntaxElement::Node(n) => code_span(n, self.g),
+                        SyntaxElement::Token(t) => Some(t.text_range()),
+                    };
+                    span.is_some_and(|r| self.text[r].trim() == "default")
+                }
+            };
             let body = self.nodes(&case, "body");
             self.stmts(&body);
             if let Some(r) = code_span(&case, self.g) {
@@ -671,7 +694,9 @@ impl<'a> Builder<'a> {
                 self.always(self.cur, after);
             }
         }
-        self.frames.pop();
+        if own_break {
+            self.frames.pop();
+        }
         // an `#if` or `#include` in the body may add arms that are not in the tree
         let preprocessed = n
             .descendants()

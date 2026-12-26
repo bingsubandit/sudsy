@@ -211,7 +211,7 @@ node FunctionLikeParameterList #parameter-list =
 node FunctionLikeReturnTypeHint #opaque
 node Global #stmt #opaque
 node Goto #stmt #opaque
-node Label #stmt #opaque #inert
+node Label #stmt #opaque #inert #goto-target
 node HaltCompiler #stmt #opaque
 node Inline #stmt #opaque
 node Instantiation #expression #opaque

@@ -233,8 +233,8 @@ node ClassLiteralExpression #expression #item #opaque
 node SafeAccessExpression #expression #item #member-access =
     object:#expression SafeAccess member:#expression
 node ObjectLiteral #expression #item #opaque
-node When #expression #item #switch = Keyword Lpar? subject:#item? Rpar? Lbrace cases:WhenEntry* Rbrace
-node WhenEntry #case = test:#when-condition* Keyword? WhenEntryGuard? Arrow body:#item?
+node When #expression #item #switch #break-passes = Keyword Lpar? subject:#item? Rpar? Lbrace cases:WhenEntry* Rbrace
+node WhenEntry #case = test:#when-condition* Keyword? guard:WhenEntryGuard? Arrow body:#item?
 node WhenEntryGuard #opaque
 node WhenConditionInRange #when-condition #opaque
 node WhenConditionIsPattern #when-condition #opaque

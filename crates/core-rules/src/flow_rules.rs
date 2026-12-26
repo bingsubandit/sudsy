@@ -90,13 +90,16 @@ fn walk(n: &SyntaxNode, ctx: &mut RuleContext<'_>, dead: &[u32]) {
     }
 }
 
+/// The flag `name` of the language's `rule <id>` row: `Some(true)` for `"true"`, `None` when it has none.
+fn row_flag(g: &Grammar, id: &str, name: &str) -> Option<bool> {
+    let row = g.rule_row(id)?;
+    let (_, values) = row.options.iter().find(|(n, _)| n == name)?;
+    values.first().map(|v| v == "true")
+}
+
 /// Does the language's `rule` row read a call statement in a case body as a possible label?
 fn case_label_calls(g: &Grammar) -> bool {
-    g.rule_row("unreachable-code").is_some_and(|r| {
-        r.options
-            .iter()
-            .any(|(n, v)| n == "case_label_calls" && v.first().is_some_and(|v| v == "true"))
-    })
+    row_flag(g, "unreachable-code", "case_label_calls") == Some(true)
 }
 
 /// Is `s` a statement that is one call (`name(args);`)?
@@ -156,6 +159,11 @@ fn unit_of(n: &SyntaxNode, file: &FileContext<'_>) -> Option<(SyntaxNode, bool)>
             }
         }
         at = parent;
+    }
+    // a language with no statements outside a function has no unit at its root (a preprocessor
+    // `#if` can split a function in two: its tail is then top-level code)
+    if row_flag(g, "unreachable-code", "top_level") == Some(false) {
+        return None;
     }
     Some((at, followed))
 }
@@ -275,6 +283,12 @@ rule! {
               To fix, end the case with `break` or `return`; if the fall-through is meant, write \
               a `// falls through` comment.",
         example: "switch (a) { case 1: b(); case 2: c(); }   // the second case is reported",
+        options: [OptionDecl {
+            name: "allow_empty_case",
+            default: Opt::Bool(false),
+            check: Check::Any,
+            description: "Do not report an empty case that is followed by a blank line or a comment line (ESLint `allowEmptyCase`). The language's `rule` row may set it.",
+        }],
         tags: &["fallthrough"],
     }
 
@@ -286,6 +300,7 @@ rule! {
         };
         let reached = flow.reach();
         let all = cases(g, node);
+        let allow_empty = ctx.options.bool("allow_empty_case") || row_flag(g, "no-fallthrough", "allow_empty_case") == Some(true);
         for pair in all.windows(2) {
             let (case, next) = (&pair[0], &pair[1]);
             let body: Vec<_> = g.slots(case, "body").filter_map(|e| e.into_node()).collect();
@@ -299,7 +314,7 @@ rule! {
                 .case_ends
                 .iter()
                 .any(|&(s, end)| s == at && reached.block[end]);
-            if !alive || (body.is_empty() && !blank) {
+            if !alive || (body.is_empty() && (!blank || allow_empty)) {
                 continue;
             }
             let said = |c: Option<String>| c.is_some_and(|m| says_fallthrough(&m));

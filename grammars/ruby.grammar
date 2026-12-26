@@ -3,7 +3,7 @@
 
 language ruby 25 "Ruby"
 roles
-rule no-broad-catch level warn types "Exception"
+rule no-broad-catch level warn types "Exception" rethrown "^(raise|fail)([^A-Za-z0-9_]|$)"
 rule no-empty-catch level off
 comments line "#"
 trivia Comment line "#" lines "=begin" "=end"
@@ -98,7 +98,7 @@ node CallOrWrite #expression #opaque
 node CallTarget #expression #opaque
 node CapturePattern #expression #opaque
 node CaseMatch #expression #opaque
-node Case #expression #switch = Keyword subject:#expression? cases:When* Else? Keyword?
+node Case #expression #switch #break-passes = Keyword subject:#expression? cases:When* Else? Keyword?
 node Class #expression #declaration #type-declaration #scope =
     Keyword name:#expression Operator? superclass:#expression? members:#body? Keyword?
 node ClassVariableAndWrite #expression #assignment =

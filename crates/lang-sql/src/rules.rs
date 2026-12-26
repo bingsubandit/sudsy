@@ -30,6 +30,39 @@ fn is_null(e: &SyntaxElement) -> bool {
     matches!(e, SyntaxElement::Token(t) if t.kind() == k::WORD_LITERAL && t.text().eq_ignore_ascii_case("null"))
 }
 
+/// Is the `=` of `op` an assignment (`UPDATE ... SET a = NULL`, `SET @a = NULL`, `DECLARE @a int = NULL`,
+/// a parameter default, `SELECT @a = NULL`)? Only an `IF` or `WHILE` statement holds a condition.
+fn is_assignment(op: &SyntaxNode) -> bool {
+    let Some(parent) = op.parent() else {
+        return false;
+    };
+    match parent.kind() {
+        k::STATEMENT => {
+            // a type before it: `DECLARE @a int = NULL`, a parameter default
+            let typed = std::iter::successors(op.prev_sibling_or_token(), |e| e.prev_sibling_or_token())
+                .find(|e| !is_trivia(e.kind()))
+                .is_some_and(|e| matches!(e.kind(), k::WORD | k::TYPE_IDENTIFIER | k::FUNCTION));
+            typed
+                || !parent
+                    .children_with_tokens()
+                    .find(|e| e.kind() == k::KEYWORD)
+                    .is_some_and(|e| {
+                        let word = e.to_string();
+                        word.trim().eq_ignore_ascii_case("if") || word.trim().eq_ignore_ascii_case("while")
+                    })
+        }
+        k::EXPRESSION => {
+            // `[@]name = value` as a select item
+            parent.parent().is_some_and(|p| p.kind() == k::SELECT_CLAUSE_ELEMENT)
+                && parent
+                    .children_with_tokens()
+                    .take_while(|e| e.kind() != k::COMPARISON_OPERATOR)
+                    .all(|e| matches!(e.kind(), k::OBJECT_REFERENCE | k::OPERATOR) || is_trivia(e.kind()))
+        }
+        _ => false,
+    }
+}
+
 rule! {
     pub NullComparison {
         id: "null-comparison",
@@ -52,7 +85,9 @@ rule! {
             .find(|e| !is_trivia(e.kind()));
         let after = std::iter::successors(node.next_sibling_or_token(), |e| e.next_sibling_or_token())
             .find(|e| !is_trivia(e.kind()));
-        if before.is_some_and(|e| is_null(&e)) || after.is_some_and(|e| is_null(&e)) {
+        if (before.is_some_and(|e| is_null(&e)) || after.is_some_and(|e| is_null(&e)))
+            && !is_assignment(node)
+        {
             ctx.report(node.text_range(), "compare with NULL using IS NULL or IS NOT NULL");
         }
     }

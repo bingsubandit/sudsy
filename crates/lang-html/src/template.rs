@@ -629,6 +629,10 @@ impl Rule for Template {
                 }
             }
             Check::ObjectMustache => {
+                // `{ }` in an attribute value or among the attributes is code, not shown text
+                if node.parent().is_some_and(|p| matches!(p.kind(), k::ATTRIBUTE | k::START_TAG)) {
+                    return;
+                }
                 let (s, start) = code(node, text);
                 let s = s.trim_end();
                 let inner = s.strip_prefix('{').and_then(|r| r.strip_suffix('}'));
