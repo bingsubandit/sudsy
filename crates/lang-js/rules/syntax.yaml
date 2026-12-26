@@ -133,6 +133,11 @@ rule:
 constraints:
   F: { regex: '^async\b' }
 report-on: $F
+fix-regex: '^new\s+Promise\s*\(\s*(?<A>async\b\s*)'
+fix: ''
+fix-on: A
+fix-title: Remove `async`
+fix-kind: unsafe
 ---
 id: no-unsafe-negation
 message: "Unexpected negating the left operand of an `in` or `instanceof` operator."

@@ -263,6 +263,12 @@ struct FileSpec {
     /// An empty `fix` deletes the statement that holds the match, with its lines.
     #[serde(rename = "fix-statement", default)]
     fix_statement: bool,
+    /// An empty `fix` with this text puts it as a block comment between the braces of the body
+    /// (`fix-in`: the field that holds the body, default the match itself).
+    #[serde(rename = "fix-comment")]
+    fix_comment: Option<String>,
+    #[serde(rename = "fix-in")]
+    fix_in: Option<String>,
     #[serde(default)]
     options: Vec<OptionSpec>,
     /// Built-in shared rules only: the rule exists in a language only when its grammar has a
@@ -405,6 +411,8 @@ struct FixTemplate {
     trim_before: bool,
     /// Delete the enclosing statement (`fix-statement`).
     statement: bool,
+    /// `fix-comment` and `fix-in`.
+    comment: Option<(String, Option<String>)>,
     /// The metavariables the template names: a hit that did not capture one of them (a `regex` group
     /// of an optional part) is reported without the fix.
     names: Vec<String>,
@@ -579,6 +587,11 @@ fn compile_body(
     if spec.fix_statement && spec.fix.as_deref() != Some("") {
         return Err("`fix-statement` goes with `fix: ''`".into());
     }
+    if (spec.fix_comment.is_some() || spec.fix_in.is_some())
+        && (spec.fix.as_deref() != Some("") || spec.fix_comment.is_none())
+    {
+        return Err("`fix-comment` and `fix-in` go together with `fix: ''`".into());
+    }
     if spec.fix_regex.is_some() && (spec.fix.is_none() || spec.fix_trim_before) {
         return Err("`fix-regex` needs a `fix`, and not `fix-trim-before`".into());
     }
@@ -656,6 +669,7 @@ fn compile_body(
         on: fix_on,
         trim_before: spec.fix_trim_before,
         statement: spec.fix_statement,
+        comment: spec.fix_comment.clone().map(|c| (c, spec.fix_in.clone())),
         names: names(template, true)
             .into_iter()
             .map(|m| m.name)
@@ -1714,6 +1728,15 @@ impl PatternRule {
                         file.grammar,
                         file.text,
                     ),
+                    _ if fix.comment.is_some() => fix.comment.as_ref().and_then(|(c, field)| {
+                        core_rules::fill_block::comment_between_braces(
+                            node,
+                            field.as_deref(),
+                            file.grammar,
+                            file.text,
+                            c,
+                        )
+                    }),
                     Some(t) => t.edits(&file.text[range], range),
                     None => Some(vec![Self::fix_edit(fix, captures, range, file.text)]),
                 };

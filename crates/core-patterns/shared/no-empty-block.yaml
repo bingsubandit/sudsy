@@ -36,3 +36,7 @@ rule:
           - { option: waiting_loops }
           - parent: { role: loop, fields: { condition: { role: call } } }
       - parent: { role: loop, fields: { condition: { regex-option: ignored_loop_heads } } }
+fix: ''
+fix-comment: intentionally empty
+fix-title: Say in a comment that the block is empty
+fix-kind: suggestion

@@ -20,3 +20,7 @@ rule:
   any:
     - { option: implicit, regex: '^0[0-7]+$' }
     - { option: explicit, regex: '^0o[0-7]+$' }
+fix-regex: '^(?<N>.+)$'
+fix: '"$N"'
+fix-title: Quote the value so it stays a string
+fix-kind: suggestion

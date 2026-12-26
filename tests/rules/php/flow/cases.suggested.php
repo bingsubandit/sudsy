@@ -8,11 +8,11 @@ function d($x) {
     foreach ($x as $y) { continue;  }
     while (true) { if ($x) { break; } }
     f();
-    for (;;) { }
+    for (;;) { /* intentionally empty */ }
     
 }
 function h($x) {
-    try { return 1; } catch (E $e) { }
+    try { return 1; } catch (E $e) { /* intentionally ignored */ }
     i();
     switch ($x) {
         case 1:

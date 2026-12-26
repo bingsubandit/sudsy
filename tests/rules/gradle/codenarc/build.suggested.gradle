@@ -18,11 +18,11 @@ println '$single ${quoted}'
 println(Used)
 println(Zed)
 
-if (x) { }
+if (x) { /* intentionally empty */ }
 if (x) {
     // todo
 }
-if (x) { run() } else { }
+if (x) { run() } else { /* intentionally empty */ }
 if (x) { run() }
 
 try { run() } catch (e) { }

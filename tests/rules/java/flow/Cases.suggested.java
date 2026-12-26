@@ -10,7 +10,7 @@ class A {
         f();
         outer: while (true) { while (y) { break outer; } }
         g();
-        while (true) { }
+        while (true) { /* intentionally empty */ }
         
     }
     void i(int x) {

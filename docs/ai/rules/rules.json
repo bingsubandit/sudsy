@@ -8037,7 +8037,7 @@
       "description": "Reports an equality or a comparison whose two sides are both literals (`1 === 2`, `\"a\" < \"b\"`). An operand that is an expression of literals (`1 + 1 === 2`) is not reported.",
       "example": {
         "config": null,
-        "fixed": "if (a === a) {} if (a.b < a.b) {} if (f() === f()) {} if (a === b) {}\nif (1 === 2) {} if (a === 1) {}\nif (true) {} while (0) {} while (true) {}  \n",
+        "fixed": "if (a === a) { /* intentionally empty */ } if (a.b < a.b) { /* intentionally empty */ } if (f() === f()) { /* intentionally empty */ } if (a === b) { /* intentionally empty */ }\nif (1 === 2) { /* intentionally empty */ } if (a === 1) { /* intentionally empty */ }\nif (true) { /* intentionally empty */ } while (0) { /* intentionally empty */ } while (true) { /* intentionally empty */ }  \n",
         "input": "if (a === a) {} if (a.b < a.b) {} if (f() === f()) {} if (a === b) {}\nif (1 === 2) {} if (a === 1) {}\nif (true) {} while (0) {} while (true) {} for (;;) {} var c = \"x\" ? 1 : 2, d = a ? 1 : 2;\n",
         "language": "js",
         "other_lines": [
@@ -8087,7 +8087,7 @@
       "description": "Reports the condition of an `if`, a ternary or a loop that is a literal (`if (true)`, `if (0)`, `x = true ? 1 : 2`, `while (false)`). The usual forms of an endless loop (`while (true)`, `while (1)`, `for (;true;)`, `do {} while (true)`) are left alone.",
       "example": {
         "config": null,
-        "fixed": "if (a === a) {} if (a.b < a.b) {} if (f() === f()) {} if (a === b) {}\nif (1 === 2) {} if (a === 1) {}\nif (true) {} while (0) {} while (true) {}  \n",
+        "fixed": "if (a === a) { /* intentionally empty */ } if (a.b < a.b) { /* intentionally empty */ } if (f() === f()) { /* intentionally empty */ } if (a === b) { /* intentionally empty */ }\nif (1 === 2) { /* intentionally empty */ } if (a === 1) { /* intentionally empty */ }\nif (true) { /* intentionally empty */ } while (0) { /* intentionally empty */ } while (true) { /* intentionally empty */ }  \n",
         "input": "if (a === a) {} if (a.b < a.b) {} if (f() === f()) {} if (a === b) {}\nif (1 === 2) {} if (a === 1) {}\nif (true) {} while (0) {} while (true) {} for (;;) {} var c = \"x\" ? 1 : 2, d = a ? 1 : 2;\n",
         "language": "js",
         "other_lines": [
@@ -8149,7 +8149,7 @@
       "description": "Reports an arm of a `switch`, `match`, `when` or `case` whose test is the same as the test of an earlier arm of the same statement (`case 1:` twice), with the same guard. The second arm is reported, the first is shown as related.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "switch (a) { case 1: break; case 1: break; case \"x\": break; case 'x': break; case b + 1: break; case b+1: break; default: }\nif (a) { /* intentionally empty */ } else if (b) { /* intentionally empty */ } else if (a) { /* intentionally empty */ }\nif (a || b) { /* intentionally empty */ } else if (a) { /* intentionally empty */ } else if (b && c) { /* intentionally empty */ }\nif (a && b) { /* intentionally empty */ } else if (a) { /* intentionally empty */ } else if (b && a) { /* intentionally empty */ }\nif (a) { if (a) { /* intentionally empty */ } } else if (c) { /* intentionally empty */ } else { if (c) { /* intentionally empty */ } }\n",
         "input": "switch (a) { case 1: break; case 1: break; case \"x\": break; case 'x': break; case b + 1: break; case b+1: break; default: }\nif (a) {} else if (b) {} else if (a) {}\nif (a || b) {} else if (a) {} else if (b && c) {}\nif (a && b) {} else if (a) {} else if (b && a) {}\nif (a) { if (a) {} } else if (c) {} else { if (c) {} }\n",
         "language": "js",
         "other_lines": [
@@ -8207,7 +8207,7 @@
       "description": "Reports a block with no statement and no comment as the body of an `if`, `else`, loop, `try` or `finally` (`if (a) { }`, `for (;;) { }`). A comment inside counts as content. A bare `{ }` and a function body are not reported, and an empty `catch` is the rule `no-empty-catch`. With `comment_handles` off a comment does not count. With `waiting_loops` an empty loop whose condition is a call is a wait and is left alone, and so is a loop whose head matches `ignored_loop_heads`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "package a\n\nfunc f(ok bool, ch chan int, g func() bool) {\n\tif ok { /* intentionally empty */ }\n\tif ok {\n\t\t// nothing\n\t} else { /* intentionally empty */ }\n\tfor ok { /* intentionally empty */ }\n\tfor i := 0; i < 3; i++ { /* intentionally empty */ }\n\tfor i := range ch { /* intentionally empty */ }\n\tfor g() {\n\t}\n\tfor range ch {\n\t}\n\t{\n\t}\n\tgo func() {}()\n\tselect {\n\t}\n}\n\nfunc empty() {}\n\nfunc forever() {\n\tfor { /* intentionally empty */ }\n}\n",
         "input": "package a\n\nfunc f(ok bool, ch chan int, g func() bool) {\n\tif ok {\n\t}\n\tif ok {\n\t\t// nothing\n\t} else {\n\t}\n\tfor ok {\n\t}\n\tfor i := 0; i < 3; i++ {\n\t}\n\tfor i := range ch {\n\t}\n\tfor g() {\n\t}\n\tfor range ch {\n\t}\n\t{\n\t}\n\tgo func() {}()\n\tselect {\n\t}\n}\n\nfunc empty() {}\n\nfunc forever() {\n\tfor {\n\t}\n}\n",
         "language": "go",
         "other_lines": [],
@@ -8249,7 +8249,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "suggestion",
       "id": "no-empty-block",
       "languages": [
         "c",
@@ -8332,7 +8332,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "suggestion",
       "id": "no-empty-catch",
       "languages": [
         "c",
@@ -8539,7 +8539,7 @@
       "description": "Reports an equality or comparison whose two sides are the same tokens (`x === x`, `x < x`). `x != x` used as a test for NaN is reported too. Two calls (`f() === f()`) count as the same tokens and are reported.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "class Cases {\n  void f(int a) {\n    if (a == a) { g(); }\n    try { g(); } catch (Exception e) { /* intentionally ignored */ }\n    if (a > 1) { /* intentionally empty */ } else { g(); }\n  }\n}\n",
         "input": "class Cases {\n  void f(int a) {\n    if (a == a) { g(); }\n    try { g(); } catch (Exception e) { }\n    if (a > 1) { } else { g(); }\n  }\n}\n",
         "language": "java",
         "other_lines": [
@@ -12864,7 +12864,7 @@
       "description": "`x += 1` and `x -= 1`, where `x++` and `x--` say the same. Only the literal `1` counts. Left out of a language that has no `++`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "package a\n\nfunc f(x int, xs []int, m *map[string]int) {\n\tx += 1\n\tx -= 1\n\txs[0] += 1\n\t(*m)[\"k\"] += 1\n\tx += 2\n\tx += 01\n\tx *= 1\n\tfor i := 0; i < 3; i += 1 { /* intentionally empty */ }\n}\n\ntype U map[string]int\n\nfunc (s *U) M() error {\n\t(*s)[\"called\"] += 1\n\treturn nil\n}\n",
         "input": "package a\n\nfunc f(x int, xs []int, m *map[string]int) {\n\tx += 1\n\tx -= 1\n\txs[0] += 1\n\t(*m)[\"k\"] += 1\n\tx += 2\n\tx += 01\n\tx *= 1\n\tfor i := 0; i < 3; i += 1 {\n\t}\n}\n\ntype U map[string]int\n\nfunc (s *U) M() error {\n\t(*s)[\"called\"] += 1\n\treturn nil\n}\n",
         "language": "go",
         "other_lines": [],
@@ -13050,7 +13050,7 @@
       "description": "`for k, _ := range x`: the second value is the blank identifier, so `for k := range x` says the same.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "package a\n\nfunc f(xs []int) {\n\tfor i, _ := range xs { /* intentionally empty */ }\n\tfor i, v := range xs { /* intentionally empty */ }\n\tfor i := range xs { /* intentionally empty */ }\n\tfor _, _ = range xs { /* intentionally empty */ }\n\tfor _, v := range xs { /* intentionally empty */ }\n}\n",
         "input": "package a\n\nfunc f(xs []int) {\n\tfor i, _ := range xs {\n\t}\n\tfor i, v := range xs {\n\t}\n\tfor i := range xs {\n\t}\n\tfor _, _ = range xs {\n\t}\n\tfor _, v := range xs {\n\t}\n}\n",
         "language": "go",
         "other_lines": [
@@ -13877,7 +13877,7 @@
       "description": "Reports a map entry or a named argument whose key is a double-quoted string with `$` (`[\"${a}\": 1]`). Source: CodeNarc GStringAsMapKey (https://codenarc.org/codenarc-rules-groovyism.html#gstringasmapkey-rule).",
       "example": {
         "config": null,
-        "fixed": "import java.util.List\nimport foo.Bar\nimport a.b.Used\nimport a.b.*\nimport a.Q as Alias\nimport a.Z as Zed\n\ndef unused = 1\ndef used = 2\ndef viaString = 3\ndef viaBrace = 4\ndef quoted = 5\ndef single = 6\ndef String typed = 'x'\nprintln used\nprintln \"x $viaString ${viaBrace.x + 1}\"\nprintln '$single ${quoted}'\nprintln(Used)\nprintln(Zed)\n\nif (x) { }\nif (x) {\n    // todo\n}\nif (x) { run() } else { }\nif (x) { run() }\n\ntry { run() } catch (e) { }\n\n\ndef m = [\"${a}\": 1, 'b': 2, \"c\": 3]\nfoo(\"$a\": 1, b: 2)\ndef s = '${x}'\ndef t = \"${x}\"\ndef u = '$x'\n\nif (a & b) { run() }\nif (a | b && c) { run() }\ndef r = (a & b) ? 1 : 2\nif (a && b) { run() }\ndef bits = a & b\n\ndef f(x) {\n    println 1\n    return x\n    \n}\ndef g() {\n    throw new Exception('x')\n    \n}\n",
+        "fixed": "import java.util.List\nimport foo.Bar\nimport a.b.Used\nimport a.b.*\nimport a.Q as Alias\nimport a.Z as Zed\n\ndef unused = 1\ndef used = 2\ndef viaString = 3\ndef viaBrace = 4\ndef quoted = 5\ndef single = 6\ndef String typed = 'x'\nprintln used\nprintln \"x $viaString ${viaBrace.x + 1}\"\nprintln '$single ${quoted}'\nprintln(Used)\nprintln(Zed)\n\nif (x) { /* intentionally empty */ }\nif (x) {\n    // todo\n}\nif (x) { run() } else { /* intentionally empty */ }\nif (x) { run() }\n\ntry { run() } catch (e) { }\n\n\ndef m = [\"${a}\": 1, 'b': 2, \"c\": 3]\nfoo(\"$a\": 1, b: 2)\ndef s = '${x}'\ndef t = \"${x}\"\ndef u = '$x'\n\nif (a & b) { run() }\nif (a | b && c) { run() }\ndef r = (a & b) ? 1 : 2\nif (a && b) { run() }\ndef bits = a & b\n\ndef f(x) {\n    println 1\n    return x\n    \n}\ndef g() {\n    throw new Exception('x')\n    \n}\n",
         "input": "import java.util.List\nimport foo.Bar\nimport a.b.Used\nimport a.b.*\nimport a.Q as Alias\nimport a.Z as Zed\n\ndef unused = 1\ndef used = 2\ndef viaString = 3\ndef viaBrace = 4\ndef quoted = 5\ndef single = 6\ndef String typed = 'x'\nprintln used\nprintln \"x $viaString ${viaBrace.x + 1}\"\nprintln '$single ${quoted}'\nprintln(Used)\nprintln(Zed)\n\nif (x) { }\nif (x) {\n    // todo\n}\nif (x) { run() } else { }\nif (x) { run() }\n\ntry { run() } catch (e) { }\n\n\ndef m = [\"${a}\": 1, 'b': 2, \"c\": 3]\nfoo(\"$a\": 1, b: 2)\ndef s = '${x}'\ndef t = \"${x}\"\ndef u = '$x'\n\nif (a & b) { run() }\nif (a | b && c) { run() }\ndef r = (a & b) ? 1 : 2\nif (a && b) { run() }\ndef bits = a & b\n\ndef f(x) {\n    println 1\n    return x\n    println 2\n}\ndef g() {\n    throw new Exception('x')\n    a = 1\n}\n",
         "language": "gradle",
         "other_lines": [
@@ -16095,7 +16095,7 @@
       "description": "Reports a `case` whose statements can reach the next `case` or `default`, and an empty one that is followed by a blank line, without a comment that says `falls through` before the next one (or at the end of its block). Cases that stack with no statement between them (`case 1: case 2: b();`) are not reported.",
       "example": {
         "config": null,
-        "fixed": "class A {\n    int a(int x) {\n        return 1;\n        \n        \n    }\n    void d(int[] xs, boolean y) {\n        for (int i : xs) { continue;  }\n        for (;;) { if (y) { break; } }\n        f();\n        outer: while (true) { while (y) { break outer; } }\n        g();\n        while (true) { }\n        \n    }\n    void i(int x) {\n        try { return; } finally { j(); }\n        \n    }\n    void l(int x) {\n        switch (x) {\n            case 1:\n                m();\n            case 2:\n                n();\n                break;\n            case 3:\n            case 4:\n                o();\n                // falls through\n            default:\n                p();\n        }\n    }\n}\n",
+        "fixed": "class A {\n    int a(int x) {\n        return 1;\n        \n        \n    }\n    void d(int[] xs, boolean y) {\n        for (int i : xs) { continue;  }\n        for (;;) { if (y) { break; } }\n        f();\n        outer: while (true) { while (y) { break outer; } }\n        g();\n        while (true) { /* intentionally empty */ }\n        \n    }\n    void i(int x) {\n        try { return; } finally { j(); }\n        \n    }\n    void l(int x) {\n        switch (x) {\n            case 1:\n                m();\n            case 2:\n                n();\n                break;\n            case 3:\n            case 4:\n                o();\n                // falls through\n            default:\n                p();\n        }\n    }\n}\n",
         "input": "class A {\n    int a(int x) {\n        return 1;\n        b();\n        c();\n    }\n    void d(int[] xs, boolean y) {\n        for (int i : xs) { continue; e(); }\n        for (;;) { if (y) { break; } }\n        f();\n        outer: while (true) { while (y) { break outer; } }\n        g();\n        while (true) { }\n        h();\n    }\n    void i(int x) {\n        try { return; } finally { j(); }\n        k();\n    }\n    void l(int x) {\n        switch (x) {\n            case 1:\n                m();\n            case 2:\n                n();\n                break;\n            case 3:\n            case 4:\n                o();\n                // falls through\n            default:\n                p();\n        }\n    }\n}\n",
         "language": "java",
         "other_lines": [
@@ -16661,7 +16661,7 @@
       "description": "Reports a getter written with `get name() {}` (in a class or an object literal) that does not return a value on every path: an empty body, a `return;` without a value, or an `if` without `else` that returns only in one branch. A getter that always throws is not reported, and neither is a `get` function given to `Object.defineProperty`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "function f() { try { a(); } finally { return 1; } }\nfunction g() { try { a(); } finally { throw e; } }\nfunction h() { for (;;) { try { a(); } finally { break; } } }\nfunction i() { try { a(); } finally { for (;;) { break; } } }\nfunction j() { try { a(); } finally { function k() { return 1; } } }\nfunction l() { l: try { a(); } finally { break l; } }\nfunction m() { try { a(); } finally { m: { break m; } } }\nvar o = { get a() {}, get b() { return; }, get c() { return 1; }, get d() { if (x) return 1; }, get e() { throw 1; } };\nclass K { get a() {} static get b() { return 1 } get c() { while (true) { /* intentionally empty */ } } }\nfunction* p() {}\nfunction* q() { r(); }\nfunction* s() { yield 1; }\nvar t = { *u() { v(); } };\nclass L { *w() { x(); } async *y() { z(); } }\n",
         "input": "function f() { try { a(); } finally { return 1; } }\nfunction g() { try { a(); } finally { throw e; } }\nfunction h() { for (;;) { try { a(); } finally { break; } } }\nfunction i() { try { a(); } finally { for (;;) { break; } } }\nfunction j() { try { a(); } finally { function k() { return 1; } } }\nfunction l() { l: try { a(); } finally { break l; } }\nfunction m() { try { a(); } finally { m: { break m; } } }\nvar o = { get a() {}, get b() { return; }, get c() { return 1; }, get d() { if (x) return 1; }, get e() { throw 1; } };\nclass K { get a() {} static get b() { return 1 } get c() { while (true) {} } }\nfunction* p() {}\nfunction* q() { r(); }\nfunction* s() { yield 1; }\nvar t = { *u() { v(); } };\nclass L { *w() { x(); } async *y() { z(); } }\n",
         "language": "js",
         "other_lines": [
@@ -16724,7 +16724,7 @@
       "description": "Reports `new Promise(async ...)`: an `async` function (or arrow function) as the executor, with or without a second argument.",
       "example": {
         "config": null,
-        "fixed": "with (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
+        "fixed": "with (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise((resolve) => resolve()); new Promise(function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
         "input": "debugger;\nwith (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
         "language": "js",
         "other_lines": [
@@ -16748,7 +16748,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "no-async-promise-executor",
       "languages": [
         "js"
@@ -16775,7 +16775,7 @@
       "description": "Reports a `let`, `const`, `using`, function or class declared directly in a `case` or `default` clause. A declaration inside a block in the clause (`case 1: { let a; }`) is not reported, and neither is `var`.",
       "example": {
         "config": null,
-        "fixed": "with (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
+        "fixed": "with (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise((resolve) => resolve()); new Promise(function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
         "input": "debugger;\nwith (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
         "language": "js",
         "other_lines": [
@@ -16835,7 +16835,7 @@
       "description": "Reports an assignment to a class that is declared by name (`class K {} K = 1;`).",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "import d, { n as m } from \"m\";\nimport * as ns from \"ns\";\nconst c = 1; c = 2; c += 1; c++; [c] = [1]; ({ c } = {}); for (c of []) { /* intentionally empty */ }\nclass K { static f() { K = 1; } } K = 2; (class L { f() { L = 1; } });\nfunction g() {} g = 3; (function h() { h = 1; });\nd = 1; m++; ns = 1; ns.x = 1; delete ns.y; ns.a.b = 1; [ns.z] = []; Object.assign(ns, {}); Object.keys(ns);\nconst o = { c }; const [q] = [c]; var v = 1; v = 2; let l = 1; l = 2;\n",
         "input": "import d, { n as m } from \"m\";\nimport * as ns from \"ns\";\nconst c = 1; c = 2; c += 1; c++; [c] = [1]; ({ c } = {}); for (c of []) {}\nclass K { static f() { K = 1; } } K = 2; (class L { f() { L = 1; } });\nfunction g() {} g = 3; (function h() { h = 1; });\nd = 1; m++; ns = 1; ns.x = 1; delete ns.y; ns.a.b = 1; [ns.z] = []; Object.assign(ns, {}); Object.keys(ns);\nconst o = { c }; const [q] = [c]; var v = 1; v = 2; let l = 1; l = 2;\n",
         "language": "js",
         "other_lines": [
@@ -16888,7 +16888,7 @@
       "description": "Reports a comparison with `-0` on either side of `==`, `!=`, `===`, `!==`, `<`, `<=`, `>` or `>=`. `Object.is(x, -0)` and a comparison with `+0` are not reported.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "if (a === NaN || NaN != a || a < Number.NaN || a === NaN2) { /* intentionally empty */ }\nswitch (NaN) { case NaN: break; case 1: }\ntypeof a === \"strnig\"; typeof a == \"object\"; \"number\" !== typeof a; typeof a === undefined; typeof a === typeof b;\nif (!a in b) { /* intentionally empty */ } if (!a instanceof B) { /* intentionally empty */ } if ((!a) in b) { /* intentionally empty */ } if (!(a in b)) { /* intentionally empty */ }\nif (x === -0) { /* intentionally empty */ } if (-0 < x) { /* intentionally empty */ } if (x === +0) { /* intentionally empty */ } if (x + -0 === y) { /* intentionally empty */ }\n",
         "input": "if (a === NaN || NaN != a || a < Number.NaN || a === NaN2) {}\nswitch (NaN) { case NaN: break; case 1: }\ntypeof a === \"strnig\"; typeof a == \"object\"; \"number\" !== typeof a; typeof a === undefined; typeof a === typeof b;\nif (!a in b) {} if (!a instanceof B) {} if ((!a) in b) {} if (!(a in b)) {}\nif (x === -0) {} if (-0 < x) {} if (x === +0) {} if (x + -0 === y) {}\n",
         "language": "js",
         "other_lines": [
@@ -16937,7 +16937,7 @@
       "description": "Reports a write to a `const` variable after its declaration: an assignment, `++` or `--`, or a destructuring target (`[c] = [1]`). The initializer is not a write.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "import d, { n as m } from \"m\";\nimport * as ns from \"ns\";\nconst c = 1; c = 2; c += 1; c++; [c] = [1]; ({ c } = {}); for (c of []) { /* intentionally empty */ }\nclass K { static f() { K = 1; } } K = 2; (class L { f() { L = 1; } });\nfunction g() {} g = 3; (function h() { h = 1; });\nd = 1; m++; ns = 1; ns.x = 1; delete ns.y; ns.a.b = 1; [ns.z] = []; Object.assign(ns, {}); Object.keys(ns);\nconst o = { c }; const [q] = [c]; var v = 1; v = 2; let l = 1; l = 2;\n",
         "input": "import d, { n as m } from \"m\";\nimport * as ns from \"ns\";\nconst c = 1; c = 2; c += 1; c++; [c] = [1]; ({ c } = {}); for (c of []) {}\nclass K { static f() { K = 1; } } K = 2; (class L { f() { L = 1; } });\nfunction g() {} g = 3; (function h() { h = 1; });\nd = 1; m++; ns = 1; ns.x = 1; delete ns.y; ns.a.b = 1; [ns.z] = []; Object.assign(ns, {}); Object.keys(ns);\nconst o = { c }; const [q] = [c]; var v = 1; v = 2; let l = 1; l = 2;\n",
         "language": "js",
         "other_lines": [
@@ -17079,7 +17079,7 @@
       "description": "Reports `delete` applied to a plain variable name, also in parentheses (`delete x`, `delete (x)`). `delete x.y` and `delete x[0]` remove a property and are not reported.",
       "example": {
         "config": null,
-        "fixed": "with (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
+        "fixed": "with (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise((resolve) => resolve()); new Promise(function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
         "input": "debugger;\nwith (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
         "language": "js",
         "other_lines": [
@@ -17182,7 +17182,7 @@
       "description": "Reports an `else if` whose condition cannot be true at that point: it repeats a condition of an earlier branch of the chain (`if (a) {} else if (a) {}`), or each operand of its `||` is a whole earlier condition or an operand of an earlier `||` (`if (a || b) {} else if (a) {}`). A condition that is only implied by an earlier one (`a && b` after `a`) is not found.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "switch (a) { case 1: break; case 1: break; case \"x\": break; case 'x': break; case b + 1: break; case b+1: break; default: }\nif (a) { /* intentionally empty */ } else if (b) { /* intentionally empty */ } else if (a) { /* intentionally empty */ }\nif (a || b) { /* intentionally empty */ } else if (a) { /* intentionally empty */ } else if (b && c) { /* intentionally empty */ }\nif (a && b) { /* intentionally empty */ } else if (a) { /* intentionally empty */ } else if (b && a) { /* intentionally empty */ }\nif (a) { if (a) { /* intentionally empty */ } } else if (c) { /* intentionally empty */ } else { if (c) { /* intentionally empty */ } }\n",
         "input": "switch (a) { case 1: break; case 1: break; case \"x\": break; case 'x': break; case b + 1: break; case b+1: break; default: }\nif (a) {} else if (b) {} else if (a) {}\nif (a || b) {} else if (a) {} else if (b && c) {}\nif (a && b) {} else if (a) {} else if (b && a) {}\nif (a) { if (a) {} } else if (c) {} else { if (c) {} }\n",
         "language": "js",
         "other_lines": [
@@ -17333,7 +17333,7 @@
       "description": "Reports `[]` in a regex literal. `[^]` (any character) and a `[]` in the string given to `new RegExp` are not reported.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "if (a) { /* intentionally empty */ } else { /* kept */ }\ntry { f(); } catch (e) { /* intentionally ignored */ } finally { /* intentionally empty */ }\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) { /* intentionally empty */ }\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, , 2, ,], y = [[], [,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\n",
         "input": "if (a) {} else { /* kept */ }\ntry { f(); } catch (e) {} finally {}\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) {}\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, , 2, ,], y = [[], [,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\n",
         "language": "js",
         "other_lines": [
@@ -17439,7 +17439,7 @@
       "description": "Reports a destructuring pattern with nothing in it: `{}` or `[]` in a declaration, a parameter, an assignment target or nested in another pattern (`var {a: {}} = x`). A default value in a pattern (`{a = {}}`) is not an empty pattern.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "if (a) { /* intentionally empty */ } else { /* kept */ }\ntry { f(); } catch (e) { /* intentionally ignored */ } finally { /* intentionally empty */ }\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) { /* intentionally empty */ }\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, , 2, ,], y = [[], [,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\n",
         "input": "if (a) {} else { /* kept */ }\ntry { f(); } catch (e) {} finally {}\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) {}\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, , 2, ,], y = [[], [,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\n",
         "language": "js",
         "other_lines": [
@@ -17676,7 +17676,7 @@
       "description": "Reports an assignment to a function that is declared by name (`function f() {} f = 0;`), also `f++`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "import d, { n as m } from \"m\";\nimport * as ns from \"ns\";\nconst c = 1; c = 2; c += 1; c++; [c] = [1]; ({ c } = {}); for (c of []) { /* intentionally empty */ }\nclass K { static f() { K = 1; } } K = 2; (class L { f() { L = 1; } });\nfunction g() {} g = 3; (function h() { h = 1; });\nd = 1; m++; ns = 1; ns.x = 1; delete ns.y; ns.a.b = 1; [ns.z] = []; Object.assign(ns, {}); Object.keys(ns);\nconst o = { c }; const [q] = [c]; var v = 1; v = 2; let l = 1; l = 2;\n",
         "input": "import d, { n as m } from \"m\";\nimport * as ns from \"ns\";\nconst c = 1; c = 2; c += 1; c++; [c] = [1]; ({ c } = {}); for (c of []) {}\nclass K { static f() { K = 1; } } K = 2; (class L { f() { L = 1; } });\nfunction g() {} g = 3; (function h() { h = 1; });\nd = 1; m++; ns = 1; ns.x = 1; delete ns.y; ns.a.b = 1; [ns.z] = []; Object.assign(ns, {}); Object.keys(ns);\nconst o = { c }; const [q] = [c]; var v = 1; v = 2; let l = 1; l = 2;\n",
         "language": "js",
         "other_lines": [
@@ -17724,7 +17724,7 @@
       "description": "Reports a write to an imported name (`import a from 'a'; a = 1`, `bb = 2`), and a write to a member of a namespace import (`ns.x = 1`), a `delete ns.y` and `Object.assign(ns, {})`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "import d, { n as m } from \"m\";\nimport * as ns from \"ns\";\nconst c = 1; c = 2; c += 1; c++; [c] = [1]; ({ c } = {}); for (c of []) { /* intentionally empty */ }\nclass K { static f() { K = 1; } } K = 2; (class L { f() { L = 1; } });\nfunction g() {} g = 3; (function h() { h = 1; });\nd = 1; m++; ns = 1; ns.x = 1; delete ns.y; ns.a.b = 1; [ns.z] = []; Object.assign(ns, {}); Object.keys(ns);\nconst o = { c }; const [q] = [c]; var v = 1; v = 2; let l = 1; l = 2;\n",
         "input": "import d, { n as m } from \"m\";\nimport * as ns from \"ns\";\nconst c = 1; c = 2; c += 1; c++; [c] = [1]; ({ c } = {}); for (c of []) {}\nclass K { static f() { K = 1; } } K = 2; (class L { f() { L = 1; } });\nfunction g() {} g = 3; (function h() { h = 1; });\nd = 1; m++; ns = 1; ns.x = 1; delete ns.y; ns.a.b = 1; [ns.z] = []; Object.assign(ns, {}); Object.keys(ns);\nconst o = { c }; const [q] = [c]; var v = 1; v = 2; let l = 1; l = 2;\n",
         "language": "js",
         "other_lines": [
@@ -18274,7 +18274,7 @@
       "description": "Reports a call of `hasOwnProperty`, `isPrototypeOf` or `propertyIsEnumerable` made on an object itself: `obj.hasOwnProperty(k)`, `obj?.hasOwnProperty(k)` and `obj['hasOwnProperty'](k)`. Reading the property without a call, and `Object.prototype.hasOwnProperty.call(obj, k)`, are not reported.",
       "example": {
         "config": null,
-        "fixed": "with (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
+        "fixed": "with (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise((resolve) => resolve()); new Promise(function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
         "input": "debugger;\nwith (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
         "language": "js",
         "other_lines": [
@@ -18382,7 +18382,7 @@
       "description": "Reports a variable, function, class, parameter or function-expression name that is `NaN`, `Infinity`, `eval`, `arguments` or `undefined`. `var undefined;` without a value is not reported.",
       "example": {
         "config": null,
-        "fixed": "with (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
+        "fixed": "with (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise((resolve) => resolve()); new Promise(function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
         "input": "debugger;\nwith (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
         "language": "js",
         "other_lines": [
@@ -18444,7 +18444,7 @@
       "description": "Reports a hole in an array literal, at the extra comma: `[1, , 2]` and `[, 1]`. A single trailing comma (`[1, ]`) is not a hole.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "if (a) { /* intentionally empty */ } else { /* kept */ }\ntry { f(); } catch (e) { /* intentionally ignored */ } finally { /* intentionally empty */ }\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) { /* intentionally empty */ }\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, , 2, ,], y = [[], [,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\n",
         "input": "if (a) {} else { /* kept */ }\ntry { f(); } catch (e) {} finally {}\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) {}\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, , 2, ,], y = [[], [,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\n",
         "language": "js",
         "other_lines": [
@@ -18685,7 +18685,7 @@
       "description": "Reports `return`, `throw`, and a `break` or `continue` that leaves the `finally` block, written in a `finally`. A `break` or `continue` of a loop inside the block, and a `return` in a function declared in the block, are not reported.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "function f() { try { a(); } finally { return 1; } }\nfunction g() { try { a(); } finally { throw e; } }\nfunction h() { for (;;) { try { a(); } finally { break; } } }\nfunction i() { try { a(); } finally { for (;;) { break; } } }\nfunction j() { try { a(); } finally { function k() { return 1; } } }\nfunction l() { l: try { a(); } finally { break l; } }\nfunction m() { try { a(); } finally { m: { break m; } } }\nvar o = { get a() {}, get b() { return; }, get c() { return 1; }, get d() { if (x) return 1; }, get e() { throw 1; } };\nclass K { get a() {} static get b() { return 1 } get c() { while (true) { /* intentionally empty */ } } }\nfunction* p() {}\nfunction* q() { r(); }\nfunction* s() { yield 1; }\nvar t = { *u() { v(); } };\nclass L { *w() { x(); } async *y() { z(); } }\n",
         "input": "function f() { try { a(); } finally { return 1; } }\nfunction g() { try { a(); } finally { throw e; } }\nfunction h() { for (;;) { try { a(); } finally { break; } } }\nfunction i() { try { a(); } finally { for (;;) { break; } } }\nfunction j() { try { a(); } finally { function k() { return 1; } } }\nfunction l() { l: try { a(); } finally { break l; } }\nfunction m() { try { a(); } finally { m: { break m; } } }\nvar o = { get a() {}, get b() { return; }, get c() { return 1; }, get d() { if (x) return 1; }, get e() { throw 1; } };\nclass K { get a() {} static get b() { return 1 } get c() { while (true) {} } }\nfunction* p() {}\nfunction* q() { r(); }\nfunction* s() { yield 1; }\nvar t = { *u() { v(); } };\nclass L { *w() { x(); } async *y() { z(); } }\n",
         "language": "js",
         "other_lines": [
@@ -18785,7 +18785,7 @@
       "description": "Reports `!a in b` and `!a instanceof B`, where the `!` is written without parentheses on the left operand. `!(a in b)` and `(!a) in b` are not reported.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "if (a === NaN || NaN != a || a < Number.NaN || a === NaN2) { /* intentionally empty */ }\nswitch (NaN) { case NaN: break; case 1: }\ntypeof a === \"strnig\"; typeof a == \"object\"; \"number\" !== typeof a; typeof a === undefined; typeof a === typeof b;\nif (!a in b) { /* intentionally empty */ } if (!a instanceof B) { /* intentionally empty */ } if ((!a) in b) { /* intentionally empty */ } if (!(a in b)) { /* intentionally empty */ }\nif (x === -0) { /* intentionally empty */ } if (-0 < x) { /* intentionally empty */ } if (x === +0) { /* intentionally empty */ } if (x + -0 === y) { /* intentionally empty */ }\n",
         "input": "if (a === NaN || NaN != a || a < Number.NaN || a === NaN2) {}\nswitch (NaN) { case NaN: break; case 1: }\ntypeof a === \"strnig\"; typeof a == \"object\"; \"number\" !== typeof a; typeof a === undefined; typeof a === typeof b;\nif (!a in b) {} if (!a instanceof B) {} if ((!a) in b) {} if (!(a in b)) {}\nif (x === -0) {} if (-0 < x) {} if (x === +0) {} if (x + -0 === y) {}\n",
         "language": "js",
         "other_lines": [
@@ -18835,7 +18835,7 @@
       "description": "Reports a `catch` clause whose only statement is `throw` of the caught error, as in `catch (e) { throw e; }`. It is also reported when the `try` has a `finally`. A `catch` that does more, or that throws something else, is not reported.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "if (a) { /* intentionally empty */ } else { /* kept */ }\ntry { f(); } catch (e) { /* intentionally ignored */ } finally { /* intentionally empty */ }\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) { /* intentionally empty */ }\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, , 2, ,], y = [[], [,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\n",
         "input": "if (a) {} else { /* kept */ }\ntry { f(); } catch (e) {} finally {}\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) {}\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, , 2, ,], y = [[], [,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\n",
         "language": "js",
         "other_lines": [
@@ -19049,7 +19049,7 @@
       "description": "Reports a `with` statement.",
       "example": {
         "config": null,
-        "fixed": "with (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
+        "fixed": "with (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise((resolve) => resolve()); new Promise(function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
         "input": "debugger;\nwith (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
         "language": "js",
         "other_lines": [
@@ -19334,7 +19334,7 @@
       "description": "Reports a name declared again in the same scope (`var` twice, a `var` and a parameter, two functions). In TypeScript files declaration merging (interfaces, namespaces, a class with an interface) is allowed. Built-in globals are not checked.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "use(undefinedThing, typeof maybe, typeof maybe.x, arguments);\nfunction f(a, a2) { var a; return arguments; }\nvar x = 1; var x = 2; function x() {}\nfunction f2() {} function f2() {}\ntry { /* intentionally empty */ } catch (e) { var e; }\nbefore(); function before() {} before2(); var before2 = 1;\nconst s = s + 1; let t = () => t; class C { static p = C; q = C; } class D extends D {}\nfor (var i of i) { /* intentionally empty */ } const { u = u } = {};\nPromise.all([globalThis, hasOwnProperty]);\n",
         "input": "use(undefinedThing, typeof maybe, typeof maybe.x, arguments);\nfunction f(a, a2) { var a; return arguments; }\nvar x = 1; var x = 2; function x() {}\nfunction f2() {} function f2() {}\ntry {} catch (e) { var e; }\nbefore(); function before() {} before2(); var before2 = 1;\nconst s = s + 1; let t = () => t; class C { static p = C; q = C; } class D extends D {}\nfor (var i of i) {} const { u = u } = {};\nPromise.all([globalThis, hasOwnProperty]);\n",
         "language": "js",
         "other_lines": [
@@ -19409,7 +19409,7 @@
       "description": "Reports a generator (`function*`, a generator method, `async function*`) that has statements but no `yield`. An empty generator is not reported.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "function f() { try { a(); } finally { return 1; } }\nfunction g() { try { a(); } finally { throw e; } }\nfunction h() { for (;;) { try { a(); } finally { break; } } }\nfunction i() { try { a(); } finally { for (;;) { break; } } }\nfunction j() { try { a(); } finally { function k() { return 1; } } }\nfunction l() { l: try { a(); } finally { break l; } }\nfunction m() { try { a(); } finally { m: { break m; } } }\nvar o = { get a() {}, get b() { return; }, get c() { return 1; }, get d() { if (x) return 1; }, get e() { throw 1; } };\nclass K { get a() {} static get b() { return 1 } get c() { while (true) { /* intentionally empty */ } } }\nfunction* p() {}\nfunction* q() { r(); }\nfunction* s() { yield 1; }\nvar t = { *u() { v(); } };\nclass L { *w() { x(); } async *y() { z(); } }\n",
         "input": "function f() { try { a(); } finally { return 1; } }\nfunction g() { try { a(); } finally { throw e; } }\nfunction h() { for (;;) { try { a(); } finally { break; } } }\nfunction i() { try { a(); } finally { for (;;) { break; } } }\nfunction j() { try { a(); } finally { function k() { return 1; } } }\nfunction l() { l: try { a(); } finally { break l; } }\nfunction m() { try { a(); } finally { m: { break m; } } }\nvar o = { get a() {}, get b() { return; }, get c() { return 1; }, get d() { if (x) return 1; }, get e() { throw 1; } };\nclass K { get a() {} static get b() { return 1 } get c() { while (true) {} } }\nfunction* p() {}\nfunction* q() { r(); }\nfunction* s() { yield 1; }\nvar t = { *u() { v(); } };\nclass L { *w() { x(); } async *y() { z(); } }\n",
         "language": "js",
         "other_lines": [
@@ -19706,7 +19706,7 @@
       "description": "Reports a reference that comes before the declaration of what it names in the source (function declarations included), or that runs while the variable is being initialized. References in types are not reported.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "use(undefinedThing, typeof maybe, typeof maybe.x, arguments);\nfunction f(a, a2) { var a; return arguments; }\nvar x = 1; var x = 2; function x() {}\nfunction f2() {} function f2() {}\ntry { /* intentionally empty */ } catch (e) { var e; }\nbefore(); function before() {} before2(); var before2 = 1;\nconst s = s + 1; let t = () => t; class C { static p = C; q = C; } class D extends D {}\nfor (var i of i) { /* intentionally empty */ } const { u = u } = {};\nPromise.all([globalThis, hasOwnProperty]);\n",
         "input": "use(undefinedThing, typeof maybe, typeof maybe.x, arguments);\nfunction f(a, a2) { var a; return arguments; }\nvar x = 1; var x = 2; function x() {}\nfunction f2() {} function f2() {}\ntry {} catch (e) { var e; }\nbefore(); function before() {} before2(); var before2 = 1;\nconst s = s + 1; let t = () => t; class C { static p = C; q = C; } class D extends D {}\nfor (var i of i) {} const { u = u } = {};\nPromise.all([globalThis, hasOwnProperty]);\n",
         "language": "js",
         "other_lines": [
@@ -19809,7 +19809,7 @@
       "description": "Reports a comparison with `NaN` (`NaN` or `Number.NaN` on either side of `==`, `!=`, `===`, `!==`, `<`, `>`...), and `NaN` as the `switch` discriminant or as a `case` test. `isNaN(a)` and `Number.isNaN(a)` are not reported.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "if (a === NaN || NaN != a || a < Number.NaN || a === NaN2) { /* intentionally empty */ }\nswitch (NaN) { case NaN: break; case 1: }\ntypeof a === \"strnig\"; typeof a == \"object\"; \"number\" !== typeof a; typeof a === undefined; typeof a === typeof b;\nif (!a in b) { /* intentionally empty */ } if (!a instanceof B) { /* intentionally empty */ } if ((!a) in b) { /* intentionally empty */ } if (!(a in b)) { /* intentionally empty */ }\nif (x === -0) { /* intentionally empty */ } if (-0 < x) { /* intentionally empty */ } if (x === +0) { /* intentionally empty */ } if (x + -0 === y) { /* intentionally empty */ }\n",
         "input": "if (a === NaN || NaN != a || a < Number.NaN || a === NaN2) {}\nswitch (NaN) { case NaN: break; case 1: }\ntypeof a === \"strnig\"; typeof a == \"object\"; \"number\" !== typeof a; typeof a === undefined; typeof a === typeof b;\nif (!a in b) {} if (!a instanceof B) {} if ((!a) in b) {} if (!(a in b)) {}\nif (x === -0) {} if (-0 < x) {} if (x === +0) {} if (x + -0 === y) {}\n",
         "language": "js",
         "other_lines": [
@@ -19873,7 +19873,7 @@
       "description": "Reports a `typeof` comparison whose other side is a string that `typeof` never returns (a typo such as `'strnig'`, or `'null'`), or the identifier `undefined` instead of the string `'undefined'`. A string template, a variable and a valid type name are not reported.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "if (a === NaN || NaN != a || a < Number.NaN || a === NaN2) { /* intentionally empty */ }\nswitch (NaN) { case NaN: break; case 1: }\ntypeof a === \"strnig\"; typeof a == \"object\"; \"number\" !== typeof a; typeof a === undefined; typeof a === typeof b;\nif (!a in b) { /* intentionally empty */ } if (!a instanceof B) { /* intentionally empty */ } if ((!a) in b) { /* intentionally empty */ } if (!(a in b)) { /* intentionally empty */ }\nif (x === -0) { /* intentionally empty */ } if (-0 < x) { /* intentionally empty */ } if (x === +0) { /* intentionally empty */ } if (x + -0 === y) { /* intentionally empty */ }\n",
         "input": "if (a === NaN || NaN != a || a < Number.NaN || a === NaN2) {}\nswitch (NaN) { case NaN: break; case 1: }\ntypeof a === \"strnig\"; typeof a == \"object\"; \"number\" !== typeof a; typeof a === undefined; typeof a === typeof b;\nif (!a in b) {} if (!a instanceof B) {} if ((!a) in b) {} if (!(a in b)) {}\nif (x === -0) {} if (-0 < x) {} if (x === +0) {} if (x + -0 === y) {}\n",
         "language": "js",
         "other_lines": [
@@ -22448,7 +22448,7 @@
       "description": "Reports a function named `Verb-Noun` whose verb is not one that `Get-Verb` returns. A name without a dash is not checked.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { <# intentionally ignored #> }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n",
         "input": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n",
         "language": "powershell",
         "other_lines": [
@@ -22558,7 +22558,7 @@
       "description": "Reports an assignment to an automatic variable, a parameter or a `foreach` variable that has the name of one (`$Error`, `$Event`, `$input`, `$PSItem`, `$_`, `$PWD`, `$Host`, `$this`, `$true` and so on). `$null = ...` is not reported.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { <# intentionally ignored #> }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n",
         "input": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n",
         "language": "powershell",
         "other_lines": [
@@ -22696,7 +22696,7 @@
       "description": "Reports a `[switch]` parameter with the default value `$true`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { <# intentionally ignored #> }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n",
         "input": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n",
         "language": "powershell",
         "other_lines": [
@@ -22817,7 +22817,7 @@
       "description": "Reports a variable in the `global:` scope, other than the special variables that PowerShell and its tools use (`$global:LASTEXITCODE`, `$global:ErrorActionPreference`, `$global:PSDefaultParameterValues` and so on).",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { <# intentionally ignored #> }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n",
         "input": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n",
         "language": "powershell",
         "other_lines": [
@@ -22918,7 +22918,7 @@
       "description": "Reports a `[string]` parameter whose name contains `password`, `passphrase` or `cred`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { <# intentionally ignored #> }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n",
         "input": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n",
         "language": "powershell",
         "other_lines": [
@@ -23167,7 +23167,7 @@
       "description": "Reports a `-eq` or `-ne` comparison (or a case variant, as `-ceq`) with `$null` on the right.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { <# intentionally ignored #> }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n",
         "input": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n",
         "language": "powershell",
         "other_lines": [
@@ -37667,7 +37667,7 @@
       "description": "Reports a plain `0755` (octal to YAML 1.1 parsers, decimal 755 to YAML 1.2) or `0o755` (octal to YAML 1.2, a string to YAML 1.1). Quoted and tagged scalars are not checked. The options `implicit` and `explicit` choose which form is reported. No fix: the intended value is not known.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "mode: \"0755\"\nname: \"0755\"\n",
         "input": "mode: 0755\nname: \"0755\"\n",
         "language": "yaml",
         "other_lines": [],
@@ -37679,7 +37679,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "suggestion",
       "id": "no-octal-values",
       "languages": [
         "github-actions",
@@ -47950,7 +47950,7 @@
       "description": "Reports a comment between the head of an `if`, `else`, `while`, `do`, `for`, `foreach`, `lock`, `try`, `catch`, `finally`, `switch`, `checked` or `unchecked` and its `{`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "class A { void F(bool x, int y) {\n ;\n if (x); else { /* intentionally empty */ }\n while (x) /* c */ { /* intentionally empty */ }\n switch (y) { case 1: ; break; default: ; }\n L: ;\n int z = 1;;\n} }\n",
         "input": "class A { void F(bool x, int y) {\n ;\n if (x); else { }\n while (x) /* c */ { }\n switch (y) { case 1: ; break; default: ; }\n L: ;\n int z = 1;;\n} }\n",
         "language": "csharp",
         "other_lines": [

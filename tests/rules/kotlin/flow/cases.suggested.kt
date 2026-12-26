@@ -11,7 +11,7 @@ fun d(x: List<Int>, y: Boolean) {
     
 }
 fun h(x: Int) {
-    try { return } catch (e: Exception) { }
+    try { return } catch (e: Exception) { /* intentionally ignored */ }
     i()
     when (x) {
         1 -> j()

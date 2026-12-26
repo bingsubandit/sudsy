@@ -4,8 +4,8 @@ class A {
     
     
     int z = G();
-    try { G(); } catch (Exception) { }
-    if (false) {  }
+    try { G(); } catch (Exception) { /* intentionally ignored */ }
+    if (false) { /* intentionally empty */ }
     while (true) { if (a > 0) break; }
     return z;
     

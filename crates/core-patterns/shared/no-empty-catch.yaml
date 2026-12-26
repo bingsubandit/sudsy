@@ -39,3 +39,8 @@ rule:
       - fields: { type: { regex: '' } }
       - not:
           items: { type: { any: [{ in-option: types }, { has: { in-option: types } }] } }
+fix: ''
+fix-comment: intentionally ignored
+fix-in: body
+fix-title: Say in a comment that the error is ignored
+fix-kind: suggestion
