@@ -9,10 +9,16 @@ use crate::{Params, Re, RuleContext, RuleMeta};
 use core_syntax::{TextRange, TextSize};
 use std::sync::OnceLock;
 
+/// The groups a `fix-map` reads and its `text`, `replacement` pairs.
+type FixMap = (Vec<String>, Vec<(String, String)>);
+
 pub struct TextFix {
     regex: String,
     template: String,
     on: Option<String>,
+    /// `fix-map`: the groups whose text is looked up in the pairs and replaced by the value (a
+    /// text with no pair gives no fix), before the template reads them.
+    map: Option<FixMap>,
     pub title: String,
     /// Built on the first fix: the regex and its group names.
     built: OnceLock<Option<(Re, Vec<String>)>>,
@@ -28,7 +34,43 @@ impl TextFix {
             _ => return Err("`fix-regex` and `fix` go together".into()),
         };
         let (on, title) = (p.optional("fix-on"), p.optional("fix-title"));
-        Self::new(&re, template, on, title).map(Some)
+        let fix = Self::new(&re, template, on, title)?;
+        fix.with_map(p.optional("fix-map-on"), p.optional("fix-map"))
+            .map(Some)
+    }
+
+    /// Adds the `fix-map` of a rule: `groups` names the groups (comma separated) and `pairs` is
+    /// `text:replacement` pairs separated by `|` (`==:is|!=:is not`). Both or none.
+    pub fn with_map(
+        mut self,
+        groups: Option<String>,
+        pairs: Option<String>,
+    ) -> Result<Self, String> {
+        let (groups, pairs) = match (groups, pairs) {
+            (None, None) => return Ok(self),
+            (Some(g), Some(p)) => (g, p),
+            _ => return Err("`fix-map` and `fix-map-on` go together".into()),
+        };
+        let groups: Vec<String> = groups
+            .split(',')
+            .map(|g| g.trim().trim_start_matches('$').to_string())
+            .collect();
+        if cfg!(debug_assertions) {
+            let declared = group_names(&self.regex);
+            if let Some(g) = groups.iter().find(|g| !declared.contains(g)) {
+                return Err(format!("fix-map-on: `{g}` is not a group of `fix-regex`"));
+            }
+        }
+        let pairs = pairs
+            .split('|')
+            .map(|p| {
+                p.split_once(':')
+                    .map(|(a, b)| (a.to_string(), b.to_string()))
+                    .ok_or_else(|| format!("fix-map: `{p}` is not `text:replacement`"))
+            })
+            .collect::<Result<_, _>>()?;
+        self.map = Some((groups, pairs));
+        Ok(self)
     }
 
     /// [`TextFix::read`] for a rule of `meta`, which must declare the `fix-kind` of the fix.
@@ -78,6 +120,7 @@ impl TextFix {
             regex: regex.into(),
             template,
             on,
+            map: None,
             title: title.unwrap_or_else(|| "Fix".into()),
             built: OnceLock::new(),
         })
@@ -109,8 +152,15 @@ impl TextFix {
                 out.push('$');
                 continue;
             }
-            let (a, b) = group(name)?;
-            out.push_str(&text[a..b]);
+            // A group of an alternative that did not take part reads as empty.
+            let (a, b) = group(name).unwrap_or((0, 0));
+            let part = &text[a..b];
+            match &self.map {
+                Some((on, pairs)) if on.iter().any(|g| g == name) && !part.is_empty() => {
+                    out.push_str(&pairs.iter().find(|(k, _)| k == part)?.1);
+                }
+                _ => out.push_str(part),
+            }
             rest = &rest[len..];
         }
         out.push_str(rest);
@@ -259,6 +309,24 @@ mod tests {
         .unwrap()
         .unwrap();
         assert_eq!(apply(&f, "ab").as_deref(), Some("[a]b"));
+    }
+
+    #[test]
+    fn maps_a_group_and_reads_a_missing_one_as_empty() {
+        let f = fix(&[
+            (
+                "fix-regex",
+                r"^(?:(?<A>\w+)\s*(?<OP>==|!=)\s*N|N\s*(?<O2>==|!=)\s*(?<B>\w+))$",
+            ),
+            ("fix", "$A$B $OP$O2 N"),
+            ("fix-map-on", "OP,O2"),
+            ("fix-map", "==:is|!=:is not"),
+        ])
+        .unwrap()
+        .unwrap();
+        assert_eq!(apply(&f, "x != N").as_deref(), Some("x is not N"));
+        assert_eq!(apply(&f, "N == y").as_deref(), Some("y is N"));
+        assert!(fix(&[("fix-regex", "(?<A>a)"), ("fix", "$A"), ("fix-map", "a:b")]).is_err());
     }
 
     #[test]

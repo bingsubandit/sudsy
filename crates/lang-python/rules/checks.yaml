@@ -69,6 +69,7 @@ category: suspicious
 id: undefined-export
 family: scope
 params: { check: undefined-export }
+fix-kind: unsafe
 message: "undefined name `{name}` in `__all__`"
 description: >-
   Reports a name in `__all__` that the module does not bind.
@@ -292,7 +293,8 @@ category: correctness
 ---
 id: type-comparison
 family: check
-params: { check: type-comparison }
+params: { check: type-comparison, fix-regex: '^(?<A>[^=!<>]+?)\s*(?<OP>==|!=)\s*(?<B>[^=!<>]+)$', fix: '$A $OP $B', fix-map-on: OP, fix-map: '==:is|!=:is not' }
+fix-kind: unsafe
 message: "compare types with `is` and `is not`, or use `isinstance`"
 description: >-
   Reports a comparison with `==` or `!=` where one side is `type(x)` or a builtin class such as
@@ -449,7 +451,8 @@ category: style
 ---
 id: is-literal
 family: check
-params: { check: is-literal }
+params: { check: is-literal, fix-regex: '^(?<A>[^=!''"]+?)\s+(?<OP>is\s+not|is)\s+(?<B>.+)$', fix: '$A $OP $B', fix-map-on: OP, fix-map: 'is not:!=|is:==' }
+fix-kind: unsafe
 message: "use `==` to compare with a literal, not `is`"
 description: >-
   Reports an identity test (`is` or `is not`) with a string, bytes or number literal, a list, set,
@@ -545,7 +548,8 @@ category: style
 ---
 id: assert-false
 family: simplify
-params: { check: assert-false }
+params: { check: assert-false, fix-regex: '^assert\s+False\s*(?:,\s*(?<M>.+?))?\s*$', fix: 'raise AssertionError($M)' }
+fix-kind: unsafe
 message: "do not `assert False`: `python -O` removes it, raise `AssertionError()`"
 description: >-
   Reports an `assert` whose test is the literal `False`, with or without a message.

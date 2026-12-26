@@ -1,4 +1,9 @@
 id: none-comparison
+fix-regex: '^(?:(?<A>[^=!<>]+?)\s*(?<OP>==|!=)\s*None|None\s*(?<OP2>==|!=)\s*(?<B>[^=!<>]+))$'
+fix: '$A$B $OP$OP2 None'
+fix-map-on: 'OP,OP2'
+fix-map: '==:is|!=:is not'
+fix-kind: unsafe
 message: compare to None with `is` or `is not`, not `==` or `!=`
 description: >-
   Reports a comparison of a value to `None` with `==` or `!=`.

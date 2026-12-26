@@ -20,6 +20,7 @@ mod unused;
 
 use crate::checks::FileCache;
 use crate::diagnostic::Category;
+use crate::remove_node;
 use crate::rule::{Level, Rule, RuleContext, RuleMeta};
 use crate::tree::significant_range;
 use crate::{FileContext, Params, Re};
@@ -738,10 +739,18 @@ impl Rule for ScopeRule {
             for (range, name) in ordered::findings(&cx, file).get(which) {
                 if !extra.contains(&name.as_ref()) {
                     let message = template.replace("{name}", name);
-                    let fix = (which == ordered::Which::UnusedImport && ctx.meta.fix.is_some())
-                        .then(|| import_fix::remove_import(&cx, *range))
-                        .flatten()
-                        .map(|edits| ("Remove the unused import", edits));
+                    let fixable = ctx.meta.fix.is_some();
+                    let fix = match which {
+                        ordered::Which::UnusedImport if fixable => {
+                            import_fix::remove_import(&cx, *range)
+                                .map(|edits| ("Remove the unused import", edits))
+                        }
+                        ordered::Which::UndefinedExport if fixable => {
+                            remove_node::list_item_at(file.root, *range, file.grammar)
+                                .map(|edits| ("Remove the name from the list", edits))
+                        }
+                        _ => None,
+                    };
                     ctx.report_fix(*range, message, fix);
                 }
             }

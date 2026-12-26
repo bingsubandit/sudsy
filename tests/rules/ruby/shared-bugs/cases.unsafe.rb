@@ -6,7 +6,7 @@ case x
 when 1 then y
 when 1 then z
 end
-if a && b = c
+if a && (b = c)
   d
 end
 begin

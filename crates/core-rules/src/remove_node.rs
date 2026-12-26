@@ -40,6 +40,24 @@ pub fn from_list(items: &[SyntaxNode], i: usize, g: &Grammar) -> Option<Vec<Edit
     (!comment_in(&scope, span, g)).then(|| vec![Edit::delete(span)])
 }
 
+/// Deletes the list item that a report at `range` covers, with its separator ([`from_list`]);
+/// `root` is the file's tree. No edit when `range` is not exactly one node, or it is the only item.
+pub fn list_item_at(root: &SyntaxNode, range: TextRange, g: &Grammar) -> Option<Vec<Edit>> {
+    let mut node = match root.covering_element(range) {
+        core_syntax::SyntaxElement::Node(n) => n,
+        core_syntax::SyntaxElement::Token(t) => t.parent()?,
+    };
+    while let Some(p) = node.parent().filter(|p| significant_range(p, g) == range) {
+        node = p;
+    }
+    if significant_range(&node, g) != range {
+        return None;
+    }
+    let items: Vec<SyntaxNode> = node.parent()?.children().collect();
+    let at = items.iter().position(|n| *n == node)?;
+    from_list(&items, at, g)
+}
+
 /// Whether the children of `n` are statements: a `#statements` or `#block` node.
 fn is_body(n: &SyntaxNode, g: &Grammar) -> bool {
     g.has_tag(n.kind(), "statements") || g.has_tag(n.kind(), "block")

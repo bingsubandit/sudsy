@@ -24784,7 +24784,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "assert-false",
       "languages": [
         "python"
@@ -25677,7 +25677,7 @@
       "description": "Reports a quoted annotation whose text is not an expression.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "__all__ = [\"present\"]\npresent = 1\nprint(undefined, present, len, frozendict)\n\n\ndef reads_before_assignment():\n    print(present)\n    present = 2\n\n\ndef handled():\n    try:\n        name_error_is_handled\n    except NameError:\n        pass\n    del present\n    del not_bound\n\n\ndef annotations(a: \"Missing\", b: \"bad syntax here\"):\n    x: int\n    print(x)\n\n\nclass K:\n    attr = 1\n    print(attr, __qualname__)\n\n    def method(self):\n        return attr\n\n\ndef joined(a: \"int\" \" | None\"):\n    pass\n",
         "input": "__all__ = [\"present\", \"missing\"]\npresent = 1\nprint(undefined, present, len, frozendict)\n\n\ndef reads_before_assignment():\n    print(present)\n    present = 2\n\n\ndef handled():\n    try:\n        name_error_is_handled\n    except NameError:\n        pass\n    del present\n    del not_bound\n\n\ndef annotations(a: \"Missing\", b: \"bad syntax here\"):\n    x: int\n    print(x)\n\n\nclass K:\n    attr = 1\n    print(attr, __qualname__)\n\n    def method(self):\n        return attr\n\n\ndef joined(a: \"int\" \" | None\"):\n    pass\n",
         "language": "python",
         "other_lines": [
@@ -26619,7 +26619,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "is-literal",
       "languages": [
         "python"
@@ -27531,7 +27531,7 @@
       "description": "Reports a comparison of a value to `None` with `==` or `!=`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "x = 1\nx is None\nx is not None\nx is None\nx is not None\nx is None\nx == 1\n",
         "input": "x = 1\nx == None\nx != None\nNone == x\nNone != x\nx is None\nx == 1\n",
         "language": "python",
         "other_lines": [],
@@ -27558,7 +27558,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "none-comparison",
       "languages": [
         "python"
@@ -29190,7 +29190,7 @@
       "description": "Reports a comparison with `==` or `!=` where one side is `type(x)` or a builtin class such as `int`. A name that shadows the builtin is not reported.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "a = b = 1\ntype(a) is type(b)\ntype(a) is not int\nint is type(a)\ntype(a) is int\nisinstance(a, int)\n",
         "input": "a = b = 1\ntype(a) == type(b)\ntype(a) != int\nint == type(a)\ntype(a) is int\nisinstance(a, int)\n",
         "language": "python",
         "other_lines": [],
@@ -29212,7 +29212,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "type-comparison",
       "languages": [
         "python"
@@ -29290,7 +29290,7 @@
       "description": "Reports a name in `__all__` that the module does not bind.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "__all__ = [\"present\"]\npresent = 1\nprint(undefined, present, len, frozendict)\n\n\ndef reads_before_assignment():\n    print(present)\n    present = 2\n\n\ndef handled():\n    try:\n        name_error_is_handled\n    except NameError:\n        pass\n    del present\n    del not_bound\n\n\ndef annotations(a: \"Missing\", b: \"bad syntax here\"):\n    x: int\n    print(x)\n\n\nclass K:\n    attr = 1\n    print(attr, __qualname__)\n\n    def method(self):\n        return attr\n\n\ndef joined(a: \"int\" \" | None\"):\n    pass\n",
         "input": "__all__ = [\"present\", \"missing\"]\npresent = 1\nprint(undefined, present, len, frozendict)\n\n\ndef reads_before_assignment():\n    print(present)\n    present = 2\n\n\ndef handled():\n    try:\n        name_error_is_handled\n    except NameError:\n        pass\n    del present\n    del not_bound\n\n\ndef annotations(a: \"Missing\", b: \"bad syntax here\"):\n    x: int\n    print(x)\n\n\nclass K:\n    attr = 1\n    print(attr, __qualname__)\n\n    def method(self):\n        return attr\n\n\ndef joined(a: \"int\" \" | None\"):\n    pass\n",
         "language": "python",
         "other_lines": [
@@ -29312,7 +29312,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "undefined-export",
       "languages": [
         "python"
@@ -30954,7 +30954,7 @@
       "description": "Reports a condition that is a logical operation (`&&`, `||`) with an assignment as the right operand not in parentheses (`if a && b = c`). An assignment as the whole condition is `no-assignment-in-condition`.",
       "example": {
         "config": null,
-        "fixed": "if a == a\n  b\nend\nh = { a: 2 }\ncase x\nwhen 1 then y\nwhen 1 then z\nend\nif a && b = c\n  d\nend\nbegin\n  run\nrescue\nend\nx = 1\n# not part of the clause\nbegin\n  run\nrescue\n  # ignored on purpose\nend\nbegin\n  run\nrescue # trails the keyword\nend\ndef f\n  run\n  # before the clause\nrescue NameError\nend\n",
+        "fixed": "if a == a\n  b\nend\nh = { a: 2 }\ncase x\nwhen 1 then y\nwhen 1 then z\nend\nif a && (b = c)\n  d\nend\nbegin\n  run\nrescue\nend\nx = 1\n# not part of the clause\nbegin\n  run\nrescue\n  # ignored on purpose\nend\nbegin\n  run\nrescue # trails the keyword\nend\ndef f\n  run\n  # before the clause\nrescue NameError\nend\n",
         "input": "if a == a\n  b\nend\nh = { a: 1, a: 2 }\ncase x\nwhen 1 then y\nwhen 1 then z\nend\nif a && b = c\n  d\nend\nbegin\n  run\nrescue\nend\nx = 1\n# not part of the clause\nbegin\n  run\nrescue\n  # ignored on purpose\nend\nbegin\n  run\nrescue # trails the keyword\nend\ndef f\n  run\n  # before the clause\nrescue NameError\nend\n",
         "language": "ruby",
         "other_lines": [
@@ -30973,7 +30973,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "no-assignment-in-logical-condition",
       "languages": [
         "ruby"

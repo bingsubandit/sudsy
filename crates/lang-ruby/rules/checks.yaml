@@ -365,6 +365,10 @@ example: 'if a && b = c; end'
 severity: warn
 category: suspicious
 report-on: field condition
+fix: '($0)'
+fix-on: field condition.right
+fix-title: Put the assignment in parentheses
+fix-kind: unsafe
 rule:
   role: [conditional, loop]
   fields:

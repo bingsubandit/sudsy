@@ -248,6 +248,11 @@ struct FileSpec {
     /// instead of metavariables; built only when a fix is made.
     #[serde(rename = "fix-regex")]
     fix_regex: Option<String>,
+    /// `fix-map` and `fix-map-on` of `fix-regex` (see `core_rules::text_fix`).
+    #[serde(rename = "fix-map")]
+    fix_map: Option<String>,
+    #[serde(rename = "fix-map-on")]
+    fix_map_on: Option<String>,
     #[serde(rename = "fix-title")]
     fix_title: Option<String>,
     #[serde(rename = "fix-kind")]
@@ -408,6 +413,9 @@ struct FixTemplate {
     kind: FixKind,
     /// The metavariable whose capture the fix replaces; the matched node without it.
     on: Option<String>,
+    /// `fix-on: field A.B`: the node in this slot path of the match is what the fix replaces; the
+    /// template reads its text as `$0`.
+    on_field: Option<String>,
     trim_before: bool,
     /// Delete the enclosing statement (`fix-statement`).
     statement: bool,
@@ -608,10 +616,16 @@ fn compile_body(
     if spec.fix_regex.is_some() && (spec.fix.is_none() || spec.fix_trim_before) {
         return Err("`fix-regex` needs a `fix`, and not `fix-trim-before`".into());
     }
-    let fix_on = spec
+    let fix_field = spec
         .fix_on
         .as_deref()
         .filter(|_| spec.fix_regex.is_none())
+        .and_then(|t| t.trim().strip_prefix("field "))
+        .map(|f| f.trim().to_string());
+    let fix_on = spec
+        .fix_on
+        .as_deref()
+        .filter(|_| spec.fix_regex.is_none() && fix_field.is_none())
         .map(|t| {
             t.trim()
                 .strip_prefix('$')
@@ -633,8 +647,9 @@ fn compile_body(
     }
     let fix_text = spec.fix.as_ref().filter(|_| spec.fix_regex.is_none());
     let template_uses = [spec.message.as_ref(), fix_text];
+    let field_known = |name: &str| known(name) || (fix_field.is_some() && name == "0");
     for text in template_uses.into_iter().flatten() {
-        check_template(&names(text, true), &known)?;
+        check_template(&names(text, true), &field_known)?;
     }
     let mut constraints = BTreeMap::new();
     for (name, c) in &spec.constraints {
@@ -664,12 +679,10 @@ fn compile_body(
     kinds.sort();
     kinds.dedup();
     let text = match (&spec.fix_regex, &spec.fix) {
-        (Some(re), Some(template)) => Some(core_rules::text_fix::TextFix::new(
-            re,
-            template.clone(),
-            spec.fix_on.clone(),
-            None,
-        )?),
+        (Some(re), Some(template)) => Some(
+            core_rules::text_fix::TextFix::new(re, template.clone(), spec.fix_on.clone(), None)?
+                .with_map(spec.fix_map_on.clone(), spec.fix_map.clone())?,
+        ),
         _ => None,
     };
     let fix = spec.fix.as_ref().map(|template| FixTemplate {
@@ -680,6 +693,7 @@ fn compile_body(
         kind: fix_kind(spec.fix_kind),
         template: template.clone(),
         on: fix_on,
+        on_field: fix_field,
         trim_before: spec.fix_trim_before,
         statement: spec.fix_statement,
         comment: spec.fix_comment.clone().map(|c| (c, spec.fix_in.clone())),
@@ -1749,9 +1763,31 @@ impl PatternRule {
         if let Some(message) = &self.message {
             let at = self.report_range(node, captures, range, file.grammar);
             let diagnostic = ctx.report(at, substitute(message, captures, file.text));
+            let target = body
+                .fix
+                .as_ref()
+                .and_then(|f| f.on_field.as_deref())
+                .and_then(|path| {
+                    let mut at = node.clone();
+                    for slot in path.split('.') {
+                        at = match file.grammar.slot(&at, slot)? {
+                            SyntaxElement::Node(n) => n,
+                            SyntaxElement::Token(_) => return None,
+                        };
+                    }
+                    Some(significant_range(&at, file.grammar))
+                });
+            let mut with_target;
+            let mut captures = captures;
+            if let Some(range) = target {
+                with_target = captures.clone();
+                with_target.insert("0".into(), Capture::span(range));
+                captures = &with_target;
+            }
             if let Some(fix) = body
                 .fix
                 .as_ref()
+                .filter(|f| f.on_field.is_none() || target.is_some())
                 .filter(|f| f.names.iter().all(|n| captures.get(n).is_some()))
             {
                 let edits = match &fix.text {
@@ -1771,7 +1807,12 @@ impl PatternRule {
                         )
                     }),
                     Some(t) => t.edits(&file.text[range], range),
-                    None => Some(vec![Self::fix_edit(fix, captures, range, file.text)]),
+                    None => Some(vec![Self::fix_edit(
+                        fix,
+                        captures,
+                        target.unwrap_or(range),
+                        file.text,
+                    )]),
                 };
                 if let Some(edits) = edits {
                     diagnostic.fix(Fix::new(fix.title.clone(), fix.kind, edits));

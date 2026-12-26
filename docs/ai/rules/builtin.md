@@ -484,7 +484,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `ambiguous-function-name` | python | style | off | none | Reports a function or method named `l`, `O` or `I`. Equivalent: ruff E743. |
 | `ambiguous-variable-name` | python | style | off | none | Reports a variable, parameter or `global` name that is `l`, `O` or `I`. Equivalent: ruff E741. |
 | `any-eq-parameter` | python | style | off | none | Reports an `__eq__` or `__ne__` method whose second parameter is annotated `Any`. Equivalent: ruff PYI032. |
-| `assert-false` | python | suspicious | warn | none | Reports an `assert` whose test is the literal `False`, with or without a message. Equivalent: ruff B011. |
+| `assert-false` | python | suspicious | warn | unsafe | Reports an `assert` whose test is the literal `False`, with or without a message. Equivalent: ruff B011. |
 | `assert-tuple` | python | correctness | warn | none | Reports an `assert` whose test is a tuple, usually the condition and the message written inside the parentheses. Equivalent: ruff F631. |
 | `bare-raise-outside-handler` | python | correctness | warn | none | Reports a `raise` with no exception in code that no `except` clause of its function contains. Equivalent: ruff PLE0704. |
 | `break-outside-loop` | python | correctness | warn | none | Reports a `break` that no loop of its function or class contains. Equivalent: ruff F701. |
@@ -519,7 +519,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `invalid-escape-sequence` | python | suspicious | warn | safe | Reports a backslash in a string that is not raw and does not start an escape sequence (`"\d"`, `"\_"`), also in the pieces of an f-string. Equivalent: ruff W605. |
 | `invalid-print-syntax` | python | correctness | warn | none | Reports `print >> file, ...`, the Python 2 form that writes to a file. Equivalent: ruff F633. |
 | `invalid-syntax` | python | correctness | error | none | Reports code that Python rejects when it compiles the file although the grammar allows it, such as a duplicate parameter, `nonlocal` at module level, `await`, `async for` or `async with` in a function that is not async, or an assignment to `__debug__`. |
-| `is-literal` | python | correctness | warn | none | Reports an identity test (`is` or `is not`) with a string, bytes or number literal, a list, set, dict or comprehension, or a tuple of constants. Equivalent: ruff F632. |
+| `is-literal` | python | correctness | warn | unsafe | Reports an identity test (`is` or `is not`) with a string, bytes or number literal, a list, set, dict or comprehension, or a tuple of constants. Equivalent: ruff F632. |
 | `lambda-assignment` | python | style | off | none | Reports a lambda assigned to a single name. Equivalent: ruff E731. |
 | `late-future-import` | python | correctness | warn | none | Reports a `from __future__` import that comes after other statements. Equivalent: ruff F404. |
 | `module-import-not-at-top-of-file` | python | style | off | none | Reports an import at module level after code. Equivalent: ruff E402. |
@@ -536,7 +536,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `nested-with` | python | style | off | none | Reports a `with` whose only statement is another `with`, when both are sync or both are async. Equivalent: ruff SIM117. |
 | `no-broad-catch` | python, ruby | suspicious | warn | none | Reports a `catch`, `except` or `rescue` clause that catches everything (a clause with no type, when the `bare` option is set) or one of the broad `types`, when it does not raise the error again and has no call that matches `handled`. Options: `bare` (default `true`): A clause with no type is broad; `types` (default `[]`): Types that are broad; `handled` (default `"^[A-Za-z_][A-Za-z0-9_.]*[.]exception[(]\|exc_info[ ]*=[ ]*[^F ]"`): A call that handles the error (logs its traceback). Equivalent: rubocop Lint/RescueException, ruff E722, ruff BLE001. |
 | `no-throw-generic` | python | style | off | none | Reports a `raise` or `throw` of one of the generic `types`, itself or a call of it. Options: `types` (default `["Exception"]`): Generic exception types. Equivalent: ruff TRY002. |
-| `none-comparison` | python | suspicious | warn | none | Reports a comparison of a value to `None` with `==` or `!=`. Equivalent: ruff E711. |
+| `none-comparison` | python | suspicious | warn | unsafe | Reports a comparison of a value to `None` with `==` or `!=`. Equivalent: ruff E711. |
 | `not-in-test` | python | style | off | none | Reports a membership test negated in front of the expression: `not a in b`. Equivalent: ruff E713. |
 | `not-is-test` | python | style | off | none | Reports an identity test negated in front of the expression: `not a is b`. Equivalent: ruff E714. |
 | `open-file-without-with` | python | suspicious | off | none | Reports a call of `open` or `tempfile.NamedTemporaryFile` and the like that is not the context of a `with`, is not returned and is not given to `enter_context`. Equivalent: ruff SIM115. |
@@ -569,9 +569,9 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `subprocess-run-without-check` | python | suspicious | off | none | Reports a call of `subprocess.run` with no `check` keyword. Equivalent: ruff PLW1510. |
 | `type-alias-annotation` | python | style | off | none | Reports `X: TypeAlias = ...` when the `target_version` has the `type` statement (3.12 and later). Equivalent: ruff UP040. |
 | `type-check-without-type-error` | python | style | off | none | Reports a branch tested with `isinstance`, `issubclass` or `callable` that raises a builtin exception other than `TypeError` (`NotImplementedError` is accepted too). Equivalent: ruff TRY004. |
-| `type-comparison` | python | suspicious | warn | none | Reports a comparison with `==` or `!=` where one side is `type(x)` or a builtin class such as `int`. Equivalent: ruff E721. |
+| `type-comparison` | python | suspicious | warn | unsafe | Reports a comparison with `==` or `!=` where one side is `type(x)` or a builtin class such as `int`. Equivalent: ruff E721. |
 | `type-var-name-variance` | python | style | off | none | Reports a `TypeVar` with `covariant=True` whose name does not end in `_co`, or with `contravariant=True` and a name that does not end in `_contra`. Equivalent: ruff PLC0105. |
-| `undefined-export` | python | correctness | warn | none | Reports a name in `__all__` that the module does not bind. Equivalent: ruff F822. |
+| `undefined-export` | python | correctness | warn | unsafe | Reports a name in `__all__` that the module does not bind. Equivalent: ruff F822. |
 | `undefined-local-with-import-star-usage` | python | suspicious | off | none | Reports a name that no scope binds in a file that has a star import. Equivalent: ruff F405. |
 | `undefined-local-with-nested-import-star-usage` | python | correctness | warn | none | Reports a star import in a function or class. Equivalent: ruff F406. |
 | `unicode-literal` | python | style | off | none | Reports a string with the `u` prefix. Equivalent: ruff UP025. |
@@ -602,7 +602,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `literal-in-interpolation` | ruby | suspicious | off | none | Reports a number, symbol, `true`, `false`, `nil` or string literal that is the whole content of a `#{...}`. Equivalent: rubocop Lint/LiteralInInterpolation. |
 | `missing-super` | ruby | suspicious | warn | none | Reports `initialize` of a class with a parent other than `Object`, and the callbacks `inherited` and `method_added`, that do not call `super`. Equivalent: rubocop Lint/MissingSuper. |
 | `mixed-regexp-capture-types` | ruby | suspicious | warn | none | Reports a regexp literal that has both named groups (`(?<name>...)`) and plain groups (`(...)`). Equivalent: rubocop Lint/MixedRegexpCaptureTypes. |
-| `no-assignment-in-logical-condition` | ruby | suspicious | warn | none | Reports a condition that is a logical operation (`&&`, `\|\|`) with an assignment as the right operand not in parentheses (`if a && b = c`). |
+| `no-assignment-in-logical-condition` | ruby | suspicious | warn | unsafe | Reports a condition that is a logical operation (`&&`, `\|\|`) with an assignment as the right operand not in parentheses (`if a && b = c`). |
 | `parentheses-as-grouped-expression` | ruby | suspicious | warn | none | Reports a space between a method name and a `(` that holds its only argument (`puts (x)`). Equivalent: rubocop Lint/ParenthesesAsGroupedExpression. |
 | `post-condition-loop` | ruby | suspicious | warn | none | Reports `begin ... end while cond` and `begin ... end until cond`. Equivalent: rubocop Lint/Loop. |
 | `raise-exception` | ruby | suspicious | warn | none | Reports `raise Exception` and `raise Exception.new`. Equivalent: rubocop Lint/RaiseException. |
