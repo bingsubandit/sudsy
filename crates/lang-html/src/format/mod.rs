@@ -176,8 +176,10 @@ impl NodeFormatter for MarkupFormatter {
                 Cow::Borrowed("")
             }
             k::ATTR_VALUE => Cow::Owned(norm(
+                // (the delimiters only: quotes of the value itself stay)
                 &text
-                    .trim_matches(['"', '\''])
+                    .strip_prefix(['"', '\''])
+                    .map_or(text, |t| t.strip_suffix(['"', '\'']).unwrap_or(t))
                     .replace("&quot;", "\"")
                     .replace("&apos;", "'"),
             )),

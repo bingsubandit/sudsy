@@ -88,6 +88,7 @@ fn addable(kind: SyntaxKind) -> bool {
             | k::TS_AS_EXPRESSION
             | k::TS_SATISFIES_EXPRESSION
             | k::TS_TYPE_ASSERTION
+            | k::TS_INSTANTIATION_EXPRESSION
     )
 }
 
@@ -197,6 +198,28 @@ pub(crate) fn needs_parens(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Need {
             return yes(export.is_some_and(|e| un(&e) == *node));
         }
     }
+    // `make<T> - y` reads as a comparison: type arguments need to be closed by a call or end.
+    if kind == k::TS_INSTANTIATION_EXPRESSION && shapes::ends_left_operand(cx.grammar, node) {
+        return Need::Yes;
+    }
+    if pk == k::TS_INSTANTIATION_EXPRESSION
+        && first
+        && matches!(
+            kind,
+            k::UPDATE_EXPRESSION
+                | k::UNARY_EXPRESSION
+                | k::BINARY_EXPRESSION
+                | k::LOGICAL_EXPRESSION
+                | k::TS_AS_EXPRESSION
+                | k::TS_SATISFIES_EXPRESSION
+                | k::TS_TYPE_ASSERTION
+                | k::CONDITIONAL_EXPRESSION
+                | k::ASSIGNMENT_EXPRESSION
+                | k::SEQUENCE_EXPRESSION
+        )
+    {
+        return Need::Yes;
+    }
     if super_class
         && matches!(
             kind,
@@ -205,6 +228,8 @@ pub(crate) fn needs_parens(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Need {
                 | k::AWAIT_EXPRESSION
                 | k::BINARY_EXPRESSION
                 | k::CONDITIONAL_EXPRESSION
+                | k::JSX_ELEMENT
+                | k::JSX_FRAGMENT
                 | k::LOGICAL_EXPRESSION
                 | k::NEW_EXPRESSION
                 | k::OBJECT_EXPRESSION
@@ -295,6 +320,10 @@ pub(crate) fn needs_parens(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Need {
                         return Need::Yes;
                     }
                     let pop = operator_text(cx, &p);
+                    // `a < b > c` is `a<b>(c)` for TypeScript.
+                    if first && kind == k::BINARY_EXPRESSION && op == "<" && pop == ">" {
+                        return Need::Yes;
+                    }
                     if pk == k::LOGICAL_EXPRESSION && kind == k::LOGICAL_EXPRESSION {
                         return yes(pop != op);
                     }

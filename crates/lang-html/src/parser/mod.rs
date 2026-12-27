@@ -679,9 +679,16 @@ impl<'a> P<'a> {
             self.pos = end;
             let eq = self.skip_ws(end);
             if self.at(eq) == b'=' {
-                self.tok(k::EQUALS, eq, eq + 1);
-                self.pos = eq + 1;
-                self.attribute_value();
+                // `a=>` has no value: it is the attribute `a` (an empty value either way).
+                let at = self.skip_ws(eq + 1);
+                if at < self.b.len() && self.b[at] != b'>' {
+                    self.tok(k::EQUALS, eq, eq + 1);
+                    self.pos = eq + 1;
+                    self.attribute_value();
+                } else {
+                    self.tok(k::WHITESPACE, eq, eq + 1);
+                    self.pos = eq + 1;
+                }
             }
         }
         self.close(n);
@@ -735,7 +742,7 @@ impl<'a> P<'a> {
             let mut end = at;
             while end < self.b.len()
                 && !is_ws(self.b[end])
-                && !matches!(self.b[end], b'<' | b'>' | b'"' | b'\'' | b'=' | b'`')
+                && !matches!(self.b[end], b'>' | b'"' | b'\'')
                 && !(self.mode == Mode::Angular
                     && self.b[end] == b'/'
                     && matches!(self.at(end + 1), b'/' | b'*' | b'>'))

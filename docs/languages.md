@@ -238,7 +238,7 @@ The status and the numbers of every language are in the generated table "Languag
 
 <!-- generated:measured-java -->
 - **Measured:** Ready.
-  - Format, google-java-format: 91% of the files identical (4,898 of 5,337 files).
+  - Format, google-java-format: 91% of the files identical (4,904 of 5,337 files).
   - Lint, Checkstyle: 88% of its findings also reported (53,092 of 59,923 findings).
 <!-- /generated -->
 

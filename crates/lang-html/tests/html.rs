@@ -332,3 +332,62 @@ fn unparsed_svelte_expression_keeps_its_lines_relative_to_the_tag() {
     let f = Formatting::new(lang_html::svelte_provider(), "a.svelte");
     assert_eq!(core_format::testing::assert_formats(&f, input), input);
 }
+
+#[test]
+fn an_attribute_value_with_quotes_of_both_kinds_keeps_them() {
+    let out = fmt("<a href=\"#f-&quot;wacky&quot;\" b>x</a>\n");
+    assert_eq!(out, "<a href='#f-\"wacky\"' b>x</a>\n");
+}
+
+#[test]
+fn a_cdata_section_in_text_keeps_its_blanks() {
+    assert_eq!(
+        fmt("<p>a   <![CDATA[  keep   spaces\n  ]]>  b</p>\n"),
+        "<p>\n  a <![CDATA[  keep   spaces\n  ]]> b\n</p>\n"
+    );
+}
+
+#[test]
+fn an_equals_sign_with_no_value_stays() {
+    assert_eq!(fmt("<img src=a style=>\n"), "<img src=\"a\" style />\n");
+}
+
+/// `=` with a value after it stays: a backtick, an `=` or a `<` in an unquoted value is part of
+/// the value (HTML's parse error keeps it), and the value is written quoted.
+#[test]
+fn an_unquoted_value_with_a_backtick_equals_sign_or_angle_bracket_keeps_it() {
+    for (input, want) in [
+        (
+            "<a href=`foo` title=\"x\">",
+            "<a href=\"`foo`\" title=\"x\">",
+        ),
+        ("<a b==c>", "<a b=\"=c\">"),
+        ("<a href=/a?b=c>", "<a href=\"/a?b=c\">"),
+        ("<a b=<c>", "<a b=\"<c\">"),
+    ] {
+        assert_eq!(
+            fmt(&format!("{input}x</a>\n")),
+            format!("{want}x</a>\n"),
+            "{input}"
+        );
+    }
+}
+
+/// The safety check refuses a dropped `=` that had text after it.
+#[test]
+fn the_check_refuses_a_dropped_equals_sign_with_text_after_it() {
+    let check = |before: &str, after: &str| {
+        let tree = parse(before).tree;
+        let g = core_syntax::grammars::of(tree.kind().lang()).unwrap();
+        core_format::safety::verify(
+            g,
+            &lang_html::HtmlFormatter,
+            &core_config::ResolvedOptions::default(),
+            &tree,
+            after,
+            |s| Ok(parse(s).tree),
+        )
+    };
+    assert!(check("<a b=`c`>", "<a b `c`>").is_err());
+    assert!(check("<a b=>", "<a b>").is_ok());
+}

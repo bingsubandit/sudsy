@@ -71,6 +71,7 @@ pub(crate) fn starts_with(node: &SyntaxNode, pred: &dyn Fn(&SyntaxNode) -> bool)
         | k::CHAIN_EXPRESSION
         | k::TS_AS_EXPRESSION
         | k::TS_SATISFIES_EXPRESSION
+        | k::TS_INSTANTIATION_EXPRESSION
         | k::TS_NON_NULL_EXPRESSION => first().is_some_and(|c| starts_with(&c, pred)),
         k::TAGGED_TEMPLATE_EXPRESSION | k::CALL_EXPRESSION => first().is_some_and(|c| {
             // An IIFE is always parenthesized already.

@@ -462,3 +462,16 @@ fn blank_lines_inside_a_block_comment_count_like_those_between_statements() {
         "SELECT 1\n/* a\n\nb */\nFROM t;\n\n\n/* c\n\n\nd */\nSELECT 2;\n"
     );
 }
+
+#[test]
+fn a_letter_without_a_one_to_one_case_mapping_keeps_its_name() {
+    let mut subject = consistent();
+    subject.options.push((
+        "identifier_case",
+        core_config::OptionValue::String("upper".into()),
+    ));
+    assert_eq!(
+        assert_formats(&subject, "select größe from t;\n"),
+        "select GRÖßE from T;\n"
+    );
+}

@@ -624,3 +624,66 @@ fn a_statement_after_a_directive_keeps_its_protecting_semicolon_without_semicolo
         "function f() {\n  \"use server\"\n  ;[a].map(b)\n}\n"
     );
 }
+
+#[test]
+fn a_statement_that_starts_with_a_paren_after_a_block_gets_its_semicolon_without_semi() {
+    let semi_off = vec![("semi", OptionValue::Bool(false))];
+    assert_eq!(
+        fmt_with(semi_off.clone(), "if (a) {\n}\n(0, b)(c)\n"),
+        "if (a) {\n}\n;(0, b)(c)\n"
+    );
+    let src =
+        "function f() {\n  for (const k in v) {\n    c += 1\n  }\n  ;(style as any)[K] = c\n}\n";
+    assert_eq!(fmt_with(semi_off.clone(), src), src);
+    // (a comment in front of the `;` stays a comment of the file)
+    let src = "{\n  a\n  // c\n  ;(b as any).c = 1\n}\n";
+    assert_eq!(
+        fmt_with(semi_off, src),
+        "{\n  a\n  // c\n  ;(b as any).c = 1\n}\n"
+    );
+}
+
+#[test]
+fn the_check_ignores_a_lone_semicolon_between_statements_but_not_a_loop_body() {
+    use provider_api::{LanguageProvider, SourceFile};
+    let tree = |src: &str| {
+        lang_js::provider()
+            .parse(&SourceFile::new("a.js", 1, src))
+            .unwrap()
+            .tree
+    };
+    let same = |a: &str, b: &str| {
+        core_format::safety::equal_ignoring_trivia(
+            core_syntax::grammars::JS.get(),
+            &tree(a),
+            &tree(b),
+        )
+    };
+    assert!(same("a;\nb\n", "a;\n;b\n").is_ok());
+    // (the `;` is the body of the loop: dropping it changes what the loop runs)
+    assert!(same("while (a);\nb()\n", "while (a) b()\n").is_err());
+    assert!(same("a;\nb()\n", "a\n").is_err());
+}
+
+/// Inputs whose output the safety check refused (first-use sweep): each needs its own test.
+#[test]
+fn output_that_did_not_parse_or_changed_meaning_keeps_its_parentheses() {
+    for src in [
+        // a line break after `yield` ends the expression
+        "function* f() {\n  yield (/*\n  */ a);\n}\n",
+        // type arguments need a call or the end of the expression after them
+        "x = (a + make<T>) - y;\nx = (make<T>) in (make<T>);\nx = (typeof make<T>) + y;\n",
+        "export default (function () {})<string>;\n",
+        "x = (c ? a : b)<T>;\nx = (a + b)<T>;\n",
+        // `a < b > c` reads as `a<b>(c)`
+        "(a < b) > c;\n((a < b) < c) > d;\n",
+        // a comment at a comma of a test call, a cast comment before a hugged function
+        "test(\"c\", () => {\n  run();\n}, // first\n60000);\n",
+        "f(/** @type {any} */ (() => {}), 1);\n",
+    ] {
+        fmt(src);
+    }
+    // a comment in front of the superclass, JSX as superclass
+    let subject = Formatting::new(lang_js::provider(), "a.jsx");
+    assert_formats(&subject, "class A extends (/* c */ <div />) {}\n");
+}

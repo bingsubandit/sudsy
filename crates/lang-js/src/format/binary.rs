@@ -5,7 +5,7 @@
 //!
 //! concept: binary-chain-layout
 
-use super::ast::{outer, parent, token_comments, un};
+use super::ast::{operator_text, outer, parent, token_comments, un};
 use crate::generated::kind as k;
 use core_format::doc::{Doc, concat};
 use core_format::shapes::{self, Place};
@@ -80,6 +80,15 @@ impl shapes::BinaryHooks for Hooks {
     /// Prettier's tree has no parentheses; only ones with a comment in the way (a comment after
     /// the `)` or inside, not in front of the content) are in the way of flattening.
     fn flattens(&self, cx: &FormatCtx<'_>, n: &SyntaxNode) -> bool {
+        // `(a < b) > c` without its parentheses is the call `a<b>(c)` for TypeScript.
+        let inner = un(n);
+        if inner.kind() == k::BINARY_EXPRESSION
+            && operator_text(cx, &inner) == "<"
+            && parent(n)
+                .is_some_and(|p| p.kind() == k::BINARY_EXPRESSION && operator_text(cx, &p) == ">")
+        {
+            return false;
+        }
         std::iter::successors(Some(n.clone()), |x| {
             (x.kind() == k::PARENTHESIZED_EXPRESSION)
                 .then(|| x.first_child())

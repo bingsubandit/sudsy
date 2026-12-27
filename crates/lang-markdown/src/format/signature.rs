@@ -3,6 +3,7 @@
 //! concept: format-safety-check
 
 use super::*;
+use core_syntax::SyntaxNodeExt;
 
 /// What the formatter must not change, for the whole tree.
 pub(super) fn signature(tree: &SyntaxNode) -> Vec<String> {
@@ -22,7 +23,7 @@ impl Render<'_> {
     /// prose with its escapes (the formatter keeps them) and blanks collapsed, and raw text without container prefixes.
     pub(super) fn sig(&self, elem: &SyntaxElement, out: &mut Vec<String>) {
         let all: Vec<SyntaxElement> = match elem {
-            SyntaxElement::Node(n) => n.descendants_with_tokens().collect(),
+            SyntaxElement::Node(n) => core_format::safety::elements_with_text(n),
             SyntaxElement::Token(_) => vec![elem.clone()],
         };
         for e in all {
@@ -74,6 +75,22 @@ impl Render<'_> {
                     .collect::<Vec<_>>()
                     .join("\n"),
             );
+        } else if let Some(fenced) = t
+            .parent()
+            .filter(|p| kind == k::CODE_TEXT && p.kind() == k::FENCED_CODE)
+        {
+            // The content loses the opening fence's indentation, like the printed block.
+            if fenced.token(k::CODE_TEXT).as_ref() == Some(t) {
+                let (from, to) = (start(t), end(t));
+                let mut lines: Vec<&str> = (self.fence_content(&fenced).into_iter())
+                    .filter(|&(s, e, _)| s < to && e >= from)
+                    .map(|(_, _, line)| line.trim_end())
+                    .collect();
+                while lines.last().is_some_and(|l| l.is_empty()) {
+                    lines.pop();
+                }
+                out.push(lines.join("\n"));
+            }
         } else if [k::HTML_BLOCK, k::HTML_COMMENT, k::CODE_TEXT, k::CODE_SPAN].contains(&kind) {
             let lines = raw_lines(&text, &self.cs().chain_of_token(t));
             out.push(

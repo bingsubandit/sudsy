@@ -20,7 +20,11 @@ set -uo pipefail
 if [ "${FIRSTUSE_ALL:-}" = 1 ]; then export SUDSY_ENABLE_ALL_LANGUAGES=1; else unset SUDSY_ENABLE_ALL_LANGUAGES; fi
 cd "$(dirname "$0")/.." || exit 1
 . scripts/lib/slot.sh
-BIN="$CARGO_TARGET_DIR/release/sudsy"
+# The corpus profile (optimized, with the before/after safety check): the release binary skips the check,
+# so it would write damaged files and count 0 refused. Timings of this sweep are of the corpus build.
+. scripts/lib/checked-bin.sh
+BIN=$(checked_binary "$CARGO_TARGET_DIR") || exit 1
+require_checked_binary "$BIN" || exit 1
 export SUDSY_CSHARP_WORKER="${SUDSY_CSHARP_WORKER:-$PWD/workers/csharp/Sudsy.Worker/bin/Release/net10.0/Sudsy.Worker.dll}"
 ROOT="$CARGO_TARGET_DIR/firstuse"
 mkdir -p "$ROOT/evidence"

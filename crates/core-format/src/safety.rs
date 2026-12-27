@@ -164,6 +164,35 @@ impl<'a> Iterator for Events<'a> {
                         }
                         continue;
                     }
+                    // A node of blanks only at the end of the file, followed by blanks, holds no
+                    // meaning (a last line of blanks with no line break): the printer may drop it.
+                    if self.stack.len() == 1
+                        && self.stack[0]
+                            .1
+                            .clone()
+                            .all(|c| c.as_token().is_some_and(|t| t.text().trim().is_empty()))
+                        && blank_node(n)
+                    {
+                        self.pos += usize::from(n.text_len());
+                        continue;
+                    }
+                    // A lone `;` in a list of statements does nothing: the printer keeps one
+                    // where the next statement needs it (`;(a)` without semicolons).
+                    if self.g.has_tag(kind, "empty-statement")
+                        && self
+                            .stack
+                            .last()
+                            .is_some_and(|f| self.g.has_tag(f.0, "block"))
+                        && {
+                            let mut text = String::new();
+                            code_text(self.g, n, &mut text);
+                            text == ";"
+                        }
+                    {
+                        self.pos += usize::from(n.text_len());
+                        self.collect_comments(n);
+                        continue;
+                    }
                     if self.g.has_tag(kind, "restyle") {
                         let at = self.pos;
                         self.pos += usize::from(n.text_len());
@@ -199,6 +228,25 @@ impl<'a> Iterator for Events<'a> {
             }
         }
     }
+}
+
+/// The text of `n` outside trivia (comments and blanks).
+fn code_text(g: &Grammar, n: &rowan::GreenNodeData, out: &mut String) {
+    for c in n.children() {
+        match c {
+            rowan::NodeOrToken::Node(n) => code_text(g, n, out),
+            rowan::NodeOrToken::Token(t) if !g.is_trivia(SyntaxKind(t.kind().0)) => {
+                out.push_str(t.text());
+            }
+            rowan::NodeOrToken::Token(_) => {}
+        }
+    }
+}
+
+fn blank_node(n: &rowan::GreenNodeData) -> bool {
+    let mut text = String::new();
+    green_text(n, &mut text);
+    text.chars().all(char::is_whitespace)
 }
 
 /// `Ok` when both trees have the same nodes and non-trivia tokens in the same order and the same
@@ -295,6 +343,15 @@ pub(crate) fn line_form(g: &Grammar, text: &str) -> Option<String> {
     let doc = open.chars().last()?;
     (!inner.contains(['\n', '\r']) && !inner.starts_with(doc) && !inner.trim().is_empty())
         .then(|| format!("{marker} {}", inner.trim()))
+}
+
+/// The nodes and tokens under `tree` (itself included) that say something: a node below the root
+/// with no text (an empty paragraph after the last blank line) is left out.
+pub fn elements_with_text(tree: &SyntaxNode) -> Vec<SyntaxElement> {
+    let empty = |n: &SyntaxNode| n.text_range().is_empty() && n.parent().is_some();
+    (tree.descendants_with_tokens())
+        .filter(|e| !matches!(e, SyntaxElement::Node(n) if empty(n)))
+        .collect()
 }
 
 /// [`compare`] without the values of the `#restyle` items.
@@ -588,5 +645,26 @@ mod tests {
         let lost = embedded_same(&spec, &tree(2), &tree(1), &options, None);
         assert!(lost.unwrap_err().contains("2 x texts became 1"));
         assert!(embedded_same(&spec, &tree(1), &tree(2), &options, None).is_err());
+    }
+
+    #[test]
+    fn a_last_node_of_blanks_may_go_but_not_one_with_content() {
+        use core_syntax::TreeBuilder;
+        let g = grammars::json();
+        let tree = |last: Option<&str>| {
+            let mut b = TreeBuilder::new();
+            b.start_node(g.kind_by_name("Document").unwrap());
+            b.token(g.kind_by_name("Number").unwrap(), "1");
+            if let Some(text) = last {
+                b.start_node(g.kind_by_name("Array").unwrap());
+                b.token(g.kind_by_name("Number").unwrap(), text);
+                b.finish_node();
+            }
+            b.finish_node();
+            SyntaxNode::new_root(b.finish())
+        };
+        let same = |a, b| equal_with_line_comments(g, &tree(a), &tree(b), false, false, false);
+        assert!(same(Some("  "), None).is_ok());
+        assert!(same(Some("2"), None).is_err());
     }
 }

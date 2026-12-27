@@ -658,7 +658,7 @@ impl P<'_> {
                 s(suffix),
             ]);
         }
-        shapes::fill::words(&n.value, is_ws, &prefix, &suffix)
+        shapes::fill::words(&n.value, is_ws, &prefix, &suffix, &[("<![CDATA[", "]]>")])
     }
 
     fn attribute(&self, id: usize, name: &str, value: &Option<&str>, braced: bool) -> Doc {
