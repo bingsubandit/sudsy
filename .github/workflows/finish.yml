@@ -4,7 +4,8 @@ name: finish
 # bench (tier 1 of scripts/bench.sh: deterministic instruction and allocation counts) of one commit
 # against a baseline commit. finish.sh dispatches it for a snapshot of the working tree (branch
 # bench/<slot>) and finds the run by its title (`finish <token>`); ci.yml calls it with the gate
-# off for Dependabot PRs. The artifact `bench-result` holds the bench output and the line bench.sh
+# off for Dependabot PRs. The gate jobs (names starting `gate`; finish.sh stops the run when one fails) are
+# gate-linux and gate-windows (a change to core-workspace or cli). The artifact `bench-result` holds the bench output and the line bench.sh
 # appended to bench/history.jsonl. Any failing job fails the run.
 on:
   workflow_dispatch:
@@ -134,7 +135,7 @@ jobs:
           retention-days: 3
 
   # scripts/gate.sh on the selection finish.sh passes (the local gate used to run it); the codegen
-  # check also runs for -p. Windows: the Rust steps only, which catches Windows-only breaks.
+  # check also runs for -p.
   gate-linux:
     if: inputs.gate == '1'
     runs-on: ubuntu-latest
@@ -183,3 +184,34 @@ jobs:
         with:
           path: tests/conformance/corpus
           key: corpus-landing-${{ hashFiles('tests/conformance/fetch-*.sh', 'tests/conformance/tarball-corpus.sh') }}
+
+  # The Windows tests (windows.yml, also ci.yml's `windows` job) for a change to core-workspace or cli, the crates
+  # with Windows-only behavior (paths, processes): a Windows-only failure shows here, not first on main.
+  gate-select-windows:
+    if: inputs.gate == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      windows: ${{ steps.s.outputs.windows }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          save-if: ${{ github.event_name != 'pull_request' }}
+      - id: s
+        env:
+          GATE_ARGS: ${{ inputs.gate_args }}
+          BASE: ${{ inputs.base }}
+        run: |
+          if [ -f scripts/finish-windows.sh ]; then bash scripts/finish-windows.sh "$BASE" "$GATE_ARGS" >>"$GITHUB_OUTPUT"; else echo "::notice::scripts/finish-windows.sh is not in this snapshot: no Windows tests"; echo windows=false >>"$GITHUB_OUTPUT"; fi
+
+  gate-windows:
+    needs: gate-select-windows
+    if: needs.gate-select-windows.outputs.windows == 'true'
+    uses: ./.github/workflows/windows.yml
+    with:
+      ref: ${{ inputs.ref }}

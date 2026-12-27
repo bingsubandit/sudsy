@@ -21,7 +21,9 @@
 # Each measured run is killed after BENCH_TIMEOUT seconds (default 900; inside WSL for the
 # instruction runs) and the run fails.
 # Run from Git Bash on Windows (WSL needs scripts/bench-setup-wsl.sh once) or natively on Linux.
-set -euo pipefail
+set -Eeuo pipefail
+# A failing command names itself in the CI log (a bare exit status told nothing).
+trap 'echo "bench.sh: line $LINENO: \`$BASH_COMMAND\` exited $?" >&2' ERR
 cd "$(dirname "$0")/.."
 . scripts/lib/slot.sh
 root=$PWD

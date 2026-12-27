@@ -36,7 +36,7 @@ Where Sudsy differs from Checkstyle by design:
 
 <!-- generated:differences:checkstyle -->
 
-- `suppress-warnings-annotation`: `@SuppressWarnings("MemberName")` on a declaration silences the Checkstyle rule of that name in Sudsy; the tool reports it anyway, because the bundled google_checks.xml has no SuppressWarningsFilter
+- `suppress-warnings-annotation`: `@SuppressWarnings("MemberName")` on a declaration silences the Checkstyle rule of that name in Sudsy; the tool reports it anyway: google_checks.xml (which has the SuppressWarningsFilter and Holder) checks non-constant fields with the module `GoogleNonConstantFieldName`, a different check name than `MemberName`
 <!-- /generated -->
 
 ## Options

@@ -1,5 +1,5 @@
 differences:
-  suppress-warnings-annotation: "choice  `@SuppressWarnings(\"MemberName\")` on a declaration silences the Checkstyle rule of that name in Sudsy; the tool reports it anyway, because the bundled google_checks.xml has no SuppressWarningsFilter"
+  suppress-warnings-annotation: "choice  `@SuppressWarnings(\"MemberName\")` on a declaration silences the Checkstyle rule of that name in Sudsy; the tool reports it anyway: google_checks.xml (which has the SuppressWarningsFilter and Holder) checks non-constant fields with the module `GoogleNonConstantFieldName`, a different check name than `MemberName`"
 files:
   java/gson/gson/src/test/java/com/google/gson/functional/FieldNamingTest.java checkstyle:NonConstantFieldName 102: suppress-warnings-annotation
   java/gson/gson/src/test/java/com/google/gson/functional/FieldNamingTest.java checkstyle:NonConstantFieldName 103: suppress-warnings-annotation
