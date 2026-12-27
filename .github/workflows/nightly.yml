@@ -74,6 +74,10 @@ jobs:
           CMD: ${{ matrix.cmd }}
           NAME: ${{ matrix.name }}
           COVERAGE_WRITE: ${{ inputs.tools != '' && '1' || '' }}
+          # the corpus fetches read blobs with `gh api`, which refuses to run without a token
+          GH_TOKEN: ${{ github.token }}
+          # the work folder of a format run is outside the checkout: CSharpier skips files that .gitignore lists (target/)
+          PARITY_WORK: ${{ runner.temp }}
         run: |
           # $CMD is a script and its arguments
           # sudsy-disable-next-line quote-variable

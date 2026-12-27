@@ -105,7 +105,7 @@ node AliasColumnList #opaque
 node BracketedArguments #opaque
 node SemiStructuredExpression #opaque
 node AliasExpression #declaration =
-    Keyword? name:#name-part* Bracketed? AliasColumnList?
+    Keyword? name:#name-part* Bracketed? BracketedArguments? AliasColumnList?
 node CaseExpression #switch = Keyword subject:Expression? cases:WhenClause* ElseClause? Keyword
 node WhenClause #case = Keyword test:Expression Keyword body:Expression
 node ElseClause #opaque

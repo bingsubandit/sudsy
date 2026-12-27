@@ -299,19 +299,21 @@ pub(crate) fn line_form(g: &Grammar, text: &str) -> Option<String> {
 
 /// [`compare`] without the values of the `#restyle` items.
 pub fn equal_ignoring_trivia(g: &Grammar, a: &SyntaxNode, b: &SyntaxNode) -> Result<(), String> {
-    equal_with_line_comments(g, a, b, false, false)
+    equal_with_line_comments(g, a, b, false, false, false)
 }
 
-/// [`equal_ignoring_trivia`]; with `as_line` a one-line block comment may be a line comment
-/// (`single_block_comment_as_line`), with `cut_blanks` a comment may lose blank lines.
+/// [`equal_ignoring_trivia`]; with `words` a `//` comment is compared by its words (the formatter
+/// reflows them, `NodeFormatter::reflows_comments`), with `as_line` a one-line block comment may be a
+/// line comment (`single_block_comment_as_line`), with `cut_blanks` a comment may lose blank lines.
 pub fn equal_with_line_comments(
     g: &Grammar,
     a: &SyntaxNode,
     b: &SyntaxNode,
+    words: bool,
     as_line: bool,
     cut_blanks: bool,
 ) -> Result<(), String> {
-    compare(g, a, b, false, as_line, cut_blanks).map(drop)
+    compare(g, a, b, words, as_line, cut_blanks).map(drop)
 }
 
 /// The `#restyle` items of a tree in document order, as `compare` counts them.

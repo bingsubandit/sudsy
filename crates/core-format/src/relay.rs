@@ -145,7 +145,11 @@ pub fn relay(text: &str, place: Place, comment: Option<CommentGap>) -> String {
             let (kept, trailing) = collapse(body, &mut in_block, &mut quote);
             match (trailing, comment) {
                 (Some(at), Some(c)) => {
-                    let mark = if c.aligned && !escaped { "\u{1}" } else { "" };
+                    let mark = if c.aligned && !escaped {
+                        "\u{FDD0}"
+                    } else {
+                        ""
+                    };
                     format!(
                         "{}{}{mark}{}",
                         kept[..at].trim_end(),
@@ -215,7 +219,7 @@ pub fn escape_lines(text: &str, place: Place) -> String {
 fn columns(line: &str, tab: usize) -> usize {
     line.chars().fold(0, |col, c| match c {
         '\t' => (col / tab.max(1) + 1) * tab.max(1),
-        '\u{1}' => col,
+        crate::comments::MARK => col,
         _ => col + 1,
     })
 }
@@ -258,9 +262,13 @@ mod tests {
         );
         let out = escape_lines(&text, place(Align::Right, 40));
         let first = out.lines().next().unwrap();
-        assert_eq!(first.replace('\u{1}', "").chars().count(), 40);
+        assert_eq!(first.replace(crate::comments::MARK, "").chars().count(), 40);
         let second = out.lines().nth(1).unwrap();
-        assert_eq!(second.replace('\u{1}', "").chars().count(), 40, "{out:?}");
+        assert_eq!(
+            second.replace(crate::comments::MARK, "").chars().count(),
+            40,
+            "{out:?}"
+        );
     }
 
     #[test]

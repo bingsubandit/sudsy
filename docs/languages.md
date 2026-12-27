@@ -53,7 +53,7 @@ The status and the numbers of every language are in the generated table "Languag
 
 <!-- generated:measured-javascript-typescript -->
 - **Measured:** Ready.
-  - Format, Prettier: 95% of the files identical (2,357 of 2,456 files).
+  - Format, Prettier: 96% of the files identical (2,363 of 2,456 files).
   - Lint, ESLint: 100% of its findings also reported (4,409 of 4,409 findings).
   - Lint, typescript-eslint: 100% of its findings also reported (3,050 of 3,050 findings).
 <!-- /generated -->
@@ -115,7 +115,7 @@ The status and the numbers of every language are in the generated table "Languag
 
 <!-- generated:measured-markdown -->
 - **Measured:** Ready.
-  - Format, Prettier: 92% of the files identical (115 of 125 files).
+  - Format, Prettier: 91% of the files identical (163 of 178 files).
   - Lint, markdownlint: 99% of its findings also reported (1,965 of 1,985 findings).
 <!-- /generated -->
 
@@ -322,7 +322,7 @@ The status and the numbers of every language are in the generated table "Languag
 
 <!-- generated:measured-makefile -->
 - **Measured:** Ready.
-  - Format, mbake: 88% of the files identical (888 of 1,007 files).
+  - Format, mbake: 88% of the files identical (892 of 1,011 files).
   - Lint, checkmake: 100% of its findings also reported (349 of 349 findings).
 <!-- /generated -->
 

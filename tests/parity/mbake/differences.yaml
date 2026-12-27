@@ -1,7 +1,7 @@
 ratchet:
-  real-world: 888
+  real-world: 892
 target-files:
-  real-world: 1007
+  real-world: 1011
 second-format:
   real-world: 0
 refused:
@@ -17,18 +17,14 @@ differences:
   nmake-syntax: choice  a file in NMake syntax (`!IF`, `!INCLUDE`, `$(VAR:a=b)` in macros, `<<` inline files), or an invalid file; GNU make cannot read it, so it is not Makefile input
 files:
   real-world: shell-indent:59, blank-lines:19, inner-blanks:18, conditional-indent:10, subst-ref-colon:8, continued-indent:5
-  evidence/vim/src/GvimExt/Makefile: nmake-syntax
   evidence/vim/runtime/doc/Make_mvc.mak: nmake-syntax
   evidence/vim/runtime/indent/Make_mvc.mak: nmake-syntax
   evidence/vim/runtime/lang/Make_mvc.mak: nmake-syntax
   evidence/vim/src/Make_ami.mak: nmake-syntax
   evidence/vim/src/Make_mvc.mak: nmake-syntax
-  evidence/vim/src/auto/nmake/tools.mak: nmake-syntax
   evidence/vim/src/po/Make_mvc.mak: nmake-syntax
   evidence/vim/src/tee/Make_mvc.mak: nmake-syntax
-  evidence/vim/src/testdir/Make_dos.mak: nmake-syntax
   evidence/vim/src/testdir/Make_mvc.mak: nmake-syntax
-  evidence/vim/src/xxd/Make_mvc.mak: nmake-syntax
 intentional:
   nmake-syntax: invalid-input
 pins: {}

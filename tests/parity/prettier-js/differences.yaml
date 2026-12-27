@@ -15,12 +15,12 @@ files:
   prettier-tests: unsupported-syntax:95, ts-type-layout:77, comment-placement:72, call-layout:65, misc-statements:51, prettier-ignore:17, template-literals:16, decorators:16, no-semi:12, new-syntax:10, jsx-layout:5
   real-world: project-options:99
 ratchet:
-  prettier-tests: 1127
-  real-world: 2357
+  prettier-tests: 1133
+  real-world: 2363
 target-files:
   prettier-tests: 1595
   real-world: 2456
-unclassified: 32
+unclassified: 26
 second-format:
   prettier-tests: 0
   real-world: 0

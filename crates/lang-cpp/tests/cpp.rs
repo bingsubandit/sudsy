@@ -352,7 +352,9 @@ fn a_paste_in_a_case_label_fits_the_shape() {
 #[test]
 #[ignore]
 fn dump_tree() {
-    let path = std::env::var("DUMP").unwrap();
+    let Ok(path) = std::env::var("DUMP") else {
+        return; // a debug tool: nothing to do in a conformance run
+    };
     let src = std::fs::read_to_string(&path).unwrap();
     let dialect = if path.ends_with(".c") {
         Dialect::C

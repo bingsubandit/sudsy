@@ -282,7 +282,7 @@ impl CommentStyle {
         if self.align_lines && ends_its_line(c) {
             return match self.gap {
                 1 => crate::doc::lit(GAP_MARK),
-                n => crate::doc::text(format!("{}\u{1}", " ".repeat(n))),
+                n => crate::doc::text(format!("{}{MARK}", " ".repeat(n))),
             };
         }
         let source = match (&c.element, self.keep_gap) {
@@ -381,7 +381,11 @@ pub fn settle_block_comments(g: &Grammar, out: &mut String, keep: &mut usize) {
 
 /// Written in place of the blank before a trailing comment under `align_lines`: a blank and a
 /// zero-width mark, which [`align_marked_gaps`] replaces by the blanks that align the comments.
-pub const GAP_MARK: &str = " \u{1}";
+pub const GAP_MARK: &str = " \u{FDD0}";
+
+/// The zero-width mark of [`GAP_MARK`]: a Unicode noncharacter, so that no source text holds it (a
+/// control character such as U+0001 does occur in string literals).
+pub const MARK: char = '\u{FDD0}';
 
 /// Pads the [`GAP_MARK`]s of `out` so that the trailing comments of consecutive lines start in one
 /// column, one past the widest text before a comment of the run (characters, a tab counts one); a
@@ -391,7 +395,6 @@ pub const GAP_MARK: &str = " \u{1}";
 /// code, but not over another preprocessor line or a blank line right above it. `keep` (the output length up to which trailing
 /// blanks are significant) follows the padding.
 pub fn align_marked_gaps(out: &mut String, keep: &mut usize, limit: usize, style: &CommentStyle) {
-    const MARK: char = '\u{1}';
     if !out.contains(MARK) && !out.contains(CONTINUATION) {
         return;
     }
@@ -1511,6 +1514,14 @@ mod tests {
             .filter_map(|e| e.into_token())
             .find(|t| t.text() == text)
             .unwrap()
+    }
+
+    #[test]
+    fn a_control_character_of_the_source_is_no_gap_mark() {
+        let mut out = String::from("a = \"\u{1}\"\n");
+        let mut keep = out.len();
+        align_marked_gaps(&mut out, &mut keep, 80, &CommentStyle::default());
+        assert_eq!(out, "a = \"\u{1}\"\n");
     }
 
     #[test]

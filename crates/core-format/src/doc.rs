@@ -1246,8 +1246,8 @@ pub fn join(sep: &Doc, parts: impl IntoIterator<Item = Doc>) -> Doc {
 
 /// The columns of a text: the zero-width mark of an aligned comment's gap (`comments::GAP_MARK`) has none.
 fn cols(s: &str) -> usize {
-    if s.as_bytes().contains(&1) {
-        s.chars().filter(|&c| c != '\u{1}').count()
+    if s.contains(crate::comments::MARK) {
+        s.chars().filter(|&c| c != crate::comments::MARK).count()
     } else {
         s.chars().count()
     }

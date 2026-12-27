@@ -12,6 +12,8 @@ lang=${crate#lang-}
 case $lang in
   csharp) fetches=(fetch-corpus.sh csharpier-baseline.sh) ;;
   html) fetches=(fetch-html-corpus.sh fetch-angular-corpus.sh) ;;
+  batch) fetches=(fetch-batchfile-corpus.sh) ;;
+  protobuf) fetches=(fetch-proto-corpus.sh) ;;
   *) fetches=("fetch-$lang-corpus.sh") ;;
 esac
 for f in "${fetches[@]}"; do

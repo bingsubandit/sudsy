@@ -68,6 +68,10 @@ impl Subject for Formatting {
         self.provider.formatter().cuts_blank_lines_in_comments()
     }
 
+    fn reflows_comments(&self) -> bool {
+        self.provider.formatter().reflows_comments()
+    }
+
     fn rewritten(&self, input: &str) -> String {
         let options = self.resolved();
         let file = self.source(input);

@@ -21,5 +21,9 @@ cp -r "$dir/in" "$dir/out"
 cd "$repo"
 dotnet tool restore >/dev/null
 start=$(date +%s)
-dotnet csharpier format "$dir/out" --no-cache
+status=0
+dotnet csharpier format "$dir/out" --no-cache || status=$?
+# Exit 1: some files cannot be formatted (syntax errors, too deep a recursion); they stay as fetched and the
+# differential test leaves them out (`unformatted`). Any other status is a failure of the tool itself.
+[ "$status" -le 1 ] || exit "$status"
 echo "csharpier format: $(($(date +%s) - start)) s; output in $dir/out"

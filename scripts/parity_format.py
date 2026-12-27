@@ -396,6 +396,7 @@ def composer_vendors(spec, prefix):
             "COMPOSER_VENDOR_DIR": str(vendor),
             "COMPOSER_HOME": str(prefix / "composer-home"),
             "COMPOSER_NO_INTERACTION": "1",
+            "COMPOSER_NO_SECURITY_BLOCKING": "1",  # the corpus pins exact, old versions; Composer 2.9+ refuses packages with advisories
         }
         command = "install" if (work / "composer.lock").exists() else "update"
         run(
@@ -1152,7 +1153,9 @@ def main():
     if config.get("kind") == "editorconfig-cases":
         return 1 if editorconfig_cases(version, sudsy, parity) else 0
     folder = ROOT / "tests/parity" / tool
-    work = parity / f"{tool}-work"
+    # PARITY_WORK: a folder outside the repository (CI: its target/ is inside, and a tool that reads .gitignore, CSharpier,
+    # skips every file of an ignored folder)
+    work = Path(os.environ.get("PARITY_WORK") or parity) / f"{tool}-work"
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True)
     shutil.copy(folder / "sudsy.yaml", work / "sudsy.yaml")

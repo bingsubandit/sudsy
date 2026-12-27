@@ -7,7 +7,10 @@ use provider_api::format::format_file;
 #[test]
 #[ignore]
 fn parity_dump() {
-    let dir = std::path::PathBuf::from(std::env::var("RP_DIR").unwrap());
+    let Ok(dir) = std::env::var("RP_DIR") else {
+        return; // a debug tool: nothing to do in a conformance run
+    };
+    let dir = std::path::PathBuf::from(dir);
     let p = lang_rust::provider();
     let options = p.option_schema().defaults();
     let list = std::fs::read_to_string(dir.join("list.tsv")).unwrap();
@@ -64,6 +67,9 @@ fn parity_dump() {
 #[ignore]
 fn tree_dump() {
     use core_syntax::SyntaxElement;
+    let Ok(file) = std::env::var("RP_FILE") else {
+        return; // a debug tool: nothing to do in a conformance run
+    };
     fn walk(n: &core_syntax::SyntaxNode, d: usize, g: &core_syntax::Grammar) {
         println!("{}{}", "  ".repeat(d), g.name(n.kind()));
         for e in n.children_with_tokens() {
@@ -79,7 +85,7 @@ fn tree_dump() {
             }
         }
     }
-    let text = std::fs::read_to_string(std::env::var("RP_FILE").unwrap()).unwrap();
+    let text = std::fs::read_to_string(file).unwrap();
     let p = lang_rust::parse(&text);
     walk(&p.tree, 0, core_syntax::grammars::RUST.get());
 }
@@ -88,6 +94,9 @@ fn tree_dump() {
 #[test]
 #[ignore]
 fn fmt_one() {
+    let Ok(file) = std::env::var("RP_FILE") else {
+        return; // a debug tool: nothing to do in a conformance run
+    };
     let p = lang_rust::provider();
     let mut options = p.option_schema().defaults();
     if std::env::var("RP_ED").is_ok_and(|e| e == "2024") && std::env::var("RP_SKIP").is_err() {
@@ -99,7 +108,7 @@ fn fmt_one() {
             )
             .unwrap();
     }
-    let text = std::fs::read_to_string(std::env::var("RP_FILE").unwrap()).unwrap();
+    let text = std::fs::read_to_string(file).unwrap();
     let file = SourceFile::new("a.rs", 1, text.trim_start_matches('\u{feff}'));
     match format_file(&p, &file, &options, &core_format::DirectiveTable::default()) {
         Ok(s) => print!("{s}"),

@@ -26,6 +26,19 @@ fn module_directives_stand_on_their_own_lines() {
     );
 }
 
+/// A long `//` comment is wrapped at the line width; the shared meaning and comment checks compare its
+/// words, wherever the lines break.
+#[test]
+fn long_line_comments_wrap_without_a_meaning_change() {
+    let out = fmt(
+        "class A {\n  // Get the least upper bound of the types of all expressions that the argument matches and more words to pass the width.\n  int x;\n}\n",
+    );
+    assert!(
+        out.contains("more\n  // words to pass the width.\n"),
+        "{out}"
+    );
+}
+
 #[test]
 #[ignore]
 fn conformance() {

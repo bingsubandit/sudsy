@@ -58,6 +58,18 @@ fn corpus(repo: &str) -> PathBuf {
         .join(repo)
 }
 
+/// An alias after a function call may hold a call-like argument list (`AS na(Loc)` of T-SQL `CROSS APPLY`).
+#[test]
+fn an_alias_with_arguments_fits_its_body() {
+    let grammar = lang_sql::provider().grammar().clone();
+    let text = "SELECT 1 FROM t CROSS APPLY c.nodex('/r') AS na(Loc);\n";
+    let parsed = lang_sql::parse(text, "tsql");
+    assert!(parsed.errors.is_empty());
+    ShapeChecker::new(&grammar)
+        .check(&parsed.tree)
+        .unwrap_or_else(|e| panic!("{e}"));
+}
+
 #[test]
 #[ignore = "needs the corpus: bash tests/conformance/fetch-sql-corpus.sh"]
 fn sqlfluff_fixtures() {

@@ -38,7 +38,9 @@
         "tests/conformance/fetch-graphql-corpus.sh",
         "tests/conformance/fetch-json-realworld-corpus.sh",
         "tests/conformance/fetch-yaml-realworld-corpus.sh",
-        "tests/conformance/fetch-github-actions-corpus.sh"
+        "tests/conformance/fetch-github-actions-corpus.sh",
+        "tests/conformance/fetch-ansible-corpus.sh",
+        "tests/conformance/fetch-kubernetes-corpus.sh"
       ],
       "command": [
         "node",

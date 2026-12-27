@@ -2,6 +2,21 @@ tool: "clippy"
 version: "0.1.99 (Rust 1.99.0, the toolchain of rust-toolchain.toml)"
 languages: ["rust"]
 rule-url: https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#{id}
+rule-urls:
+  "dead_code": "https://doc.rust-lang.org/rustc/lints/listing/warn-by-default.html#dead-code"
+  "method_call_on_diverging_infer_var": "https://doc.rust-lang.org/rustc/lints/listing/warn-by-default.html#method-call-on-diverging-infer-var"
+  "missing_abi": "https://doc.rust-lang.org/rustc/lints/listing/warn-by-default.html#missing-abi"
+  "non_camel_case_types": "https://doc.rust-lang.org/rustc/lints/listing/warn-by-default.html#non-camel-case-types"
+  "non_snake_case": "https://doc.rust-lang.org/rustc/lints/listing/warn-by-default.html#non-snake-case"
+  "non_upper_case_globals": "https://doc.rust-lang.org/rustc/lints/listing/warn-by-default.html#non-upper-case-globals"
+  "suspicious_runtime_symbol_definitions": "https://doc.rust-lang.org/rustc/lints/listing/warn-by-default.html#suspicious-runtime-symbol-definitions"
+  "unknown_lints": "https://doc.rust-lang.org/rustc/lints/listing/warn-by-default.html#unknown-lints"
+  "unused_assignments": "https://doc.rust-lang.org/rustc/lints/listing/warn-by-default.html#unused-assignments"
+  "unused_imports": "https://doc.rust-lang.org/rustc/lints/listing/warn-by-default.html#unused-imports"
+  "unused_must_use": "https://doc.rust-lang.org/rustc/lints/listing/warn-by-default.html#unused-must-use"
+  "unused_mut": "https://doc.rust-lang.org/rustc/lints/listing/warn-by-default.html#unused-mut"
+  "unused_variables": "https://doc.rust-lang.org/rustc/lints/listing/warn-by-default.html#unused-variables"
+  "while_true": "https://doc.rust-lang.org/rustc/lints/listing/warn-by-default.html#while-true"
 sources:
   - "https://doc.rust-lang.org/clippy/"
   - "https://doc.rust-lang.org/rustc/lints/listing/warn-by-default.html"

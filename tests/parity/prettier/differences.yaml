@@ -2,7 +2,7 @@ ratchet:
   ansible: 2365
   graphql: 123
   json: 4
-  markdown: 115
+  markdown: 163
   real-world-json: 3184
   real-world-yaml: 803
   yaml: 5
@@ -30,7 +30,7 @@ target-files:
   ansible: 2631
   graphql: 124
   json: 4
-  markdown: 125
+  markdown: 178
   real-world-json: 3212
   real-world-yaml: 849
   yaml: 5
@@ -41,6 +41,8 @@ differences:
   tab-blocks: gap  a block with a tab is kept as written (the width of a tab depends on its column); Prettier re-indents the nested list
   code-span-lines: gap  a code span over two lines in a list item keeps the text of the span; Prettier removes the indentation of the second line
   code-trailing-blanks: gap  trailing blanks inside a code block are code and stay; Prettier removes them
+  code-span-padding: gap  a code span with one space at each end (` · `); Prettier drops the padding, Sudsy keeps the span as written
+  table-wide: gap  a table with a row wider than the print width; Prettier pads every cell to the width of its column, Sudsy writes the compact form
   graphql-comment-position: gap  comments between the interfaces and the `{` stay in front of the `{` where Prettier moves them into the body
   emphasis-in-table: gap  a table cell with a regular expression that holds `*` and `|` in code spans; Prettier turns the `*` into `_`, Sudsy keeps it
   json-number-fill: gap  an array of numbers that does not fit; Prettier fills the lines, Sudsy writes one number per line
@@ -67,6 +69,7 @@ files:
   runtime-docs/coding-guidelines/vectorization-guidelines.md: code-trailing-blanks
   graphql/prettier/tests/format/graphql/interface/separator-detection.graphql: graphql-comment-position
   docs/ai/rules/builtin.md: emphasis-in-table
+  markdown: code-span-padding:2, code-span-lines:2, table-wide:2, code-span-backticks:1
   real-world-json: json-number-fill:10, json-nested-arrays:14, json-comment-before-comma:3, json-trailing-comma:1
   ansible: yaml-blank-line:160, yaml-multiline-fold:48, yaml-flow-trailing-comma:24, yaml-multiline-plain:11, yaml-multiline-quote:8, yaml-comment-indent:8, yaml-multiline-indent:3, yaml-comment-position:2, yaml-flow-layout:2
   kubernetes: yaml-multiline-fold:327, yaml-flow-trailing-comma:67, yaml-comment-indent:64, yaml-blank-line:24, yaml-multiline-indent:27, yaml-multiline-plain:14, yaml-flow-layout:3, yaml-comment-position:1

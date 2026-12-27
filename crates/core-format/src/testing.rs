@@ -34,6 +34,11 @@ pub trait Subject {
     fn cuts_blank_lines(&self) -> bool {
         false
     }
+    /// Whether the printer re-spaces and wraps `//` comments (`NodeFormatter::reflows_comments`): the
+    /// checks then compare their words, wherever the lines break.
+    fn reflows_comments(&self) -> bool {
+        false
+    }
 }
 
 /// The comments of a tree, sorted (a formatter may move a comment). Structured trivia (doc comments, directives) count as one,
@@ -60,6 +65,13 @@ fn comments(subject: &dyn Subject, tree: &SyntaxNode) -> Vec<String> {
                 && let Some(line) = crate::safety::line_form(g, &text)
             {
                 out.push(line);
+                continue;
+            }
+            if subject.reflows_comments()
+                && !structured
+                && let Some(rest) = text.strip_prefix("//")
+            {
+                out.extend(rest.split_whitespace().map(|w| format!("//{w}")));
                 continue;
             }
             out.push(if structured || g.has_tag(e.kind(), "indentable") {
@@ -100,6 +112,7 @@ pub fn check(subject: &dyn Subject, input: &str) -> Result<String, String> {
         g,
         &reference,
         &after,
+        subject.reflows_comments(),
         subject.block_as_line(),
         subject.cuts_blank_lines(),
     )

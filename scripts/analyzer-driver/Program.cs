@@ -28,6 +28,7 @@ if (args.Contains("--framework"))
     foreach (var pack in new[] { "Microsoft.NETCore.App.Ref", "Microsoft.AspNetCore.App.Ref" })
         refFolders.Add(
             Directory.GetDirectories(Path.Combine(packs, pack))
+                .Where(d => Directory.Exists(d + "/ref/net10.0")) // an image can hold a newer pack that has no net10.0
                 .OrderBy(d => Version.TryParse(Path.GetFileName(d), out var v) ? v : new Version())
                 .Last()
                 + "/ref/net10.0");

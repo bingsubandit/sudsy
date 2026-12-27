@@ -514,7 +514,7 @@ Lint: target 36.3% (342 of 942, 600 missed, measured on 062a8f18); rules by miss
 
 ## prettier
 
-Format: unclassified 9 of 878 differing files (1%).
+Format: unclassified 9 of 883 differing files (1%).
 1. `yaml-multiline-fold` (375 files): a plain or quoted scalar after a key that does not fit the line; Prettier writes it below the key, Sudsy keeps its first line on the key (and keeps the quote style of the source)
 2. `yaml-blank-line` (189 files): Sudsy adds a blank line that Prettier does not write, or drops the blank line at the end of the file that Prettier keeps
 3. `yaml-flow-trailing-comma` (104 files): a flow sequence broken over lines ends its last item with a comma in Prettier; Sudsy writes none
@@ -526,16 +526,18 @@ Format: unclassified 9 of 878 differing files (1%).
 9. `yaml-flow-layout` (10 files): a flow collection after a key with a trailing comment, or one that starts on the key's line; Sudsy moves it to its own line
 10. `yaml-comment-position` (8 files): a comment on the line of an anchor or a `-` moves to the next line in Sudsy; Prettier keeps it
 11. `yaml-multiline-quote` (8 files): a multi-line double-quoted scalar; Sudsy writes single quotes, Prettier keeps the double quotes
-12. `json-comment-before-comma` (3 files): a block comment between a value and its comma; Prettier keeps the comma after the comment, Sudsy writes it before
-13. `code-span-backticks` (2 files): a code span with three backticks (tree-sitter-md does not read it as code) is kept; Prettier writes one backtick
-14. `tab-blocks` (2 files): a block with a tab is kept as written (the width of a tab depends on its column); Prettier re-indents the nested list
-15. `code-span-lines` (1 files): a code span over two lines in a list item keeps the text of the span; Prettier removes the indentation of the second line
-16. `code-trailing-blanks` (1 files): trailing blanks inside a code block are code and stay; Prettier removes them
-17. `emphasis-in-table` (1 files): a table cell with a regular expression that holds `*` and `|` in code spans; Prettier turns the `*` into `_`, Sudsy keeps it
-18. `graphql-comment-position` (1 files): comments between the interfaces and the `{` stay in front of the `{` where Prettier moves them into the body
-19. `json-trailing-comma` (1 files): a `.json` file with a trailing comma is refused (the dialect is json, `jsonc` allows it); Prettier's parser accepts it
-20. `list-looseness` (1 files): a list item holding a paragraph, a nested list and an indented continuation keeps the blank lines of the source; Prettier's looseness differs
-21. `yaml-block-indicator` (1 files): a block scalar header with an indent and a chomp indicator (`>2-`) is written in the other order (`>-2`)
+12. `code-span-backticks` (3 files): a code span with three backticks (tree-sitter-md does not read it as code) is kept; Prettier writes one backtick
+13. `code-span-lines` (3 files): a code span over two lines in a list item keeps the text of the span; Prettier removes the indentation of the second line
+14. `json-comment-before-comma` (3 files): a block comment between a value and its comma; Prettier keeps the comma after the comment, Sudsy writes it before
+15. `code-span-padding` (2 files): a code span with one space at each end (` · `); Prettier drops the padding, Sudsy keeps the span as written
+16. `tab-blocks` (2 files): a block with a tab is kept as written (the width of a tab depends on its column); Prettier re-indents the nested list
+17. `table-wide` (2 files): a table with a row wider than the print width; Prettier pads every cell to the width of its column, Sudsy writes the compact form
+18. `code-trailing-blanks` (1 files): trailing blanks inside a code block are code and stay; Prettier removes them
+19. `emphasis-in-table` (1 files): a table cell with a regular expression that holds `*` and `|` in code spans; Prettier turns the `*` into `_`, Sudsy keeps it
+20. `graphql-comment-position` (1 files): comments between the interfaces and the `{` stay in front of the `{` where Prettier moves them into the body
+21. `json-trailing-comma` (1 files): a `.json` file with a trailing comma is refused (the dialect is json, `jsonc` allows it); Prettier's parser accepts it
+22. `list-looseness` (1 files): a list item holding a paragraph, a nested list and an indented continuation keeps the blank lines of the source; Prettier's looseness differs
+23. `yaml-block-indicator` (1 files): a block scalar header with an indent and a chomp indicator (`>2-`) is written in the other order (`>-2`)
 
 ## prettier-angular
 
@@ -583,7 +585,7 @@ Format: unclassified 245 of 267 differing files (92%).
 
 ## prettier-js
 
-Format: unclassified 32 of 567 differing files (6%).
+Format: unclassified 26 of 555 differing files (5%).
 1. `project-options` (99 files): real-world projects run under Prettier's defaults (`--no-config`), not their own Prettier options; the corpus fetches no config files and Sudsy's JS options are not mapped yet
 2. `unsupported-syntax` (95 files): proposal and error-recovery syntax Sudsy rejects or cannot parse (discard bindings `void`, bind and pipeline operators, `do` and module blocks, `?.` assignment, v8 intrinsics, partial application, TS invalid code) Fix: Add the syntax to the oxc adapter where oxc parses it; the rest stays an intentional input filter.
 3. `ts-type-layout` (77 files): TS type layout (union and intersection breaking and parentheses, type parameter and argument lists, `as`/`satisfies`/cast parentheses, interface and property signature, import types) Fix: crates/lang-js format/ts/types.rs - move union and type argument layout onto core-format shapes with Prettier options.
