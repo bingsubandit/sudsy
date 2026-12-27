@@ -1,0 +1,16 @@
+a {
+  width: calc(1px + 2px);
+  width: calc(1px  + 2px);
+  width: calc(1px +  2px);
+  width: calc(1px + 2px);
+  width: calc(1px*2);
+  width: calc(-1px + 2px);
+  width: calc((1px + 2px) * 3);
+  width: calc(var(--a) + 1px);
+  width: CALC(1px + 2px);
+  background: linear-gradient(top, red, blue);
+  background: linear-gradient(to top, red, blue);
+  background: linear-gradient(45deg, red, blue);
+  background: -webkit-linear-gradient(top, red, blue);
+  transform: translateX(1px) ROTATE(1deg);
+}

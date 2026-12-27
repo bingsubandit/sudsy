@@ -4,9 +4,9 @@
 //! attribute of a tag) goes with the blank space before it.
 //!
 //! concept: remove-node-fix
-//! what: Delete a list item with its separator, or a statement with its lines.
+//! what: Delete a list item with its separator, a statement with its lines, or move a statement before the first earlier one that blocks it.
 //! tools: eslint no-debugger, ruff F401, yamllint key-duplicates
-//! reads: tag:statement
+//! reads: tag:statement, tag:item, tag:member
 
 use crate::{Edit, tree::significant_range};
 use core_syntax::{Grammar, SyntaxNode, TextRange, TextSize};
@@ -90,13 +90,26 @@ pub fn statement_at(
         .flatten()
 }
 
+/// Deletes the item (`#item`, `#member` or statement) that starts where a report at `range` starts
+/// and holds it, with the blank space before it; no edit when a comment is inside it.
+pub fn item_at(root: &SyntaxNode, range: TextRange, g: &Grammar, text: &str) -> Option<Vec<Edit>> {
+    let at = match root.covering_element(range) {
+        core_syntax::SyntaxElement::Node(n) => n,
+        core_syntax::SyntaxElement::Token(t) => t.parent()?,
+    };
+    let node = at.ancestors().find(|n| {
+        ["item", "member", "statement"]
+            .iter()
+            .any(|t| g.has_tag(n.kind(), t))
+    })?;
+    let whole = significant_range(&node, g);
+    (whole.start() == range.start() && !comment_in(&node, whole, g))
+        .then(|| vec![with_blank_before(&node, text)])
+}
+
 /// Deletes the statement `node` with its lines, when it stands alone on them and its body has
 /// other statements (or it is at the top level).
 pub fn statement(node: &SyntaxNode, g: &Grammar, text: &str) -> Option<Vec<Edit>> {
-    let whole = significant_range(node, g);
-    if comment_in(node, whole, g) {
-        return None;
-    }
     let parent = node.parent()?;
     let siblings = match is_body(&parent, g) {
         true => parent.children().count(),
@@ -106,18 +119,49 @@ pub fn statement(node: &SyntaxNode, g: &Grammar, text: &str) -> Option<Vec<Edit>
             .count(),
     };
     let alone = parent.parent().is_none() || siblings > 1;
+    alone.then(|| lines(node, g, text)).flatten()
+}
+
+/// Moves the statement `node` (alone on its lines) to the line of the earlier statement `target`,
+/// which must begin its line: the text goes before it, the old lines are deleted.
+pub fn move_before(
+    node: &SyntaxNode,
+    target: &SyntaxNode,
+    g: &Grammar,
+    text: &str,
+) -> Option<Vec<Edit>> {
+    let (at, whole) = (significant_range(target, g), significant_range(node, g));
+    let line_start = text[..usize::from(at.start())]
+        .rfind('\n')
+        .map_or(0, |i| i + 1);
+    let begins = text[line_start..usize::from(at.start())].trim().is_empty();
+    let delete = lines(node, g, text)?;
+    (begins && at.end() <= whole.start()).then(|| {
+        let line = format!("{}\n", text[whole].trim_end());
+        vec![
+            Edit::insert(TextSize::from(line_start as u32), line),
+            delete[0].clone(),
+        ]
+    })
+}
+
+/// Deletes the lines of `node` when it stands alone on them (no comment inside).
+pub fn lines(node: &SyntaxNode, g: &Grammar, text: &str) -> Option<Vec<Edit>> {
+    let whole = significant_range(node, g);
+    if comment_in(node, whole, g) {
+        return None;
+    }
     let line_start = text[..usize::from(whole.start())]
         .rfind('\n')
         .map_or(0, |i| i + 1);
     let rest = &text[usize::from(whole.end())..];
     let line_end = rest.find('\n').map_or(rest.len(), |i| i + 1);
     let blank = |s: &str| s.trim().is_empty();
-    (alone && blank(&text[line_start..usize::from(whole.start())]) && blank(&rest[..line_end]))
-        .then(|| {
-            let end = usize::from(whole.end()) + line_end;
-            vec![Edit::delete(TextRange::new(
-                TextSize::from(line_start as u32),
-                TextSize::from(end as u32),
-            ))]
-        })
+    (blank(&text[line_start..usize::from(whole.start())]) && blank(&rest[..line_end])).then(|| {
+        let end = usize::from(whole.end()) + line_end;
+        vec![Edit::delete(TextRange::new(
+            TextSize::from(line_start as u32),
+            TextSize::from(end as u32),
+        ))]
+    })
 }

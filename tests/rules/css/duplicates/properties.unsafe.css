@@ -1,0 +1,10 @@
+a {
+  color: red;
+  color: blue;
+  --x: 1;
+  --X: 3;
+  margin-top: 1px;
+  margin: 0;
+  src: a;
+  src: b;
+}

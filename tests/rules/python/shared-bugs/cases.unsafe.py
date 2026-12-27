@@ -6,10 +6,8 @@ if (b := f()): pass
 d = {"k": 1, "k": 2, **d, **d}
 match a:
     case 1: pass
-    case 1: pass
     case 2 if d: pass
     case 2 if not d: pass
-    case 3 if d: pass
     case 3 if d: pass
 try:
     int()

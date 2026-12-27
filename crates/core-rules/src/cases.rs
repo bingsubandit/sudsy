@@ -7,6 +7,7 @@
 //! rules: no-duplicate-case
 //! reads: rule:no-duplicate-case
 
+use crate::remove_node;
 use crate::rule;
 use crate::rule::RuleContext;
 use crate::tree::significant_range;
@@ -47,6 +48,7 @@ rule! {
         id: "no-duplicate-case",
         category: Suspicious,
         default: Warn,
+        fix: Unsafe,
         description: "Reports an arm of a `switch`, `match`, `when` or `case` whose test is the same as \
               the test of an earlier arm of the same statement (`case 1:` twice), with the same guard. The second arm \
               is reported, the first is shown as related.",
@@ -69,7 +71,15 @@ rule! {
             for test in g.slots(&case, "test") {
                 let range = significant_range(&case, g);
                 let key = words(&test, g) + guard.as_deref().unwrap_or("");
-                seen.check(ctx, key, range, || "duplicate case label".to_string(), "first case");
+                let text = ctx.file.text;
+                seen.check_fix(
+                    ctx,
+                    key,
+                    range,
+                    || "duplicate case label".to_string(),
+                    "first case",
+                    || remove_node::lines(&case, g, text).map(|e| ("Delete the repeated arm", e)),
+                );
             }
         }
     }

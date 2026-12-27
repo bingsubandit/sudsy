@@ -3498,7 +3498,7 @@
       "description": "Reports a custom property declared twice in one block (names are case sensitive), on the repeat.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "a {\n  color: red;\n  color: blue;\n  --x: 1;\n  --X: 3;\n  margin-top: 1px;\n  margin: 0;\n  src: a;\n  src: b;\n}\n",
         "input": "a {\n  color: red;\n  color: blue;\n  --x: 1;\n  --x: 2;\n  --X: 3;\n  margin-top: 1px;\n  margin: 0;\n  src: a;\n  src: b;\n}\n",
         "language": "css",
         "other_lines": [
@@ -3513,7 +3513,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "declaration-block-no-duplicate-custom-properties",
       "languages": [
         "css",
@@ -3540,7 +3540,7 @@
       "description": "Reports a property declared twice in one block, on the earlier declaration (on the later one when only the earlier one is `!important`). `src` and custom properties are not reported. With `ignore_consecutive_different_values` a repeat right after the same property with another value is left alone.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "a {\n  color: red;\n  color: blue;\n  --x: 1;\n  --X: 3;\n  margin-top: 1px;\n  margin: 0;\n  src: a;\n  src: b;\n}\n",
         "input": "a {\n  color: red;\n  color: blue;\n  --x: 1;\n  --x: 2;\n  --X: 3;\n  margin-top: 1px;\n  margin: 0;\n  src: a;\n  src: b;\n}\n",
         "language": "css",
         "other_lines": [
@@ -3589,7 +3589,7 @@
       "description": "Reports a shorthand property declared after one of its longhands in the same block (`margin-top: 1px; margin: 0`), on the longhand.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "a {\n  color: red;\n  color: blue;\n  --x: 1;\n  --X: 3;\n  margin-top: 1px;\n  margin: 0;\n  src: a;\n  src: b;\n}\n",
         "input": "a {\n  color: red;\n  color: blue;\n  --x: 1;\n  --x: 2;\n  --X: 3;\n  margin-top: 1px;\n  margin: 0;\n  src: a;\n  src: b;\n}\n",
         "language": "css",
         "other_lines": [
@@ -4136,7 +4136,7 @@
       "description": "Reports `+` and `-` inside `calc()` that lack whitespace on one or both sides (`calc(1px+2px)`), on the operator.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "a {\n  width: calc(-#{$x} + 10px);\n  width: calc(10px + -#{$x});\n  width: calc(10px - -$x);\n  width: calc(10px  - #{$x});\n}\n",
         "input": "a {\n  width: calc(-#{$x} + 10px);\n  width: calc(10px + -#{$x});\n  width: calc(10px - -$x);\n  width: calc(10px -#{$x});\n}\n",
         "language": "css",
         "other_lines": [],
@@ -4148,7 +4148,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "safe",
       "id": "function-calc-no-unspaced-operator",
       "languages": [
         "css",
@@ -4224,7 +4224,7 @@
       "description": "Reports a `linear-gradient()` that starts with a side keyword (`top`, `left bottom`) instead of `to top` or an angle.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "a {\n  width: calc(1px + 2px);\n  width: calc(1px  + 2px);\n  width: calc(1px +  2px);\n  width: calc(1px + 2px);\n  width: calc(1px*2);\n  width: calc(-1px + 2px);\n  width: calc((1px + 2px) * 3);\n  width: calc(var(--a) + 1px);\n  width: CALC(1px + 2px);\n  background: linear-gradient(top, red, blue);\n  background: linear-gradient(to top, red, blue);\n  background: linear-gradient(45deg, red, blue);\n  background: -webkit-linear-gradient(top, red, blue);\n  transform: translateX(1px) ROTATE(1deg);\n}\n",
         "input": "a {\n  width: calc(1px+2px);\n  width: calc(1px +2px);\n  width: calc(1px+ 2px);\n  width: calc(1px + 2px);\n  width: calc(1px*2);\n  width: calc(-1px + 2px);\n  width: calc((1px+2px) * 3);\n  width: calc(var(--a)+1px);\n  width: CALC(1px + 2px);\n  background: linear-gradient(top, red, blue);\n  background: linear-gradient(to top, red, blue);\n  background: linear-gradient(45deg, red, blue);\n  background: -webkit-linear-gradient(top, red, blue);\n  transform: translateX(1px) ROTATE(1deg);\n}\n",
         "language": "css",
         "other_lines": [
@@ -4271,7 +4271,7 @@
       "description": "Reports a function name with capitals (`RGB()`). Names such as `translateX` that are written in camel case in the specification keep theirs.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "a {\n  width: calc(1px + 2px);\n  width: calc(1px  + 2px);\n  width: calc(1px +  2px);\n  width: calc(1px + 2px);\n  width: calc(1px*2);\n  width: calc(-1px + 2px);\n  width: calc((1px + 2px) * 3);\n  width: calc(var(--a) + 1px);\n  width: CALC(1px + 2px);\n  background: linear-gradient(top, red, blue);\n  background: linear-gradient(to top, red, blue);\n  background: linear-gradient(45deg, red, blue);\n  background: -webkit-linear-gradient(top, red, blue);\n  transform: translateX(1px) ROTATE(1deg);\n}\n",
         "input": "a {\n  width: calc(1px+2px);\n  width: calc(1px +2px);\n  width: calc(1px+ 2px);\n  width: calc(1px + 2px);\n  width: calc(1px*2);\n  width: calc(-1px + 2px);\n  width: calc((1px+2px) * 3);\n  width: calc(var(--a)+1px);\n  width: CALC(1px + 2px);\n  background: linear-gradient(top, red, blue);\n  background: linear-gradient(to top, red, blue);\n  background: linear-gradient(45deg, red, blue);\n  background: -webkit-linear-gradient(top, red, blue);\n  transform: translateX(1px) ROTATE(1deg);\n}\n",
         "language": "css",
         "other_lines": [
@@ -5324,7 +5324,7 @@
       "description": "Reports an `@import` that repeats an earlier one in the same file (same url, same media list; `'a.css'` and `url(a.css)` are the same url).",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "@charset \"utf-8\";\n@import \"a.css\";\n@import url(a.css);\n@import \"a.css\" screen;\n@layer base;\n@import \"b.css\";\n@import \"c.css\";\na { color: red }\n",
         "input": "@charset \"utf-8\";\n@import \"a.css\";\n@import url(a.css);\n@import \"a.css\" screen;\n@layer base;\n@import \"b.css\";\na { color: red }\n@import \"c.css\";\n",
         "language": "css",
         "other_lines": [
@@ -5602,7 +5602,7 @@
       "description": "Reports an `@import` that comes after a rule that is not `@charset`, `@layer` or another `@import`. Not reported in SCSS and Less, which take an `@import` anywhere.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "@charset \"utf-8\";\n@import \"a.css\";\n@import url(a.css);\n@import \"a.css\" screen;\n@layer base;\n@import \"b.css\";\n@import \"c.css\";\na { color: red }\n",
         "input": "@charset \"utf-8\";\n@import \"a.css\";\n@import url(a.css);\n@import \"a.css\" screen;\n@layer base;\n@import \"b.css\";\na { color: red }\n@import \"c.css\";\n",
         "language": "css",
         "other_lines": [
@@ -5616,7 +5616,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "no-invalid-position-at-import-rule",
       "languages": [
         "css",
@@ -8169,29 +8169,19 @@
       "description": "Reports an arm of a `switch`, `match`, `when` or `case` whose test is the same as the test of an earlier arm of the same statement (`case 1:` twice), with the same guard. The second arm is reported, the first is shown as related.",
       "example": {
         "config": null,
-        "fixed": "switch (a) { case 1: break; case 1: break; case \"x\": break; case 'x': break; case b + 1: break; case b+1: break; default: }\nif (a) { /* intentionally empty */ } else if (b) { /* intentionally empty */ } else if (a) { /* intentionally empty */ }\nif (a || b) { /* intentionally empty */ } else if (a) { /* intentionally empty */ } else if (b && c) { /* intentionally empty */ }\nif (a && b) { /* intentionally empty */ } else if (a) { /* intentionally empty */ } else if (b && a) { /* intentionally empty */ }\nif (a) { if (a) { /* intentionally empty */ } } else if (c) { /* intentionally empty */ } else { if (c) { /* intentionally empty */ } }\n",
-        "input": "switch (a) { case 1: break; case 1: break; case \"x\": break; case 'x': break; case b + 1: break; case b+1: break; default: }\nif (a) {} else if (b) {} else if (a) {}\nif (a || b) {} else if (a) {} else if (b && c) {}\nif (a && b) {} else if (a) {} else if (b && a) {}\nif (a) { if (a) {} } else if (c) {} else { if (c) {} }\n",
+        "fixed": "switch (a) {\n  case 1:\n    run();\n    break;\n  default:\n    break;\n}\n",
+        "input": "switch (a) {\n  case 1:\n    run();\n    break;\n  case 1:\n    stop();\n    break;\n  default:\n    break;\n}\n",
         "language": "js",
-        "other_lines": [
-          2,
-          3,
-          4,
-          5
-        ],
+        "other_lines": [],
         "spans": [
           {
-            "column": 29,
-            "length": 14,
-            "line": 1
-          },
-          {
-            "column": 97,
-            "length": 16,
-            "line": 1
+            "column": 3,
+            "length": 1,
+            "line": 5
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "no-duplicate-case",
       "languages": [
         "c",
@@ -17136,7 +17126,7 @@
       "description": "Reports a class member whose name is already used by another member of the class: two methods, two fields, a field and a method, two getters. A getter with its setter may share a name, and so may a `static` and an instance member.",
       "example": {
         "config": null,
-        "fixed": "var o = { a: 2, b: 2, 1.0: 2, [c]: 1, [c]: 2, d: 2 };\nvar p = { get g() { return 1; }, set g(v) {}, get h() { return 1; }, ...s, ...s };\nvar q = { a, m() {} };\nclass A { a() {} a() {} static b() {} b() {} get c() { return 1; } set c(v) {} d = 1; d = 2; [\"e\"]() {} e() {} }\n",
+        "fixed": "var o = { a: 2, b: 2, 1.0: 2, [c]: 1, [c]: 2, d: 2 };\nvar p = { get g() { return 1; }, set g(v) {}, get h() { return 1; }, ...s, ...s };\nvar q = { a, m() {} };\nclass A { a() {} static b() {} b() {} get c() { return 1; } set c(v) {} d = 1; [\"e\"]() {} }\n",
         "input": "var o = { a: 1, a: 2, \"b\": 1, b: 2, 1: 1, 1.0: 2, [c]: 1, [c]: 2, [\"d\"]: 1, d: 2 };\nvar p = { get g() { return 1; }, set g(v) {}, h: 1, get h() { return 1; }, ...s, ...s };\nvar q = { a, a, m() {}, m() {} };\nclass A { a() {} a() {} static b() {} b() {} get c() { return 1; } set c(v) {} d = 1; d = 2; [\"e\"]() {} e() {} }\n",
         "language": "js",
         "other_lines": [
@@ -17162,7 +17152,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "no-dupe-class-members",
       "languages": [
         "js"
@@ -24544,7 +24534,7 @@
       "description": "Reports a class named `l`, `O` or `I`.",
       "example": {
         "config": null,
-        "fixed": "\"\"\"Docstring: not code for E402.\"\"\"\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\n\n\n\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\n\n\n\ndef O():\n    pass\n\n\n\n\n\n\n\n\n",
+        "fixed": "\"\"\"Docstring: not code for E402.\"\"\"\nfrom __future__ import division\nfrom __future__ import not_a_feature\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\ncontinue\nyield 1\nawait x\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\nclass I:\n    pass\n\n\ndef O():\n    pass\n\n\n\n\n\n*a, *b = range(3)\n",
         "input": "\"\"\"Docstring: not code for E402.\"\"\"\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\ncontinue\nyield 1\nawait x\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\nclass I:\n    pass\n\n\ndef O():\n    pass\n\n\nfrom __future__ import division\n\n\nfrom __future__ import not_a_feature\n\n*a, *b = range(3)\n",
         "language": "python",
         "other_lines": [
@@ -24597,7 +24587,7 @@
       "description": "Reports a function or method named `l`, `O` or `I`.",
       "example": {
         "config": null,
-        "fixed": "\"\"\"Docstring: not code for E402.\"\"\"\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\n\n\n\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\n\n\n\ndef O():\n    pass\n\n\n\n\n\n\n\n\n",
+        "fixed": "\"\"\"Docstring: not code for E402.\"\"\"\nfrom __future__ import division\nfrom __future__ import not_a_feature\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\ncontinue\nyield 1\nawait x\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\nclass I:\n    pass\n\n\ndef O():\n    pass\n\n\n\n\n\n*a, *b = range(3)\n",
         "input": "\"\"\"Docstring: not code for E402.\"\"\"\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\ncontinue\nyield 1\nawait x\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\nclass I:\n    pass\n\n\ndef O():\n    pass\n\n\nfrom __future__ import division\n\n\nfrom __future__ import not_a_feature\n\n*a, *b = range(3)\n",
         "language": "python",
         "other_lines": [
@@ -24650,7 +24640,7 @@
       "description": "Reports a variable, parameter or `global` name that is `l`, `O` or `I`.",
       "example": {
         "config": null,
-        "fixed": "\"\"\"Docstring: not code for E402.\"\"\"\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\n\n\n\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\n\n\n\ndef O():\n    pass\n\n\n\n\n\n\n\n\n",
+        "fixed": "\"\"\"Docstring: not code for E402.\"\"\"\nfrom __future__ import division\nfrom __future__ import not_a_feature\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\ncontinue\nyield 1\nawait x\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\nclass I:\n    pass\n\n\ndef O():\n    pass\n\n\n\n\n\n*a, *b = range(3)\n",
         "input": "\"\"\"Docstring: not code for E402.\"\"\"\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\ncontinue\nyield 1\nawait x\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\nclass I:\n    pass\n\n\ndef O():\n    pass\n\n\nfrom __future__ import division\n\n\nfrom __future__ import not_a_feature\n\n*a, *b = range(3)\n",
         "language": "python",
         "other_lines": [
@@ -24896,7 +24886,7 @@
       "description": "Reports a `break` that no loop of its function or class contains.",
       "example": {
         "config": null,
-        "fixed": "\"\"\"Docstring: not code for E402.\"\"\"\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\n\n\n\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\n\n\n\ndef O():\n    pass\n\n\n\n\n\n\n\n\n",
+        "fixed": "\"\"\"Docstring: not code for E402.\"\"\"\nfrom __future__ import division\nfrom __future__ import not_a_feature\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\ncontinue\nyield 1\nawait x\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\nclass I:\n    pass\n\n\ndef O():\n    pass\n\n\n\n\n\n*a, *b = range(3)\n",
         "input": "\"\"\"Docstring: not code for E402.\"\"\"\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\ncontinue\nyield 1\nawait x\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\nclass I:\n    pass\n\n\ndef O():\n    pass\n\n\nfrom __future__ import division\n\n\nfrom __future__ import not_a_feature\n\n*a, *b = range(3)\n",
         "language": "python",
         "other_lines": [
@@ -25068,7 +25058,7 @@
       "description": "Reports a `continue` that no loop of its function or class contains.",
       "example": {
         "config": null,
-        "fixed": "\"\"\"Docstring: not code for E402.\"\"\"\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\n\n\n\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\n\n\n\ndef O():\n    pass\n\n\n\n\n\n\n\n\n",
+        "fixed": "\"\"\"Docstring: not code for E402.\"\"\"\nfrom __future__ import division\nfrom __future__ import not_a_feature\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\ncontinue\nyield 1\nawait x\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\nclass I:\n    pass\n\n\ndef O():\n    pass\n\n\n\n\n\n*a, *b = range(3)\n",
         "input": "\"\"\"Docstring: not code for E402.\"\"\"\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\ncontinue\nyield 1\nawait x\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\nclass I:\n    pass\n\n\ndef O():\n    pass\n\n\nfrom __future__ import division\n\n\nfrom __future__ import not_a_feature\n\n*a, *b = range(3)\n",
         "language": "python",
         "other_lines": [
@@ -25492,7 +25482,7 @@
       "description": "Reports a type parameter that an earlier one of the same list already names (`def f[T, T]()`).",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "def sync_function(items):\n    async for item in items: pass\n    async with items: pass\n\n\nasync def async_function(items):\n    async for item in items: pass\n    async with items: pass\n\n\ndef generic[T](x): pass\nclass Box[U, *U]: pass\n__debug__ = 1\nfirst, __debug__ = 1, 2\n",
         "input": "def sync_function(items):\n    async for item in items: pass\n    async with items: pass\n\n\nasync def async_function(items):\n    async for item in items: pass\n    async with items: pass\n\n\ndef generic[T, T](x): pass\nclass Box[U, *U]: pass\n__debug__ = 1\nfirst, __debug__ = 1, 2\n",
         "language": "python",
         "other_lines": [
@@ -25514,7 +25504,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "suggestion",
       "id": "duplicate-type-parameter",
       "languages": [
         "python"
@@ -25793,7 +25783,7 @@
       "description": "Reports a name imported from `__future__` that the module does not define.",
       "example": {
         "config": null,
-        "fixed": "\"\"\"Docstring: not code for E402.\"\"\"\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\n\n\n\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\n\n\n\ndef O():\n    pass\n\n\n\n\n\n\n\n\n",
+        "fixed": "\"\"\"Docstring: not code for E402.\"\"\"\nfrom __future__ import division\nfrom __future__ import not_a_feature\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\ncontinue\nyield 1\nawait x\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\nclass I:\n    pass\n\n\ndef O():\n    pass\n\n\n\n\n\n*a, *b = range(3)\n",
         "input": "\"\"\"Docstring: not code for E402.\"\"\"\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\ncontinue\nyield 1\nawait x\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\nclass I:\n    pass\n\n\ndef O():\n    pass\n\n\nfrom __future__ import division\n\n\nfrom __future__ import not_a_feature\n\n*a, *b = range(3)\n",
         "language": "python",
         "other_lines": [
@@ -26474,7 +26464,7 @@
       "description": "Reports `print >> file, ...`, the Python 2 form that writes to a file.",
       "example": {
         "config": null,
-        "fixed": "\"\"\"Docstring: not code for E402.\"\"\"\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\n\n\n\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\n\n\n\ndef O():\n    pass\n\n\n\n\n\n\n\n\n",
+        "fixed": "\"\"\"Docstring: not code for E402.\"\"\"\nfrom __future__ import division\nfrom __future__ import not_a_feature\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\ncontinue\nyield 1\nawait x\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\nclass I:\n    pass\n\n\ndef O():\n    pass\n\n\n\n\n\n*a, *b = range(3)\n",
         "input": "\"\"\"Docstring: not code for E402.\"\"\"\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\ncontinue\nyield 1\nawait x\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\nclass I:\n    pass\n\n\ndef O():\n    pass\n\n\nfrom __future__ import division\n\n\nfrom __future__ import not_a_feature\n\n*a, *b = range(3)\n",
         "language": "python",
         "other_lines": [
@@ -26529,7 +26519,7 @@
       "description": "Reports code that Python rejects when it compiles the file although the grammar allows it, such as a duplicate parameter, `nonlocal` at module level, `await`, `async for` or `async with` in a function that is not async, or an assignment to `__debug__`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "def sync_function(items):\n    async for item in items: pass\n    async with items: pass\n\n\nasync def async_function(items):\n    async for item in items: pass\n    async with items: pass\n\n\ndef generic[T](x): pass\nclass Box[U, *U]: pass\n__debug__ = 1\nfirst, __debug__ = 1, 2\n",
         "input": "def sync_function(items):\n    async for item in items: pass\n    async with items: pass\n\n\nasync def async_function(items):\n    async for item in items: pass\n    async with items: pass\n\n\ndef generic[T, T](x): pass\nclass Box[U, *U]: pass\n__debug__ = 1\nfirst, __debug__ = 1, 2\n",
         "language": "python",
         "other_lines": [
@@ -26695,7 +26685,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "late-future-import",
       "languages": [
         "python"
@@ -26720,7 +26710,7 @@
       "description": "Reports an import at module level after code. Docstrings, `__all__`, blocks (`if`, `try`) and `sys.path` or `os.environ` setup do not count as code.",
       "example": {
         "config": null,
-        "fixed": "\"\"\"Docstring: not code for E402.\"\"\"\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\n\n\n\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\n\n\n\ndef O():\n    pass\n\n\n\n\n\n\n\n\n",
+        "fixed": "\"\"\"Docstring: not code for E402.\"\"\"\nfrom __future__ import division\nfrom __future__ import not_a_feature\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\ncontinue\nyield 1\nawait x\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\nclass I:\n    pass\n\n\ndef O():\n    pass\n\n\n\n\n\n*a, *b = range(3)\n",
         "input": "\"\"\"Docstring: not code for E402.\"\"\"\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\ncontinue\nyield 1\nawait x\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\nclass I:\n    pass\n\n\ndef O():\n    pass\n\n\nfrom __future__ import division\n\n\nfrom __future__ import not_a_feature\n\n*a, *b = range(3)\n",
         "language": "python",
         "other_lines": [
@@ -26821,7 +26811,7 @@
       "description": "Reports an assignment target with two starred names, such as `a, *b, *c = x`.",
       "example": {
         "config": null,
-        "fixed": "\"\"\"Docstring: not code for E402.\"\"\"\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\n\n\n\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\n\n\n\ndef O():\n    pass\n\n\n\n\n\n\n\n\n",
+        "fixed": "\"\"\"Docstring: not code for E402.\"\"\"\nfrom __future__ import division\nfrom __future__ import not_a_feature\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\ncontinue\nyield 1\nawait x\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\nclass I:\n    pass\n\n\ndef O():\n    pass\n\n\n\n\n\n*a, *b = range(3)\n",
         "input": "\"\"\"Docstring: not code for E402.\"\"\"\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\ncontinue\nyield 1\nawait x\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\nclass I:\n    pass\n\n\ndef O():\n    pass\n\n\nfrom __future__ import division\n\n\nfrom __future__ import not_a_feature\n\n*a, *b = range(3)\n",
         "language": "python",
         "other_lines": [
@@ -26932,7 +26922,7 @@
       "description": "Reports a compound statement whose body starts on the line of its colon, as in `if x: y()`. `def` and a lone `...` as the body are not reported.",
       "example": {
         "config": null,
-        "fixed": "\"\"\"Docstring: not code for E402.\"\"\"\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\n\n\n\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\n\n\n\ndef O():\n    pass\n\n\n\n\n\n\n\n\n",
+        "fixed": "\"\"\"Docstring: not code for E402.\"\"\"\nfrom __future__ import division\nfrom __future__ import not_a_feature\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\ncontinue\nyield 1\nawait x\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\nclass I:\n    pass\n\n\ndef O():\n    pass\n\n\n\n\n\n*a, *b = range(3)\n",
         "input": "\"\"\"Docstring: not code for E402.\"\"\"\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\ncontinue\nyield 1\nawait x\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\nclass I:\n    pass\n\n\ndef O():\n    pass\n\n\nfrom __future__ import division\n\n\nfrom __future__ import not_a_feature\n\n*a, *b = range(3)\n",
         "language": "python",
         "other_lines": [
@@ -26985,7 +26975,7 @@
       "description": "Reports statements joined by `;` on one line.",
       "example": {
         "config": null,
-        "fixed": "\"\"\"Docstring: not code for E402.\"\"\"\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\n\n\n\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\n\n\n\ndef O():\n    pass\n\n\n\n\n\n\n\n\n",
+        "fixed": "\"\"\"Docstring: not code for E402.\"\"\"\nfrom __future__ import division\nfrom __future__ import not_a_feature\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\ncontinue\nyield 1\nawait x\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\nclass I:\n    pass\n\n\ndef O():\n    pass\n\n\n\n\n\n*a, *b = range(3)\n",
         "input": "\"\"\"Docstring: not code for E402.\"\"\"\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\ncontinue\nyield 1\nawait x\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\nclass I:\n    pass\n\n\ndef O():\n    pass\n\n\nfrom __future__ import division\n\n\nfrom __future__ import not_a_feature\n\n*a, *b = range(3)\n",
         "language": "python",
         "other_lines": [
@@ -30083,7 +30073,7 @@
       "description": "Reports a `;` at the end of a line.",
       "example": {
         "config": null,
-        "fixed": "\"\"\"Docstring: not code for E402.\"\"\"\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\n\n\n\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\n\n\n\ndef O():\n    pass\n\n\n\n\n\n\n\n\n",
+        "fixed": "\"\"\"Docstring: not code for E402.\"\"\"\nfrom __future__ import division\nfrom __future__ import not_a_feature\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\ncontinue\nyield 1\nawait x\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\nclass I:\n    pass\n\n\ndef O():\n    pass\n\n\n\n\n\n*a, *b = range(3)\n",
         "input": "\"\"\"Docstring: not code for E402.\"\"\"\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\ncontinue\nyield 1\nawait x\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\nclass I:\n    pass\n\n\ndef O():\n    pass\n\n\nfrom __future__ import division\n\n\nfrom __future__ import not_a_feature\n\n*a, *b = range(3)\n",
         "language": "python",
         "other_lines": [
@@ -30195,7 +30185,7 @@
       "description": "Reports a `yield`, `yield from` or `await` outside a function.",
       "example": {
         "config": null,
-        "fixed": "\"\"\"Docstring: not code for E402.\"\"\"\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\n\n\n\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\n\n\n\ndef O():\n    pass\n\n\n\n\n\n\n\n\n",
+        "fixed": "\"\"\"Docstring: not code for E402.\"\"\"\nfrom __future__ import division\nfrom __future__ import not_a_feature\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\ncontinue\nyield 1\nawait x\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\nclass I:\n    pass\n\n\ndef O():\n    pass\n\n\n\n\n\n*a, *b = range(3)\n",
         "input": "\"\"\"Docstring: not code for E402.\"\"\"\nimport os\n__version__ = \"1\"\nx = 1\nimport sys\n\nbreak\ncontinue\nyield 1\nawait x\n\n\ndef f():\n    class A:\n        yield 1\n\n    try:\n        pass\n    except:\n        pass\n    except ValueError:\n        pass\n    print >> sys.stderr, \"x\"\n\n\ndef g(l: \"int\", O=1, *I):\n    l = 1\n    if x: pass\n    a = 1; b = 2;\n    return {\"k\": 1, \"k\": 2, x: 1, x: 2}\n\n\nclass I:\n    pass\n\n\ndef O():\n    pass\n\n\nfrom __future__ import division\n\n\nfrom __future__ import not_a_feature\n\n*a, *b = range(3)\n",
         "language": "python",
         "other_lines": [
@@ -30950,7 +30940,7 @@
       "description": "Reports a condition that is a logical operation (`&&`, `||`) with an assignment as the right operand not in parentheses (`if a && b = c`). An assignment as the whole condition is `no-assignment-in-condition`.",
       "example": {
         "config": null,
-        "fixed": "if a == a\n  b\nend\nh = { a: 2 }\ncase x\nwhen 1 then y\nwhen 1 then z\nend\nif a && (b = c)\n  d\nend\nbegin\n  run\nrescue\nend\nx = 1\n# not part of the clause\nbegin\n  run\nrescue\n  # ignored on purpose\nend\nbegin\n  run\nrescue # trails the keyword\nend\ndef f\n  run\n  # before the clause\nrescue NameError\nend\n",
+        "fixed": "if a == a\n  b\nend\nh = { a: 2 }\ncase x\nwhen 1 then y\nend\nif a && (b = c)\n  d\nend\nbegin\n  run\nrescue\nend\nx = 1\n# not part of the clause\nbegin\n  run\nrescue\n  # ignored on purpose\nend\nbegin\n  run\nrescue # trails the keyword\nend\ndef f\n  run\n  # before the clause\nrescue NameError\nend\n",
         "input": "if a == a\n  b\nend\nh = { a: 1, a: 2 }\ncase x\nwhen 1 then y\nwhen 1 then z\nend\nif a && b = c\n  d\nend\nbegin\n  run\nrescue\nend\nx = 1\n# not part of the clause\nbegin\n  run\nrescue\n  # ignored on purpose\nend\nbegin\n  run\nrescue # trails the keyword\nend\ndef f\n  run\n  # before the clause\nrescue NameError\nend\n",
         "language": "ruby",
         "other_lines": [

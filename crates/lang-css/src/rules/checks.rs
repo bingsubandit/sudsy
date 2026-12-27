@@ -217,21 +217,15 @@ fn import_position(c: &Check, at: &SyntaxNode, ctx: &mut RuleContext<'_>) {
     {
         return;
     }
-    let mut before = at.prev_sibling();
-    while let Some(n) = before {
-        let allowed = n.kind() == k::EMPTY
+    c.hit_blocked(ctx, at, "", |_, n| {
+        !(n.kind() == k::EMPTY
             || (n.kind() == k::AT_RULE && {
-                let name = model::at_name(&n);
+                let name = model::at_name(n);
                 name == "charset"
                     || name == "import"
                     || (name == "layer" && n.child(k::BLOCK).is_none())
-            });
-        if !allowed {
-            c.hit(ctx, significant_range(at, ctx.file.grammar), "");
-            return;
-        }
-        before = n.prev_sibling();
-    }
+            }))
+    });
 }
 
 /// The items of a group without trivia.

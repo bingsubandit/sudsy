@@ -971,7 +971,11 @@ impl Rule for ScopeRule {
                         .iter()
                         .filter(|d| d.flags.contains(Flags::TYPE_PARAMETER));
                     for d in own.skip(1) {
-                        ctx.report(d.name, template.replace("{name}", &s.name));
+                        let fix = ctx.meta.fix.is_some().then(|| {
+                            remove_node::list_item_at(file.root, d.name, file.grammar)
+                                .map(|edits| ("Remove the repeated type parameter", edits))
+                        });
+                        ctx.report_fix(d.name, template.replace("{name}", &s.name), fix.flatten());
                     }
                 }
             }

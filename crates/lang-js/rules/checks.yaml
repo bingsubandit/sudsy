@@ -1,6 +1,7 @@
 id: no-dupe-class-members
 family: check
-params: { check: dupe-class-members }
+params: { check: dupe-class-members, fix-statement: true }
+fix-kind: unsafe
 message: "Duplicate name '{name}'."
 description: >-
   Reports a class member whose name is already used by another member of the class: two methods, two

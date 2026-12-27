@@ -49,8 +49,23 @@ impl<K: Hash + Eq> Repeats<K> {
         message: impl FnOnce() -> String,
         related: &str,
     ) {
+        self.check_fix(ctx, key, range, message, related, || None);
+    }
+
+    /// [`Repeats::check`] whose report of a repeat carries `fix()` (a title and edits).
+    pub fn check_fix(
+        &mut self,
+        ctx: &mut RuleContext<'_>,
+        key: K,
+        range: TextRange,
+        message: impl FnOnce() -> String,
+        related: &str,
+        fix: impl FnOnce() -> Option<(&'static str, Vec<Edit>)>,
+    ) {
         if let Some(first) = self.0.get(&key) {
-            ctx.report(range, message()).related(*first, related);
+            let fix = if ctx.meta.fix.is_some() { fix() } else { None };
+            ctx.report_fix(range, message(), fix)
+                .related(*first, related);
         } else {
             self.0.insert(key, range);
         }

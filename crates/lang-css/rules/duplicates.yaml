@@ -22,7 +22,8 @@ options:
 ---
 id: declaration-block-no-duplicate-custom-properties
 family: check
-params: { check: duplicate-custom-properties }
+params: { check: duplicate-custom-properties, fix-statement: true }
+fix-kind: unsafe
 message: "the custom property `{name}` is declared again"
 description: >-
   Reports a custom property declared twice in one block (names are case sensitive), on the repeat.
@@ -96,6 +97,7 @@ why: >-
   To fix, move the `@import` above every rule, behind `@charset` and `@layer`.
 example: "a {}\n@import 'a.css';   # reported"
 category: correctness
+fix-kind: unsafe
 ---
 id: declaration-block-no-shorthand-property-overrides
 family: check

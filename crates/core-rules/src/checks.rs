@@ -108,7 +108,8 @@ impl NodeCheck {
         let message = self.message.replace("{name}", name);
         if self.delete_statement {
             let file = ctx.file;
-            let edits = crate::remove_node::statement_at(file.root, range, file.grammar, file.text);
+            let edits = crate::remove_node::statement_at(file.root, range, file.grammar, file.text)
+                .or_else(|| crate::remove_node::item_at(file.root, range, file.grammar, file.text));
             return ctx.report_fix(range, message, edits.map(|e| ("Delete the statement", e)));
         }
         if self.insert.is_some() {
@@ -121,6 +122,39 @@ impl NodeCheck {
             );
         }
         TextFix::report(self.fix.as_ref(), ctx, range, message)
+    }
+
+    /// Reports the statement `node` when an earlier sibling `blocks(index, sibling)` it, and a rule
+    /// with a `fix-kind` moves it before the first such sibling
+    /// ([`crate::remove_node::move_before`]). Returns whether it was reported.
+    pub fn hit_blocked(
+        &self,
+        ctx: &mut RuleContext<'_>,
+        node: &SyntaxNode,
+        name: &str,
+        blocks: impl Fn(usize, &SyntaxNode) -> bool,
+    ) -> bool {
+        let Some(parent) = node.parent() else {
+            return false;
+        };
+        let Some(target) = parent
+            .children()
+            .take_while(|s| s != node)
+            .enumerate()
+            .find(|(i, s)| blocks(*i, s))
+            .map(|(_, s)| s)
+        else {
+            return false;
+        };
+        let file = ctx.file;
+        let range = crate::tree::significant_range(node, file.grammar);
+        let edits = self
+            .meta
+            .fix
+            .and_then(|_| crate::remove_node::move_before(node, &target, file.grammar, file.text));
+        let message = self.message.replace("{name}", name);
+        ctx.report_fix(range, message, edits.map(|e| ("Move it up", e)));
+        true
     }
 
     /// Reports at `range` a default of a parameter `name` of `function`; a rule with the

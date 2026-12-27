@@ -1,0 +1,8 @@
+@charset "utf-8";
+@import "a.css";
+@import url(a.css);
+@import "a.css" screen;
+@layer base;
+@import "b.css";
+@import "c.css";
+a { color: red }

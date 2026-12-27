@@ -1,4 +1,6 @@
 """Docstring: not code for E402."""
+from __future__ import division
+from __future__ import not_a_feature
 import os
 __version__ = "1"
 x = 1
@@ -35,8 +37,6 @@ def g(l: "int", O=1, *I):
 
 def O():
     pass
-
-
 
 
 

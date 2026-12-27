@@ -428,21 +428,16 @@ pub(super) fn late_future_import(c: &Check, n: &SyntaxNode, ctx: &mut RuleContex
     if !is_future(&cx, n) {
         return;
     }
-    let late = match n.parent() {
-        Some(p) if p.kind() == k::MOD_MODULE => statements(&p)
-            .take_while(|s| s != n)
-            .enumerate()
-            .any(|(i, s)| {
-                !(is_future(&cx, &s)
-                    || i == 0
-                        && s.kind() == k::STMT_EXPR
-                        && s.children()
-                            .next()
-                            .is_some_and(|e| e.kind() == k::EXPR_STRING_LITERAL))
-            }),
-        _ => true,
-    };
-    if late {
+    if n.parent().is_some_and(|p| p.kind() == k::MOD_MODULE) {
+        c.hit_blocked(ctx, n, "", |i, s| {
+            !(is_future(&cx, s)
+                || i == 0
+                    && s.kind() == k::STMT_EXPR
+                    && s.children()
+                        .next()
+                        .is_some_and(|e| e.kind() == k::EXPR_STRING_LITERAL))
+        });
+    } else {
         c.hit(ctx, span(ctx, n), "");
     }
 }

@@ -188,6 +188,7 @@ impl<'a> Lexer<'a> {
     /// Scans the blanks or the line break at the position as one token: a run of the bytes
     /// `is_blank` accepts is a `ws` token, `\n`, `\r\n` or `\r` a `nl` token. `false` (nothing
     /// scanned) at any other byte.
+    #[inline]
     pub fn blank(&mut self, ws: SyntaxKind, nl: SyntaxKind, is_blank: impl Fn(u8) -> bool) -> bool {
         let start = self.pos;
         let b = self.src.as_bytes();
