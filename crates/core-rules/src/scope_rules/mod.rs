@@ -28,7 +28,7 @@ pub use core_semantics::scopes::Ordered;
 use core_semantics::scopes::{Access, Flags, Model, ScopeId, Spec, Table, bind, bind_declarations};
 use core_syntax::{Grammar, SyntaxKind, SyntaxNode, TextRange};
 use cx::Cx;
-use std::collections::HashSet;
+use rustc_hash::FxHashSet as HashSet;
 use std::path::Path;
 use std::rc::Rc;
 use std::sync::OnceLock;

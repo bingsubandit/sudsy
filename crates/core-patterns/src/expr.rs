@@ -210,7 +210,7 @@ pub enum Expr {
     TopLevel(Vec<(String, Re, Vec<String>)>),
     TopLevelInOption(top_level::InOption),
     /// The regex that ends at a word, the regex of the rest, the set (lower case when the flag is set).
-    Words(Re, Option<Re>, std::collections::HashSet<String>, bool),
+    Words(Re, Option<Re>, Vec<String>, bool),
     Nth(usize),
     Inside(Box<Expr>),
     Has(Box<Expr>),
@@ -430,6 +430,17 @@ impl Expr {
         }
     }
 
+    /// The list of a `words` atom that every matching node must satisfy (sorted, lower case when
+    /// the flag is set): the text of a node the expression matches holds one of them, at the
+    /// start of a run of letters, digits and `_`.
+    pub fn required_words(&self) -> Option<(&[String], bool)> {
+        match self {
+            Expr::Words(_, _, list, fold) => Some((list, *fold)),
+            Expr::All(list) => list.iter().find_map(Expr::required_words),
+            _ => None,
+        }
+    }
+
     /// `has e`. On the root the walk is asked again for every node the rule reaches (an
     /// `inside` document): once per file. A `${NAME}` regex reads what the node's other atoms
     /// captured, so those walks are not shared.
@@ -481,12 +492,9 @@ impl Expr {
                 .as_deref()
                 .map(|a| regex(a).map_err(|e| format!("words after `{a}`: {e}")))
                 .transpose()?;
-            all.push(Expr::Words(
-                re,
-                after,
-                w.list.iter().map(fold).collect(),
-                w.ignore_case,
-            ));
+            let mut list: Vec<String> = w.list.iter().map(fold).collect();
+            list.sort_unstable();
+            all.push(Expr::Words(re, after, list, w.ignore_case));
         }
         if let Some(text) = &spec.pattern {
             all.push(Expr::Pattern(Pattern::compile(text, parser)?));
@@ -769,19 +777,28 @@ impl Expr {
                 let text = &cx.text[range];
                 let ascii = cx.ranges.ascii(cx.text);
                 let end = re.match_end_in(text, ascii)?;
+                // The word is checked first: the list rejects most nodes, and `after` is a
+                // second regex run.
+                let word = trailing_word(&text[..end]);
+                let mut folded = [0u8; 32];
+                let owned;
+                let word = if !*fold {
+                    word
+                } else if let Some(buf) = folded.get_mut(..word.len()) {
+                    buf.copy_from_slice(word.as_bytes());
+                    buf.make_ascii_lowercase();
+                    std::str::from_utf8(buf).ok()?
+                } else {
+                    owned = word.to_ascii_lowercase();
+                    &owned
+                };
+                set.binary_search_by(|w| w.as_str().cmp(word)).ok()?;
                 if let Some(after) = after
                     && !after.is_match_in(&text[end..], ascii)
                 {
                     return None;
                 }
-                let head = &text[..end];
-                let word = trailing_word(head);
-                let found = if *fold {
-                    set.contains(&word.to_ascii_lowercase())
-                } else {
-                    set.contains(word)
-                };
-                found.then(Captures::new)
+                Some(Captures::new())
             }
             Expr::Nth(n) => {
                 let mut same = node
@@ -1079,6 +1096,52 @@ impl Expr {
     }
 }
 
+/// Does `text` hold a run of letters, digits and `_` that starts with one of `words` (sorted;
+/// lower case when `fold`)? A `words` match ends in such a word, so a text that holds none has no
+/// match, and a regex need not be built for it.
+pub fn holds_listed_word(text: &str, words: &[String], fold: bool) -> bool {
+    let longest = words.iter().map(String::len).max().unwrap_or(0);
+    if longest > 32 {
+        return true; // not decided here
+    }
+    let mut first = [false; 256];
+    for c in words.iter().filter_map(|w| w.as_bytes().first()) {
+        first[usize::from(*c)] = true;
+        first[usize::from(c.to_ascii_uppercase())] |= fold;
+    }
+    let word = |b: u8| b.is_ascii_alphanumeric() || b == b'_';
+    let b = text.as_bytes();
+    let mut i = 0;
+    while i < b.len() {
+        if !word(b[i]) {
+            i += 1;
+            continue;
+        }
+        let start = i;
+        while i < b.len() && word(b[i]) {
+            i += 1;
+        }
+        if !first[usize::from(b[start])] {
+            continue;
+        }
+        let mut buf = [0u8; 32];
+        let n = (i - start).min(longest);
+        buf[..n].copy_from_slice(&b[start..start + n]);
+        if fold {
+            buf[..n].make_ascii_lowercase();
+        }
+        let run = std::str::from_utf8(&buf[..n]).unwrap_or("");
+        if (1..=n).any(|l| {
+            words
+                .binary_search_by(|w| w.as_str().cmp(&run[..l]))
+                .is_ok()
+        }) {
+            return true;
+        }
+    }
+    false
+}
+
 /// The run of letters, digits and `_` at the end of `head`.
 fn trailing_word(head: &str) -> &str {
     let start = head
@@ -1090,13 +1153,24 @@ fn trailing_word(head: &str) -> &str {
 
 #[cfg(test)]
 mod tests {
-    use super::{Spec, trailing_word};
+    use super::{Spec, holds_listed_word, trailing_word};
 
     #[test]
     fn the_word_is_the_end_of_the_match() {
         assert_eq!(trailing_word("[string]$Foo_1"), "Foo_1");
         assert_eq!(trailing_word("foreach ($_"), "_");
         assert_eq!(trailing_word("$"), "");
+    }
+
+    #[test]
+    fn a_text_holds_a_listed_word_at_the_start_of_a_run() {
+        let words: Vec<String> = ["_", "error", "this"].map(String::from).into();
+        assert!(holds_listed_word("$x = $ERROR", &words, true));
+        assert!(holds_listed_word("foreach ($_ in $y)", &words, true));
+        assert!(holds_listed_word("$Errors", &words, true));
+        assert!(!holds_listed_word("$x = $my_error + a_b", &words, true));
+        assert!(!holds_listed_word("$ERROR", &words, false));
+        assert!(!holds_listed_word("$x = 1é", &words, true));
     }
 
     #[test]

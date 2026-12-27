@@ -1594,6 +1594,23 @@ impl PatternRule {
     }
 }
 
+/// The longest text a `words` list is looked for in before the rule is run: a small text (a script
+/// embedded in a workflow) with no listed word skips building the regexes, and a scan of a large
+/// one would cost more than the nodes it spares.
+const WORDS_GATE: usize = 2048;
+
+impl PatternRule {
+    /// Does a small text hold a word of the rule's `words` list (always, when it has none)?
+    fn words_gate(&self, text: &str) -> bool {
+        text.len() > WORDS_GATE
+            || self
+                .compiled()
+                .ok()
+                .and_then(|b| b.expr.required_words())
+                .is_none_or(|(words, fold)| crate::expr::holds_listed_word(text, words, fold))
+    }
+}
+
 impl Rule for PatternRule {
     fn meta(&self) -> &'static RuleMeta {
         self.meta
@@ -1622,6 +1639,7 @@ impl Rule for PatternRule {
                 .ok()
                 .and_then(Body::required)
                 .is_none_or(|re| !ranges.ascii(text) || re.is_match_in(text, true))
+            && self.words_gate(text)
     }
 
     fn text_hits(&self, text: &str, ascii: &mut dyn FnMut() -> bool, out: &mut Vec<u32>) -> bool {

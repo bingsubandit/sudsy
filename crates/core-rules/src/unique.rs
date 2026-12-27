@@ -159,8 +159,8 @@ struct UniqueNames {
     message: String,
     tags: [&'static str; 1],
     item: String,
-    /// The node kinds that carry the item tag, read from the grammar at the first check.
-    item_kinds: OnceLock<Vec<SyntaxKind>>,
+    /// What the grammar says of each node kind, read at the first check.
+    kinds: OnceLock<KindFlags>,
     deep: bool,
     name: SlotPath,
     group: Option<SlotPath>,
@@ -191,7 +191,7 @@ fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String
         message: p.text("message")?,
         tags: [Box::leak(p.text("container")?.into_boxed_str())],
         item: p.text("item")?,
-        item_kinds: OnceLock::new(),
+        kinds: OnceLock::new(),
         deep: p.flag("deep")?,
         name,
         group,
@@ -214,12 +214,38 @@ fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String
     Ok(Box::new(rule))
 }
 
+/// Per node kind (by kind index): carries the item tag, carries the container tag, and its name
+/// path finds something in it (a kind without the label of the path never has a name).
+struct KindFlags {
+    lang: core_syntax::LanguageId,
+    flags: Vec<u8>,
+}
+
+const ITEM: u8 = 1;
+const CONTAINER: u8 = 2;
+
 impl UniqueNames {
+    fn flags(&self, grammar: &Grammar, kind: SyntaxKind) -> u8 {
+        let table = self.kinds.get_or_init(|| KindFlags {
+            lang: grammar.root().lang(),
+            flags: grammar
+                .nodes()
+                .iter()
+                .map(|d| {
+                    let item = grammar.nodes_with_tag(&self.item).contains(&d.kind);
+                    (u8::from(item) * ITEM)
+                        | (u8::from(grammar.has_tag(d.kind, self.tags[0])) * CONTAINER)
+                })
+                .collect(),
+        });
+        if kind.lang() != table.lang {
+            return 0;
+        }
+        table.flags.get(kind.index() as usize).copied().unwrap_or(0)
+    }
+
     fn is_item(&self, grammar: &Grammar, kind: SyntaxKind) -> bool {
-        let kinds = self
-            .item_kinds
-            .get_or_init(|| grammar.nodes_with_tag(&self.item).to_vec());
-        kinds.contains(&kind)
+        self.flags(grammar, kind) & ITEM != 0
     }
 
     /// Calls `f` with the items below `node`: its children, and with `deep` what is below those
@@ -303,10 +329,16 @@ impl UniqueNames {
             let rowan::NodeOrToken::Node(child) = child else {
                 continue;
             };
-            let kind = SyntaxKind(child.kind().0);
-            if self.is_item(grammar, kind) {
-                out(at, child);
-            } else if self.deep && !grammar.has_tag(kind, self.tags[0]) {
+            let flags = self.flags(grammar, SyntaxKind(child.kind().0));
+            if flags & ITEM != 0 {
+                // An item that cannot have a name takes no part in the count.
+                if !self
+                    .name
+                    .finds_nothing_in(grammar, SyntaxKind(child.kind().0))
+                {
+                    out(at, child);
+                }
+            } else if self.deep && flags & CONTAINER == 0 {
                 self.each_green(grammar, child, at, out);
             }
         }
@@ -505,7 +537,8 @@ impl UniqueNames {
             Cow::Owned(s) => Cow::Owned(s.trim_matches(self.strip.as_slice()).to_string()),
         };
         let group = group.map_or(Cow::Borrowed(""), |g| g.text);
-        let key = if self.lower {
+        // Names with no upper case letter are their own key.
+        let key = if self.lower && name.bytes().any(|b| b.is_ascii_uppercase() || b >= 0x80) {
             Cow::Owned(name.to_lowercase())
         } else {
             name.clone()

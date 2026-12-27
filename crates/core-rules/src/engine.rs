@@ -15,21 +15,46 @@ use std::cell::Cell;
 use std::mem::ManuallyDrop;
 use std::path::{Path, PathBuf};
 
-/// Text-hit offsets, per rule a run `[rule index, count, offsets...]`.
+/// Text-hit offsets, per rule a run `[rule index, count, cursor, offsets...]`, then one slot per
+/// rule with the position of its run plus one (0: no run).
 /// `ManuallyDrop`: no thread-exit destructor to register (an allocation of its own), the buffer lives as long as the thread.
 type HitBuf = ManuallyDrop<Vec<u32>>;
 
-/// The text hits of rule `rule`, when it has a run.
-fn hits_of(buf: &[u32], rule: usize) -> Option<&[u32]> {
+/// Adds the slot of each rule after the runs.
+fn index_runs(buf: &mut Vec<u32>, rules: usize) {
+    let runs = buf.len();
+    buf.resize(runs + rules, 0);
     let mut at = 0;
-    while at < buf.len() {
-        let end = at + 2 + buf[at + 1] as usize;
-        if buf[at] as usize == rule {
-            return Some(&buf[at + 2..end]);
-        }
-        at = end;
+    while at < runs {
+        let rule = buf[at] as usize;
+        buf[runs + rule] = at as u32 + 1;
+        at += 3 + buf[at + 1] as usize;
     }
-    None
+}
+
+/// Does the node `[start, end)` hold a text hit of the rule `rule`? True for a rule with no run.
+/// The nodes come in pre-order, so their starts do not fall: the run's cursor stays at the first
+/// hit that is not before the node.
+fn holds_hit(
+    buf: &mut [u32],
+    rules: usize,
+    rule: usize,
+    span: impl FnOnce() -> rowan::TextRange,
+) -> bool {
+    let slot = buf[buf.len() - rules + rule] as usize;
+    let Some(run) = slot.checked_sub(1) else {
+        return true;
+    };
+    let span = span();
+    let (start, end) = (u32::from(span.start()), u32::from(span.end()));
+    let (n, mut cursor) = (buf[run + 1] as usize, buf[run + 2] as usize);
+    let hits = &buf[run + 3..run + 3 + n];
+    while cursor < n && hits[cursor] < start {
+        cursor += 1;
+    }
+    let held = hits.get(cursor).is_some_and(|&o| o < end);
+    buf[run + 2] = cursor as u32;
+    held
 }
 
 thread_local! {
@@ -235,13 +260,17 @@ pub(crate) fn traverse(
         }
         if a.rule.cluster().is_none() {
             let from = hit_buf.len();
-            hit_buf.extend([i as u32, 0]);
+            hit_buf.extend([i as u32, 0, 0]);
             if a.rule.text_hits(file.text, &mut ascii, &mut hit_buf) {
-                hit_buf[from + 1] = (hit_buf.len() - from - 2) as u32;
+                hit_buf[from + 1] = (hit_buf.len() - from - 3) as u32;
             } else {
                 hit_buf.truncate(from);
             }
         }
+    }
+    let hits = !hit_buf.is_empty();
+    if hits {
+        index_runs(&mut hit_buf, active.len());
     }
     let mut run = |index: usize, f: &mut dyn FnMut(&dyn Rule, &mut RuleContext<'_>)| {
         let a = &active[index];
@@ -264,12 +293,8 @@ pub(crate) fn traverse(
         let at = by_kind.binary_search_by_key(&node.kind(), |e| e.0).ok();
         if let Some(at) = at {
             for i in by_kind[at].1.iter() {
-                if let Some(h) = hits_of(&hit_buf, i) {
-                    let span = node.text_range();
-                    let first = h.partition_point(|&o| o < u32::from(span.start()));
-                    if h.get(first).is_none_or(|&o| o >= u32::from(span.end())) {
-                        continue;
-                    }
+                if hits && !holds_hit(&mut hit_buf, active.len(), i, || node.text_range()) {
+                    continue;
                 }
                 run(i, &mut |rule, ctx| rule.check(&node, ctx));
             }

@@ -3,7 +3,7 @@
 //! A regex such as `(?i)-ExecutionPolicy\s+Bypass` costs an automaton build (about a million
 //! instructions and a thousand allocations) before its first match, as much as the scan of a
 //! large file. This reads that shape off the text of the pattern: an optional `(?i)`, a leading
-//! `^` or `\b`, literal characters (also escaped punctuation), `\s+` runs and a trailing `\b`.
+//! `^` or `\b`, literal characters (also escaped punctuation and `\n`, `\t`, `\r`), `\s+` runs and a trailing `\b`.
 //! Anything else is not plain and goes to the regex engine. Used for ASCII text only, where the
 //! answers are the regex's.
 //!
@@ -32,10 +32,26 @@ pub(crate) struct Plain {
     word_start: bool,
     word_end: bool,
     overflow: bool,
+    /// The rarest literal before the first run of blanks, as (its offset from the start of a
+    /// match, the byte): what [`Plain::find`] scans for.
+    probe: (u8, u8),
 }
 
 fn word(b: u8) -> bool {
     b.is_ascii_alphanumeric() || b == b'_'
+}
+
+/// How common a byte is in text (lower is rarer), so a scan for a pattern stops at few places.
+fn commonness(b: u8) -> u8 {
+    match b.to_ascii_lowercase() {
+        c @ b'a'..=b'z' => b"zqjxkvbwypgfmucdlhrsnioate"
+            .iter()
+            .position(|&l| l == c)
+            .map_or(0, |i| i as u8 + 4),
+        b'0'..=b'9' => 14,
+        b'_' => 28,
+        _ => 3,
+    }
 }
 
 fn blank(b: u8) -> bool {
@@ -81,6 +97,7 @@ impl Plain {
             word_start: false,
             word_end: false,
             overflow: false,
+            probe: (0, 0),
         };
         let mut i = 0;
         if b.first() == Some(&b'^') {
@@ -107,6 +124,19 @@ impl Plain {
                         i += 2;
                         continue;
                     }
+                    e @ (b'n' | b't' | b'r') => {
+                        // after `\s+` a blank literal needs the regex's backtracking
+                        if p.last() == Some(Item::Blanks) {
+                            return None;
+                        }
+                        p.add(Item::Lit(match e {
+                            b'n' => b'\n',
+                            b't' => b'\t',
+                            _ => b'\r',
+                        }));
+                        i += 2;
+                        continue;
+                    }
                     e if e.is_ascii_punctuation() => {
                         p.add(Item::Lit(e));
                         i += 2;
@@ -120,6 +150,14 @@ impl Plain {
                 c => p.add(Item::Lit(if fold { c.to_ascii_lowercase() } else { c })),
             }
             i += 1;
+        }
+        let mut best = u8::MAX;
+        for (i, item) in p.items[..usize::from(p.len)].iter().enumerate() {
+            let Item::Lit(c) = *item else { break };
+            if commonness(c) < best {
+                best = commonness(c);
+                p.probe = (i as u8, c);
+            }
         }
         (!p.overflow && p.items[0] != Item::Blanks && p.len > 0).then_some(p)
     }
@@ -165,19 +203,18 @@ impl Plain {
         if self.anchored {
             return (from == 0 && self.match_at(t, 0)).then_some(0);
         }
-        let Item::Lit(first) = self.items[0] else {
-            return None; // `parse` never gives a pattern that starts with blanks
-        };
-        let mut at = from;
+        let (offset, probe) = self.probe;
+        let offset = usize::from(offset);
+        let mut at = from + offset;
         while at < t.len() {
-            let next = if self.fold && first.is_ascii_alphabetic() {
-                memchr::memchr2(first, first.to_ascii_uppercase(), &t[at..])
+            let next = if self.fold && probe.is_ascii_alphabetic() {
+                memchr::memchr2(probe, probe.to_ascii_uppercase(), &t[at..])
             } else {
-                memchr::memchr(first, &t[at..])
+                memchr::memchr(probe, &t[at..])
             }?;
             at += next;
-            if self.match_at(t, at) {
-                return Some(at);
+            if self.match_at(t, at - offset) {
+                return Some(at - offset);
             }
             at += 1;
         }
@@ -234,6 +271,14 @@ mod tests {
             (r"aa", &["aaa", "a", "baab"]),
             (r"\b-x", &["-x", "a-x", " -x"]),
             (r"(?i)k", &["K", "x"]),
+            // the rare byte is not the first one
+            (
+                r"(?i)shift",
+                &["a SHIFT b", "sshift", "shi", "sh shift", "shif", "ifts"],
+            ),
+            (r"a\nb", &["a\nb", "a b", "anb"]),
+            (r"(?i)\n", &["\n", "n", "a\r\nb"]),
+            (r"zz\s+q", &["zz q", "zzq", "z zz  q", "qzz q"]),
         ];
         for (pattern, texts) in cases {
             let plain = Plain::parse(pattern).expect(pattern);
@@ -279,6 +324,7 @@ mod tests {
             r"a\s+\s+b",
             r"a\bb",
             r"\d",
+            r"a\s+\n",
         ] {
             assert!(Plain::parse(p).is_none(), "{p}");
         }

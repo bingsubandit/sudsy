@@ -10,5 +10,5 @@ why: >-
 
   To fix, rename or remove one of the labels.
 example: ":start\necho a\n:start   # reported"
-severity: off
+severity: warn
 category: correctness

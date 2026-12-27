@@ -27,7 +27,7 @@ why: >-
 
   To fix, move the loop to labels with `goto`, where each line is read when it runs.
 example: "if defined x (\n  shift\n  echo %1\n)"
-severity: off
+severity: warn
 category: suspicious
 rule:
   kind: Simple

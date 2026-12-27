@@ -8,7 +8,7 @@
 
 use super::cx::Cx;
 use core_syntax::TextRange;
-use std::collections::HashSet;
+use rustc_hash::FxHashSet as HashSet;
 
 pub(super) fn run(cx: &Cx, extra: &HashSet<&str>) -> Vec<(TextRange, String)> {
     let (m, lang) = (cx.m, cx.lang);

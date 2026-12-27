@@ -23,7 +23,7 @@ description: >-
   of an assignment counts too. A method and a receiver are not reported. The options `allow`,
   `kinds`, `except_parents` and `assigned_by` change what is checked.
 example: "var len = 1"
-severity: off
+severity: warn
 category: suspicious
 options:
   - { name: allow, type: list, default: [], description: Names that may be declared. }

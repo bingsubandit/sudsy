@@ -79,7 +79,7 @@ why: >-
 
   To fix, use another name.
 example: '$input = 1'
-severity: off
+severity: warn
 category: correctness
 rule:
   any: [{ kind: AssignStmt }, { kind: ParamDecl }, { kind: Foreach }]

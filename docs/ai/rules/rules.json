@@ -9186,7 +9186,7 @@
     },
     {
       "category": "correctness",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a label that is defined twice in a file (compared without case).",
       "example": {
         "config": null,
@@ -9515,7 +9515,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a `shift` inside a block of several lines (`( ... )` after `if`, `for` or alone).",
       "example": {
         "config": null,
@@ -13264,7 +13264,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a variable, constant, function, parameter, named result or type parameter that has the name of a predeclared identifier (`len`, `new`, `string`, `nil`, `max`, ...); a name on the left of an assignment counts too. A method and a receiver are not reported. The options `allow`, `kinds`, `except_parents` and `assigned_by` change what is checked.",
       "example": {
         "config": null,
@@ -22645,7 +22645,7 @@
     },
     {
       "category": "correctness",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports an assignment to an automatic variable, a parameter or a `foreach` variable that has the name of one (`$Error`, `$Event`, `$input`, `$PSItem`, `$_`, `$PWD`, `$Host`, `$this`, `$true` and so on). `$null = ...` is not reported.",
       "example": {
         "config": null,

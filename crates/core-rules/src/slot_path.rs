@@ -294,6 +294,15 @@ impl SlotPath {
         Vec::new()
     }
 
+    /// Does the grammar give nodes of `kind` no label that starts any alternative of the path?
+    /// Then the path finds nothing in them.
+    pub fn finds_nothing_in(&self, grammar: &Grammar, kind: SyntaxKind) -> bool {
+        let plan = self.plan(grammar);
+        plan.alts
+            .iter()
+            .all(|a| a.steps.first().is_some_and(|s| s.lacks(&plan.skip, kind)))
+    }
+
     /// [`SlotPath::find`] on the green tree, so no red element is allocated: `None` when a step
     /// needs the red tree (a label with no fixed position, a part that is a node), `Some(None)`
     /// when the path finds nothing.

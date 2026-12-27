@@ -355,3 +355,71 @@ fn a_cluster_runs_its_first_active_rule_and_reports_for_each_member() {
     let report = run_file(&file, &both[1..], false);
     assert_eq!(messages(&report), ["by second"]);
 }
+
+/// Reports the range of every node of its kinds; its text hits are the `1`s of the file.
+struct Ones {
+    kinds: Vec<SyntaxKind>,
+}
+
+impl Rule for Ones {
+    fn meta(&self) -> &'static RuleMeta {
+        &PROBE
+    }
+
+    fn kinds(&self) -> &[SyntaxKind] {
+        &self.kinds
+    }
+
+    fn text_hits(&self, text: &str, _: &mut dyn FnMut() -> bool, out: &mut Vec<u32>) -> bool {
+        out.extend(text.match_indices('1').map(|(i, _)| i as u32));
+        true
+    }
+
+    fn check(&self, node: &SyntaxNode, ctx: &mut RuleContext<'_>) {
+        ctx.report(node.text_range(), "one");
+    }
+}
+
+#[test]
+fn a_rule_with_text_hits_is_run_for_the_nodes_that_hold_one() {
+    let text = "{\"a\": 1, \"b\": [10, 2, 11], \"c\": 3, \"d\": {\"e\": 1}}";
+    let provider = lang_json::provider();
+    let parsed = provider.parse(&SourceFile::new("a.json", 1, text)).unwrap();
+    let kinds = vec![kind("Member"), kind("Array"), kind("Object")];
+    let mut want: Vec<TextRange> = parsed
+        .tree
+        .descendants()
+        .filter(|n| kinds.contains(&n.kind()) && text[n.text_range()].contains('1'))
+        .map(|n| n.text_range())
+        .collect();
+    assert!(want.len() > 4);
+    let rule = Ones { kinds };
+    let lines = LineIndex::new(text);
+    let file = FileContext {
+        path: Path::new("a.json"),
+        text,
+        root: &parsed.tree,
+        grammar: provider.grammar(),
+        language: provider.language(),
+        lines: &lines,
+        body_kinds: &[],
+        hooks: provider.rule_hooks(),
+        embedded: &[],
+        cells: &[],
+        known: &[],
+        semantics: None,
+    };
+    let active = [ActiveRule {
+        rule: &rule,
+        severity: Severity::Warning,
+        options: RuleOptions::resolve(PROBE.options, &BTreeMap::new()).unwrap(),
+    }];
+    let mut got: Vec<TextRange> = run_file(&file, &active, false)
+        .diagnostics
+        .iter()
+        .map(|d| d.range)
+        .collect();
+    got.sort_by_key(|r| (r.start(), r.end()));
+    want.sort_by_key(|r| (r.start(), r.end()));
+    assert_eq!(got, want);
+}
