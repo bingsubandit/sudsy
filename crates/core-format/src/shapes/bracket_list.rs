@@ -764,8 +764,8 @@ pub fn sibling_breaks(cx: &FormatCtx<'_>, node: &SyntaxNode, caps: &[(SyntaxKind
     })
 }
 
-/// The columns of `node` on one line, counted from its tokens (a space after each comma and
-/// between two words).
+/// The columns of `node` on one line, counted from its tokens (a space after each comma and colon
+/// and between two words).
 fn flat_width_of(cx: &FormatCtx<'_>, node: &SyntaxNode) -> usize {
     let word = |c: char| c.is_alphanumeric() || c == '_' || c == '\'';
     let mut width = 0;
@@ -779,7 +779,9 @@ fn flat_width_of(cx: &FormatCtx<'_>, node: &SyntaxNode) -> usize {
         }
         let text = t.text();
         let starts = text.chars().next().is_some_and(word);
-        width += text.chars().count() + usize::from(text == ",") + usize::from(prev_word && starts);
+        width += text.chars().count()
+            + usize::from(text == "," || text == ":")
+            + usize::from(prev_word && starts);
         prev_word = text.chars().last().is_some_and(word);
     }
     width
@@ -892,10 +894,8 @@ pub fn overflow(
         {
             return Some((0, None));
         }
-        let b = l
-            .children()
-            .last()
-            .filter(|b| kinds.last.contains(&b.kind()));
+        // (a body without braces is read as the block it gets when the call hugs it)
+        let b = l.children().last();
         b.filter(|_| kinds.arrow == Some(l.kind()))
             .and_then(|b| short_head(cx, &inner, &l, &b, kinds))
     };
@@ -954,16 +954,30 @@ fn short_head(
         return None;
     }
     let end = last.text_range().start();
-    let head: usize = call
-        .descendants_with_tokens()
-        .filter_map(|e| e.into_token())
-        .filter(|t| t.text_range().end() <= end && !cx.grammar.is_trivia(t.kind()))
-        .map(|t| t.text().chars().count())
-        .sum();
+    let width_from = |from: rowan::TextSize| -> usize {
+        call.descendants_with_tokens()
+            .filter_map(|e| e.into_token())
+            .filter(|t| {
+                t.text_range().start() >= from
+                    && t.text_range().end() <= end
+                    && !cx.grammar.is_trivia(t.kind())
+            })
+            .map(|t| t.text().chars().count())
+            .sum()
+    };
+    let head = width_from(call.text_range().start());
+    // (a call on a chain: the receiver's links stand on lines of their own, the call is the last link)
+    let link = call
+        .children()
+        .next()
+        .filter(|r| r.kind() == call.kind())
+        .map_or(head, |r| width_from(r.text_range().end()));
     // (the head and the parameters keep their line, and a body of one expression loses its braces
     // when the item fits a line of its own)
     let params = last.children().next().filter(|n| n != block);
     // (parameters that break themselves leave no head to hug)
+    let is_block = kinds.last.contains(&block.kind());
+    let keeps = is_block && keeps_braces(block);
     if head > kinds.block_head
         || params
             .as_ref()
@@ -974,11 +988,20 @@ fn short_head(
     let params_width = params.map_or(0, |n| flat_width_of(cx, &n));
     // (a body of one expression of a `bare` kind loses its braces and lays out its own lines: the
     // call has no closure with a block to hug)
-    if !keeps_braces(block)
-        && block.children().next().is_some_and(|e| {
+    if !keeps
+        && (if is_block {
+            block.children().next()
+        } else {
+            Some(block.clone())
+        })
+        .is_some_and(|e| {
             // (the statement of an expression holds the expression alone)
             let mut kids = e.children();
-            let expr = kids.next().filter(|_| kids.next().is_none()).unwrap_or(e);
+            let expr = if is_block {
+                kids.next().filter(|_| kids.next().is_none()).unwrap_or(e)
+            } else {
+                e
+            };
             kinds.bare.contains(&expr.kind())
         })
     {
@@ -987,7 +1010,7 @@ fn short_head(
     let line = 1 + head + params_width + 3;
     Some((
         line,
-        (!keeps_braces(block)).then(|| head + params_width + flat_width_of(cx, block) + 4),
+        (!keeps).then(|| link + params_width + flat_width_of(cx, block) + 4),
     ))
 }
 

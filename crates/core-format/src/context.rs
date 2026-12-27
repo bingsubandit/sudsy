@@ -1778,7 +1778,7 @@ pub fn leading_comments_doc_with(cs: &[Comment], st: &CommentStyle) -> Doc {
         // the line already).
         let under = (i == 0
             && (st.keep_gap || st.align_lines || st.continue_trailing)
-            && continues_trailing(c, st.continue_any_column))
+            && continues_trailing_after(c, st.continue_any_column, st.continue_any_column))
             || (i > 0 && continued && c.kind == CommentKind::Line && cs[i - 1].breaks_after == 1);
         continued = under && st.continue_any_column;
         if under {
@@ -1825,11 +1825,40 @@ pub(crate) fn continuing_comment_doc(c: &Comment, st: &CommentStyle) -> Doc {
             doc::concat(vec![doc::lit("\u{2}"), comment_doc_in(c, st)]),
         );
     }
-    doc::outdent_to_suffix(comment_doc_in(c, st), comments::column(c.token()))
+    // (a comment under a blank line stands under the comment only when the printer left no blank)
+    let column = if breaks_before(c) > 1 {
+        usize::MAX
+    } else {
+        comments::column(c.token())
+    };
+    doc::outdent_to_suffix(comment_doc_in(c, st), column)
+}
+
+/// The line breaks in the blanks in front of the comment.
+fn breaks_before(c: &Comment) -> usize {
+    let SyntaxElement::Token(t) = &c.element else {
+        return 0;
+    };
+    let (mut breaks, mut cur) = (0, t.prev_token());
+    while let Some(w) = cur.as_ref().filter(|w| {
+        w.text()
+            .bytes()
+            .all(|b| matches!(b, b' ' | b'\t' | b'\n' | b'\r'))
+    }) {
+        breaks += w.text().matches('\n').count();
+        cur = w.prev_token();
+    }
+    breaks
 }
 
 /// Is `c` a line comment on its own line right under a trailing `//` comment, in its column?
 pub(crate) fn continues_trailing(c: &Comment, any_column: bool) -> bool {
+    continues_trailing_after(c, any_column, false)
+}
+
+/// [`continues_trailing`]; `blank`: a blank line between the comments does not matter (the
+/// printer drops it where it keeps none, and the next format reads the comment under the other).
+pub(crate) fn continues_trailing_after(c: &Comment, any_column: bool, blank: bool) -> bool {
     let SyntaxElement::Token(t) = &c.element else {
         return false;
     };
@@ -1847,7 +1876,7 @@ pub(crate) fn continues_trailing(c: &Comment, any_column: bool) -> bool {
         breaks += w.text().matches('\n').count();
         cur = w.prev_token();
     }
-    let Some(p) = cur.filter(|p| breaks == 1 && p.text().starts_with("//")) else {
+    let Some(p) = cur.filter(|p| (breaks == 1 || (blank && breaks > 1)) && p.text().starts_with("//")) else {
         return false;
     };
     let mut before = p.prev_token();

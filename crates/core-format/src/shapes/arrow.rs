@@ -246,7 +246,7 @@ pub fn braced_arrow(
         doc::concat(vec![
             head.clone(),
             doc::lit(" {"),
-            doc::indent(doc::concat(vec![doc::hardline(), body])),
+            doc::indent(doc::concat(vec![doc::suffix_inside(), doc::hardline(), body])),
             doc::hardline(),
             doc::lit("}"),
         ])
@@ -283,7 +283,7 @@ pub fn braced_arrow(
         let braced_tail = |body: Doc| {
             doc::concat(vec![
                 doc::lit(" {"),
-                doc::indent(doc::concat(vec![doc::hardline(), body])),
+                doc::indent(doc::concat(vec![doc::suffix_inside(), doc::hardline(), body])),
                 doc::hardline(),
                 doc::lit("}"),
             ])
@@ -358,7 +358,14 @@ fn sole_expression(
         let comment = block.descendants_with_tokens().any(|t| {
             matches!(&t, SyntaxElement::Token(t) if cx.grammar.is_trivia(t.kind()) && !t.text().trim().is_empty())
         });
-        let plain = block.first_token().is_some_and(|t| t.text() == "{");
+        // (the first token that is no trivia: a block that follows a line break holds the blanks in front of it)
+        let plain = block
+            .descendants_with_tokens()
+            .find_map(|e| match e {
+                SyntaxElement::Token(t) if !cx.grammar.is_trivia(t.kind()) => Some(t),
+                _ => None,
+            })
+            .is_some_and(|t| t.text() == "{");
         let mut kids = block.children();
         let (false, true, true, Some(stmt), None) = (
             comment,

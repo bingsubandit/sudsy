@@ -193,10 +193,13 @@ pub fn block(
     node: &SyntaxNode,
     style: &BlockStyle,
 ) -> Result<Doc, FormatError> {
+    // (a comment of the header that waits for the end of the line stands inside as well: it would
+    // follow the brace, where the next format moves it inside)
     let inside = style.open_comment_inside
-        && node
-            .first_token()
-            .is_some_and(|t| t.text() == "{" && comments::has_trailing_comment(cx.grammar, &t))
+        && node.first_token().is_some_and(|t| {
+            t.text() == "{"
+                && (comments::has_trailing_comment(cx.grammar, &t) || header_line_comment(cx, &t))
+        })
         && opens_inside(cx, node);
     block_of(cx, container(cx, node)?, style, inside)
 }

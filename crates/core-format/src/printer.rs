@@ -1000,10 +1000,13 @@ impl<'a> Printer<'a> {
                     Outdent::Levels(levels) => self.indents.outdent(indent, levels),
                     Outdent::Columns(columns) => self.indents.dedent(indent, columns),
                     Outdent::Suffix(source) => {
-                        let col = (self.suffix_column())
-                            .or_else(|| self.previous_line_comment_column())
-                            .unwrap_or(source);
-                        self.indents.align(0, col)
+                        let col = (self.suffix_column()).or_else(|| self.previous_line_comment_column());
+                        match col {
+                            Some(col) => self.indents.align(0, col),
+                            // (no comment above: a comment of the source's column, else as it is)
+                            None if source == usize::MAX => indent,
+                            None => self.indents.align(0, source),
+                        }
                     }
                 };
                 self.restart_line(i);

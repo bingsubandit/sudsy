@@ -280,7 +280,7 @@ pub fn declaration(
         Some(at) => {
             let (left, right) = (seq_by(&pre[..at])?, seq_by(&pre[at..])?);
             let flat = doc::concat(vec![left.clone(), doc::lit(" "), right.clone()]);
-            if pre[at..].iter().any(|e| e.to_string().contains(',')) {
+            if pre[at..].iter().any(|e| separates(cx, e)) {
                 let moved = doc::indent(doc::concat(vec![doc::hardline(), right]));
                 vec![flat, doc::concat(vec![left, moved])]
             } else {
@@ -320,6 +320,28 @@ pub fn declaration(
         doc::conditional_group(cands)
     };
     Ok(body)
+}
+
+/// Does `e` hold a comma that separates two items (not one that ends a list, which the source may or may not have)?
+fn separates(cx: &FormatCtx<'_>, e: &SyntaxElement) -> bool {
+    let next = |t: &core_syntax::SyntaxToken| {
+        let mut n = t.next_token();
+        while n.as_ref().is_some_and(|x| cx.grammar.is_trivia(x.kind())) {
+            n = n.and_then(|x| x.next_token());
+        }
+        n
+    };
+    let tokens: Vec<core_syntax::SyntaxToken> = match e {
+        SyntaxElement::Token(t) => vec![t.clone()],
+        SyntaxElement::Node(n) => n
+            .descendants_with_tokens()
+            .filter_map(|e| e.into_token())
+            .collect(),
+    };
+    tokens.iter().any(|t| {
+        t.text() == ","
+            && next(t).is_some_and(|n| !matches!(n.text(), ">" | ")" | "]" | "}"))
+    })
 }
 
 /// `head: bounds {`: the bounds follow the colon on the line of the head when they fit there,
