@@ -21547,7 +21547,14 @@
       "languages": [
         "makefile"
       ],
-      "options": [],
+      "options": [
+        {
+          "default": false,
+          "description": "Also report a value that only has ` date` in its text (`date=now`, `dates`), as checkmake does.",
+          "name": "any-date-text",
+          "type": "bool"
+        }
+      ],
       "presets": [
         "makefile/checkmake"
       ],

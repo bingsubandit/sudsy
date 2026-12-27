@@ -234,6 +234,12 @@ fn a_tilde_is_a_token_in_macros_and_an_error_in_code() {
 }
 
 #[test]
+fn a_where_predicate_with_for_and_no_type_is_an_error() {
+    let (_, errors) = parse("fn foo()\n    where for<'a>\n{}\n");
+    assert!(!errors.is_empty());
+}
+
+#[test]
 fn an_unclosed_paren_is_reported_and_the_rest_parses() {
     let (s, errors) = parse("fn f() { let x = (1;\nfn g() {}\n");
     assert!(!errors.is_empty());

@@ -656,6 +656,18 @@ fn preserve_single_line_blocks_default_is_on() {
     );
 }
 
+// The width check counts the trailing comma that a broken initializer adds after its last element: a
+// one-line lambda block that fits only without it expands at once, not on the next format.
+#[test]
+fn a_one_line_block_in_an_initializer_counts_the_comma_the_list_adds() {
+    let name = "r".repeat(61);
+    let input = format!(
+        "class A\n{{\n    void M()\n    {{\n        var {name} = new I[]\n        {{\n            new X((c) => {{ return true; }})\n        }};\n    }}\n}}\n"
+    );
+    let out = fmt(&input, &[]);
+    assert!(out.contains("(c) =>\n"), "{out}");
+}
+
 // The width check counts the head of the line: a member after a doc comment, an accessor after the
 // property head.
 snap!(

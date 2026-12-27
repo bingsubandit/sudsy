@@ -103,6 +103,9 @@ pub struct Session {
     pub sink: Arc<Sink>,
     /// The files left untouched because they are of another dialect or a template language.
     skipped: Mutex<Vec<Skip>>,
+    /// The minified files a walk left out: not linted, but they may declare names, so the symbol
+    /// index reads them.
+    minified: Vec<PathBuf>,
 }
 
 /// A file left untouched ([`core_incremental::Skipped`]).
@@ -135,19 +138,23 @@ impl Session {
             .collect();
         let mut paths = crate::enabled::skip(&db, &project, paths, &sink);
         // Minified files are left out of a walk, not when named on the command line.
+        let mut minified = Vec::new();
         if project.chain.skip_minified() {
             let named: Vec<PathBuf> = args
                 .iter()
                 .filter_map(|a| std::path::absolute(a).ok())
                 .collect();
-            let before = paths.len();
-            paths.retain(|p| named.contains(p) || !core_workspace::is_minified(p));
-            if paths.len() < before {
+            let (kept, left): (Vec<PathBuf>, Vec<PathBuf>) = paths
+                .into_iter()
+                .partition(|p| named.contains(p) || !core_workspace::is_minified(p));
+            paths = kept;
+            if !left.is_empty() {
                 sink.message(format_args!(
                     "note: {} minified file(s) skipped (`skip_minified: false` in sudsy.yaml handles them)",
-                    before - paths.len()
+                    left.len()
                 ));
             }
+            minified = left;
         }
         #[cfg(feature = "pack-mode")]
         let paths = crate::missing::skip(&db, &project, paths, &sink);
@@ -162,6 +169,7 @@ impl Session {
             roots,
             sink,
             skipped: Mutex::default(),
+            minified,
         })
     }
 
@@ -234,7 +242,11 @@ impl Session {
             .iter()
             .filter_map(|f| f.as_ref().ok().copied())
             .collect();
-        open_projects(&mut self.db, &files, &self.roots);
+        let project = &self.project;
+        let unlinted = par_map(&self.db, &self.minified, |db, path| load(db, project, path));
+        let mut known = files.clone();
+        known.extend(unlinted.into_iter().filter_map(Result::ok));
+        open_projects(&mut self.db, &known, &self.roots);
         par_map(&self.db, &files, |db, file| {
             for_one_file(|| warm(db, *file))
         });

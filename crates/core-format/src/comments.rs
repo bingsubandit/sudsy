@@ -1014,6 +1014,18 @@ pub fn node_leading(g: &Grammar, node: &SyntaxNode) -> NodeLeading {
     }
 }
 
+/// Does a comment sit in `node` outside every bracket of it, that is in no node that has a token
+/// of `opens` among its children (`a as  # c`)? A line break after it needs brackets around the
+/// construct.
+pub fn comment_outside_brackets(g: &Grammar, node: &SyntaxNode, opens: &[SyntaxKind]) -> bool {
+    node.descendants_with_tokens().any(|e| {
+        is_comment_like(g, e.kind())
+            && std::iter::successors(e.parent(), |p| p.parent())
+                .take_while(|p| p != node)
+                .all(|p| !p.children_with_tokens().any(|c| opens.contains(&c.kind())))
+    })
+}
+
 /// Is there a comment among the trivia at the end of `node`, after its last significant token?
 /// Walks the green tree backwards without creating tokens, so it can ask this of every node.
 pub fn comment_at_end(g: &Grammar, node: &SyntaxNode) -> bool {

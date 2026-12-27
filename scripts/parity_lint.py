@@ -437,6 +437,10 @@ def rule_fixtures(tool, sudsy, version, prefix, exe):
         mapping = {f"@typescript-eslint/{r}": v for r, v in mapping.items()}
     folder = ROOT / "tests/parity" / tool
     work = prefix / "work"
+    if tool not in ("eslint", "typescript-eslint", *PLUGINS):  # those resolve their plugins from the install folder above `work`
+        work = parity_format.outside(
+            work
+        )  # inside the checkout, a rule that reads other files (workflow-call) would find the repository's
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True)
     rules = json.dumps({r: "error" for r in mapping})
@@ -1246,6 +1250,8 @@ def coverage(tool, sudsy, version, prefix, exe):
         mapping = {f"{PLUGINS[tool]}/{r}": v for r, v in mapping.items()}
     folder = ROOT / "tests/parity" / tool
     work = prefix / "coverage"
+    if spec:  # a tool that reads nothing from its install folder (ESLint finds its plugin there)
+        work = parity_format.outside(work)
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True)
     presets = parity_format.tools()["lint"][tool][

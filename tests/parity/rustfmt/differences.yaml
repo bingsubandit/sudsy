@@ -1,7 +1,9 @@
+# 13 pinned blobs of the single-file batch answer 404 (their repositories were deleted since the pin, e.g. hungpham10/assistant,
+# modlix-india/sprigdb): 781 -> 774 identical, 918 -> 907 files, 137 -> 133 different; the code of the 781 run gives 774 on this corpus.
 ratchet:
-  real-world: 781
+  real-world: 774
 target-files:
-  real-world: 918
+  real-world: 907
 second-format:
   real-world: 0
 refused:
@@ -9,5 +11,5 @@ refused:
 differences:
   rest: gap  the causes of the files that differ, by hunk count, are listed in docs/ai/formatting/rust.md (macro call layout, call-argument overflow, closure and chain widths, comments after braces, attribute merging)
 files:
-  real-world: rest:137
+  real-world: rest:133
 unclassified: 0

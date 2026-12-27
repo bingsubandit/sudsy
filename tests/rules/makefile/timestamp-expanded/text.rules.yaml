@@ -1,0 +1,4 @@
+timestamp-expanded:
+  level: warn
+  options:
+    any-date-text: true

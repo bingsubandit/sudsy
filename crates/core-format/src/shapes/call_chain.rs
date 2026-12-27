@@ -433,18 +433,32 @@ impl<'a> Walk<'a> {
         if let Some(d) = self.hooks.link(&link.node, last) {
             return d.map(|d| d.0);
         }
-        let parts = link
-            .elems
-            .iter()
-            .map(|e| match e {
-                SyntaxElement::Token(t) if lift && is_dot(t) => Ok(doc::concat(vec![
-                    self.cx.leading_comments_doc(t),
-                    self.cx.token_text(t),
-                ])),
-                _ => self.element(e, in_head),
-            })
-            .collect::<Result<Vec<_>, _>>()?;
+        let mut parts = Vec::new();
+        if let Some(SyntaxElement::Token(t)) = link.elems.first()
+            && self.after_dot(t)
+        {
+            parts.push(doc::lit(" "));
+        }
+        for e in &link.elems {
+            parts.push(match e {
+                SyntaxElement::Token(t) if lift && is_dot(t) => {
+                    doc::concat(vec![self.cx.leading_comments_doc(t), self.cx.token_text(t)])
+                }
+                _ => self.element(e, in_head)?,
+            });
+        }
         Ok(doc::concat(parts))
+    }
+
+    /// Is the dot `t` of a link written after a token that ends in a dot (`1.. .m()`)? The two
+    /// would print as one token without the blank.
+    fn after_dot(&self, t: &SyntaxToken) -> bool {
+        is_dot(t)
+            && t.prev_token()
+                .is_some_and(|p| self.cx.grammar.is_trivia(p.kind()))
+            && std::iter::successors(t.prev_token(), |p| p.prev_token())
+                .find(|p| !self.cx.grammar.is_trivia(p.kind()))
+                .is_some_and(|p| p.text().ends_with('.'))
     }
 
     /// The comments after the dot of a link that starts with one.
