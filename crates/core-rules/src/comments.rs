@@ -51,6 +51,12 @@ rule! {
             description: "Also check block comments: text right after the opening or before the \
                       closing delimiter is reported (`/*a*/`). Exempt: an empty comment, and a \
                       delimiter repeated (`/**`, `/***/`). The fix inserts the space.",
+        }, OptionDecl {
+            name: "tab",
+            default: Opt::Bool(false),
+            check: Check::Any,
+            description: "Also report a tab right after the marker of a line comment \
+                      (`//<tab>text`); the fix writes a single space for it.",
         }],
         format: true,
     }
@@ -74,7 +80,7 @@ rule! {
                 .comments
                 .line
                 .as_deref()
-                .is_some_and(|marker| line_tight(text, marker, strict));
+                .is_some_and(|marker| line_tight(text, marker, strict, own.bool("tab")));
         block || line
     }
 
@@ -99,7 +105,8 @@ rule! {
             .unwrap_or_default();
         let strict = !exempt_prefixes.is_empty();
         // (only the comments that start at a marker with text right after it)
-        for at in tight_markers(file.text, marker, strict) {
+        let tab = ctx.options.bool("tab");
+        for at in tight_markers(file.text, marker, strict, tab) {
             let Some(token) = file
                 .root
                 .token_at_offset(core_syntax::TextSize::from(u32::try_from(at).unwrap_or(u32::MAX)))
@@ -115,6 +122,15 @@ rule! {
                 continue;
             };
             let start = token.text_range().start();
+            if rest.starts_with('\t') && !rest.trim().is_empty() {
+                let after = start + core_syntax::TextSize::of(marker);
+                ctx.report_fix(
+                    TextRange::new(start, after),
+                    format!("a comment should start with a space after `{marker}`"),
+                    ("Write a space", vec![Edit::replace(TextRange::at(after, 1.into()), " ")]),
+                );
+                continue;
+            }
             let exempt = rest.trim().is_empty()
                 || (usize::from(start) == 0 && rest.starts_with('!'))
                 || if strict {
@@ -140,6 +156,7 @@ fn tight_markers<'a>(
     text: &'a str,
     marker: &'a str,
     strict: bool,
+    tab: bool,
 ) -> impl Iterator<Item = usize> + 'a {
     let repeated = if strict {
         ' '
@@ -150,14 +167,14 @@ fn tight_markers<'a>(
         text[at + marker.len()..]
             .chars()
             .next()
-            .is_some_and(|c| !c.is_whitespace() && c != repeated)
+            .is_some_and(|c| (tab && c == '\t') || (!c.is_whitespace() && c != repeated))
             .then_some(at)
     })
 }
 
 /// Is a line comment marker followed right away by text?
-fn line_tight(text: &str, marker: &str, strict: bool) -> bool {
-    tight_markers(text, marker, strict).next().is_some()
+fn line_tight(text: &str, marker: &str, strict: bool, tab: bool) -> bool {
+    tight_markers(text, marker, strict, tab).next().is_some()
 }
 
 /// Is a block delimiter right against text (no walk of the comments without it)?

@@ -1067,6 +1067,11 @@ pub const ALIGN_FROM_LINE: usize = 1 << (usize::BITS - 2);
 /// indentation they are in (a body that counts from the statement, not from a hanging line).
 pub const ALIGN_BACK: usize = 1 << (usize::BITS - 3);
 
+/// A flag on the `spaces` of [`align`]: they count from the deeper of the indentation the contents
+/// are in and the indentation of the line they start on (a list on a hanging line counts from
+/// that line, one inside lines aligned to a column from the column).
+pub const ALIGN_FROM_DEEPER: usize = 1 << (usize::BITS - 4);
+
 pub fn align(spaces: usize, d: Doc) -> Doc {
     Doc::Align(spaces, Box::new(d))
 }

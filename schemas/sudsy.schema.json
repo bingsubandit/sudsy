@@ -1445,6 +1445,11 @@
                           "default": true,
                           "description": "Check line comments (`// a`). Off, only block comments are checked (with `block`).",
                           "type": "boolean"
+                        },
+                        "tab": {
+                          "default": false,
+                          "description": "Also report a tab right after the marker of a line comment (`//<tab>text`); the fix writes a single space for it.",
+                          "type": "boolean"
                         }
                       },
                       "type": "object"
@@ -9660,7 +9665,7 @@
             },
             "using-placement": {
               "$ref": "#/definitions/rule",
-              "description": "Reports a `using` directive outside the namespace declaration in a file that has one."
+              "description": "Reports a `using` directive outside the namespace declaration in a file that has one and no assembly attributes."
             },
             "v-bind-style": {
               "$ref": "#/definitions/rule",

@@ -426,6 +426,22 @@ fn a_one_call_chain_with_broken_arguments_is_stable() {
     assert_eq!(Subject::format(&formatting, &out).unwrap(), out);
 }
 
+/// A lambda that breaks only for width wraps a short chain like one the source breaks.
+#[test]
+fn a_lambda_that_breaks_for_width_wraps_its_chain_like_a_broken_one() {
+    let formatting = Formatting::new(provider(), "A.kt");
+    let src = format!(
+        "fun f(): R {{\n    return call.replaceResponse {{ rawContent.observable({}) }}.response\n}}\n",
+        "coroutineContext, contentLength(), listener, more, more, more, more, more"
+    );
+    let out = Subject::format(&formatting, &src).unwrap();
+    assert!(
+        out.contains("= call\n") && out.contains("\n    .replaceResponse {"),
+        "{out}"
+    );
+    assert_eq!(Subject::format(&formatting, &out).unwrap(), out);
+}
+
 /// A line comment after an annotation does not push the value of the declaration below its `=`.
 #[test]
 fn a_comment_after_an_annotation_leaves_the_value_after_the_operator() {

@@ -1182,14 +1182,22 @@ impl SpaceRules {
 
     /// How the list `open` starts lines up: `Some(true)` its first item may go on the line of the
     /// bracket (a `(` or `[`, or a `{` behind a `hug_brace_after` token, a type name); `Some(false)`
-    /// it hangs (a `{` behind a `hug_brace_hang` token, `=`); `None` the source decides.
-    pub fn hug_after(&self, open: &SyntaxToken) -> Option<bool> {
+    /// it hangs (a `{` behind a `hug_brace_hang` token, `=`); `None` the source decides. `skip`
+    /// names the tokens in between that do not count (a preprocessor directive line).
+    pub fn hug_after(
+        &self,
+        open: &SyntaxToken,
+        skip: &dyn Fn(&SyntaxToken) -> bool,
+    ) -> Option<bool> {
         if open.text() != "{" {
             return Some(true);
         }
         let mut p = open.prev_token();
         while let Some(t) = p.as_ref().filter(|t| {
-            t.text().trim().is_empty() || t.text().starts_with("//") || t.text().starts_with("/*")
+            t.text().trim().is_empty()
+                || t.text().starts_with("//")
+                || t.text().starts_with("/*")
+                || skip(t)
         }) {
             p = t.prev_token();
         }

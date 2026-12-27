@@ -1002,6 +1002,14 @@ impl<'a> Printer<'a> {
                     )
                 } else if *n & doc::ALIGN_FROM_LINE != 0 {
                     (self.line_level, *n & !doc::ALIGN_FROM_LINE)
+                } else if *n & doc::ALIGN_FROM_DEEPER != 0 {
+                    let line = self.indents.levels[self.line_level].width;
+                    let base = if line > self.indents.levels[indent].width {
+                        self.line_level
+                    } else {
+                        indent
+                    };
+                    (base, *n & !doc::ALIGN_FROM_DEEPER)
                 } else {
                     (indent, *n)
                 };

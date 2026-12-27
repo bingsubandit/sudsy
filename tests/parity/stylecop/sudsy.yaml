@@ -1,3 +1,7 @@
 # The Sudsy side of the comparison with StyleCop: the preset sets the formatter options that
 # satisfy StyleCop's layout rules and enables the Sudsy rules the catalog maps to `rule:` ids.
 extends: [preset:csharp/stylecop]
+# StyleCop reads the project in its Debug configuration.
+csharp:
+  format:
+    preprocessor_symbols: [DEBUG, TRACE]

@@ -692,8 +692,16 @@ impl Flow<'_> {
             return Ok(doc::concat(parts.into_iter().chain([aligned]).collect()));
         }
         let whole = doc::concat(parts);
+        // (the lines of a list count from the line its opening bracket stands on; those of a `<` list
+        // from the deeper of that line and the lines it stands in)
+        let angle = els
+            .first()
+            .and_then(|e| e.as_token())
+            .is_some_and(|t| t.text() == "<");
         Ok(if self.source_hang && bracketed {
             doc::align(doc::ALIGN_FROM_LINE, whole)
+        } else if self.source_hang && angle {
+            doc::align(doc::ALIGN_FROM_DEEPER, whole)
         } else {
             whole
         })

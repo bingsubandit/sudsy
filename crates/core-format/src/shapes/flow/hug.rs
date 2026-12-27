@@ -41,7 +41,11 @@ impl Flow<'_> {
             })
         };
         // (the cheap tests first: most lists have no comment at a break, and the scans of the items are long)
-        let hug = rules.hug_after(open)?;
+        let in_directive = |t: &core_syntax::SyntaxToken| {
+            t.parent()
+                .is_some_and(|n| cx.grammar.has_tag(n.kind(), "directive"))
+        };
+        let hug = rules.hug_after(open, &in_directive)?;
         (matches!(
             (open.text(), close.text()),
             ("(", ")") | ("[", "]") | ("{", "}")
@@ -241,7 +245,11 @@ impl Flow<'_> {
             && self
                 .between(cx, &last(cx, &els[n - 2])?, &first(cx, &els[n - 1])?)
                 .is_some_and(|d| d.will_break());
-        let tail = if below { 0 } else { bracket_tail(&open)? };
+        let tail = if below {
+            0
+        } else {
+            self.tail_after(cx, &open)?
+        };
         let (mut line, mut widest) = (0usize, 0usize);
         for i in 1..n {
             let (a, b) = (last(cx, &els[i - 1])?, first(cx, &els[i])?);
@@ -289,6 +297,25 @@ impl Flow<'_> {
             }
         }
         Some((1 + widest.max(line), below))
+    }
+
+    /// [`bracket_tail`], and the brace the output attaches to the line of the closer (` {`) where
+    /// the source has it on a line of its own.
+    fn tail_after(&self, cx: &FormatCtx<'_>, open: &core_syntax::SyntaxToken) -> Option<usize> {
+        let width = bracket_tail(open)?;
+        if width > 0 {
+            return Some(width);
+        }
+        let end = std::iter::successors(open.parent()?.last_token(), |t| t.prev_token())
+            .find(|t| !t.text().trim().is_empty())?;
+        let mut next = end.next_token();
+        while let Some(t) = next.as_ref().filter(|t| t.text().trim().is_empty()) {
+            next = t.next_token();
+        }
+        Some(match next {
+            Some(b) if b.text() == "{" && self.attach(cx, &end, &b) == Some(true) => 2,
+            _ => 0,
+        })
     }
 
     /// The name token in front of the list `open` starts.
@@ -342,7 +369,8 @@ impl Flow<'_> {
                 (Some(a), Some(b)) => self.between(cx, &a, &b).is_some_and(|d| d.will_break()),
                 _ => false,
             };
-        let (Some(widest), Some(first)) = (self.hug_widest(&open, below), self.hug_first(&open))
+        let (Some(widest), Some(first)) =
+            (self.hug_widest(cx, &open, below), self.hug_first(&open))
         else {
             return false;
         };
@@ -364,9 +392,14 @@ impl Flow<'_> {
     }
 
     /// The columns of the widest line of the list `open` starts, behind its bracket.
-    fn hug_widest(&self, open: &core_syntax::SyntaxToken, below: bool) -> Option<usize> {
+    fn hug_widest(
+        &self,
+        cx: &FormatCtx<'_>,
+        open: &core_syntax::SyntaxToken,
+        below: bool,
+    ) -> Option<usize> {
         let list = open.parent()?;
-        let tail = if below { 0 } else { bracket_tail(open)? };
+        let tail = if below { 0 } else { self.tail_after(cx, open)? };
         let text = list.text().to_string();
         let lines: Vec<&str> = text.lines().collect();
         let width = |i: usize, l: &str| squeezed_width(l.trim()) - usize::from(i == 0);
@@ -548,13 +581,17 @@ fn width_before(t: &core_syntax::SyntaxToken, tab: usize) -> (usize, usize) {
 /// apart (`T * const` is `T *const` in the output; `T* p` keeps its blank): the width of its code
 /// and comments before the trailing comments are aligned.
 fn squeezed_width(line: &str) -> usize {
-    let (mut prev, mut before) = (' ', ' ');
+    // (`apart`: the run of `*` and `&` before this blank starts behind a blank, `T ** p`; `T** p` keeps its blank)
+    let (mut prev, mut apart) = (' ', true);
     line.chars()
         .filter(|&c| {
             let b = matches!(c, ' ' | '\t');
-            let apart = matches!(before, ' ' | '\t' | '*' | '&');
-            let skip = b && (matches!(prev, ' ' | '\t') || (matches!(prev, '*' | '&') && apart));
-            (before, prev) = (prev, c);
+            let star = matches!(prev, '*' | '&');
+            let skip = b && (matches!(prev, ' ' | '\t') || (star && apart));
+            if matches!(c, '*' | '&') && !star {
+                apart = matches!(prev, ' ' | '\t');
+            }
+            prev = c;
             !skip
         })
         .count()

@@ -131,7 +131,11 @@ pub(super) fn wrapped(
                 .enumerate()
                 .any(|(i, g)| (!few || block_end[i]) && g.propagate_breaks())
         });
-    if keep || (!force && calls < policy.min_calls && !inner) {
+    // (a block that breaks only for width wraps the chain like one the source breaks)
+    let block_in_init = block_end
+        .split_last()
+        .is_some_and(|(_, init)| init.contains(&true));
+    if keep || (!force && calls < policy.min_calls && !inner && !block_in_init) {
         let mut parts = lead;
         parts.push(head);
         parts.extend(groups);

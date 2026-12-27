@@ -147,6 +147,12 @@
           "description": "Also check block comments: text right after the opening or before the closing delimiter is reported (`/*a*/`). Exempt: an empty comment, and a delimiter repeated (`/**`, `/***/`). The fix inserts the space.",
           "name": "block",
           "type": "bool"
+        },
+        {
+          "default": false,
+          "description": "Also report a tab right after the marker of a line comment (`//<tab>text`); the fix writes a single space for it.",
+          "name": "tab",
+          "type": "bool"
         }
       ],
       "presets": [
@@ -47907,7 +47913,7 @@
     {
       "category": "style",
       "default_level": "off",
-      "description": "Reports a type, member, field or enum item that needs documentation and has no `///` comment before it: public, protected or internal ones, in types that are too. Members of an interface, explicit interface implementations and enum items count as public. Partial declarations are not reported, and private members are not either. No fix.",
+      "description": "Reports a type, member, field or enum item that needs documentation and has no `///` comment before it: public, protected or internal ones, in types that are too. Members of an interface, explicit interface implementations and enum items count as public. Partial types are not reported (the comment may be on another part), and private members are not either. Operators are not reported. A comment with no content, and one in a `/** */` block, count as written. A field with several names is reported once per name. No fix.",
       "example": {
         "config": null,
         "fixed": null,
@@ -49959,7 +49965,7 @@
     {
       "category": "style",
       "default_level": "off",
-      "description": "Reports a `using` directive outside the namespace declaration in a file that has one. No fix: moving a directive changes how names are looked up.",
+      "description": "Reports a `using` directive outside the namespace declaration in a file that has one and no assembly attributes. No fix: moving a directive changes how names are looked up.",
       "example": {
         "config": null,
         "fixed": null,

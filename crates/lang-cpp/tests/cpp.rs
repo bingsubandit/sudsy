@@ -506,6 +506,44 @@ fn a_name_break_by_commented_parameters_ignores_the_star_spacing() {
     assert_eq!(fmt(&once), once);
 }
 
+/// `T** p` keeps its blank in the width of the name break; only `T ** p` loses it.
+#[test]
+fn a_name_break_counts_a_pair_of_stars_attached_to_the_type() {
+    let once = fmt(
+        "static int fts5InitVtab(\n  int bCreate,                    /* True for xCreate, false for xConnect */\n  sqlite3 *db,                    /* The SQLite database connection */\n  void *pAux,                     /* Hash table containing tokenizers */\n  int argc,                       /* Number of elements in argv array */\n  const char * const *argv,       /* xCreate/xConnect argument array */\n  sqlite3_vtab **ppVTab,          /* Write the resulting vtab structure here */\n  char **pzErr                    /* Write any error message here */\n){\n  return 0;\n}\n",
+    );
+    assert_eq!(fmt(&once), once);
+}
+
+/// A `{` behind a preprocessor line follows the code before the line, not the line's last word.
+#[test]
+fn a_brace_behind_a_directive_hugs_like_one_behind_the_code() {
+    let once = fmt(
+        "static struct cpu_spec cpu_specs[] = {\n#ifdef A\n\t{\t/* 603 */\n\t\t.a\t\t= 1,\n\t\t.b\t\t= 2,\n\t},\n#endif\n};\n",
+    );
+    assert!(once.contains("\n  {\n    /* 603 */\n    .a = 1,"), "{once}");
+    assert_eq!(fmt(&once), once);
+}
+
+/// A `{` on its own line in the source joins the line of the `)` in the output, so its width
+/// counts in the fit of the parameters.
+#[test]
+fn a_brace_on_its_own_line_counts_in_the_fit_of_the_parameters() {
+    let once = fmt(
+        "size_t ZSTD_decodeLiteralsBlock(ZSTD_DCtx* dctx,\n                          const void* src, size_t srcSize,   /* note : srcSize < BLOCKSIZE */\n                          void* dst, size_t dstCapacity, const streaming_operation streaming)\n{\n    return 0;\n}\n",
+    );
+    assert_eq!(fmt(&once), once);
+}
+
+/// The lines of a template argument list count from the line its `<` stands on.
+#[test]
+fn template_arguments_on_a_continuation_line_hang_from_that_line() {
+    let src = "template<typename U>\nconstexpr void assign_from(U && that) noexcept(\n    std::is_nothrow_constructible<T, decltype(*static_cast<U &&>(that))>::\n        value && std::is_nothrow_assignable<\n            T &, decltype(*static_cast<U &&>(that))>::value)\n{\n    reset();\n}\n";
+    let once = fmt(src);
+    assert!(once.contains("\n            T &, decltype"), "{once}");
+    assert_eq!(fmt(&once), once);
+}
+
 #[test]
 fn a_blank_line_before_else_keeps_it_on_its_own_line() {
     assert_eq!(

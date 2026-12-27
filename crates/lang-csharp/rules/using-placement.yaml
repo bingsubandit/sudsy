@@ -1,8 +1,11 @@
 id: using-placement
 family: imports
-params: { report: outside-scope, message: "using directives should appear within the namespace declaration" }
+params:
+  report: outside-scope
+  message: "using directives should appear within the namespace declaration"
+  unless-beside: annotation
 description: >-
-  Reports a `using` directive outside the namespace declaration in a file that has one. No fix:
+  Reports a `using` directive outside the namespace declaration in a file that has one and no assembly attributes. No fix:
   moving a directive changes how names are looked up.
 why: >-
   A `using` inside the namespace is resolved relative to it, and one outside is global to the file.

@@ -25,7 +25,12 @@
 //!   are left alone;
 //! - `doc-lines`, `doc-skip`, `group-comment`, `group-open` (see [`crate::doc_run`]): the doc is
 //!   a run of line comments right above, and the comment of a group of declarations;
-//! - `once.<group>`: only the first declaration of a group without a doc comment is reported.
+//! - `once.<group>`: only the first declaration of a group without a doc comment is reported;
+//! - `always.<group>`: the declarations of a group are visible without a modifier (a destructor),
+//!   `skip.<group>`: modifier keywords (`partial`) of the declarations of the group that are left out;
+//! - `empty-doc: xml`: a doc comment whose XML has no text and no element with content (`<summary></summary>`,
+//!   a bare `///`; `<summary />` has content) is no doc comment. A path that ends in `:each` reports
+//!   every name it finds (`int a, b;`).
 //!
 //! A declaration inside a function or an object creation is not reported. The option
 //! `allowed_annotations` (a list of names, `*` matches any run of characters) leaves out a
@@ -83,20 +88,67 @@ pub fn leading_doc_text(holder: &SyntaxNode, g: &Grammar, starts: &[String]) -> 
         return leading_doc(holder, g).map(|t| t.text().to_string());
     }
     for e in holder.descendants_with_tokens() {
-        if let Some(t) = e.as_token() {
-            if is_code(t, g) {
-                return None;
-            }
-        } else if let Some(n) = e.as_node()
-            && g.has_tag(n.kind(), "comment")
-        {
-            let text = n.text().to_string();
-            if starts.iter().any(|s| text.starts_with(s.as_str())) {
-                return Some(text);
-            }
+        let text = match &e {
+            NodeOrToken::Token(t) if is_code(t, g) => return None,
+            NodeOrToken::Token(t) if g.has_tag(t.kind(), "comment") => t.text().to_string(),
+            NodeOrToken::Node(n) if g.has_tag(n.kind(), "comment") => n.text().to_string(),
+            _ => continue,
+        };
+        // (a comment token repeats the last character of the prefix once more for no doc comment:
+        // `////`, `/***`, `/**/`)
+        let doc = |s: &String| {
+            text.strip_prefix(s.as_str()).is_some_and(|rest| {
+                let last = s.chars().last();
+                last.is_none_or(|c| !rest.starts_with(c) && !rest.starts_with('/'))
+                    || e.as_node().is_some()
+            })
+        };
+        if starts.iter().any(doc) {
+            return Some(text);
         }
     }
     None
+}
+
+/// Does the XML of a doc comment (`///` lines or a `/** */` block) have no content: no text
+/// outside its tags and comments, and no element that is written `<x />`?
+fn xml_is_empty(doc: &str) -> bool {
+    let mut rest = doc;
+    let mut text = String::new();
+    while let Some(i) = rest.find('<') {
+        text.push_str(&rest[..i]);
+        rest = &rest[i..];
+        if let Some(after) = rest.strip_prefix("<!--") {
+            rest = after.find("-->").map_or("", |j| &after[j + 3..]);
+            continue;
+        }
+        let mut quote = None;
+        let mut end = rest.len();
+        for (j, c) in rest.char_indices() {
+            match (quote, c) {
+                (None, '"' | '\'') => quote = Some(c),
+                (Some(q), c) if c == q => quote = None,
+                (None, '>') => {
+                    end = j + 1;
+                    break;
+                }
+                _ => {}
+            }
+        }
+        if rest[..end].ends_with("/>") {
+            return false;
+        }
+        rest = &rest[end..];
+    }
+    text.push_str(rest);
+    let blank = |line: &str| {
+        line.trim()
+            .trim_start_matches(['/', '*'])
+            .trim_end_matches("*/")
+            .trim()
+            .is_empty()
+    };
+    text.lines().all(blank)
 }
 
 pub(crate) struct Group {
@@ -114,6 +166,10 @@ pub(crate) struct Group {
     pub(crate) articles: Vec<String>,
     /// `once.<group>`: only the first declaration of a group of declarations is reported.
     once: bool,
+    /// `always.<group>`: the declarations of the group are visible without a modifier.
+    always: bool,
+    /// `skip.<group>`: modifier keywords of the declarations of the group that are left out.
+    skip: Vec<String>,
     /// `form-in-group.<group>`: the doc comment of a group in parentheses is the declaration's.
     pub(crate) form_in_group: bool,
     /// `prefix.<group>`: the text a doc comment starts with before the name.
@@ -130,6 +186,8 @@ struct Missing {
     getters: Vec<String>,
     setters: Vec<String>,
     doc_start: Vec<String>,
+    /// `empty-doc: xml`: a doc comment without content counts as none.
+    empty_doc: bool,
     docs: Docs,
 }
 
@@ -148,6 +206,8 @@ pub(crate) struct Targets {
 pub(crate) struct Hit<'g, 't> {
     pub(crate) holder: SyntaxNode,
     pub(crate) name: Found<'t>,
+    /// The other names the row's path finds (`:each`), reported like `name`.
+    pub(crate) more: Vec<Found<'t>>,
     pub(crate) group: &'g Group,
 }
 
@@ -170,6 +230,7 @@ fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String
     let getters = words(&p.optional("getters").unwrap_or_default());
     let setters = words(&p.optional("setters").unwrap_or_default());
     let doc_start = words(&p.optional("doc-start").unwrap_or_default());
+    let empty_doc = p.choice("empty-doc", false, &[("none", false), ("xml", true)])?;
     let docs = Docs::read(&mut p)?;
     let targets = Targets::read(&mut p)?;
     Ok(Box::new(Missing {
@@ -179,6 +240,7 @@ fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String
         getters,
         setters,
         doc_start,
+        empty_doc,
         docs,
     }))
 }
@@ -221,6 +283,8 @@ impl Targets {
                 "sortable" => g.sortable = words(&value),
                 "articles" => g.articles = words(&value),
                 "once" => g.once = value == "true",
+                "always" => g.always = value == "true",
+                "skip" => g.skip = words(&value),
                 "form-in-group" => g.form_in_group = value == "true",
                 "prefix" => g.prefix = value,
                 "detached" => g.detached = value == "true",
@@ -265,7 +329,8 @@ impl Targets {
                 }
             })?;
         let holder = holder(g, node);
-        if !self.vis.visible_declaration(g, node, &holder)
+        if !(group.always || self.vis.visible_declaration(g, node, &holder))
+            || (group.skip.iter()).any(|w| has_modifier(g, &holder, w))
             || (node.ancestors().skip(1))
                 .any(|a| g.has_tag(a.kind(), "function") || g.has_tag(a.kind(), "call"))
             || (!group.outer.is_empty() && !self.vis.enclosing_visible(g, node, &group.outer))
@@ -274,7 +339,11 @@ impl Targets {
             return None;
         }
         let default = SlotPath::parse("name").unwrap_or_else(|_| unreachable!());
-        let name = (row.path.as_ref().unwrap_or(&default)).find(g, node, text)?;
+        let mut names = (row.path.as_ref().unwrap_or(&default))
+            .find_each(g, node, text)
+            .into_iter();
+        let name = names.next()?;
+        let more: Vec<_> = names.collect();
         if self.by_case && !exported(&name.text) {
             return None;
         }
@@ -296,6 +365,7 @@ impl Targets {
         Some(Hit {
             holder,
             name,
+            more,
             group,
         })
     }
@@ -341,6 +411,8 @@ impl Group {
             sortable: Vec::new(),
             articles: Vec::new(),
             once: false,
+            always: false,
+            skip: Vec::new(),
             form_in_group: false,
             prefix: String::new(),
             detached: false,
@@ -516,7 +588,8 @@ impl Missing {
         if self.docs.lines() {
             self.docs.of(g, holder).is_some()
         } else {
-            leading_doc_text(holder, g, &self.doc_start).is_some()
+            leading_doc_text(holder, g, &self.doc_start)
+                .is_some_and(|t| !self.empty_doc || !xml_is_empty(&t))
         }
     }
 }
@@ -560,12 +633,14 @@ impl Rule for Missing {
         {
             return;
         }
-        let name = hit.name;
+        let name = &hit.name;
         if ctx.options.bool("property_accessors") && self.accessor(g, node, &name.text) {
             return;
         }
         if self.targets.report_name {
-            ctx.report(name.range, self.message.replace("{name}", &name.text));
+            for n in std::iter::once(name).chain(&hit.more) {
+                ctx.report(n.range, self.message.replace("{name}", &n.text));
+            }
             return;
         }
         let Some(first) = holder

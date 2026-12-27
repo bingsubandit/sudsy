@@ -16,7 +16,10 @@ csharp:
   lint:
     rules:
       accessor-order: warn
-      comment-space: warn
+      comment-space:
+        level: warn
+        options:
+          tab: true
       constant-on-right: warn
       constructor-summary-standard-text: warn
       debug-assert-message: warn

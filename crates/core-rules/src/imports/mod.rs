@@ -7,7 +7,8 @@
 //! place, with the reason, and a fix that sorts the list), `report: block` (one finding when
 //! the block differs from the way isort writes it: [`block`]) and `report: outside-scope` (every
 //! import of the file's own scope in a file that also has a namespace-tagged declaration: the
-//! imports belong inside it, no fix, since moving one changes name lookup). Params: `report`, `message`,
+//! imports belong inside it, no fix, since moving one changes name lookup; `unless-beside`: tags of
+//! the file-level siblings that leave the imports alone, assembly attributes). Params: `report`, `message`,
 //! `roots` (the path roots that come first with option `system_first`), `fixed` (modifiers that
 //! keep a statement in place), `alias_by_name`. The options are the rule's own.
 //!
@@ -71,6 +72,7 @@ struct Imports<L> {
     roots: Vec<String>,
     fixed: Vec<String>,
     alias_by_name: bool,
+    unless_beside: Vec<String>,
     lang: PhantomData<fn() -> L>,
 }
 
@@ -97,6 +99,7 @@ fn build<L: ImportLang>(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dy
         roots: param_words(p.optional("roots")),
         fixed: param_words(p.optional("fixed")),
         alias_by_name: p.flag("alias_by_name")?,
+        unless_beside: param_words(p.optional("unless-beside")),
         lang: PhantomData,
     };
     p.done()?;
@@ -109,6 +112,8 @@ impl<L: ImportLang> Imports<L> {
         let Some(parent) = node.parent() else { return };
         if g.has_tag(parent.kind(), "namespace")
             || !parent.children().any(|c| g.has_tag(c.kind(), "namespace"))
+            || (self.unless_beside.iter())
+                .any(|t| parent.children().any(|c| g.has_tag(c.kind(), t)))
         {
             return;
         }
