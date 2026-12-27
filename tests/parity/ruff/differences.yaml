@@ -8,10 +8,108 @@ differences:
   implicit-concat: "gap  17 files first differ here: implicit string concatenation inside a binary operand, argument or assignment: join, split and parenthesization differ. fix: the implicit-concatenation group of the shared binary chain"
   bracket-split: "gap  16 files first differ here: which bracket splits first when a call, subscript or collection ends a line (hugging, nested subscripts, first-line width). fix: best-fit layout of the last bracket in the shared delimited_list shape"
   fstring-quotes: "gap  13 files first differ here: quotes of strings inside f-string replacement fields and nested f-strings. fix: f-string replacement field normalisation in the shared string literal code"
+  mutable-call-default: "gap  Sudsy reports a default such as `list()` or `set()` as both `function-call-in-default` and `mutable-argument-default`; ruff reports it as B006 only. fix: leave the calls that build a mutable value out of the shared sentinel-default detection"
+  f-string-arguments: "gap  UP032 differs on `.format` calls whose arguments do not pair with the fields one to one: ruff reports surplus positional and keyword arguments, Sudsy reports a nested field (`'{:{}}'`) that ruff leaves"
+  useless-operator-statement: "gap  B018 reports a statement that is an operator expression (`'%s' % a`, `not a in b`); the `#pure` table of Python has no operator nodes. fix: add binary and unary nodes to the `#pure` role with an effect check of the operands in the shared no-useless-expression rule"
+  printf-invalid-format: "gap  UP031 is also reported on a percent format that has another format error (wrong count, mixed names, bad character); Sudsy reports `printf-string-formatting` only for a pairing that is valid. fix: report it in the shared format-strings family whenever the format string parses"
+  syntax-error-file: "gap  ruff reports no rule finding in a file it cannot parse (`def generic[T, T](x)`); Sudsy still runs the style rules on it"
+  quoted-annotation-cases: "gap  UP037 is reported for quoted annotations that Sudsy keeps: a parameter or return annotation naming a class imported under `TYPE_CHECKING`, and a dotted name inside `Union[...]`; the exact condition is not analysed yet"
+  def-one-line: "gap  a one-line `def f(a=[]): return a` is E704 in ruff, which this run does not select; Sudsy reports it as `multiple-statements-on-one-line-colon`"
+  useless-print-chevron: "gap  Sudsy reports the Python 2 statement `print >> sys.stderr, 'x'` as a useless expression; ruff does not report it under B018"
+  import-sorting: "gap  I001 reports an import block that Sudsy's `unsorted-imports` accepts (the section or order settings of the two differ); not analysed yet"
+  print-through-import: "gap  T203 reports `pprint(x)` after `from pprint import pprint`; the pattern rule `no-print` matches the callee text, so it does not find the call. fix: resolve the callee through the file's imports in the shared pattern engine"
+  custom-type-var-return-cases: "gap  PYI019 is reported for `def _eq(self: _P, other: _P) -> bool` (a type variable on `self` and another parameter, none in the return type); Sudsy does not report it"
+  printf-multiline-start: "gap  the line of a multi-line parenthesized string followed by `% x` differs: ruff reports the string line after `yield` or `+`, Sudsy the line of the opening parenthesis; after `return` and `=` both report the parenthesis line"
+  printf-operand: "gap  UP031 is reported when the right side is an arithmetic or logical expression (`'%i' % (n + 1)`); Sudsy reports only names, member accesses, indexes and calls. Widening the test also reported `% (a or b)` in call arguments and conditionals that ruff leaves alone, so the condition is not found yet"
+  type-check-without-type-error-cases: "gap  TRY004 is reported for a `raise ValueError` in an `elif isinstance(...)` branch that Sudsy does not report"
+  redeclared-name-import: "gap  Sudsy reports `class DjangoTemplates` as redeclaring the imported name; ruff reports no F811 there because the class body reads the import"
+  bare-except-reraise: "gap  Sudsy's `no-broad-catch` reports a bare `except:` whose body re-raises; ruff does not"
+  outdated-version-block-cases: "gap  UP036 is reported for `sys.version_info >= (3, 14)` blocks; Sudsy does not, as its `target_version` is below 3.14 in this run"
+  unused-class-attribute-copy: "gap  Sudsy reports `ret = ExitCode(e.args[0])` as unused, but a class body below reads `ret = ret`; ruff counts that read"
+  overload-type-parameters: "gap  Sudsy reports `generic-function` on each `@overload` signature of `raises`; ruff reports none of them"
+  except-tuple-reraise: "gap  Sudsy's `no-empty-catch` reports `except (A, B): raise` before a broad clause; ruff does not"
+  module-dunder-doc: "gap  Sudsy's `redefines-builtin-id` reports `__doc__ = ...` after `global __doc__`; ruff does not treat `__doc__` as a builtin there"
 files:
   black-tests: fmt-directives:20, comment-placement:15, implicit-concat:9, binary-layout:8, blank-lines:7, misc:7, docstring:5, fstring-quotes:4, bracket-split:4
   ruff-fixtures: comment-placement:39, fmt-directives:24, blank-lines:21, misc:9, bracket-split:9, binary-layout:6, docstring:5, fstring-quotes:5, implicit-concat:4
   real-world: comment-placement:5, binary-layout:5, implicit-concat:4, fstring-quotes:4, docstring:3, bracket-split:3, misc:1
+  bugbear/cases.fixed sudsy:function-call-in-default 7: mutable-call-default
+  bugbear/cases sudsy:function-call-in-default 7: mutable-call-default
+  format-strings/dot ruff:f-string 5: f-string-arguments
+  format-strings/dot ruff:f-string 7: f-string-arguments
+  format-strings/dot sudsy:f-string 8: f-string-arguments
+  format-strings/percent ruff:no-useless-expression 5: useless-operator-statement
+  format-strings/percent ruff:no-useless-expression 6: useless-operator-statement
+  format-strings/percent ruff:no-useless-expression 7: useless-operator-statement
+  format-strings/percent ruff:no-useless-expression 8: useless-operator-statement
+  format-strings/percent ruff:no-useless-expression 9: useless-operator-statement
+  format-strings/percent ruff:no-useless-expression 10: useless-operator-statement
+  format-strings/percent ruff:no-useless-expression 12: useless-operator-statement
+  format-strings/percent ruff:no-useless-expression 13: useless-operator-statement
+  format-strings/percent ruff:no-useless-expression 14: useless-operator-statement
+  format-strings/percent ruff:no-useless-expression 15: useless-operator-statement
+  format-strings/percent ruff:printf-string-formatting 4: printf-invalid-format
+  format-strings/percent ruff:printf-string-formatting 5: printf-invalid-format
+  format-strings/percent ruff:printf-string-formatting 6: printf-invalid-format
+  format-strings/percent ruff:printf-string-formatting 7: printf-invalid-format
+  format-strings/percent ruff:printf-string-formatting 8: printf-invalid-format
+  format-strings/percent ruff:printf-string-formatting 9: printf-invalid-format
+  format-strings/percent ruff:printf-string-formatting 10: printf-invalid-format
+  format-strings/percent ruff:printf-string-formatting 12: printf-invalid-format
+  format-strings/percent ruff:printf-string-formatting 13: printf-invalid-format
+  invalid-syntax/cases sudsy:multiple-statements-on-one-line-colon 11: syntax-error-file
+  not-in-test/cases ruff:no-useless-expression 2: useless-operator-statement
+  not-in-test/cases ruff:no-useless-expression 3: useless-operator-statement
+  not-in-test/cases ruff:no-useless-expression 5: useless-operator-statement
+  not-is-test/cases ruff:no-useless-expression 2: useless-operator-statement
+  not-is-test/cases ruff:no-useless-expression 3: useless-operator-statement
+  ruff-decl/cases sudsy:function-call-in-default 30: mutable-call-default
+  ruff-types/cases ruff:quoted-annotation 59: quoted-annotation-cases
+  sentinel-default/cases sudsy:function-call-in-default 5: mutable-call-default
+  sentinel-default/cases sudsy:function-call-in-default 10: mutable-call-default
+  sentinel-default/cases sudsy:multiple-statements-on-one-line-colon 21: def-one-line
+  sentinel-default/cases.unsafe sudsy:multiple-statements-on-one-line-colon 31: def-one-line
+  statements/cases sudsy:no-useless-expression 23: useless-print-chevron
+  statements/cases.suggested sudsy:no-useless-expression 23: useless-print-chevron
+  corpus/black/src/black/__init__.py ruff:unsorted-imports 1: import-sorting
+  corpus/black/src/black/files.py ruff:quoted-annotation 440: quoted-annotation-cases
+  corpus/black/src/blib2to3/pgen2/grammar.py ruff:no-print 158: print-through-import
+  corpus/black/src/blib2to3/pgen2/grammar.py ruff:no-print 160: print-through-import
+  corpus/black/src/blib2to3/pgen2/grammar.py ruff:no-print 162: print-through-import
+  corpus/black/src/blib2to3/pgen2/grammar.py ruff:no-print 164: print-through-import
+  corpus/black/src/blib2to3/pgen2/grammar.py ruff:no-print 166: print-through-import
+  corpus/black/src/blib2to3/pgen2/parse.py ruff:quoted-annotation 200: quoted-annotation-cases
+  corpus/black/src/blib2to3/pytree.py ruff:custom-type-var-return 89: custom-type-var-return-cases
+  corpus/django/django/contrib/gis/utils/ogrinspect.py ruff:printf-string-formatting 214: printf-multiline-start
+  corpus/django/django/contrib/gis/utils/ogrinspect.py sudsy:printf-string-formatting 213: printf-multiline-start
+  corpus/django/django/core/management/commands/makemigrations.py ruff:printf-string-formatting 482: printf-operand
+  corpus/django/django/db/migrations/autodetector.py ruff:printf-string-formatting 392: printf-operand
+  corpus/django/django/db/models/sql/query.py ruff:type-check-without-type-error 116: type-check-without-type-error-cases
+  corpus/django/django/forms/renderers.py sudsy:redeclared-variable 50: redeclared-name-import
+  corpus/django/django/test/testcases.py ruff:printf-string-formatting 451: printf-multiline-start
+  corpus/django/django/test/testcases.py ruff:printf-string-formatting 462: printf-multiline-start
+  corpus/django/django/test/testcases.py ruff:printf-string-formatting 475: printf-multiline-start
+  corpus/django/django/test/testcases.py ruff:printf-string-formatting 488: printf-multiline-start
+  corpus/django/django/test/testcases.py ruff:printf-string-formatting 531: printf-multiline-start
+  corpus/django/django/test/testcases.py sudsy:printf-string-formatting 450: printf-multiline-start
+  corpus/django/django/test/testcases.py sudsy:printf-string-formatting 461: printf-multiline-start
+  corpus/django/django/test/testcases.py sudsy:printf-string-formatting 474: printf-multiline-start
+  corpus/django/django/test/testcases.py sudsy:printf-string-formatting 487: printf-multiline-start
+  corpus/django/django/test/testcases.py sudsy:printf-string-formatting 530: printf-multiline-start
+  corpus/django/django/utils/dateformat.py ruff:printf-string-formatting 120: printf-operand
+  corpus/django/django/utils/dateformat.py ruff:printf-string-formatting 311: printf-operand
+  corpus/django/django/utils/translation/template.py ruff:printf-string-formatting 168: printf-multiline-start
+  corpus/django/django/utils/translation/template.py sudsy:printf-string-formatting 167: printf-multiline-start
+  corpus/flask/src/flask/app.py sudsy:no-broad-catch 1515: bare-except-reraise
+  corpus/pytest/src/_pytest/assertion/rewrite.py ruff:unsorted-imports 38: import-sorting
+  corpus/pytest/src/_pytest/compat.py ruff:outdated-version-block 23: outdated-version-block-cases
+  corpus/pytest/src/_pytest/compat.py ruff:outdated-version-block 70: outdated-version-block-cases
+  corpus/pytest/src/_pytest/pytester.py sudsy:unused-variable 1197: unused-class-attribute-copy
+  corpus/pytest/src/_pytest/raises.py sudsy:generic-function 74: overload-type-parameters
+  corpus/pytest/src/_pytest/raises.py sudsy:generic-function 96: overload-type-parameters
+  corpus/pytest/src/_pytest/raises.py sudsy:generic-function 104: overload-type-parameters
+  corpus/pytest/src/_pytest/unittest.py sudsy:no-empty-catch 283: except-tuple-reraise
+  corpus/requests/src/requests/status_codes.py sudsy:redefines-builtin-id 121: module-dunder-doc
 ratchet:
   black-tests: 220
   ruff-fixtures: 137
@@ -30,13 +128,11 @@ refused:
   ruff-fixtures: 0
 flags:
   skip_with: "a fixture that has an `.options.json` is skipped: its options are not mapped to Sudsy's yet"
-target: 94.5
-measured: {covered: 3996, total: 4230, main: '5f7a9ddb'}  # of the target; `main`: the origin/main commit the measured tree is based on
+target: 95.2
+measured: {covered: 4025, total: 4230, main: 'f38daa81'}  # of the target; `main`: the origin/main commit the measured tree is based on
 missed:  # rule -> findings that count as missing, layout left after `sudsy format` included; covered + these = total (COVERAGE_WRITE=1 scripts/parity.sh coverage <tool> writes both)
   RUF100: 83
-  SIM114: 20
   UP031: 11
-  UP046: 9
   RUF028: 8
   PYI034: 7
   PLR1730: 5

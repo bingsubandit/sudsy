@@ -24718,7 +24718,7 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "from typing import Union\nx: Union[int, str]\n\nfrom typing import Optional\nx: Optional[int]\n\nfrom typing import List\nx: List[int]\n\nfrom typing import Generator\nx: Generator[int, None, None]\n\ndef f(x: \"int\"):\n    pass\n\nfrom typing import TypeAlias\nX: TypeAlias = int\n\nfrom typing import Generic, TypeVar\nT = TypeVar(\"T\")\nclass A(Generic[T]):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\ndef f(x: T) -> T:\n    return x\n\ndef g() -> T:\n    pass\n\nimport datetime\nx = datetime.timezone.utc\n\nfrom typing_extensions import Self\n\nimport sys\nif sys.version_info >= (3, 8):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\nclass A:\n    def f(self: T) -> T:\n        return self\n\nfrom typing import Any\nclass A:\n    def __eq__(self, other: Any) -> bool:\n        return True\n\nfrom typing import TypeVar\nT = TypeVar(\"T\", covariant=True)\n\nimport typing as t\nif t.TYPE_CHECKING:\n    from foo import Bar\ndef typing_only(x: \"Bar\") -> \"Bar\": ...\n",
+        "input": "from typing import Union\nx: Union[int, str]\n\nfrom typing import Optional\nx: Optional[int]\n\nfrom typing import List\nx: List[int]\n\nfrom typing import Generator\nx: Generator[int, None, None]\n\ndef f(x: \"int\"):\n    pass\n\nfrom typing import TypeAlias\nX: TypeAlias = int\n\nfrom typing import Generic, TypeVar\nT = TypeVar(\"T\")\n@print\nclass A(Generic[T]):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\ndef f(x: T) -> T:\n    return x\n\ndef g() -> T:\n    pass\n\nimport datetime\nx = datetime.timezone.utc\n\nfrom typing_extensions import Self\n\nimport sys\nif sys.version_info >= (3, 8):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\nclass A:\n    def f(self: T) -> T:\n        return self\n\nfrom typing import Any\nclass A:\n    def __eq__(self, other: Any) -> bool:\n        return True\n\nfrom typing import TypeVar\nT = TypeVar(\"T\", covariant=True)\n\nimport typing as t\nif t.TYPE_CHECKING:\n    from foo import Bar\ndef typing_only(x: \"Bar\") -> \"Bar\": ...\n",
         "language": "python",
         "other_lines": [
           2,
@@ -24729,21 +24729,21 @@
           11,
           13,
           17,
-          21,
-          26,
-          33,
-          35,
-          38,
-          43,
+          22,
+          27,
+          34,
+          36,
+          39,
           44,
-          48,
-          53
+          45,
+          49,
+          54
         ],
         "spans": [
           {
             "column": 29,
             "length": 3,
-            "line": 49
+            "line": 50
           }
         ]
       },
@@ -25124,7 +25124,7 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "from typing import Union\nx: Union[int, str]\n\nfrom typing import Optional\nx: Optional[int]\n\nfrom typing import List\nx: List[int]\n\nfrom typing import Generator\nx: Generator[int, None, None]\n\ndef f(x: \"int\"):\n    pass\n\nfrom typing import TypeAlias\nX: TypeAlias = int\n\nfrom typing import Generic, TypeVar\nT = TypeVar(\"T\")\nclass A(Generic[T]):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\ndef f(x: T) -> T:\n    return x\n\ndef g() -> T:\n    pass\n\nimport datetime\nx = datetime.timezone.utc\n\nfrom typing_extensions import Self\n\nimport sys\nif sys.version_info >= (3, 8):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\nclass A:\n    def f(self: T) -> T:\n        return self\n\nfrom typing import Any\nclass A:\n    def __eq__(self, other: Any) -> bool:\n        return True\n\nfrom typing import TypeVar\nT = TypeVar(\"T\", covariant=True)\n\nimport typing as t\nif t.TYPE_CHECKING:\n    from foo import Bar\ndef typing_only(x: \"Bar\") -> \"Bar\": ...\n",
+        "input": "from typing import Union\nx: Union[int, str]\n\nfrom typing import Optional\nx: Optional[int]\n\nfrom typing import List\nx: List[int]\n\nfrom typing import Generator\nx: Generator[int, None, None]\n\ndef f(x: \"int\"):\n    pass\n\nfrom typing import TypeAlias\nX: TypeAlias = int\n\nfrom typing import Generic, TypeVar\nT = TypeVar(\"T\")\n@print\nclass A(Generic[T]):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\ndef f(x: T) -> T:\n    return x\n\ndef g() -> T:\n    pass\n\nimport datetime\nx = datetime.timezone.utc\n\nfrom typing_extensions import Self\n\nimport sys\nif sys.version_info >= (3, 8):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\nclass A:\n    def f(self: T) -> T:\n        return self\n\nfrom typing import Any\nclass A:\n    def __eq__(self, other: Any) -> bool:\n        return True\n\nfrom typing import TypeVar\nT = TypeVar(\"T\", covariant=True)\n\nimport typing as t\nif t.TYPE_CHECKING:\n    from foo import Bar\ndef typing_only(x: \"Bar\") -> \"Bar\": ...\n",
         "language": "python",
         "other_lines": [
           2,
@@ -25135,21 +25135,21 @@
           11,
           13,
           17,
-          21,
-          26,
-          33,
-          35,
-          38,
-          43,
-          48,
+          22,
+          27,
+          34,
+          36,
+          39,
+          44,
           49,
-          53
+          50,
+          54
         ],
         "spans": [
           {
             "column": 17,
             "length": 1,
-            "line": 44
+            "line": 45
           }
         ]
       },
@@ -25179,7 +25179,7 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "from typing import Union\nx: Union[int, str]\n\nfrom typing import Optional\nx: Optional[int]\n\nfrom typing import List\nx: List[int]\n\nfrom typing import Generator\nx: Generator[int, None, None]\n\ndef f(x: \"int\"):\n    pass\n\nfrom typing import TypeAlias\nX: TypeAlias = int\n\nfrom typing import Generic, TypeVar\nT = TypeVar(\"T\")\nclass A(Generic[T]):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\ndef f(x: T) -> T:\n    return x\n\ndef g() -> T:\n    pass\n\nimport datetime\nx = datetime.timezone.utc\n\nfrom typing_extensions import Self\n\nimport sys\nif sys.version_info >= (3, 8):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\nclass A:\n    def f(self: T) -> T:\n        return self\n\nfrom typing import Any\nclass A:\n    def __eq__(self, other: Any) -> bool:\n        return True\n\nfrom typing import TypeVar\nT = TypeVar(\"T\", covariant=True)\n\nimport typing as t\nif t.TYPE_CHECKING:\n    from foo import Bar\ndef typing_only(x: \"Bar\") -> \"Bar\": ...\n",
+        "input": "from typing import Union\nx: Union[int, str]\n\nfrom typing import Optional\nx: Optional[int]\n\nfrom typing import List\nx: List[int]\n\nfrom typing import Generator\nx: Generator[int, None, None]\n\ndef f(x: \"int\"):\n    pass\n\nfrom typing import TypeAlias\nX: TypeAlias = int\n\nfrom typing import Generic, TypeVar\nT = TypeVar(\"T\")\n@print\nclass A(Generic[T]):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\ndef f(x: T) -> T:\n    return x\n\ndef g() -> T:\n    pass\n\nimport datetime\nx = datetime.timezone.utc\n\nfrom typing_extensions import Self\n\nimport sys\nif sys.version_info >= (3, 8):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\nclass A:\n    def f(self: T) -> T:\n        return self\n\nfrom typing import Any\nclass A:\n    def __eq__(self, other: Any) -> bool:\n        return True\n\nfrom typing import TypeVar\nT = TypeVar(\"T\", covariant=True)\n\nimport typing as t\nif t.TYPE_CHECKING:\n    from foo import Bar\ndef typing_only(x: \"Bar\") -> \"Bar\": ...\n",
         "language": "python",
         "other_lines": [
           2,
@@ -25190,21 +25190,21 @@
           11,
           13,
           17,
-          21,
-          26,
-          35,
-          38,
-          43,
+          22,
+          27,
+          36,
+          39,
           44,
-          48,
+          45,
           49,
-          53
+          50,
+          54
         ],
         "spans": [
           {
             "column": 5,
             "length": 21,
-            "line": 33
+            "line": 34
           }
         ]
       },
@@ -25273,7 +25273,7 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "from typing import Union\nx: Union[int, str]\n\nfrom typing import Optional\nx: Optional[int]\n\nfrom typing import List\nx: List[int]\n\nfrom typing import Generator\nx: Generator[int, None, None]\n\ndef f(x: \"int\"):\n    pass\n\nfrom typing import TypeAlias\nX: TypeAlias = int\n\nfrom typing import Generic, TypeVar\nT = TypeVar(\"T\")\nclass A(Generic[T]):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\ndef f(x: T) -> T:\n    return x\n\ndef g() -> T:\n    pass\n\nimport datetime\nx = datetime.timezone.utc\n\nfrom typing_extensions import Self\n\nimport sys\nif sys.version_info >= (3, 8):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\nclass A:\n    def f(self: T) -> T:\n        return self\n\nfrom typing import Any\nclass A:\n    def __eq__(self, other: Any) -> bool:\n        return True\n\nfrom typing import TypeVar\nT = TypeVar(\"T\", covariant=True)\n\nimport typing as t\nif t.TYPE_CHECKING:\n    from foo import Bar\ndef typing_only(x: \"Bar\") -> \"Bar\": ...\n",
+        "input": "from typing import Union\nx: Union[int, str]\n\nfrom typing import Optional\nx: Optional[int]\n\nfrom typing import List\nx: List[int]\n\nfrom typing import Generator\nx: Generator[int, None, None]\n\ndef f(x: \"int\"):\n    pass\n\nfrom typing import TypeAlias\nX: TypeAlias = int\n\nfrom typing import Generic, TypeVar\nT = TypeVar(\"T\")\n@print\nclass A(Generic[T]):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\ndef f(x: T) -> T:\n    return x\n\ndef g() -> T:\n    pass\n\nimport datetime\nx = datetime.timezone.utc\n\nfrom typing_extensions import Self\n\nimport sys\nif sys.version_info >= (3, 8):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\nclass A:\n    def f(self: T) -> T:\n        return self\n\nfrom typing import Any\nclass A:\n    def __eq__(self, other: Any) -> bool:\n        return True\n\nfrom typing import TypeVar\nT = TypeVar(\"T\", covariant=True)\n\nimport typing as t\nif t.TYPE_CHECKING:\n    from foo import Bar\ndef typing_only(x: \"Bar\") -> \"Bar\": ...\n",
         "language": "python",
         "other_lines": [
           2,
@@ -25283,16 +25283,16 @@
           10,
           13,
           17,
-          21,
-          26,
-          33,
-          35,
-          38,
-          43,
+          22,
+          27,
+          34,
+          36,
+          39,
           44,
-          48,
+          45,
           49,
-          53
+          50,
+          54
         ],
         "spans": [
           {
@@ -25328,7 +25328,7 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "from typing import Union\nx: Union[int, str]\n\nfrom typing import Optional\nx: Optional[int]\n\nfrom typing import List\nx: List[int]\n\nfrom typing import Generator\nx: Generator[int, None, None]\n\ndef f(x: \"int\"):\n    pass\n\nfrom typing import TypeAlias\nX: TypeAlias = int\n\nfrom typing import Generic, TypeVar\nT = TypeVar(\"T\")\nclass A(Generic[T]):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\ndef f(x: T) -> T:\n    return x\n\ndef g() -> T:\n    pass\n\nimport datetime\nx = datetime.timezone.utc\n\nfrom typing_extensions import Self\n\nimport sys\nif sys.version_info >= (3, 8):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\nclass A:\n    def f(self: T) -> T:\n        return self\n\nfrom typing import Any\nclass A:\n    def __eq__(self, other: Any) -> bool:\n        return True\n\nfrom typing import TypeVar\nT = TypeVar(\"T\", covariant=True)\n\nimport typing as t\nif t.TYPE_CHECKING:\n    from foo import Bar\ndef typing_only(x: \"Bar\") -> \"Bar\": ...\n",
+        "input": "from typing import Union\nx: Union[int, str]\n\nfrom typing import Optional\nx: Optional[int]\n\nfrom typing import List\nx: List[int]\n\nfrom typing import Generator\nx: Generator[int, None, None]\n\ndef f(x: \"int\"):\n    pass\n\nfrom typing import TypeAlias\nX: TypeAlias = int\n\nfrom typing import Generic, TypeVar\nT = TypeVar(\"T\")\n@print\nclass A(Generic[T]):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\ndef f(x: T) -> T:\n    return x\n\ndef g() -> T:\n    pass\n\nimport datetime\nx = datetime.timezone.utc\n\nfrom typing_extensions import Self\n\nimport sys\nif sys.version_info >= (3, 8):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\nclass A:\n    def f(self: T) -> T:\n        return self\n\nfrom typing import Any\nclass A:\n    def __eq__(self, other: Any) -> bool:\n        return True\n\nfrom typing import TypeVar\nT = TypeVar(\"T\", covariant=True)\n\nimport typing as t\nif t.TYPE_CHECKING:\n    from foo import Bar\ndef typing_only(x: \"Bar\") -> \"Bar\": ...\n",
         "language": "python",
         "other_lines": [
           2,
@@ -25337,15 +25337,15 @@
           11,
           13,
           17,
-          21,
-          26,
-          33,
-          38,
-          43,
+          22,
+          27,
+          34,
+          39,
           44,
-          48,
+          45,
           49,
-          53
+          50,
+          54
         ],
         "spans": [
           {
@@ -25361,7 +25361,7 @@
           {
             "column": 1,
             "length": 34,
-            "line": 35
+            "line": 36
           }
         ]
       },
@@ -25391,7 +25391,7 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "from typing import Union\nx: Union[int, str]\n\nfrom typing import Optional\nx: Optional[int]\n\nfrom typing import List\nx: List[int]\n\nfrom typing import Generator\nx: Generator[int, None, None]\n\ndef f(x: \"int\"):\n    pass\n\nfrom typing import TypeAlias\nX: TypeAlias = int\n\nfrom typing import Generic, TypeVar\nT = TypeVar(\"T\")\nclass A(Generic[T]):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\ndef f(x: T) -> T:\n    return x\n\ndef g() -> T:\n    pass\n\nimport datetime\nx = datetime.timezone.utc\n\nfrom typing_extensions import Self\n\nimport sys\nif sys.version_info >= (3, 8):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\nclass A:\n    def f(self: T) -> T:\n        return self\n\nfrom typing import Any\nclass A:\n    def __eq__(self, other: Any) -> bool:\n        return True\n\nfrom typing import TypeVar\nT = TypeVar(\"T\", covariant=True)\n\nimport typing as t\nif t.TYPE_CHECKING:\n    from foo import Bar\ndef typing_only(x: \"Bar\") -> \"Bar\": ...\n",
+        "input": "from typing import Union\nx: Union[int, str]\n\nfrom typing import Optional\nx: Optional[int]\n\nfrom typing import List\nx: List[int]\n\nfrom typing import Generator\nx: Generator[int, None, None]\n\ndef f(x: \"int\"):\n    pass\n\nfrom typing import TypeAlias\nX: TypeAlias = int\n\nfrom typing import Generic, TypeVar\nT = TypeVar(\"T\")\n@print\nclass A(Generic[T]):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\ndef f(x: T) -> T:\n    return x\n\ndef g() -> T:\n    pass\n\nimport datetime\nx = datetime.timezone.utc\n\nfrom typing_extensions import Self\n\nimport sys\nif sys.version_info >= (3, 8):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\nclass A:\n    def f(self: T) -> T:\n        return self\n\nfrom typing import Any\nclass A:\n    def __eq__(self, other: Any) -> bool:\n        return True\n\nfrom typing import TypeVar\nT = TypeVar(\"T\", covariant=True)\n\nimport typing as t\nif t.TYPE_CHECKING:\n    from foo import Bar\ndef typing_only(x: \"Bar\") -> \"Bar\": ...\n",
         "language": "python",
         "other_lines": [
           2,
@@ -25401,16 +25401,16 @@
           11,
           13,
           17,
-          21,
-          26,
-          33,
-          35,
-          38,
-          43,
+          22,
+          27,
+          34,
+          36,
+          39,
           44,
-          48,
+          45,
           49,
-          53
+          50,
+          54
         ],
         "spans": [
           {
@@ -25849,7 +25849,7 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "from typing import Union\nx: Union[int, str]\n\nfrom typing import Optional\nx: Optional[int]\n\nfrom typing import List\nx: List[int]\n\nfrom typing import Generator\nx: Generator[int, None, None]\n\ndef f(x: \"int\"):\n    pass\n\nfrom typing import TypeAlias\nX: TypeAlias = int\n\nfrom typing import Generic, TypeVar\nT = TypeVar(\"T\")\nclass A(Generic[T]):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\ndef f(x: T) -> T:\n    return x\n\ndef g() -> T:\n    pass\n\nimport datetime\nx = datetime.timezone.utc\n\nfrom typing_extensions import Self\n\nimport sys\nif sys.version_info >= (3, 8):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\nclass A:\n    def f(self: T) -> T:\n        return self\n\nfrom typing import Any\nclass A:\n    def __eq__(self, other: Any) -> bool:\n        return True\n\nfrom typing import TypeVar\nT = TypeVar(\"T\", covariant=True)\n\nimport typing as t\nif t.TYPE_CHECKING:\n    from foo import Bar\ndef typing_only(x: \"Bar\") -> \"Bar\": ...\n",
+        "input": "from typing import Union\nx: Union[int, str]\n\nfrom typing import Optional\nx: Optional[int]\n\nfrom typing import List\nx: List[int]\n\nfrom typing import Generator\nx: Generator[int, None, None]\n\ndef f(x: \"int\"):\n    pass\n\nfrom typing import TypeAlias\nX: TypeAlias = int\n\nfrom typing import Generic, TypeVar\nT = TypeVar(\"T\")\n@print\nclass A(Generic[T]):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\ndef f(x: T) -> T:\n    return x\n\ndef g() -> T:\n    pass\n\nimport datetime\nx = datetime.timezone.utc\n\nfrom typing_extensions import Self\n\nimport sys\nif sys.version_info >= (3, 8):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\nclass A:\n    def f(self: T) -> T:\n        return self\n\nfrom typing import Any\nclass A:\n    def __eq__(self, other: Any) -> bool:\n        return True\n\nfrom typing import TypeVar\nT = TypeVar(\"T\", covariant=True)\n\nimport typing as t\nif t.TYPE_CHECKING:\n    from foo import Bar\ndef typing_only(x: \"Bar\") -> \"Bar\": ...\n",
         "language": "python",
         "other_lines": [
           2,
@@ -25860,21 +25860,21 @@
           11,
           13,
           17,
-          26,
-          33,
-          35,
-          38,
-          43,
+          27,
+          34,
+          36,
+          39,
           44,
-          48,
+          45,
           49,
-          53
+          50,
+          54
         ],
         "spans": [
           {
-            "column": 1,
-            "length": 1,
-            "line": 21
+            "column": 9,
+            "length": 10,
+            "line": 22
           }
         ]
       },
@@ -25904,7 +25904,7 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "from typing import Union\nx: Union[int, str]\n\nfrom typing import Optional\nx: Optional[int]\n\nfrom typing import List\nx: List[int]\n\nfrom typing import Generator\nx: Generator[int, None, None]\n\ndef f(x: \"int\"):\n    pass\n\nfrom typing import TypeAlias\nX: TypeAlias = int\n\nfrom typing import Generic, TypeVar\nT = TypeVar(\"T\")\nclass A(Generic[T]):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\ndef f(x: T) -> T:\n    return x\n\ndef g() -> T:\n    pass\n\nimport datetime\nx = datetime.timezone.utc\n\nfrom typing_extensions import Self\n\nimport sys\nif sys.version_info >= (3, 8):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\nclass A:\n    def f(self: T) -> T:\n        return self\n\nfrom typing import Any\nclass A:\n    def __eq__(self, other: Any) -> bool:\n        return True\n\nfrom typing import TypeVar\nT = TypeVar(\"T\", covariant=True)\n\nimport typing as t\nif t.TYPE_CHECKING:\n    from foo import Bar\ndef typing_only(x: \"Bar\") -> \"Bar\": ...\n",
+        "input": "from typing import Union\nx: Union[int, str]\n\nfrom typing import Optional\nx: Optional[int]\n\nfrom typing import List\nx: List[int]\n\nfrom typing import Generator\nx: Generator[int, None, None]\n\ndef f(x: \"int\"):\n    pass\n\nfrom typing import TypeAlias\nX: TypeAlias = int\n\nfrom typing import Generic, TypeVar\nT = TypeVar(\"T\")\n@print\nclass A(Generic[T]):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\ndef f(x: T) -> T:\n    return x\n\ndef g() -> T:\n    pass\n\nimport datetime\nx = datetime.timezone.utc\n\nfrom typing_extensions import Self\n\nimport sys\nif sys.version_info >= (3, 8):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\nclass A:\n    def f(self: T) -> T:\n        return self\n\nfrom typing import Any\nclass A:\n    def __eq__(self, other: Any) -> bool:\n        return True\n\nfrom typing import TypeVar\nT = TypeVar(\"T\", covariant=True)\n\nimport typing as t\nif t.TYPE_CHECKING:\n    from foo import Bar\ndef typing_only(x: \"Bar\") -> \"Bar\": ...\n",
         "language": "python",
         "other_lines": [
           2,
@@ -25915,21 +25915,21 @@
           11,
           13,
           17,
-          21,
-          33,
-          35,
-          38,
-          43,
+          22,
+          34,
+          36,
+          39,
           44,
-          48,
+          45,
           49,
-          53
+          50,
+          54
         ],
         "spans": [
           {
             "column": 5,
             "length": 1,
-            "line": 26
+            "line": 27
           }
         ]
       },
@@ -26243,37 +26243,15 @@
       "description": "Reports two neighbouring branches of an `if`/`elif` chain whose bodies are the same.",
       "example": {
         "config": null,
-        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
-        "input": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\nhasattr(x, \"__call__\")\n",
+        "fixed": null,
+        "input": "x = 0\nif x:\n    x = 1\nelif x:\n    x = 1\nif x:\n    x = 2\nelif x:\n    # a comment: the branches are not joined\n    x = 2\n",
         "language": "python",
-        "other_lines": [
-          3,
-          6,
-          7,
-          12,
-          15,
-          18,
-          22,
-          27,
-          29,
-          30,
-          33,
-          35,
-          36,
-          38,
-          40,
-          44,
-          49,
-          51,
-          52,
-          54,
-          56
-        ],
+        "other_lines": [],
         "spans": [
           {
             "column": 1,
             "length": 1,
-            "line": 24
+            "line": 2
           }
         ]
       },
@@ -27734,7 +27712,7 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "from typing import Union\nx: Union[int, str]\n\nfrom typing import Optional\nx: Optional[int]\n\nfrom typing import List\nx: List[int]\n\nfrom typing import Generator\nx: Generator[int, None, None]\n\ndef f(x: \"int\"):\n    pass\n\nfrom typing import TypeAlias\nX: TypeAlias = int\n\nfrom typing import Generic, TypeVar\nT = TypeVar(\"T\")\nclass A(Generic[T]):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\ndef f(x: T) -> T:\n    return x\n\ndef g() -> T:\n    pass\n\nimport datetime\nx = datetime.timezone.utc\n\nfrom typing_extensions import Self\n\nimport sys\nif sys.version_info >= (3, 8):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\nclass A:\n    def f(self: T) -> T:\n        return self\n\nfrom typing import Any\nclass A:\n    def __eq__(self, other: Any) -> bool:\n        return True\n\nfrom typing import TypeVar\nT = TypeVar(\"T\", covariant=True)\n\nimport typing as t\nif t.TYPE_CHECKING:\n    from foo import Bar\ndef typing_only(x: \"Bar\") -> \"Bar\": ...\n",
+        "input": "from typing import Union\nx: Union[int, str]\n\nfrom typing import Optional\nx: Optional[int]\n\nfrom typing import List\nx: List[int]\n\nfrom typing import Generator\nx: Generator[int, None, None]\n\ndef f(x: \"int\"):\n    pass\n\nfrom typing import TypeAlias\nX: TypeAlias = int\n\nfrom typing import Generic, TypeVar\nT = TypeVar(\"T\")\n@print\nclass A(Generic[T]):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\ndef f(x: T) -> T:\n    return x\n\ndef g() -> T:\n    pass\n\nimport datetime\nx = datetime.timezone.utc\n\nfrom typing_extensions import Self\n\nimport sys\nif sys.version_info >= (3, 8):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\nclass A:\n    def f(self: T) -> T:\n        return self\n\nfrom typing import Any\nclass A:\n    def __eq__(self, other: Any) -> bool:\n        return True\n\nfrom typing import TypeVar\nT = TypeVar(\"T\", covariant=True)\n\nimport typing as t\nif t.TYPE_CHECKING:\n    from foo import Bar\ndef typing_only(x: \"Bar\") -> \"Bar\": ...\n",
         "language": "python",
         "other_lines": [
           2,
@@ -27744,16 +27722,16 @@
           11,
           13,
           17,
-          21,
-          26,
-          33,
-          35,
-          38,
-          43,
+          22,
+          27,
+          34,
+          36,
+          39,
           44,
-          48,
+          45,
           49,
-          53
+          50,
+          54
         ],
         "spans": [
           {
@@ -27852,7 +27830,7 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "from typing import Union\nx: Union[int, str]\n\nfrom typing import Optional\nx: Optional[int]\n\nfrom typing import List\nx: List[int]\n\nfrom typing import Generator\nx: Generator[int, None, None]\n\ndef f(x: \"int\"):\n    pass\n\nfrom typing import TypeAlias\nX: TypeAlias = int\n\nfrom typing import Generic, TypeVar\nT = TypeVar(\"T\")\nclass A(Generic[T]):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\ndef f(x: T) -> T:\n    return x\n\ndef g() -> T:\n    pass\n\nimport datetime\nx = datetime.timezone.utc\n\nfrom typing_extensions import Self\n\nimport sys\nif sys.version_info >= (3, 8):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\nclass A:\n    def f(self: T) -> T:\n        return self\n\nfrom typing import Any\nclass A:\n    def __eq__(self, other: Any) -> bool:\n        return True\n\nfrom typing import TypeVar\nT = TypeVar(\"T\", covariant=True)\n\nimport typing as t\nif t.TYPE_CHECKING:\n    from foo import Bar\ndef typing_only(x: \"Bar\") -> \"Bar\": ...\n",
+        "input": "from typing import Union\nx: Union[int, str]\n\nfrom typing import Optional\nx: Optional[int]\n\nfrom typing import List\nx: List[int]\n\nfrom typing import Generator\nx: Generator[int, None, None]\n\ndef f(x: \"int\"):\n    pass\n\nfrom typing import TypeAlias\nX: TypeAlias = int\n\nfrom typing import Generic, TypeVar\nT = TypeVar(\"T\")\n@print\nclass A(Generic[T]):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\ndef f(x: T) -> T:\n    return x\n\ndef g() -> T:\n    pass\n\nimport datetime\nx = datetime.timezone.utc\n\nfrom typing_extensions import Self\n\nimport sys\nif sys.version_info >= (3, 8):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\nclass A:\n    def f(self: T) -> T:\n        return self\n\nfrom typing import Any\nclass A:\n    def __eq__(self, other: Any) -> bool:\n        return True\n\nfrom typing import TypeVar\nT = TypeVar(\"T\", covariant=True)\n\nimport typing as t\nif t.TYPE_CHECKING:\n    from foo import Bar\ndef typing_only(x: \"Bar\") -> \"Bar\": ...\n",
         "language": "python",
         "other_lines": [
           2,
@@ -27863,21 +27841,21 @@
           11,
           13,
           17,
-          21,
-          26,
-          33,
-          35,
-          43,
+          22,
+          27,
+          34,
+          36,
           44,
-          48,
+          45,
           49,
-          53
+          50,
+          54
         ],
         "spans": [
           {
             "column": 4,
             "length": 26,
-            "line": 38
+            "line": 39
           }
         ]
       },
@@ -28391,7 +28369,7 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "from typing import Union\nx: Union[int, str]\n\nfrom typing import Optional\nx: Optional[int]\n\nfrom typing import List\nx: List[int]\n\nfrom typing import Generator\nx: Generator[int, None, None]\n\ndef f(x: \"int\"):\n    pass\n\nfrom typing import TypeAlias\nX: TypeAlias = int\n\nfrom typing import Generic, TypeVar\nT = TypeVar(\"T\")\nclass A(Generic[T]):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\ndef f(x: T) -> T:\n    return x\n\ndef g() -> T:\n    pass\n\nimport datetime\nx = datetime.timezone.utc\n\nfrom typing_extensions import Self\n\nimport sys\nif sys.version_info >= (3, 8):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\nclass A:\n    def f(self: T) -> T:\n        return self\n\nfrom typing import Any\nclass A:\n    def __eq__(self, other: Any) -> bool:\n        return True\n\nfrom typing import TypeVar\nT = TypeVar(\"T\", covariant=True)\n\nimport typing as t\nif t.TYPE_CHECKING:\n    from foo import Bar\ndef typing_only(x: \"Bar\") -> \"Bar\": ...\n",
+        "input": "from typing import Union\nx: Union[int, str]\n\nfrom typing import Optional\nx: Optional[int]\n\nfrom typing import List\nx: List[int]\n\nfrom typing import Generator\nx: Generator[int, None, None]\n\ndef f(x: \"int\"):\n    pass\n\nfrom typing import TypeAlias\nX: TypeAlias = int\n\nfrom typing import Generic, TypeVar\nT = TypeVar(\"T\")\n@print\nclass A(Generic[T]):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\ndef f(x: T) -> T:\n    return x\n\ndef g() -> T:\n    pass\n\nimport datetime\nx = datetime.timezone.utc\n\nfrom typing_extensions import Self\n\nimport sys\nif sys.version_info >= (3, 8):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\nclass A:\n    def f(self: T) -> T:\n        return self\n\nfrom typing import Any\nclass A:\n    def __eq__(self, other: Any) -> bool:\n        return True\n\nfrom typing import TypeVar\nT = TypeVar(\"T\", covariant=True)\n\nimport typing as t\nif t.TYPE_CHECKING:\n    from foo import Bar\ndef typing_only(x: \"Bar\") -> \"Bar\": ...\n",
         "language": "python",
         "other_lines": [
           2,
@@ -28401,16 +28379,16 @@
           10,
           11,
           17,
-          21,
-          26,
-          33,
-          35,
-          38,
-          43,
+          22,
+          27,
+          34,
+          36,
+          39,
           44,
-          48,
+          45,
           49,
-          53
+          50,
+          54
         ],
         "spans": [
           {
@@ -29095,7 +29073,7 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "from typing import Union\nx: Union[int, str]\n\nfrom typing import Optional\nx: Optional[int]\n\nfrom typing import List\nx: List[int]\n\nfrom typing import Generator\nx: Generator[int, None, None]\n\ndef f(x: \"int\"):\n    pass\n\nfrom typing import TypeAlias\nX: TypeAlias = int\n\nfrom typing import Generic, TypeVar\nT = TypeVar(\"T\")\nclass A(Generic[T]):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\ndef f(x: T) -> T:\n    return x\n\ndef g() -> T:\n    pass\n\nimport datetime\nx = datetime.timezone.utc\n\nfrom typing_extensions import Self\n\nimport sys\nif sys.version_info >= (3, 8):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\nclass A:\n    def f(self: T) -> T:\n        return self\n\nfrom typing import Any\nclass A:\n    def __eq__(self, other: Any) -> bool:\n        return True\n\nfrom typing import TypeVar\nT = TypeVar(\"T\", covariant=True)\n\nimport typing as t\nif t.TYPE_CHECKING:\n    from foo import Bar\ndef typing_only(x: \"Bar\") -> \"Bar\": ...\n",
+        "input": "from typing import Union\nx: Union[int, str]\n\nfrom typing import Optional\nx: Optional[int]\n\nfrom typing import List\nx: List[int]\n\nfrom typing import Generator\nx: Generator[int, None, None]\n\ndef f(x: \"int\"):\n    pass\n\nfrom typing import TypeAlias\nX: TypeAlias = int\n\nfrom typing import Generic, TypeVar\nT = TypeVar(\"T\")\n@print\nclass A(Generic[T]):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\ndef f(x: T) -> T:\n    return x\n\ndef g() -> T:\n    pass\n\nimport datetime\nx = datetime.timezone.utc\n\nfrom typing_extensions import Self\n\nimport sys\nif sys.version_info >= (3, 8):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\nclass A:\n    def f(self: T) -> T:\n        return self\n\nfrom typing import Any\nclass A:\n    def __eq__(self, other: Any) -> bool:\n        return True\n\nfrom typing import TypeVar\nT = TypeVar(\"T\", covariant=True)\n\nimport typing as t\nif t.TYPE_CHECKING:\n    from foo import Bar\ndef typing_only(x: \"Bar\") -> \"Bar\": ...\n",
         "language": "python",
         "other_lines": [
           2,
@@ -29105,16 +29083,16 @@
           10,
           11,
           13,
-          21,
-          26,
-          33,
-          35,
-          38,
-          43,
+          22,
+          27,
+          34,
+          36,
+          39,
           44,
-          48,
+          45,
           49,
-          53
+          50,
+          54
         ],
         "spans": [
           {
@@ -29254,7 +29232,7 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "from typing import Union\nx: Union[int, str]\n\nfrom typing import Optional\nx: Optional[int]\n\nfrom typing import List\nx: List[int]\n\nfrom typing import Generator\nx: Generator[int, None, None]\n\ndef f(x: \"int\"):\n    pass\n\nfrom typing import TypeAlias\nX: TypeAlias = int\n\nfrom typing import Generic, TypeVar\nT = TypeVar(\"T\")\nclass A(Generic[T]):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\ndef f(x: T) -> T:\n    return x\n\ndef g() -> T:\n    pass\n\nimport datetime\nx = datetime.timezone.utc\n\nfrom typing_extensions import Self\n\nimport sys\nif sys.version_info >= (3, 8):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\nclass A:\n    def f(self: T) -> T:\n        return self\n\nfrom typing import Any\nclass A:\n    def __eq__(self, other: Any) -> bool:\n        return True\n\nfrom typing import TypeVar\nT = TypeVar(\"T\", covariant=True)\n\nimport typing as t\nif t.TYPE_CHECKING:\n    from foo import Bar\ndef typing_only(x: \"Bar\") -> \"Bar\": ...\n",
+        "input": "from typing import Union\nx: Union[int, str]\n\nfrom typing import Optional\nx: Optional[int]\n\nfrom typing import List\nx: List[int]\n\nfrom typing import Generator\nx: Generator[int, None, None]\n\ndef f(x: \"int\"):\n    pass\n\nfrom typing import TypeAlias\nX: TypeAlias = int\n\nfrom typing import Generic, TypeVar\nT = TypeVar(\"T\")\n@print\nclass A(Generic[T]):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\ndef f(x: T) -> T:\n    return x\n\ndef g() -> T:\n    pass\n\nimport datetime\nx = datetime.timezone.utc\n\nfrom typing_extensions import Self\n\nimport sys\nif sys.version_info >= (3, 8):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\nclass A:\n    def f(self: T) -> T:\n        return self\n\nfrom typing import Any\nclass A:\n    def __eq__(self, other: Any) -> bool:\n        return True\n\nfrom typing import TypeVar\nT = TypeVar(\"T\", covariant=True)\n\nimport typing as t\nif t.TYPE_CHECKING:\n    from foo import Bar\ndef typing_only(x: \"Bar\") -> \"Bar\": ...\n",
         "language": "python",
         "other_lines": [
           2,
@@ -29265,21 +29243,21 @@
           11,
           13,
           17,
-          21,
-          26,
-          33,
-          35,
-          38,
-          43,
+          22,
+          27,
+          34,
+          36,
+          39,
           44,
-          48,
-          49
+          45,
+          49,
+          50
         ],
         "spans": [
           {
             "column": 1,
             "length": 1,
-            "line": 53
+            "line": 54
           }
         ]
       },
@@ -29498,7 +29476,7 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "from typing import Union\nx: Union[int, str]\n\nfrom typing import Optional\nx: Optional[int]\n\nfrom typing import List\nx: List[int]\n\nfrom typing import Generator\nx: Generator[int, None, None]\n\ndef f(x: \"int\"):\n    pass\n\nfrom typing import TypeAlias\nX: TypeAlias = int\n\nfrom typing import Generic, TypeVar\nT = TypeVar(\"T\")\nclass A(Generic[T]):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\ndef f(x: T) -> T:\n    return x\n\ndef g() -> T:\n    pass\n\nimport datetime\nx = datetime.timezone.utc\n\nfrom typing_extensions import Self\n\nimport sys\nif sys.version_info >= (3, 8):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\nclass A:\n    def f(self: T) -> T:\n        return self\n\nfrom typing import Any\nclass A:\n    def __eq__(self, other: Any) -> bool:\n        return True\n\nfrom typing import TypeVar\nT = TypeVar(\"T\", covariant=True)\n\nimport typing as t\nif t.TYPE_CHECKING:\n    from foo import Bar\ndef typing_only(x: \"Bar\") -> \"Bar\": ...\n",
+        "input": "from typing import Union\nx: Union[int, str]\n\nfrom typing import Optional\nx: Optional[int]\n\nfrom typing import List\nx: List[int]\n\nfrom typing import Generator\nx: Generator[int, None, None]\n\ndef f(x: \"int\"):\n    pass\n\nfrom typing import TypeAlias\nX: TypeAlias = int\n\nfrom typing import Generic, TypeVar\nT = TypeVar(\"T\")\n@print\nclass A(Generic[T]):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\ndef f(x: T) -> T:\n    return x\n\ndef g() -> T:\n    pass\n\nimport datetime\nx = datetime.timezone.utc\n\nfrom typing_extensions import Self\n\nimport sys\nif sys.version_info >= (3, 8):\n    pass\n\nfrom typing import TypeVar\nT = TypeVar(\"T\")\nclass A:\n    def f(self: T) -> T:\n        return self\n\nfrom typing import Any\nclass A:\n    def __eq__(self, other: Any) -> bool:\n        return True\n\nfrom typing import TypeVar\nT = TypeVar(\"T\", covariant=True)\n\nimport typing as t\nif t.TYPE_CHECKING:\n    from foo import Bar\ndef typing_only(x: \"Bar\") -> \"Bar\": ...\n",
         "language": "python",
         "other_lines": [
           5,
@@ -29508,16 +29486,16 @@
           11,
           13,
           17,
-          21,
-          26,
-          33,
-          35,
-          38,
-          43,
+          22,
+          27,
+          34,
+          36,
+          39,
           44,
-          48,
+          45,
           49,
-          53
+          50,
+          54
         ],
         "spans": [
           {

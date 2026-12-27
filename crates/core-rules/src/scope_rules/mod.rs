@@ -910,6 +910,7 @@ impl Rule for ScopeRule {
                     allow: o.list("allow"),
                     kinds: o.list("kinds"),
                     except_parents: o.list("except_parents"),
+                    except_scopes: o.list("except_scopes"),
                     assigned_by: o.list("assigned_by"),
                 };
                 let template = self.template("redefinition of the built-in identifier `{name}`");

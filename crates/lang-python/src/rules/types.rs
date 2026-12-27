@@ -188,18 +188,17 @@ pub(super) fn generic_class(c: &Check, n: &SyntaxNode, ctx: &mut RuleContext<'_>
     let Some(bases) = n.children().find(|a| a.kind() == k::ARGUMENTS) else {
         return;
     };
-    let generic = bases.children().any(|b| {
+    let generic = bases.children().find(|b| {
         b.kind() == k::EXPR_SUBSCRIPT
-            && subscript(&b)
-                .is_some_and(|(o, _)| typing_name(&cx, &o).as_deref() == Some("Generic"))
+            && subscript(b).is_some_and(|(o, _)| typing_name(&cx, &o).as_deref() == Some("Generic"))
     });
-    if cx.minor >= 12 && generic {
+    if let Some(generic) = generic.filter(|_| cx.minor >= 12) {
         let name = n
             .children()
             .find(|i| i.kind() == k::IDENTIFIER)
             .map(|i| code_text(&i))
             .unwrap_or_default();
-        c.hit(ctx, span(ctx, n), &name);
+        c.hit(ctx, span(ctx, &generic), &name);
     }
 }
 

@@ -1422,4 +1422,5 @@ options:
   - { name: allow, type: list, default: [], description: Names that may be declared. }
   - { name: kinds, type: list, choices: [variable, parameter, function, class, import, type], default: [], description: "The declarations that are checked (empty: all)." }
   - { name: except_parents, type: list, default: [], description: "Grammar kinds whose direct declarations are left out." }
+  - { name: except_scopes, type: list, default: [], description: "Grammar kinds of scopes whose own names are left out." }
   - { name: assigned_by, type: list, default: [], description: "Grammar kinds of statements whose left-side names are reported too." }

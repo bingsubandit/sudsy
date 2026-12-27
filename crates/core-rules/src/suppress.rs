@@ -53,6 +53,11 @@ enum Act {
     /// `[SuppressMessage("..")]`); the strings of its arguments are the rule names and the
     /// annotated declaration is the scope.
     Annotated,
+    /// The comment silences its line; one after the first line of an import statement
+    /// (a node tagged `import`) that goes on over more lines silences the whole statement
+    /// (ruff's `# noqa` on `from m import (  # noqa`). The rule names follow a colon; text
+    /// after the marker without one names none, so every rule is silenced.
+    LineOrImport,
 }
 
 /// What a directive role does; `None` for the roles that are not directives (`ignore*`, ...).
@@ -70,6 +75,7 @@ fn act_of(role: &str) -> Option<Act> {
         "disable-next-node" => Act::NextNode { header_file: false },
         "disable-next-node-or-file" => Act::NextNode { header_file: true },
         "disable-annotated" => Act::Annotated,
+        "disable-line-or-import" => Act::LineOrImport,
         _ => return None,
     })
 }
@@ -255,6 +261,7 @@ impl Suppressions {
             let kind = match act {
                 Act::Plain(k) | Act::Every(k) => k,
                 Act::NextNode { .. } if !host => continue,
+                Act::LineOrImport => Kind::Line,
                 Act::NextNode { header_file } => {
                     if !is_comment || !alone() {
                         continue;
@@ -278,6 +285,10 @@ impl Suppressions {
             };
             let (rules, named) = match (act, row.from.is_empty()) {
                 (Act::Every(_), _) => (Vec::new(), Vec::new()),
+                // names only after a colon: `# noqa isort:skip` is no list of rules
+                (Act::LineOrImport, _) if !rest.trim_start().starts_with(':') => {
+                    (Vec::new(), Vec::new())
+                }
                 (_, true) => (
                     rest.split(|c: char| c == ',' || c.is_whitespace())
                         .filter(|r| !r.is_empty())
@@ -294,6 +305,24 @@ impl Suppressions {
             // A comment that ends with its line break ends on the next line's start.
             let ends_line = ctext.ends_with(['\n', '\r']);
             let line = file.lines.line(end) - usize::from(ends_line);
+            if host && matches!(act, Act::LineOrImport) {
+                let import = token
+                    .parent_ancestors()
+                    .find(|n| g.has_tag(n.kind(), "import"))
+                    .filter(|n| {
+                        file.lines
+                            .line(crate::tree::significant_range(n, g).start())
+                            == line
+                    });
+                if let Some(n) = import {
+                    out.push(Directive {
+                        kind: Kind::Span(n.text_range()),
+                        line,
+                        rules: rules.clone(),
+                        named: named.clone(),
+                    });
+                }
+            }
             out.push(Directive {
                 kind,
                 line,

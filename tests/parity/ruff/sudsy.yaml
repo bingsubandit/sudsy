@@ -19,6 +19,12 @@ python:
       not-in-test: warn
       not-is-test: warn
       no-print: warn
+      # A001 and A002: no class-scope names (A003) and no imports (A004), which the run does not select
+      redefines-builtin-id:
+        level: warn
+        options:
+          except_scopes: [StmtClassDef]
+          kinds: [variable, parameter, function, class, type]
       raise-without-from-inside-except: warn
       boolean-literal-comparison: warn
       type-comparison: warn

@@ -1,0 +1,5 @@
+redefines-builtin-id:
+  level: warn
+  options:
+    kinds: [variable]
+    except_scopes: [StmtClassDef]

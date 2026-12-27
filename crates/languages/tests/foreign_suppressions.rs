@@ -58,6 +58,19 @@ fn noqa_names_ruff_codes_and_a_comment_may_hold_other_tools_first() {
     assert_eq!(n("breakpoint()  # noqa\n"), 0);
     assert_eq!(n("breakpoint()  # noqa: T100\n"), 0);
     assert_eq!(n("breakpoint()  # noqa: E501\n"), 1);
+    assert_eq!(n("breakpoint()  # NOQA\n"), 0);
+    assert_eq!(n("breakpoint()  # NOQA: T100\n"), 0);
+    assert_eq!(n("breakpoint()  # NOQA isort:skip\n"), 0);
+    // on the first line of an import that goes on, it silences the statement
+    let u = |text: &str| count("a.py", text, "unused-import: error", "unused-import");
+    assert_eq!(u("from m import (\n    a,\n    b,\n)\n"), 2);
+    assert_eq!(u("from m import (  # noqa\n    a,\n    b,\n)\n"), 0);
+    assert_eq!(
+        u("x = 1\n\n# c\nfrom m import (  # noqa\n    a,\n    b,\n)\n"),
+        0
+    );
+    assert_eq!(u("from m import (  # noqa: F401\n    a,\n    b,\n)\n"), 0);
+    assert_eq!(u("from m import (  # noqa: E501\n    a,\n    b,\n)\n"), 2);
     assert_eq!(n("breakpoint()  # pylint: disable=x  # noqa: T100\n"), 0);
     assert_eq!(n("# ruff: noqa: T100\nbreakpoint()\nbreakpoint()\n"), 0);
     assert_eq!(n("# ruff: noqa: E501\nbreakpoint()\n"), 1);

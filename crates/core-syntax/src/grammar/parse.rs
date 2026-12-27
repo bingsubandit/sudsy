@@ -304,7 +304,7 @@ fn parse_body<'a>(c: &mut Cursor<'a>) -> Result<Vec<RawItem<'a>>, GrammarError> 
 }
 
 /// The roles of a `suppress` row (read by `core-rules/src/suppress.rs`).
-const SUPPRESS_ROLES: [&str; 18] = [
+const SUPPRESS_ROLES: [&str; 19] = [
     "disable-next-line",
     "disable-line",
     "disable",
@@ -315,6 +315,7 @@ const SUPPRESS_ROLES: [&str; 18] = [
     "ignore-end",
     "ignore-line",
     "disable-line-or-next",
+    "disable-line-or-import",
     "disable-line-or-block",
     "disable-all",
     "enable-all",

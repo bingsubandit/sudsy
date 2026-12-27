@@ -228,9 +228,9 @@ impl Rule for Simplify {
             Check::CollapsibleIf => collapsible_if(g, node).then(String::new),
             Check::NeedlessBool => needless_bool(g, node).then(String::new),
             Check::SameArms => {
-                for later in same_arms(g, node) {
+                for first in same_arms(g, node) {
                     ctx.report(
-                        significant_range(&later, g),
+                        significant_range(&first, g),
                         self.message.replace("{name}", ""),
                     );
                 }
@@ -646,24 +646,50 @@ fn key(b: &[SyntaxNode]) -> String {
     b.iter().map(code_text).collect::<Vec<_>>().join("\n")
 }
 
-/// The branches (not the first) that repeat the body of the one before them.
+/// The branches (not the last) whose body the next branch repeats, unless a comment lies in
+/// the header or body of either (joining them would lose it).
 fn same_arms(g: &Grammar, n: &SyntaxNode) -> Vec<SyntaxNode> {
     if !is_statement_conditional(g, n) || is_elif(g, n) {
         return Vec::new();
     }
-    let mut previous = key(&body(g, n));
+    // from the end of the condition to the end of the last statement (a comment on that
+    // statement's line, or in the condition, does not count)
+    let span = |b: &SyntaxNode, stmts: &[SyntaxNode]| {
+        let start = node(g, b, "condition")
+            .map_or(significant_range(b, g).start(), |c| c.text_range().end());
+        let end = stmts
+            .last()
+            .map_or(b.text_range().end(), |s| significant_range(s, g).end());
+        TextRange::new(start, end.max(start))
+    };
+    let first = body(g, n);
+    let mut previous = key(&first);
+    let mut before = (n.clone(), span(n, &first));
     let mut out = Vec::new();
     for (node, tested, stmts) in following(g, n) {
         if !tested {
             break;
         }
         let k = key(&stmts);
-        if k == previous && !k.is_empty() {
-            out.push(node);
+        let range = span(&node, &stmts);
+        if k == previous
+            && !k.is_empty()
+            && !has_comment(g, n, before.1)
+            && !has_comment(g, n, range)
+        {
+            out.push(before.0);
         }
         previous = k;
+        before = (node, range);
     }
     out
+}
+
+/// Is there a comment token of `n` inside `range`?
+fn has_comment(g: &Grammar, n: &SyntaxNode, range: TextRange) -> bool {
+    n.descendants_with_tokens()
+        .filter_map(|e| e.into_token())
+        .any(|t| g.has_tag(t.kind(), "comment") && range.contains_range(t.text_range()))
 }
 
 /// Is the expression a boolean literal, `want` when given?

@@ -29,10 +29,10 @@ def f(x):
     return False
 
 if a:
+^ if-with-same-arms
 #  ^ undefined-variable
     x = 1
 elif b:
-^ if-with-same-arms
 #    ^ undefined-variable
     x = 1
 

@@ -11,6 +11,7 @@
 //! reads: family:scope
 
 mod defs;
+pub(super) use defs::is_overloaded;
 mod imports;
 mod live;
 mod names;

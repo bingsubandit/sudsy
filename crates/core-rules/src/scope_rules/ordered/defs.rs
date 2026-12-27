@@ -86,13 +86,19 @@ fn label(b: &Binding) -> &str {
 
 /// Is the function decorated with one of the language's overload markers?
 fn is_overload(cx: &Cx, l: &Live<'_>) -> bool {
-    l.b.kind == Kind::FunctionDef
-        && cx.decl_node(l.decl).children().any(|d| {
+    l.b.kind == Kind::FunctionDef && is_overloaded(cx, &cx.decl_node(l.decl))
+}
+
+/// Is the function node decorated with one of the language's overload markers?
+pub(in crate::scope_rules) fn is_overloaded(cx: &Cx, function: &core_syntax::SyntaxNode) -> bool {
+    cx.lang.spec().ordered.as_ref().is_some_and(|o| {
+        function.children().any(|d| {
             cx.tag(&d, "decorator")
                 && d.first_child()
                     .and_then(|e| qualified(cx, &e))
-                    .is_some_and(|q| cx.ordered().overloads.contains(&q.as_str()))
+                    .is_some_and(|q| o.overloads.contains(&q.as_str()))
         })
+    })
 }
 
 /// A definition replaced, or covered by a name of a function, before anything read it (the first

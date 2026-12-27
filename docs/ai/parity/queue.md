@@ -697,24 +697,24 @@ Format: unclassified 0 of 224 differing files (0%).
 7. `bracket-split` (16 files): 16 files first differ here: which bracket splits first when a call, subscript or collection ends a line (hugging, nested subscripts, first-line width). fix: best-fit layout of the last bracket in the shared delimited_list shape
 8. `docstring` (13 files): 13 files first differ here: docstring edge cases: the closing quotes of a docstring that fills the line, quotes and escapes at the end, code in docstrings. fix: docstring exact-fit rule and a docstring-code option in the shared string layout
 9. `fstring-quotes` (13 files): 13 files first differ here: quotes of strings inside f-string replacement fields and nested f-strings. fix: f-string replacement field normalisation in the shared string literal code
-Lint: target 94.5% (3996 of 4230, 234 missed, measured on 5f7a9ddb); rules by missed findings:
+Lint: target 95.2% (4025 of 4230, 205 missed, measured on f38daa81); rules by missed findings:
 1. `RUF100` (83 missed)
-2. `SIM114` (20 missed)
-3. `UP031` (11 missed)
-4. `UP046` (9 missed)
-5. `RUF028` (8 missed)
-6. `PYI034` (7 missed)
-7. `PLR1730` (5 missed)
-8. `PYI036` (5 missed)
-9. `UP028` (5 missed)
-10. `B020` (4 missed)
-11. `PLW0127` (4 missed)
-12. `RUF017` (4 missed)
-13. `FURB188` (3 missed)
-14. `G201` (3 missed)
-15. `PLE2502` (3 missed)
+2. `UP031` (11 missed)
+3. `RUF028` (8 missed)
+4. `PYI034` (7 missed)
+5. `PLR1730` (5 missed)
+6. `PYI036` (5 missed)
+7. `UP028` (5 missed)
+8. `B020` (4 missed)
+9. `PLW0127` (4 missed)
+10. `RUF017` (4 missed)
+11. `FURB188` (3 missed)
+12. `G201` (3 missed)
+13. `PLE2502` (3 missed)
+14. `PLR0206` (3 missed)
+15. `RUF015` (3 missed)
 
-42 more rules: 60 missed.
+40 more rules: 54 missed.
 
 ## ruff-notebook
 

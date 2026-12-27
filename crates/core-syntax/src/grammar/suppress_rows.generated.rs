@@ -293,7 +293,7 @@ pub(super) fn rows(language: &str, source: &str) -> Option<&'static [Suppression
             Suppression { role: "disable-file", marker: "sudsy-disable-file", from: &[] },
             Suppression { role: "ignore", marker: "sudsy-ignore", from: &[] },
         ]),
-        ("python", "suppress disable-next-line \"sudsy-disable-next-line\"\nsuppress disable-line \"sudsy-disable-line\"\nsuppress disable \"sudsy-disable\"\nsuppress enable \"sudsy-enable\"\nsuppress disable-file \"sudsy-disable-file\"\nsuppress ignore \"sudsy-ignore\"\nsuppress ignore-start \"sudsy-ignore-start\"\nsuppress ignore-end \"sudsy-ignore-end\"\nsuppress ignore-start \"fmt: off\"\nsuppress ignore-start \"fmt:off\"\nsuppress ignore-start \"yapf: disable\"\nsuppress ignore-end \"fmt: on\"\nsuppress ignore-end \"fmt:on\"\nsuppress ignore-end \"yapf: enable\"\nsuppress ignore-line \"fmt: skip\"\nsuppress ignore-line \"fmt:skip\"\nsuppress disable-line \"noqa\" from ruff\nsuppress disable-file \"ruff: noqa\" from ruff\nsuppress disable \"ruff: disable\" from ruff\nsuppress enable \"ruff: enable\" from ruff\n") => Some(&[
+        ("python", "suppress disable-next-line \"sudsy-disable-next-line\"\nsuppress disable-line \"sudsy-disable-line\"\nsuppress disable \"sudsy-disable\"\nsuppress enable \"sudsy-enable\"\nsuppress disable-file \"sudsy-disable-file\"\nsuppress ignore \"sudsy-ignore\"\nsuppress ignore-start \"sudsy-ignore-start\"\nsuppress ignore-end \"sudsy-ignore-end\"\nsuppress ignore-start \"fmt: off\"\nsuppress ignore-start \"fmt:off\"\nsuppress ignore-start \"yapf: disable\"\nsuppress ignore-end \"fmt: on\"\nsuppress ignore-end \"fmt:on\"\nsuppress ignore-end \"yapf: enable\"\nsuppress ignore-line \"fmt: skip\"\nsuppress ignore-line \"fmt:skip\"\nsuppress disable-line-or-import \"noqa\" from ruff\nsuppress disable-line-or-import \"NOQA\" from ruff\nsuppress disable-file \"ruff: noqa\" from ruff\nsuppress disable \"ruff: disable\" from ruff\nsuppress enable \"ruff: enable\" from ruff\n") => Some(&[
             Suppression { role: "disable-next-line", marker: "sudsy-disable-next-line", from: &[] },
             Suppression { role: "disable-line", marker: "sudsy-disable-line", from: &[] },
             Suppression { role: "disable", marker: "sudsy-disable", from: &[] },
@@ -310,7 +310,8 @@ pub(super) fn rows(language: &str, source: &str) -> Option<&'static [Suppression
             Suppression { role: "ignore-end", marker: "yapf: enable", from: &[] },
             Suppression { role: "ignore-line", marker: "fmt: skip", from: &[] },
             Suppression { role: "ignore-line", marker: "fmt:skip", from: &[] },
-            Suppression { role: "disable-line", marker: "noqa", from: &[("ruff", "")] },
+            Suppression { role: "disable-line-or-import", marker: "noqa", from: &[("ruff", "")] },
+            Suppression { role: "disable-line-or-import", marker: "NOQA", from: &[("ruff", "")] },
             Suppression { role: "disable-file", marker: "ruff: noqa", from: &[("ruff", "")] },
             Suppression { role: "disable", marker: "ruff: disable", from: &[("ruff", "")] },
             Suppression { role: "enable", marker: "ruff: enable", from: &[("ruff", "")] },

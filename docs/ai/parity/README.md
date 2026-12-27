@@ -68,7 +68,7 @@ The clang-format run does not compare line wrapping (the `wrap_compare` `note` o
 | revive | 97.5% | `1d6de91f` | 105 | 12 | 4 | 7 | 0 | 0 | 82 | 7 |
 | roslynator | 0.4% | `66718389` | 340 | 28 | 7 | 286 | 18 | 1 | 0 | 286 |
 | rubocop | 96.2% | `7514c1f3` | 160 | 27 | 5 | 69 | 0 | 0 | 59 | 69 |
-| ruff | 94.5% | `5f7a9ddb` | 981 | 135 | 1 | 687 | 0 | 18 | 140 | 687 |
+| ruff | 95.2% | `f38daa81` | 981 | 135 | 1 | 687 | 0 | 18 | 140 | 687 |
 | rustfmt | - | - | 15 | 8 | 0 | 0 | 0 | 2 | 5 | 0 |
 | shellcheck | 86.6% | `7514c1f3` | 520 | 19 | 22 | 0 | 0 | 0 | 479 | 0 |
 | shfmt | - | - | 9 | 1 | 1 | 0 | 0 | 3 | 4 | 0 |

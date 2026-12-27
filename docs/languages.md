@@ -134,7 +134,7 @@ The status and the numbers of every language are in the generated table "Languag
 <!-- generated:measured-python -->
 - **Measured:** Ready.
   - Format, ruff format: 97% of the files identical (1,060 of 1,085 files).
-  - Lint, ruff: 94% of its findings also reported (3,996 of 4,230 findings).
+  - Lint, ruff: 95% of its findings also reported (4,025 of 4,230 findings).
 <!-- /generated -->
 
 - Config section: `python`.

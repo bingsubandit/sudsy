@@ -26,8 +26,9 @@ X: TypeAlias = int
 
 from typing import Generic, TypeVar
 T = TypeVar("T")
+@print
 class A(Generic[T]):
-^ generic-class
+#       ^^^^^^^^^^ generic-class
     pass
 
 from typing import TypeVar

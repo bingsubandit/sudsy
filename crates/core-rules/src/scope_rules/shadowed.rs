@@ -75,6 +75,21 @@ fn is_expression_name(s: &Symbol) -> bool {
     s.flags.contains(Flags::EXPRESSION_NAME) && s.flags.contains(Flags::FUNCTION)
 }
 
+/// The flags of declarations that are not variables.
+const OTHER_KINDS: Flags = Flags::TYPE
+    .union(Flags::FUNCTION)
+    .union(Flags::CLASS)
+    .union(Flags::PARAMETER)
+    .union(Flags::IMPORT)
+    .union(Flags::ENUM)
+    .union(Flags::ENUM_MEMBER)
+    .union(Flags::NAMESPACE)
+    .union(Flags::INTERFACE)
+    .union(Flags::TYPE_ALIAS)
+    .union(Flags::TYPE_PARAMETER)
+    .union(Flags::EXPRESSION_NAME)
+    .union(Flags::REDIRECT);
+
 /// Is a declaration with these flags one of the `kinds`?
 pub(super) fn of_kind(flags: Flags, kinds: &[&str]) -> bool {
     kinds.is_empty()
@@ -86,7 +101,11 @@ pub(super) fn of_kind(flags: Flags, kinds: &[&str]) -> bool {
             "type" => flags.intersects(
                 Flags::INTERFACE | Flags::TYPE_ALIAS | Flags::TYPE_PARAMETER | Flags::ENUM,
             ),
-            _ => flags.intersects(Flags::VAR | Flags::LET | Flags::CONST | Flags::CATCH),
+            // a variable: declared as one, or by a plain assignment (a value with no other kind)
+            _ => {
+                flags.intersects(Flags::VAR | Flags::LET | Flags::CONST | Flags::CATCH)
+                    || !flags.intersects(OTHER_KINDS)
+            }
         })
 }
 
