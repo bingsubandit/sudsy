@@ -67,7 +67,6 @@ pub(super) fn rule(
 /// The file: package, imports (static first), then the types, with blank lines between.
 pub(super) fn program(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
     let items = flat(cx, node);
-    let eof = items.last().and_then(|e| e.as_token().cloned());
     let items: Vec<_> = items
         .into_iter()
         .filter(|e| e.kind() != k::EOF && !is_tok(e, ";"))
@@ -95,18 +94,7 @@ pub(super) fn program(cx: &FormatCtx<'_>, node: &SyntaxNode) -> R {
         }
         parts.push(el(cx, e)?);
     }
-    if let Some(eof) = eof {
-        let lead = comments::leading_comments(cx.grammar, &eof);
-        if !lead.is_empty() {
-            if !items.is_empty() {
-                parts.push(doc::hardline());
-                if comments::blank_lines_before(cx.grammar, &eof) > 0 {
-                    parts.push(doc::hardline());
-                }
-            }
-            parts.push(core_format::context::leading_comments_doc(&lead));
-        }
-    }
+    parts.extend(shapes::end_comments(cx, node, !items.is_empty())?);
     Ok(doc::concat(parts))
 }
 

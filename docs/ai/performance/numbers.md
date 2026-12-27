@@ -115,6 +115,44 @@ Good for: catching 0.1 percent and more of a phase before finish, on one languag
 
 Time is linear in file size (guards: `core-format/tests/scaling.rs`, `tools/perf-bench/tests/scaling.rs`). Remaining cost is spread over phases: layout is ~7 allocations per node (rowan red nodes), parse is mostly rowan's node builder. Release builds skip the safety check (a re-parse and tree compare, about a third of a debug run; `perf-bench` phases still time it). Allocator: mimalloc gives 1.3-1.4x over the system allocator.
 
+## Safety check in release builds (measured; the check stays debug-only)
+
+`core_format::safety::verify_with` (tree, token, comment and literal comparison of the input and the output) runs in debug builds only. Measured with a local switch in `provider-api` `format.rs` (`SUDSY_CHECK=all`: every file; `changed`: files whose output differs from the input; not committed), one release build for all variants. Method: `sudsy format --check .` (no writes) on shallow pinned clones of 19 first-use repos (844 MB; 57,314 files, 1.9 MB cap per file, no `node_modules`; the corpus is first-use repos formatted with default options, so 77% of the files change); warm: median of 5 runs after one untimed run; cold: files evicted with `posix_fadvise(DONTNEED)` before each of 3 runs. aarch64 Linux agent host (8 cores) with other agents running, so wall time is noisy (up to 2x between runs); user time is the figure to read. Languages: the ten largest by bytes of the corpus.
+
+| Corpus (files, changed)            | user, no check |  user, `all` | user, `changed` | cold user (none / all / changed) | files refused (none / all) |
+| ---------------------------------- | -------------: | -----------: | --------------: | -------------------------------- | -------------------------- |
+| mixed (57,314; 43,952)             |         85.2 s | 108.2 (+27%) |    106.6 (+25%) | 89.0 / 117.6 / 116.0 s           | 1,126 / 1,147              |
+| mixed, formatted once (57,304; 14) |         80.7 s | 106.9 (+32%) |      80.2 (-1%) | 79.9 / 108.8 / 77.9 s            | 1,132 / 1,132              |
+| JavaScript (20,018; 17,215)        |         17.3 s |  22.3 (+28%) |     21.9 (+26%) | 17.1 / 20.7 / 21.9 s             | 980 / 984                  |
+| TypeScript (16,695; 16,248)        |         12.6 s |  15.5 (+22%) |     15.3 (+20%) | 13.4 / 17.0 / 15.4 s             | 74 / 80                    |
+| Markdown (5,637; 3,987)            |         30.7 s |  44.3 (+44%) |     42.6 (+38%) | 31.9 / 46.4 / 43.8 s             | 0 / 2                      |
+| Python (4,731; 468)                |          6.4 s |   9.3 (+45%) |      7.6 (+18%) | 7.1 / 9.6 / 7.6 s                | 5 / 5                      |
+| Rust (1,476; 1,016)                |         15.2 s |   16.0 (+5%) |      16.0 (+5%) | 15.5 / 16.1 / 15.8 s             | 3 / 3                      |
+| JSON (1,909; 375)                  |          0.6 s |   0.7 (+25%) |       0.6 (+5%) | 0.6 / 0.8 / 0.6 s                | 37 / 37                    |
+| Java (1,905; 1,821)                |          1.4 s |   1.7 (+17%) |      1.7 (+15%) | 1.5 / 1.7 / 1.7 s                | 0 / 0                      |
+| Kotlin (736; 651)                  |          1.6 s |   2.2 (+33%) |      2.1 (+32%) | 1.7 / 2.1 / 2.1 s                | 0 / 0                      |
+| CSS (1,582; 679)                   |          0.5 s |   0.7 (+45%) |      0.6 (+31%) | 0.5 / 0.7 / 0.7 s                | 4 / 4                      |
+| YAML (1,071; 619)                  |          0.3 s |   0.6 (+64%) |      0.5 (+57%) | 0.4 / 0.6 / 0.6 s                | 2 / 2                      |
+
+The check costs 17-64% of the user time of a file that changes, and nothing for a file that does not (`changed` on a formatted tree: -1%, inside the noise). Cold and warm differ by less than the noise of the host. Wall time of the mixed corpus: 19.9 s without the check, 19.9 s with `all` and 28.1 s with `changed` in the warm runs (contention; the check is parallel per file like the format). The corpus is not a place where the check refuses much: the added refusals (`all` over `none`) are 21 files of 57,314 (mixed), and the first-use sweep over 124 repos refused about 150 files before this step.
+
+Refusals of the first-use sweep (124 repos, `SUDSY_CHECK=all`, before the fixes of this step), real bug or false alarm of the check:
+
+|     Files | Message                                                                                          | Verdict                                                                                                  |
+| --------: | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+|        79 | Java comment after the last declaration lost (junit5)                                            | real (data loss in release builds); fixed                                                                |
+|        26 | JS `ExpressionStatement` vs `EmptyStatement` (next.js; semi: false, a `;` written by the author) | false alarm: the release output equals the input; the tree differs only by the `;` the formatter keeps   |
+|        12 | JS `Directive` vs `ExpressionStatement` (7 next.js `page.js`, 3 vuejs-core, 2 vitepress)         | real (the protecting `;` after a directive was dropped); fixed (the 5 of vue pass now; not each reduced) |
+|         1 | Markdown setext underline dropped in a list (prettier `heading/setext/child.md`)                 | real; fixed                                                                                              |
+|         2 | Markdown `Inline` vs `Eof` (a last line of blanks)                                               | false alarm of the check                                                                                 |
+| 1 + 1 + 5 | Markdown huge list number, CJK emphasis, code in list items                                      | real, open (bugs.md)                                                                                     |
+| 7 + 3 + 1 | HTML CDATA, attribute quotes, SQL identifier fold                                                | real, open                                                                                               |
+| 6 + 1 + 4 | JS/TS output does not parse, `a < b > c` becomes a call, comment lost                            | real, open                                                                                               |
+
+Format cost of the layout changes of the step that measured this (`scripts/minibench.sh`, callgrind instructions, aarch64 host, against origin/main): Rust format +1.8% (hugs measured from the printed layout), Java +0.1%, JavaScript +0.3%, proto +0.2% (`doc::statement_end` after each statement: one shared document, a reference count), Markdown, JSON, YAML, svelte and Go within 0.1%.
+
+The 21 refusals of `all` over `none` in the mixed corpus are the open rows of bugs.md; before this step the same sweep showed none in a release build only because the check did not run.
+
 ## Default-on lint rules that were off for cost (`scripts/minibench.sh` over every `bench/inputs` language with a lint phase, `.total` and `.allocs` rows of `lint`, against the merge-base; aarch64 agent host)
 
 The check is the whole default rule set of every language, not one rule in one language: a shared change moves the other languages (a per-rule run with `PERF_RULE=<id> perf-bench fixed <lang> lint` under callgrind gives the cost of one rule). On: go `redefines-builtin-id` (+34.2% instructions, +18.3% allocations of the go lint: it reads declarations only, `bind_declarations`, with no references, no scope nodes and only the predeclared names kept), bat `no-non-ascii` (+13.4% instructions, +28.6% allocations of the bat lint), bat `no-duplicate-label` and `no-shift-in-block` (together with `no-non-ascii` and the two other default rules: +13.0% instructions, +24.1% allocations of the bat lint), powershell `no-automatic-variable-assignment` (+26.2% instructions, +22.2% allocations of the ps1 lint; github-actions lint-query +0.05% and +0.46%), php `implicit-nullable-parameter` (+8.5%, +38.1%), rb `hash-compare-by-identity`, `missing-super`, `inherit-exception`, `unknown-rule-in-directive` (+14.7%, +7.0%), gradle `no-floating-version` (+31.0%, +26.5%). Every other language's lint moves by less than 1% (instructions) and 0 allocations (local callgrind, aarch64 agent host, allocator excluded). Alone over the empty rule set, instructions and allocations: bat `no-duplicate-label` +0.28 M and 40, `no-shift-in-block` +0.50 M and 12, go `redefines-builtin-id` +3.7 M and 184 (declarations only: `bind_declarations`), powershell `no-automatic-variable-assignment` +2.5 M and 1,185 (two regex builds and about 5,000 candidate nodes).

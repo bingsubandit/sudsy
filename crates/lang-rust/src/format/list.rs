@@ -36,7 +36,7 @@ pub(super) fn list_with(
     cx: &FormatCtx<'_>,
     els: &[SyntaxElement],
     style: &BracketStyle,
-    overflow: Option<Doc>,
+    overflow: Option<shapes::Overflow>,
 ) -> R {
     let (e, t, s) = (
         |e: &SyntaxElement| el(cx, e),

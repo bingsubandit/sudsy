@@ -323,3 +323,22 @@ fn wrapped_rows_of_an_array_table_are_read_back_as_rows() {
         "class A {\n  void t() {\n    g(new UUID(1,2), C.f(new byte[] {\n        (byte) 0xff, (byte) 0xff, (byte) 0xff, (byte) 0xff, (byte) 0xff, (byte) 0xff,\n        (byte) 0xff, (byte) 0xff, (byte) 0xff, (byte) 0xff, (byte) 0xff, (byte) 0xff,\n        (byte) 0xff, (byte) 0xff, (byte) 0xff, (byte) 0xff}, 0));\n  }\n}\n",
     );
 }
+
+/// A comment behind the last declaration of the file stays (the end of the file is no element of
+/// the declarations).
+#[test]
+fn a_comment_after_the_last_declaration_stays() {
+    assert_eq!(
+        fmt("class A {\n  int x;\n}\n// end\n"),
+        "class A {\n  int x;\n}\n// end\n"
+    );
+}
+
+/// A second comment that follows a statement ending in `)));` stands at the statement's indent
+/// (the second format reads it as a comment before the `}`).
+#[test]
+fn a_second_comment_after_a_statement_stands_at_its_indent() {
+    fmt(
+        "class A {\n    void f() {\n        g(r, //\n                h( //\n                        x //\n                ) //\n        );\n    }\n}\n",
+    );
+}

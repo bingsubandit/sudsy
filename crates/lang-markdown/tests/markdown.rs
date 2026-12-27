@@ -327,3 +327,8 @@ fn tab_in_a_fence_of_a_block_quote_keeps_the_block_laid_out() {
         "> A\n>\n> ```\n> \tx\n> ```\n>\n> B\n"
     );
 }
+
+#[test]
+fn a_setext_heading_that_ends_a_list_keeps_its_underline() {
+    assert_eq!(fmt("- in\n  ===\n"), "- in\n  ===\n");
+}

@@ -40,13 +40,16 @@ impl Render<'_> {
             SyntaxElement::Token(t) => self.cs().chain_of_token(t),
         };
         let (mut from, mut to) = (start(&f), end(&l));
-        if let SyntaxElement::Node(n) = e
-            && n.kind() == k::HEADING
-        {
-            // The markers are trivia outside the text: an ATX heading's `#`s, a setext underline.
-            if atx_level(self.src, n).is_some() {
+        if let SyntaxElement::Node(n) = e {
+            // The markers are trivia outside the text: an ATX heading's `#`s, a setext underline
+            // (also that of a heading that ends a list or a quote: the container ends before it).
+            if n.kind() == k::HEADING && atx_level(self.src, n).is_some() {
                 from = self.src[..from].trim_end_matches([' ', '\t', '#']).len();
-            } else {
+            } else if std::iter::once(n.clone()).chain(n.descendants()).any(|h| {
+                h.kind() == k::HEADING
+                    && atx_level(self.src, &h).is_none()
+                    && significant(&h).last().is_some_and(|t| end(&t) == to)
+            }) {
                 to += self.src[to..].find('\n').map_or(0, |i| i + 1);
                 to += self.src[to..].find('\n').unwrap_or(self.src.len() - to);
             }

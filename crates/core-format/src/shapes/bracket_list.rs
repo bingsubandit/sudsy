@@ -356,7 +356,7 @@ pub fn bracket_list_hugging(
     p: &Print<'_>,
     els: &[SyntaxElement],
     style: &BracketStyle,
-    overflow: Option<Doc>,
+    overflow: Option<Overflow>,
 ) -> R {
     let (Some(open), Some(close)) = (els.first(), els.last()) else {
         return (p.seq)(els);
@@ -552,7 +552,12 @@ pub fn bracket_list_hugging(
         ]),
         None => expanded,
     };
-    let Some(last_doc) = overflow else {
+    let Some(Overflow {
+        doc: last_doc,
+        below,
+        head,
+    }) = overflow
+    else {
         return Ok(expanded);
     };
     // (a last item wider than what the width of the list leaves it breaks its own list)
@@ -612,11 +617,24 @@ pub fn bracket_list_hugging(
     } else {
         doc::concat(flat)
     };
-    Ok(doc::conditional_group(vec![
-        flat,
-        doc::concat(hug),
-        expanded,
-    ]))
+    // (a one-expression closure body that fits a line of its own under the call: no hug)
+    // (an item with a forced break has no one-line form: its own lines break the groups it holds
+    // whatever the width, so the hug is the layout that keeps its head on the line)
+    let mut layouts = vec![doc::concat(hug), expanded.clone()];
+    if below.is_none() || !docs[n - 1].will_break() {
+        layouts.insert(0, flat);
+    }
+    let hugged = doc::conditional_group(layouts);
+    // (the head of the hugged call and the parameters of its closure stay on the line they start on)
+    let hugged = if head > 0 {
+        doc::fits_at_cursor_line(head, hugged, expanded.clone())
+    } else {
+        hugged
+    };
+    Ok(match below {
+        Some(width) => doc::fits_below_line(1, width, expanded, hugged),
+        None => hugged,
+    })
 }
 
 /// The layout of a macro's arguments with the format string on a line of its own: the items before
@@ -715,6 +733,9 @@ pub struct HugKinds<'a> {
     pub block_head: usize,
     /// A receiver narrower than this (`te.test_root()`) is no root that a chain hangs from.
     pub short_root: usize,
+    /// Kinds of an arrow's body that stand on the head's line without braces however long they are
+    /// (a struct literal): a block of one such expression is no block to hug.
+    pub bare: &'a [SyntaxKind],
 }
 
 /// Does a variant next to the one that holds `node` (a list) break, by the widths `caps` allow its
@@ -763,6 +784,27 @@ fn flat_width_of(cx: &FormatCtx<'_>, node: &SyntaxNode) -> usize {
     width
 }
 
+/// The last item of a list in its hugging layout (see [`overflow`]).
+pub struct Overflow {
+    pub doc: Doc,
+    /// The width of the call that the last item holds on one line of its own: when it fits one
+    /// level below the list, the list does not hug (its closure has no braces to keep).
+    pub below: Option<usize>,
+    /// The columns from the opening delimiter to the end of the line that opens the body of that
+    /// closure: the hug needs them behind the text printed so far (`0`: no limit).
+    pub head: usize,
+}
+
+impl Overflow {
+    fn hug(doc: Doc) -> Self {
+        Self {
+            doc,
+            below: None,
+            head: 0,
+        }
+    }
+}
+
 /// The document of the last item in its hugging layout, or `None` when it does not hug: a node of
 /// `kinds.arrow` printed by `arrow`, one of `kinds.last`, or the only item of a kind in
 /// `kinds.sole`, as the language prints it. `combine`: the list is the one argument of a callee
@@ -773,7 +815,7 @@ pub fn overflow(
     kinds: &HugKinds<'_>,
     combine: bool,
     arrow: &dyn Fn(&SyntaxNode) -> R,
-) -> Result<Option<Doc>, FormatError> {
+) -> Result<Option<Overflow>, FormatError> {
     let Some(item) = its.last().filter(|i| i.els.len() == 1) else {
         return Ok(None);
     };
@@ -782,7 +824,7 @@ pub fn overflow(
         && kinds.sole.contains(&t.kind())
         && t.text().contains('\n')
     {
-        return crate::seq::el(cx, e).map(Some);
+        return crate::seq::el(cx, e).map(|d| Some(Overflow::hug(d)));
     }
     let Some(SyntaxElement::Node(n)) = item.els.first() else {
         return Ok(None);
@@ -819,13 +861,13 @@ pub fn overflow(
         return Ok(None);
     }
     if kinds.arrow == Some(kind) && inner == *n {
-        return arrow(n).map(Some);
+        return arrow(n).map(|d| Some(Overflow::hug(d)));
     }
     // (an arrow behind prefix words, `&mut |x| { .. }`, hugs as the arrow does)
     if kinds.arrow == Some(kind)
         && let Some(prefix) = prefix_words(cx, n, &inner)
     {
-        return arrow(&inner).map(|d| Some(doc::concat(vec![doc::text(prefix), d])));
+        return arrow(&inner).map(|d| Some(Overflow::hug(doc::concat(vec![doc::text(prefix), d]))));
     }
     if its.len() == 1 && kinds.root_width > 0 && kinds.chain_links.contains(&kind) {
         let mut root = inner.clone();
@@ -841,27 +883,32 @@ pub fn overflow(
             return Ok(None);
         }
     }
-    let hugs_inside = || {
-        inner
+    // (what the last argument of a called list does: `None` no hug, `Some(below)` hug)
+    let hugs_inside = || -> Option<(usize, Option<usize>)> {
+        let l = inner.children().last()?.children().last()?;
+        if kinds.last.contains(&l.kind())
+            || (kinds.sole.contains(&l.kind()) && one_link(cx, &inner, kinds))
+        {
+            return Some((0, None));
+        }
+        let b = l
             .children()
             .last()
-            .and_then(|args| args.children().last())
-            .is_some_and(|l| {
-                kinds.last.contains(&l.kind())
-                    || (kinds.sole.contains(&l.kind()) && one_link(cx, &inner, kinds))
-                    || (kinds.arrow == Some(l.kind())
-                        && l.children().last().is_some_and(|b| {
-                            kinds.last.contains(&b.kind())
-                                && (keeps_braces(&b) || short_head(cx, &inner, &l, &b, kinds))
-                        }))
-            })
+            .filter(|b| kinds.last.contains(&b.kind()));
+        b.filter(|_| kinds.arrow == Some(l.kind()))
+            .and_then(|b| short_head(cx, &inner, &l, &b, kinds))
     };
-    if kinds.last.contains(&kind)
+    let (mut below, mut head) = (None, 0);
+    let hugs = kinds.last.contains(&kind)
         || (its.len() == 1
             && (combine
                 || kinds.sole.contains(&kind)
-                || (kinds.sole_calls.contains(&kind) && hugs_inside())))
-    {
+                || (kinds.sole_calls.contains(&kind)
+                    && hugs_inside().is_some_and(|(h, b)| {
+                        (head, below) = (h, b);
+                        true
+                    }))));
+    if hugs {
         // (a closure with a braced body at the end of a hugged call keeps the braces: they decide the
         // layout of the next format, so the hug must not print less than the source has)
         let closure = inner
@@ -877,8 +924,8 @@ pub fn overflow(
         return match closure {
             Some(l) if kinds.sole_calls.contains(&kind) => cx
                 .with_block_form(l.text_range(), || cx.format(n))
-                .map(Some),
-            _ => cx.format(n).map(Some),
+                .map(|doc| Some(Overflow { doc, below, head })),
+            _ => cx.format(n).map(|doc| Some(Overflow { doc, below, head })),
         };
     }
     Ok(None)
@@ -893,15 +940,17 @@ fn one_link(cx: &FormatCtx<'_>, call: &SyntaxNode, kinds: &HugKinds<'_>) -> bool
 }
 
 /// Do the tokens of `call` in front of its argument `last` fit on one line of `kinds.block_head`?
+/// Then the call hugs it, and the answer holds the width of the call on a line of its own when
+/// the body of `block` loses its braces there.
 fn short_head(
     cx: &FormatCtx<'_>,
     call: &SyntaxNode,
     last: &SyntaxNode,
     block: &SyntaxNode,
     kinds: &HugKinds<'_>,
-) -> bool {
+) -> Option<(usize, Option<usize>)> {
     if kinds.block_head == 0 {
-        return false;
+        return None;
     }
     let end = last.text_range().start();
     let head: usize = call
@@ -912,22 +961,33 @@ fn short_head(
         .sum();
     // (the head and the parameters keep their line, and a body of one expression loses its braces
     // when the item fits a line of its own)
-    let col = call
-        .first_token()
-        .map_or(0, |t| crate::comments::column(&t));
     let params = last.children().next().filter(|n| n != block);
     // (parameters that break themselves leave no head to hug)
-    if params
-        .as_ref()
-        .is_some_and(|n| n.text().to_string().contains('\n'))
+    if head > kinds.block_head
+        || params
+            .as_ref()
+            .is_some_and(|n| n.text().to_string().contains('\n'))
     {
-        return false;
+        return None;
     }
     let params_width = params.map_or(0, |n| flat_width_of(cx, &n));
-    let body = flat_width_of(cx, block);
-    head <= kinds.block_head
-        && col + head + params_width + 4 < 100
-        && (keeps_braces(block) || line_indent(call) + 4 + head + params_width + body + 4 > 100)
+    // (a body of one expression of a `bare` kind loses its braces and lays out its own lines: the
+    // call has no closure with a block to hug)
+    if !keeps_braces(block)
+        && block.children().next().is_some_and(|e| {
+            // (the statement of an expression holds the expression alone)
+            let mut kids = e.children();
+            let expr = kids.next().filter(|_| kids.next().is_none()).unwrap_or(e);
+            kinds.bare.contains(&expr.kind())
+        })
+    {
+        return None;
+    }
+    let line = 1 + head + params_width + 3;
+    Some((
+        line,
+        (!keeps_braces(block)).then(|| head + params_width + flat_width_of(cx, block) + 4),
+    ))
 }
 
 /// The words and signs in front of `inner` in the wrappers from `node` down to it (`&mut `), when
@@ -965,21 +1025,6 @@ fn prefix_words(cx: &FormatCtx<'_>, node: &SyntaxNode, inner: &SyntaxNode) -> Op
         cur = last;
     }
     Some(out)
-}
-
-/// The columns of blanks in front of the first token of the source line of `node`.
-fn line_indent(node: &SyntaxNode) -> usize {
-    let mut line = String::new();
-    let mut prev = node.first_token().and_then(|t| t.prev_token());
-    while let Some(t) = prev {
-        if let Some(i) = t.text().rfind('\n') {
-            line.insert_str(0, &t.text()[i + 1..]);
-            break;
-        }
-        line.insert_str(0, t.text());
-        prev = t.prev_token();
-    }
-    line.chars().take_while(|c| *c == ' ').count()
 }
 
 /// Does a block hold more than one expression, so that it keeps its braces as a body?

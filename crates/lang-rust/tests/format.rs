@@ -355,3 +355,71 @@ fn eighteen_columns_of_fields_stay_before_the_dots() {
     let src = "fn f() {\n    match edit {\n        SwatchEdit::Add {\n            group, name, color, ..\n        } => new_swatch(app, group, name, &color),\n    }\n}\n";
     assert_eq!(fmt(src), src);
 }
+
+/// shared: bracket_list hug, decided by the width the printer measures: the head of the hugged call
+/// is wider than the line at this depth, whatever column the source has it on (a second format
+/// must not hug where the first did not)
+#[test]
+fn a_hug_is_decided_by_the_printed_column() {
+    fmt(r#"fn f() {
+    if x {
+        if x {
+            if x {
+                if x {
+                    if x {
+                        if x {
+                            if x {
+                                parse(
+                                    Cow::Borrowed(key.as_str()),
+                                    Some(
+                                        decl.init.as_deref().map(Cow::Borrowed).unwrap_or_else(|| {
+                                            Cow::Owned(*Expr::undefined(DUMMY_SP))
+                                        }),
+                                    ),
+                                    span,
+                                )
+                                .await?
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+"#);
+}
+
+/// shared: bracket_list hug, a closure body of one struct literal has no braces to keep, so the
+/// call does not hug it, with braces in the source or without
+#[test]
+fn a_closure_with_a_struct_body_does_not_make_its_call_hug() {
+    fmt(r#"fn f() {
+    if x {
+        if y {
+            old_edges.extend(task.iter_outdated_cell_dependencies().map(|cell| {
+                OutdatedEdge::CellDependency {
+                    dependent: task_id,
+                    cell,
+                }
+            }));
+        }
+    }
+}
+"#);
+    fmt(r#"fn f() {
+    if x {
+        if y {
+            old_edges.extend(
+                task.iter_outdated_cell_dependencies_keyed()
+                    .map(|(cell, key)| OutdatedEdge::KeyedCellDependency {
+                        dependent: task_id,
+                        cell,
+                        key,
+                    }),
+            );
+        }
+    }
+}
+"#);
+}

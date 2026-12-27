@@ -257,6 +257,7 @@ pub fn print_counting(doc: &mut Doc, opts: &PrintOptions) -> (String, usize, Pri
         reserved: 0,
         suffixes: Vec::new(),
         suffix_at: None,
+        statement_end: None,
         line_level: 0,
         remeasure: false,
         group_modes: HashMap::new(),
@@ -284,6 +285,8 @@ struct Printer<'a> {
     suffixes: Vec<Cmd<'a>>,
     /// Where the output stood when the last pending comments were queued.
     suffix_at: Option<usize>,
+    /// Where the last statement ended: the output length and the indent of the statement.
+    statement_end: Option<(usize, usize)>,
     /// The indentation level of the current line.
     line_level: usize,
     /// Set after a hard line in flat mode: the next group must be measured again.
@@ -326,12 +329,21 @@ impl<'a> Printer<'a> {
     /// output again reads it as a comment on one of them).
     fn flush_suffixes(&mut self, cmds: &mut Vec<Cmd<'a>>, indent: usize, keep_deeper: bool) {
         self.suffix_at = Some(self.out.len());
+        // (a statement that ended on this line: its comments stand at its indent)
+        let ended = self
+            .statement_end
+            .filter(|(at, _)| self.out.get(*at..).is_some_and(|s| s.trim().is_empty()));
         for mut c in self.suffixes.drain(..).rev() {
             if matches!(c.item, Item::Doc(d) if std::ptr::eq(d, &HARD_LINE)) {
                 // (the deeper of the break's indent and the comment's: where it was queued, but
                 // not deeper than the line it follows, so a comment after a statement stands at
                 // the statement's indent and not at a closing brace's)
                 let width = |i: usize| self.indents.levels[i].width;
+                if let Some((_, level)) = ended {
+                    c.indent = level;
+                    cmds.push(c);
+                    continue;
+                }
                 let from = if keep_deeper || width(c.indent) < width(self.line_level) {
                     c.indent
                 } else {
@@ -784,7 +796,10 @@ impl<'a> Printer<'a> {
                 ..cmd
             }),
             Item::Doc(Doc::Label(l, d))
-                if !matches!(*l, doc::PAD | doc::CLOSER_BREAK | doc::CLOSER_BREAK_STRICT) =>
+                if !matches!(
+                    *l,
+                    doc::PAD | doc::CLOSER_BREAK | doc::CLOSER_BREAK_STRICT | doc::STATEMENT_END
+                ) =>
             {
                 cmds.push(Cmd {
                     item: Item::Doc(d),
@@ -851,6 +866,9 @@ impl<'a> Printer<'a> {
                 self.pos = target;
             }
             Doc::Fallback(text, d) => self.fallback(text, d, indent, mode),
+            Doc::Label(doc::STATEMENT_END, _) => {
+                self.statement_end = Some((self.out.len(), indent))
+            }
             Doc::Label(doc::CLOSER_BREAK, d) => {
                 self.closer_break(d, indent, mode, cmds, "()]}?> ", false)
             }

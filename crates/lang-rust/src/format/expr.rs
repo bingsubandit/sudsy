@@ -353,6 +353,7 @@ const HUG: shapes::HugKinds<'static> = shapes::HugKinds {
     root_width: 0,
     block_head: CALL_WIDTH,
     short_root: 4,
+    bare: CLOSURE_KEEP,
 };
 
 const CHAIN_LINKS: &[SyntaxKind] = &[
@@ -393,6 +394,7 @@ const PAT_HUG: shapes::HugKinds<'static> = shapes::HugKinds {
     root_width: 0,
     block_head: 0,
     short_root: 0,
+    bare: &[],
 };
 
 const PEEL: &[SyntaxKind] = &[k::REF_EXPR, k::TRY_EXPR, k::UNARY_EXPR, k::CAST_EXPR];
@@ -673,6 +675,7 @@ const META_HUG: shapes::HugKinds<'static> = shapes::HugKinds {
     root_width: 0,
     block_head: 0,
     short_root: 0,
+    bare: &[],
 };
 
 /// The tokens of an attribute: on one line, a blank after each comma and none before it, the

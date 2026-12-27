@@ -283,21 +283,8 @@ pub fn command_list(cx: &FormatCtx<'_>, node: &SyntaxNode, spec: &Commands<'_>) 
         i = j + 1;
     }
     let tail_depth = after[items.len()];
-    let eof = cx
-        .last_token(node)
-        .or_else(|| node.last_token())
-        .ok_or_else(|| FormatError::Shape("File without tokens".into()))?;
-    let trailing = comments::leading_comments(g, &eof);
-    if !trailing.is_empty() {
-        let mut tail = Vec::new();
-        if !items.is_empty() {
-            tail.push(doc::hardline());
-            if comments::blank_lines_before(g, &eof) > 0 {
-                tail.push(doc::hardline());
-            }
-        }
-        tail.push(crate::context::leading_comments_doc(&trailing));
-        parts_out.push(indented(tail_depth, doc::concat(tail)));
+    if let Some(tail) = super::end_comments(cx, node, !items.is_empty())? {
+        parts_out.push(indented(tail_depth, tail));
     }
     Ok(doc::concat(parts_out))
 }

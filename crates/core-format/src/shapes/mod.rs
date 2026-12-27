@@ -49,13 +49,13 @@ pub use binary_chain::{
 };
 pub use block::{
     BlockStyle, Continuations, LabelStyle, annotation_line, blank_before, block, block_between,
-    block_open_inside, braces, document, empty_braces, headed_braces, labeled, labeled_statement,
-    one_statement_block, one_statement_or_block, open_comments, opens_inside, single_line_body,
-    source_blank_lines, spread_cases_style, statement_sequence, statement_sequence_of,
-    statement_sequence_with, statements_after_break, terminator_when_broken,
+    block_open_inside, braces, document, empty_braces, end_comments, headed_braces, labeled,
+    labeled_statement, one_statement_block, one_statement_or_block, open_comments, opens_inside,
+    single_line_body, source_blank_lines, spread_cases_style, statement_sequence,
+    statement_sequence_of, statement_sequence_with, statements_after_break, terminator_when_broken,
 };
 pub use bracket_list::{
-    BracketStyle, HugKinds, Item as ListItem, Print, Short, Simplicity, bracket_list,
+    BracketStyle, HugKinds, Item as ListItem, Overflow, Print, Short, Simplicity, bracket_list,
     bracket_list_hugging, items as list_items, overflow as list_overflow, sibling_breaks,
 };
 pub use call_arguments::{

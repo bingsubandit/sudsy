@@ -799,6 +799,7 @@ fn sequence_items(
         if let Some(sep) = &items[i].sep {
             parts.push(cx.token(sep));
         }
+        parts.push(doc::statement_end());
         // (the other branch of a conditional inside a statement continues it)
         // (only a language with `#else`-like chains has them)
         if i > 0
@@ -875,6 +876,32 @@ fn shares_line(cx: &FormatCtx<'_>, prev: &Rendered, next: &Rendered) -> bool {
         && comments::leading_comments(g, &after).is_empty()
 }
 
+/// The comments in front of the end of the file `node` (after its last item), each on a line of
+/// its own with the blank line the source has before them; `None` when there are none.
+pub fn end_comments(
+    cx: &FormatCtx<'_>,
+    node: &SyntaxNode,
+    has_items: bool,
+) -> Result<Option<Doc>, FormatError> {
+    let eof = cx
+        .last_token(node)
+        .or_else(|| node.last_token())
+        .ok_or_else(|| FormatError::Shape("File without tokens".into()))?;
+    let trailing = comments::leading_comments(cx.grammar, &eof);
+    if trailing.is_empty() {
+        return Ok(None);
+    }
+    let mut parts = Vec::new();
+    if has_items {
+        parts.push(doc::hardline());
+        if comments::blank_lines_before(cx.grammar, &eof) > 0 {
+            parts.push(doc::hardline());
+        }
+    }
+    parts.push(crate::context::leading_comments_doc(&trailing));
+    Ok(Some(doc::concat(parts)))
+}
+
 /// A document of statements: the root's items as a [`statement_sequence_with`], then the comments
 /// at the end of the file, which the zero-width end-of-file token owns.
 pub fn document(
@@ -891,20 +918,7 @@ pub fn document(
         force_blank,
         false,
     )?];
-    let eof = cx
-        .last_token(node)
-        .or_else(|| node.last_token())
-        .ok_or_else(|| FormatError::Shape("Document without tokens".into()))?;
-    let trailing = comments::leading_comments(cx.grammar, &eof);
-    if !trailing.is_empty() {
-        if !items.is_empty() {
-            parts.push(doc::hardline());
-            if comments::blank_lines_before(cx.grammar, &eof) > 0 {
-                parts.push(doc::hardline());
-            }
-        }
-        parts.push(crate::context::leading_comments_doc(&trailing));
-    }
+    parts.extend(end_comments(cx, node, !items.is_empty())?);
     Ok(doc::concat(parts))
 }
 

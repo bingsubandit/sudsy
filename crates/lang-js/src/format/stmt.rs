@@ -94,7 +94,7 @@ fn expression_statement(node: &SyntaxNode, cx: &FormatCtx<'_>) -> R {
         // After `{` or `case x:` nothing is continued (and the `;` would be an empty statement).
         && node.prev_sibling().is_some_and(|p| {
             let name = cx.grammar.name(p.kind());
-            name.ends_with("Statement") || name.ends_with("Declaration")
+            name.ends_with("Statement") || name.ends_with("Declaration") || name == "Directive"
         })
         && cx
             .first_token(expr)

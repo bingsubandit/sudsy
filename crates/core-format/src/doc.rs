@@ -1114,6 +1114,23 @@ pub fn fallback(source: &str, d: Doc) -> Doc {
     Doc::Fallback(Arc::from(source), Box::new(d))
 }
 
+/// The label of [`statement_end`].
+pub const STATEMENT_END: &str = "statement-end";
+
+/// Marks the end of a statement: a line comment that follows the statement's last line after the
+/// comment of that line stands at the statement's indent (a comment of a line that goes on with
+/// the statement stands at the deeper indent of its argument or operand).
+pub fn statement_end() -> Doc {
+    // (one document per thread: a statement costs a reference count, not an allocation)
+    thread_local! {
+        static END: Arc<SharedDoc> = Arc::new(SharedDoc {
+            doc: label(STATEMENT_END, Doc::Nil),
+            forced: false,
+        });
+    }
+    Doc::Shared(END.with(Arc::clone))
+}
+
 /// The label of [`closer_break`].
 pub const CLOSER_BREAK: &str = "closer-break";
 

@@ -29,7 +29,7 @@ Hand-written lexer and parser (`crates/lang-rust/src/lexer.rs`, `parser/`) on th
 | `member_chain_width` | int 0-1000 | `60` | The links of a member chain on one line are at most this many columns wide, else the chain breaks (`fitted` style; 0: no limit). |
 <!-- /generated -->
 
-A call whose last argument is a closure with a braced body hugs it with the braces kept (`shapes::bracket_list` marks the closure with `FormatCtx::with_block_form`), so the next format reads the same layout.
+A call whose last argument is a closure with a braced body hugs it with the braces kept (`shapes::bracket_list` marks the closure with `FormatCtx::with_block_form`), so the next format reads the same layout. The hug is decided from the printed layout, never from source columns: the printer measures the line of the head (`fits_at_cursor_line`) and the body that stays on it (`fits_below_line`); a closure whose body is one expression of a `bare` kind (a struct literal) loses its braces and does not make the call hug.
 
 ## Parity with rustfmt
 

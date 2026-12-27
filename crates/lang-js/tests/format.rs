@@ -611,3 +611,16 @@ fn nested_conditional_after_a_line_comment_indents_its_test_once() {
         "a({x: [function () {\nmodule.exports = T ? classofRaw : function (it) {\n  return it === undefined ? 'Undefined' : it === null ? 'Null'\n    // @@toStringTag case\n    : typeof (tag = tryGet(O = Object(it), TO_STRING_TAG)) == 'string' ? tag\n    // builtinTag case\n    : CORRECT_ARGUMENTS ? classofRaw(O)\n    // ES3 arguments fallback\n    : (result = classofRaw(O)) == 'Object' && isCallable(O.callee) ? 'Arguments' : result;\n};\n}]});\n",
     );
 }
+
+#[test]
+fn a_statement_after_a_directive_keeps_its_protecting_semicolon_without_semicolons() {
+    // Without the `;` the directive would be called with `[a]`.
+    let semi_off = vec![("semi", OptionValue::Bool(false))];
+    assert_eq!(
+        fmt_with(
+            semi_off,
+            "function f() {\n  \"use server\"\n  ;[a].map(b)\n}\n"
+        ),
+        "function f() {\n  \"use server\"\n  ;[a].map(b)\n}\n"
+    );
+}
