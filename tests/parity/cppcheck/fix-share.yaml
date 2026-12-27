@@ -20,7 +20,7 @@ reference:
     fixes-safe: 0,
     fixes-unsafe: 0
   }
-main: 43d50e87
+main: "219e8438"
 rules:
   "shiftTooManyBitsSigned": [12, "no", "no", 0, 0]
   "nullPointerOutOfMemory": [9, "no", "no", 0, 0]

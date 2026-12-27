@@ -6,7 +6,7 @@ pairs: 4409
 sudsy:
   {
     offers-safe: 0,
-    offers-unsafe: 5,
+    offers-unsafe: 10,
     suggestion: 25,
     fixes-safe: 6,
     fixes-unsafe: 7
@@ -20,14 +20,14 @@ reference:
     fixes-safe: 0,
     fixes-unsafe: 0
   }
-main: 43d50e87
+main: "219e8438"
 rules:
   "no-undef": [4081, "no", "no", 0, 0]
   "no-unused-vars": [260, "no", "suggestion", 0, 0]
   "no-empty": [19, "suggestion", "suggestion", 0, 0]
   "no-useless-escape": [19, "no", "suggestion", 0, 0]
   "no-case-declarations": [7, "no", "suggestion", 0, 0]
-  "no-cond-assign": [5, "no", "no", 5, 0]
+  "no-cond-assign": [5, "unsafe", "no", 5, 0]
   "no-fallthrough": [4, "suggestion", "no", 0, 0]
   "no-async-promise-executor": [3, "unsafe", "no", 0, 0]
   "no-control-regex": [2, "no", "no", 0, 0]

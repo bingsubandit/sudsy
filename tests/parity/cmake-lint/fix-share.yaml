@@ -6,10 +6,10 @@ pairs: 124892
 sudsy:
   {
     offers-safe: 69159,
-    offers-unsafe: 69159,
+    offers-unsafe: 69336,
     suggestion: 0,
-    fixes-safe: 16257,
-    fixes-unsafe: 16257
+    fixes-safe: 15792,
+    fixes-unsafe: 15803
   }
 reference:
   {
@@ -20,13 +20,13 @@ reference:
     fixes-safe: 0,
     fixes-unsafe: 0
   }
-main: 43d50e87
+main: "219e8438"
 rules:
   "C0307": [69159, "safe", "no", 2236, 0]
-  "C0301": [33397, "no", "no", 13043, 0]
+  "C0301": [33397, "no", "no", 12578, 0]
   "C0103": [18936, "no", "no", 0, 0]
   "C0111": [2247, "no", "no", 0, 0]
   "C0305": [704, "no", "no", 704, 0]
-  "C0306": [193, "no", "no", 166, 0]
+  "C0306": [193, "unsafe", "no", 177, 0]
   "C0303": [152, "no", "no", 108, 0]
   "C0112": [104, "no", "no", 0, 0]

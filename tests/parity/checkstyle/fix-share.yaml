@@ -8,8 +8,8 @@ sudsy:
     offers-safe: 76,
     offers-unsafe: 160,
     suggestion: 159,
-    fixes-safe: 8540,
-    fixes-unsafe: 8579
+    fixes-safe: 8559,
+    fixes-unsafe: 8643
   }
 reference:
   {
@@ -20,10 +20,10 @@ reference:
     fixes-safe: 0,
     fixes-unsafe: 0
   }
-main: 43d50e87
+main: "219e8438"
 rules:
   "MissingJavadocMethod": [18245, "no", "no", 0, 0]
-  "LineLength": [12977, "no", "no", 7635, 0]
+  "LineLength": [12977, "no", "no", 7650, 0]
   "MethodName": [7935, "no", "no", 0, 0]
   "JavadocParagraph": [5291, "no", "no", 0, 0]
   "SummaryJavadoc": [1497, "no", "no", 0, 0]
@@ -39,7 +39,7 @@ rules:
   "JavadocTagContinuationIndentation": [190, "no", "no", 0, 0]
   "EmptyCatchBlock": [159, "suggestion", "no", 0, 0]
   "ParameterName": [133, "no", "no", 0, 0]
-  "MissingSwitchDefault": [112, "unsafe", "no", 39, 0]
-  "NeedBraces": [76, "safe", "no", 72, 0]
+  "MissingSwitchDefault": [112, "unsafe", "no", 84, 0]
+  "NeedBraces": [76, "safe", "no", 76, 0]
   "TypeName": [40, "no", "no", 0, 0]
   "PackageName": [7, "no", "no", 0, 0]

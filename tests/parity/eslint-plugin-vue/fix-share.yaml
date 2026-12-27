@@ -20,7 +20,7 @@ reference:
     fixes-safe: 142,
     fixes-unsafe: 142
   }
-main: 43d50e87
+main: "219e8438"
 rules:
   "vue/require-default-prop": [923, "no", "no", 0, 0]
   "vue/no-dupe-keys": [296, "no", "no", 0, 0]

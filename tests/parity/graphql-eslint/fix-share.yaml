@@ -20,7 +20,7 @@ reference:
     fixes-safe: 0,
     fixes-unsafe: 0
   }
-main: 43d50e87
+main: "219e8438"
 rules:
   "naming-convention": [144, "no", "suggestion", 0, 0]
   "no-typename-prefix": [28, "no", "suggestion", 0, 0]

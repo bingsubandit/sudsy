@@ -9,7 +9,7 @@ sudsy:
     offers-unsafe: 11,
     suggestion: 0,
     fixes-safe: 8,
-    fixes-unsafe: 16
+    fixes-unsafe: 13
   }
 reference:
   {
@@ -20,14 +20,14 @@ reference:
     fixes-safe: 0,
     fixes-unsafe: 0
   }
-main: 43d50e87
+main: "219e8438"
 rules:
   "expression/types": [83, "no", "no", 0, 0]
   "events/schedule": [67, "no", "no", 0, 0]
   "syntax-check/unexpected-key": [59, "no", "no", 1, 0]
   "expression/context": [56, "no", "no", 0, 0]
   "syntax-check/empty": [45, "no", "no", 0, 0]
-  "syntax-check/missing-key": [36, "no", "no", 5, 0]
+  "syntax-check/missing-key": [36, "no", "no", 1, 0]
   "action/outdated-runner": [29, "no", "no", 0, 0]
   "events/inputs": [23, "no", "no", 0, 0]
   "glob": [20, "no", "no", 0, 0]
@@ -35,8 +35,8 @@ rules:
   "if-cond": [18, "no", "no", 0, 0]
   "permissions": [18, "no", "no", 0, 0]
   "events": [17, "no", "no", 0, 0]
-  "syntax-check/duplicate-key": [16, "no", "no", 1, 0]
-  "syntax-check/kind": [16, "no", "no", 1, 0]
+  "syntax-check/duplicate-key": [16, "no", "no", 3, 0]
+  "syntax-check/kind": [16, "no", "no", 0, 0]
   "runner-label/unknown": [14, "no", "no", 0, 0]
   "events/filters": [10, "no", "no", 0, 0]
   "syntax-check": [9, "no", "no", 0, 0]

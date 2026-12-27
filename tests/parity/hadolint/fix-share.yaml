@@ -5,11 +5,11 @@ version: 2.15.1
 pairs: 685
 sudsy:
   {
-    offers-safe: 12,
+    offers-safe: 6,
     offers-unsafe: 170,
     suggestion: 0,
-    fixes-safe: 4,
-    fixes-unsafe: 232
+    fixes-safe: 6,
+    fixes-unsafe: 240
   }
 reference:
   {
@@ -20,7 +20,7 @@ reference:
     fixes-safe: 0,
     fixes-unsafe: 0
   }
-main: 43d50e87
+main: "219e8438"
 rules:
   "DL4006": [153, "no", "no", 153, 0]
   "DL3008": [116, "no", "no", 0, 0]
@@ -34,9 +34,9 @@ rules:
   "DL3009": [14, "no", "no", 0, 0]
   "DL3067": [11, "no", "no", 0, 0]
   "DL3006": [8, "no", "no", 0, 0]
-  "DL3015": [6, "safe", "no", 2, 0]
+  "DL3015": [6, "unsafe", "no", 6, 0]
   "DL3059": [5, "no", "no", 0, 0]
-  "DL3014": [4, "safe", "no", 0, 0]
+  "DL3014": [4, "safe", "no", 4, 0]
   "DL3020": [3, "no", "no", 0, 0]
   "DL3000": [2, "no", "no", 0, 0]
   "DL3013": [2, "no", "no", 0, 0]

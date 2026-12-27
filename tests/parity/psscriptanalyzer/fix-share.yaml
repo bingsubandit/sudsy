@@ -20,7 +20,7 @@ reference:
     fixes-safe: 81,
     fixes-unsafe: 81
   }
-main: 43d50e87
+main: "219e8438"
 rules:
   "PSAvoidUsingWriteHost": [175, "no", "unknown", 0, 0]
   "PSUseShouldProcessForStateChangingFunctions": [140, "no", "unknown", 0, 0]

@@ -1029,9 +1029,10 @@ def target_line(tool, per, hit, total, owned, prefix="", wrong=0):
     return f"target {share}% ({hit} of {left}, same line); intentional: out of scope (wontfix) {out}, tool-wrong {wrong}, formatter findings counted as missing {owned}"
 
 
-def run_plain(tool, prefix, work):
+def run_plain(tool, prefix, work, unreadable=False):
     """`(findings, files the tool cannot read)` of ruff, ESLint, typescript-eslint or an ESLint plugin on the corpus folder `work`
-    (the ESLint config is written into it); findings are `(file name, rule, message, line)`."""
+    (the ESLint config is written into it); findings are `(file name, rule, message, line)`. `unreadable`: ruff's syntax errors name
+    unreadable files too (the fix share needs them; the coverage run leaves them as findings of no rule)."""
     if tool == "ruff":
         command, env = parity_format.tool_command(
             parity_format.tools()["lint"]["ruff"], prefix
@@ -1045,11 +1046,12 @@ def run_plain(tool, prefix, work):
             check=False,
             env=env,
         )
+        report = json.loads(run.stdout)
         return [
             (Path(d["filename"]).name, d["code"], d["message"], d["location"]["row"])
-            for d in json.loads(run.stdout)
+            for d in report
             if d["code"]
-        ], set()
+        ], {Path(d["filename"]).name for d in report if not d["code"] and unreadable}
     config = (
         plugin_config(tool, f'...{PLUGINS[tool]}.configs["flat/recommended"]')
         if tool in PLUGINS
@@ -1626,6 +1628,14 @@ def coverage(tool, sudsy, version, prefix, exe):
     )
 
 
+def unreadable_split(found, spec):
+    """`(findings, files the tool cannot read)`: the findings of the `unreadable` rules of the entry are not findings but name such files."""
+    names = spec.get("unreadable", [])
+    return [f for f in found if f[1] not in names], {
+        f[0] for f in found if f[1] in names
+    }
+
+
 def fix_share(
     tool, spec, version, prefix, exe, work, sudsy, extends, pairs, found, aliases
 ):
@@ -1691,12 +1701,15 @@ def fix_share(
         if spec
         else run_plain_fix,
         "rerun": (
-            lambda folder: parity_coverage.findings(
-                tool, spec, prefix, folder, exe, rules, copy=False
-            )[0]
+            lambda folder: unreadable_split(
+                parity_coverage.findings(
+                    tool, spec, prefix, folder, exe, rules, copy=False
+                )[0],
+                spec,
+            )
         )
         if spec
-        else (lambda folder: run_plain(tool, prefix, folder)[0]),
+        else (lambda folder: run_plain(tool, prefix, folder, unreadable=True)),
     }
     result = parity_fixes.measure(tool, entry.get("catalog", tool), version, ctx)
     parity_fixes.report(result)
@@ -1962,7 +1975,7 @@ def rubocop_fix_share(sudsy, version, prefix, work, preset, found, mapping, ours
             encoding="utf-8",
             check=False,
         )
-        return [
+        offenses = [
             (
                 os.path.normpath(f["path"]),
                 o["cop_name"],
@@ -1972,6 +1985,7 @@ def rubocop_fix_share(sudsy, version, prefix, work, preset, found, mapping, ours
             for f in json.loads(run.stdout)["files"]
             for o in f["offenses"]
         ]
+        return unreadable_split(offenses, {"unreadable": ["Lint/Syntax"]})
 
     def run_fix(folder, tokens):
         command = [a for t in tokens for a in (base if t == "{check}" else [t])]

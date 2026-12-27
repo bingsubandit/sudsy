@@ -5,8 +5,9 @@ line) it counts, for Sudsy and for the tool:
 - what each offers: Sudsy by the `fixes[].kind` of the report on the line; the tool by the class of the upstream rule in
   docs/ai/parity/fixability/<tool>.yaml (`safe`, `unsafe`, `suggestion`, `no`; a rule that file does not list is `unknown`);
 - what each really fixes: a copy of the corpus is fixed (`sudsy fix`, `sudsy fix --unsafe`; the tool's own fixer, the `fix` entry of
-  scripts/parity_tools.json) and checked again. A pair counts as fixed when the file has fewer findings of that rule afterwards: per file
-  and rule, as many pairs as the drop in findings, at most. A tool with no `fix` entry has no such count.
+  scripts/parity_tools.json) and checked again by the tool, the yardstick of both sides. A pair counts as fixed when the tool reports
+  fewer findings of its rule in that file afterwards: per file and upstream rule, as many pairs as the drop in findings, at most. A file the
+  tool can no longer read counts as nothing fixed and is listed (`broken`). A tool with no `fix` entry has no such count.
 `--unsafe` columns include the safe ones; a suggestion counts only where the rule has no safe or unsafe fix."""
 
 import collections
@@ -57,9 +58,12 @@ def lookup(classes, rule, prefix):
     return None
 
 
-def drops(before, after):
-    """(file, rule) -> findings fewer afterwards."""
-    return {k: max(0, n - after.get(k, 0)) for k, n in before.items()}
+def drops(before, after, broken=()):
+    """(file, rule) -> findings fewer afterwards; none in a file the tool can no longer read."""
+    return {
+        k: 0 if k[0] in broken else max(0, n - after.get(k, 0))
+        for k, n in before.items()
+    }
 
 
 def fixed_pairs(pairs, key, drop):
@@ -96,37 +100,55 @@ def sudsy_counts(sudsy, work, config, file_of, aliases):
     return counts, kinds
 
 
-def sudsy_fixed(sudsy, work, config, file_of, aliases, unsafe):
-    """`(file, rule) -> count` after `sudsy fix [--unsafe]` on a copy of `work`."""
-    copy = work.parent / "fixcopy-sudsy"
+def checked_after(work, name, fix, rerun):
+    """`(counts, broken)` of the tool's check (`rerun(folder)`: `(findings, unreadable files)`) on a copy of `work` after `fix(copy)` ran on it:
+    `(file, rule) -> count` and the files the tool cannot read there."""
+    copy = work.parent / name
     shutil.rmtree(copy, ignore_errors=True)
     shutil.copytree(work, copy)
-    (copy / "sudsy.yaml").write_text(json.dumps(config), encoding="utf-8")
-    subprocess.run(
-        [sudsy, "fix", *(["--unsafe"] if unsafe else []), "--format", "concise", "."],
-        cwd=copy,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        check=False,
-    )
-    counts, _ = sudsy_counts(sudsy, copy, config, file_of, aliases)
+    fix(copy)
+    (copy / "sudsy.yaml").unlink(
+        missing_ok=True
+    )  # the tool does not see Sudsy's config
+    found, broken = rerun(copy)
     shutil.rmtree(copy, ignore_errors=True)
-    return counts
+    return collections.Counter((f[0], f[1]) for f in found), set(broken)
 
 
-def tool_fixed(fix, kind, work, run_fix, rerun):
-    """`(file, rule) -> count` of the tool's findings after its fixer (`fix[kind]`) ran on a copy of `work`; None without a fixer."""
+def sudsy_fix(sudsy, config, unsafe):
+    """A `fix(folder)` that runs `sudsy fix [--unsafe]` with the coverage config."""
+
+    def run(copy):
+        (copy / "sudsy.yaml").write_text(json.dumps(config), encoding="utf-8")
+        subprocess.run(
+            [
+                sudsy,
+                "fix",
+                *(["--unsafe"] if unsafe else []),
+                "--format",
+                "concise",
+                ".",
+            ],
+            cwd=copy,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+
+    return run
+
+
+def tool_fix(fix, kind, run_fix):
+    """A `fix(folder)` that runs the tool's fixer (`fix[kind]`), or None for a tool without one."""
     if not fix or kind not in fix:
         return None
-    copy = work.parent / "fixcopy-tool"
-    shutil.rmtree(copy, ignore_errors=True)
-    shutil.copytree(work, copy)
-    (copy / "sudsy.yaml").unlink(missing_ok=True)
-    run_fix(copy, fix[kind])
-    counts = collections.Counter((f[0], f[1]) for f in rerun(copy))
-    shutil.rmtree(copy, ignore_errors=True)
-    return counts
+
+    def run(copy):
+        (copy / "sudsy.yaml").unlink(missing_ok=True)
+        run_fix(copy, fix[kind])
+
+    return run
 
 
 def run_spec_fix(tool, spec, prefix, exe, rules):
@@ -173,32 +195,34 @@ def measure(tool, catalog, version, ctx):
         p["sudsy"] = sudsy_class(offered) or "no"
         known = lookup(classes, p["rule"], ctx["prefix"])
         p["tool"] = "no" if none else "unknown" if known is None else best(known)
-    before_s, _ = sudsy_counts(sudsy, work, config, file_of, aliases)
-    after_safe = sudsy_fixed(sudsy, work, config, file_of, aliases, False)
-    after_all = sudsy_fixed(sudsy, work, config, file_of, aliases, True)
-    s_key = lambda p: (p["file"], p["target"])
-    s_safe = fixed_pairs(pairs, s_key, drops(before_s, after_safe))
-    s_all = fixed_pairs(pairs, s_key, drops(before_s, after_all))
-    before_t = collections.Counter((f[0], f[1]) for f in ctx["found"])
-    t_key = lambda p: (p["file"], p["rule"])
-    t_after = {
-        k: tool_fixed(ctx["fix"], k, work, ctx["run_fix"], ctx["rerun"])
-        for k in ("safe", "unsafe")
-    }
-    if t_after["unsafe"] is None:
-        t_after["unsafe"] = t_after["safe"]
+    before = collections.Counter((f[0], f[1]) for f in ctx["found"])
+    key = lambda p: (p["file"], p["rule"])
+    rerun = ctx["rerun"]
+    after, broken = {}, {"sudsy": set(), "reference": set()}
+    for kind, unsafe in (("safe", False), ("unsafe", True)):
+        after[("sudsy", kind)] = checked_after(
+            work, "fixcopy-sudsy", sudsy_fix(sudsy, config, unsafe), rerun
+        )
+        fixer = tool_fix(ctx["fix"], kind, ctx["run_fix"])
+        after[("reference", kind)] = (
+            checked_after(work, "fixcopy-tool", fixer, rerun) if fixer else None
+        )
+    if after[("reference", "unsafe")] is None:
+        after[("reference", "unsafe")] = after[("reference", "safe")]
     if none:  # no fixer: nothing is fixed
-        t_after = {"safe": before_t, "unsafe": before_t}
-    t_safe = (
-        fixed_pairs(pairs, t_key, drops(before_t, t_after["safe"]))
-        if t_after["safe"] is not None
-        else None
-    )
-    t_all = (
-        fixed_pairs(pairs, t_key, drops(before_t, t_after["unsafe"]))
-        if t_after["unsafe"] is not None
-        else None
-    )
+        after[("reference", "safe")] = after[("reference", "unsafe")] = (before, set())
+    pair_files = {p["file"] for p in pairs}
+    fixed = {}
+    for side, kind in after:
+        got = after[(side, kind)]
+        if got is None:
+            fixed[(side, kind)] = None
+            continue
+        counts, unreadable = got
+        broken[side] |= unreadable & pair_files
+        fixed[(side, kind)] = fixed_pairs(pairs, key, drops(before, counts, unreadable))
+    s_safe, s_all = fixed[("sudsy", "safe")], fixed[("sudsy", "unsafe")]
+    t_safe, t_all = fixed[("reference", "safe")], fixed[("reference", "unsafe")]
     rules = collections.defaultdict(lambda: {"pairs": 0, "sudsy": "no", "tool": "no"})
     for p in pairs:
         r = rules[p["rule"]]
@@ -215,6 +239,7 @@ def measure(tool, catalog, version, ctx):
             "suggestion": count("sudsy", "suggestion"),
             "fixes-safe": sum(s_safe.values()),
             "fixes-unsafe": sum(s_all.values()),
+            "broken": sorted(broken["sudsy"]),
         },
         "reference": {
             "offers-safe": count("tool", "safe"),
@@ -223,6 +248,7 @@ def measure(tool, catalog, version, ctx):
             "unknown": count("tool", "unknown"),
             "fixes-safe": sum(t_safe.values()) if t_safe is not None else None,
             "fixes-unsafe": sum(t_all.values()) if t_all is not None else None,
+            "broken": sorted(broken["reference"]),
         },
         "rules": {
             k: [
@@ -249,6 +275,11 @@ def report(result):
     print(
         f"  {result['tool']}: offers safe {pct(t['offers-safe'])}, with unsafe {pct(t['offers-unsafe'])}, suggestion {pct(t['suggestion'])}, unknown {pct(t['unknown'])}; fixes safe {pct(t['fixes-safe'])}, with unsafe {pct(t['fixes-unsafe'])}"
     )
+    for side, name in ((s, "Sudsy"), (t, result["tool"])):
+        if side["broken"]:  # a bug: the fixer left a file the tool cannot read
+            print(
+                f"  BUG: {result['tool']} cannot read {len(side['broken'])} file(s) after {name} fixed them, counted as nothing fixed: {', '.join(side['broken'][:10])}"
+            )
     gaps = [
         (k, v)
         for k, v in result["rules"].items()
@@ -267,11 +298,12 @@ def write(tool, result, main):
         "# rules: upstream rule -> [findings both report, Sudsy offers, tool offers, Sudsy fixed (with unsafe), tool fixed (with unsafe)]\n"
     )
     body = {k: v for k, v in result.items() if k != "rules"}
+    for side in ("sudsy", "reference"):  # `broken` only where there is one
+        body[side] = {k: v for k, v in body[side].items() if k != "broken" or v}
     lines = [
         head,
-        yaml.safe_dump(
-            {**body, "main": main}, sort_keys=False, default_flow_style=None, width=1000
-        ),
+        yaml.safe_dump(body, sort_keys=False, default_flow_style=None, width=1000),
+        f"main: {json.dumps(main)}\n",  # quoted: a revision such as 219e8438 reads as a float otherwise
     ]
     lines.append(
         "rules:\n"

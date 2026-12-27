@@ -3,9 +3,24 @@
 tool: ruff
 version: 0.17.4
 pairs: 4025
-sudsy: {offers-safe: 33, offers-unsafe: 1965, suggestion: 0, fixes-safe: 32, fixes-unsafe: 1968}
-reference: {offers-safe: 2717, offers-unsafe: 3400, suggestion: 0, unknown: 0, fixes-safe: 704, fixes-unsafe: 3143}
-main: af6eae41
+sudsy:
+  {
+    offers-safe: 33,
+    offers-unsafe: 1965,
+    suggestion: 0,
+    fixes-safe: 32,
+    fixes-unsafe: 1969
+  }
+reference:
+  {
+    offers-safe: 2717,
+    offers-unsafe: 3400,
+    suggestion: 0,
+    unknown: 0,
+    fixes-safe: 704,
+    fixes-unsafe: 3143
+  }
+main: "219e8438"
 rules:
   "UP031": [2114, "no", "safe", 1649, 1988]
   "RUF012": [317, "no", "no", 0, 0]
@@ -13,7 +28,7 @@ rules:
   "BLE001": [131, "no", "no", 0, 0]
   "SIM102": [118, "no", "safe", 0, 39]
   "PLC0414": [109, "unsafe", "unsafe", 109, 109]
-  "UP032": [100, "unsafe", "safe", 75, 100]
+  "UP032": [100, "unsafe", "safe", 76, 100]
   "PIE790": [83, "unsafe", "unsafe", 83, 83]
   "RUF059": [59, "no", "safe", 0, 53]
   "TRY004": [55, "no", "no", 0, 0]

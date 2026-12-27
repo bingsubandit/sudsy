@@ -20,7 +20,7 @@ reference:
     fixes-safe: 5,
     fixes-unsafe: 5
   }
-main: 43d50e87
+main: "219e8438"
 rules:
   "label-has-associated-control": [110, "no", "no", 0, 0]
   "prefer-control-flow": [110, "no", "no", 0, 0]

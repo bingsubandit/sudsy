@@ -3,12 +3,27 @@
 tool: stylelint-less
 version: 4.2.2
 pairs: 8650
-sudsy: {offers-safe: 3859, offers-unsafe: 6112, suggestion: 0, fixes-safe: 3868, fixes-unsafe: 6191}
-reference: {offers-safe: 6555, offers-unsafe: 6555, suggestion: 0, unknown: 0, fixes-safe: 6558, fixes-unsafe: 6558}
-main: af6eae41
+sudsy:
+  {
+    offers-safe: 3859,
+    offers-unsafe: 6112,
+    suggestion: 0,
+    fixes-safe: 3913,
+    fixes-unsafe: 6120
+  }
+reference:
+  {
+    offers-safe: 6555,
+    offers-unsafe: 6555,
+    suggestion: 0,
+    unknown: 0,
+    fixes-safe: 6558,
+    fixes-unsafe: 6558
+  }
+main: "219e8438"
 rules:
   "rule-empty-line-before": [2130, "safe", "safe", 2130, 2130]
-  "no-descending-specificity": [1836, "no", "no", 71, 3]
+  "no-descending-specificity": [1836, "no", "no", 0, 3]
   "length-zero-no-unit": [1629, "unsafe", "safe", 1629, 1629]
   "comment-whitespace-inside": [1246, "safe", "safe", 1246, 1246]
   "selector-pseudo-element-colon-notation": [492, "unsafe", "safe", 492, 492]

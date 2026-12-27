@@ -3,9 +3,24 @@
 tool: stylelint
 version: 17.16.0
 pairs: 12023
-sudsy: {offers-safe: 4318, offers-unsafe: 5913, suggestion: 0, fixes-safe: 4387, fixes-unsafe: 5986}
-reference: {offers-safe: 10644, offers-unsafe: 10644, suggestion: 0, unknown: 0, fixes-safe: 2407, fixes-unsafe: 2407}
-main: af6eae41
+sudsy:
+  {
+    offers-safe: 4318,
+    offers-unsafe: 5913,
+    suggestion: 0,
+    fixes-safe: 4388,
+    fixes-unsafe: 5987
+  }
+reference:
+  {
+    offers-safe: 10644,
+    offers-unsafe: 10644,
+    suggestion: 0,
+    unknown: 0,
+    fixes-safe: 2407,
+    fixes-unsafe: 2407
+  }
+main: "219e8438"
 rules:
   "rule-empty-line-before": [3832, "safe", "safe", 3832, 1573]
   "color-function-notation": [3181, "no", "safe", 4, 77]
@@ -24,11 +39,12 @@ rules:
   "selector-no-vendor-prefix": [55, "no", "safe", 0, 7]
   "no-duplicate-selectors": [30, "no", "no", 0, 0]
   "font-family-name-quotes": [22, "no", "safe", 0, 0]
-  "declaration-block-no-duplicate-custom-properties": [19, "unsafe", "no", 19, 0]
+  "declaration-block-no-duplicate-custom-properties":
+    [19, "unsafe", "no", 19, 0]
   "value-no-vendor-prefix": [15, "no", "safe", 0, 15]
   "property-no-deprecated": [12, "no", "safe", 0, 7]
   "selector-pseudo-class-no-unknown": [12, "no", "no", 0, 0]
-  "comment-empty-line-before": [8, "safe", "safe", 7, 4]
+  "comment-empty-line-before": [8, "safe", "safe", 8, 4]
   "length-zero-no-unit": [7, "unsafe", "safe", 7, 0]
   "selector-pseudo-element-colon-notation": [6, "safe", "safe", 6, 0]
   "custom-property-empty-line-before": [3, "safe", "safe", 3, 3]

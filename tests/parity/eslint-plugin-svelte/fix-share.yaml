@@ -20,7 +20,7 @@ reference:
     fixes-safe: 4,
     fixes-unsafe: 4
   }
-main: 43d50e87
+main: "219e8438"
 rules:
   "svelte/require-each-key": [47, "suggestion", "no", 0, 0]
   "svelte/no-unknown-style-directive-property": [11, "no", "no", 1, 0]

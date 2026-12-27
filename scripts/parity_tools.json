@@ -3117,8 +3117,10 @@
         "timeout": 3600,
         "parse": {
           "format": "regex",
-          "pattern": "^(?P<file>[^:]+):(?P<line>\\d+):\\d+: (?P<message>.*) \\((?:standard:)?(?P<rule>[\\w-]+)\\)$"
-        }
+          "pattern": "^(?P<file>[^:]+):(?P<line>\\d+):\\d+: (?P<message>.*) \\((?:standard:)?(?P<rule>[\\w-]*)\\)$",
+          "rule_message": { "^Not a valid Kotlin file": "unreadable" }
+        },
+        "unreadable": ["unreadable"]
       }
     },
     "tflint": {

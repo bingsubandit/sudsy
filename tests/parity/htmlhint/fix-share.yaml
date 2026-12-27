@@ -20,7 +20,7 @@ reference:
     fixes-safe: 0,
     fixes-unsafe: 0
   }
-main: 43d50e87
+main: "219e8438"
 rules:
   "spec-char-escape": [1057, "no", "no", 0, 0]
   "tag-pair": [94, "no", "no", 4, 0]

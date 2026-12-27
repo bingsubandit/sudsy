@@ -3,25 +3,40 @@
 tool: stylelint-scss
 version: 7.4.0
 pairs: 1818
-sudsy: {offers-safe: 862, offers-unsafe: 994, suggestion: 0, fixes-safe: 863, fixes-unsafe: 995}
-reference: {offers-safe: 1135, offers-unsafe: 1135, suggestion: 0, unknown: 0, fixes-safe: 1132, fixes-unsafe: 1132}
-main: af6eae41
+sudsy:
+  {
+    offers-safe: 862,
+    offers-unsafe: 994,
+    suggestion: 0,
+    fixes-safe: 849,
+    fixes-unsafe: 981
+  }
+reference:
+  {
+    offers-safe: 1135,
+    offers-unsafe: 1135,
+    suggestion: 0,
+    unknown: 0,
+    fixes-safe: 1132,
+    fixes-unsafe: 1132
+  }
+main: "219e8438"
 rules:
   "scss/no-global-function-names": [282, "no", "no", 0, 1]
   "scss/dollar-variable-empty-line-before": [271, "safe", "safe", 271, 271]
   "scss/comment-no-empty": [223, "no", "no", 0, 0]
-  "at-rule-empty-line-before": [221, "safe", "safe", 221, 221]
+  "at-rule-empty-line-before": [221, "safe", "safe", 213, 221]
   "scss/double-slash-comment-empty-line-before": [198, "safe", "safe", 198, 198]
-  "declaration-empty-line-before": [106, "safe", "safe", 106, 106]
+  "declaration-empty-line-before": [106, "safe", "safe", 99, 106]
   "no-invalid-position-at-import-rule": [69, "unsafe", "no", 68, 0]
   "color-function-notation": [58, "no", "safe", 0, 58]
   "color-function-alias-notation": [57, "unsafe", "safe", 57, 56]
   "scss/at-mixin-argumentless-call-parentheses": [51, "no", "safe", 0, 51]
   "custom-property-pattern": [37, "no", "no", 0, 0]
   "rule-empty-line-before": [37, "safe", "safe", 37, 37]
-  "custom-property-empty-line-before": [30, "safe", "safe", 30, 30]
+  "custom-property-empty-line-before": [30, "safe", "safe", 29, 30]
   "function-name-case": [27, "no", "safe", 0, 27]
-  "scss/at-rule-conditional-no-parentheses": [27, "no", "safe", 0, 27]
+  "scss/at-rule-conditional-no-parentheses": [27, "no", "safe", 2, 27]
   "hue-degree-notation": [23, "no", "safe", 0, 23]
   "scss/at-extend-no-missing-placeholder": [19, "no", "no", 0, 0]
   "scss/at-if-no-null": [18, "no", "no", 0, 0]

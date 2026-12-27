@@ -20,7 +20,7 @@ reference:
     fixes-safe: 70,
     fixes-unsafe: 70
   }
-main: 43d50e87
+main: "219e8438"
 rules:
   "SC2086": [67, "unsafe", "unknown", 67, 67]
   "SC2155": [33, "no", "unknown", 0, 0]

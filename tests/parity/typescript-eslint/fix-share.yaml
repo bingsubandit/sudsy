@@ -20,7 +20,7 @@ reference:
     fixes-safe: 38,
     fixes-unsafe: 38
   }
-main: 43d50e87
+main: "219e8438"
 rules:
   "@typescript-eslint/no-explicit-any": [1633, "no", "safe", 0, 0]
   "@typescript-eslint/no-unused-vars": [652, "no", "safe", 0, 0]

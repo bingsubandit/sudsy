@@ -20,7 +20,7 @@ reference:
     fixes-safe: 0,
     fixes-unsafe: 0
   }
-main: 43d50e87
+main: "219e8438"
 rules:
   "no-read-only-root-fs": [751, "no", "no", 0, 0]
   "run-as-non-root": [732, "no", "no", 0, 0]

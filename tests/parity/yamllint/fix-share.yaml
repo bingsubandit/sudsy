@@ -20,7 +20,7 @@ reference:
     fixes-safe: 0,
     fixes-unsafe: 0
   }
-main: 43d50e87
+main: "219e8438"
 rules:
   "line-length": [1164, "no", "no", 16, 0]
   "document-start": [563, "safe", "no", 563, 0]

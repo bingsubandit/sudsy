@@ -20,7 +20,7 @@ reference:
     fixes-safe: 69,
     fixes-unsafe: 69
   }
-main: 43d50e87
+main: "219e8438"
 rules:
   "terraform_unused_declarations": [45, "no", "unknown", 0, 45]
   "terraform_required_providers": [36, "no", "unknown", 0, 1]

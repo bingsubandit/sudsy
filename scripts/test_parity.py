@@ -720,6 +720,86 @@ class FixShare(unittest.TestCase):
             pfx.drops({("a", "R"): 3}, Counter({("a", "R"): 4})), {("a", "R"): 0}
         )
 
+    def test_many_pairs_sharing_one_sudsy_report_count_by_the_tools_findings(self):
+        """Three findings of the tool, one report of Sudsy: the yardstick is the tool's own count, so all three count when the tool reports none afterwards."""
+        pairs = [{"file": "a", "rule": "R"}] * 3
+        key = lambda p: (p["file"], p["rule"])
+        before = Counter({("a", "R"): 3})
+        self.assertEqual(
+            pfx.fixed_pairs(pairs, key, pfx.drops(before, Counter())), Counter({"R": 3})
+        )
+        self.assertEqual(
+            pfx.fixed_pairs(pairs, key, pfx.drops(before, Counter({("a", "R"): 1}))),
+            Counter({"R": 2}),
+        )
+
+    def test_a_file_the_tool_cannot_read_afterwards_counts_as_nothing_fixed(self):
+        before = Counter({("a", "R"): 3, ("b", "R"): 2})
+        self.assertEqual(
+            pfx.drops(before, Counter(), {"a"}), {("a", "R"): 0, ("b", "R"): 2}
+        )
+
+    def test_the_check_runs_on_the_fixed_copy_without_the_config_of_sudsy(self):
+        with tempfile.TemporaryDirectory() as d:
+            work = Path(d) / "work"
+            work.mkdir()
+            (work / "a.txt").write_text("x\nx\n", encoding="utf-8")
+            seen = {}
+
+            def fix(copy):
+                (copy / "sudsy.yaml").write_text("{}", encoding="utf-8")
+                (copy / "a.txt").write_text("x\n", encoding="utf-8")
+
+            def rerun(copy):
+                seen["config"] = (copy / "sudsy.yaml").exists()
+                n = (copy / "a.txt").read_text(encoding="utf-8").count("x")
+                return [("a.txt", "R", "", 1)] * n + [("b.txt", "bad", "", 1)], [
+                    "b.txt"
+                ]
+
+            counts, broken = pfx.checked_after(work, "copy", fix, rerun)
+            self.assertEqual(counts[("a.txt", "R")], 1)
+            self.assertEqual(broken, {"b.txt"})
+            self.assertFalse(seen["config"])
+            self.assertEqual((work / "a.txt").read_text(encoding="utf-8"), "x\nx\n")
+            self.assertFalse((Path(d) / "copy").exists())
+
+    def test_unreadable_findings_name_files_and_are_no_findings(self):
+        found = [("a", "R", "", 1), ("b", "unreadable", "", 1)]
+        self.assertEqual(
+            pl.unreadable_split(found, {"unreadable": ["unreadable"]}),
+            ([("a", "R", "", 1)], {"b"}),
+        )
+        self.assertEqual(pl.unreadable_split(found, {}), (found, set()))
+
+    def test_ktlint_reports_a_file_it_cannot_parse_as_unreadable(self):
+        spec = pl.parity_format.tools()["lint"]["ktlint"]["coverage"]
+        line = "x.kt:1:10: Not a valid Kotlin file (1:10 expecting ')') ()"
+        ok = "x.kt:2:1: Unexpected blank line (standard:no-blank-line) (standard:no-blank-line)"
+        found = pc.parse(f"{line}\n{ok}\n", spec["parse"], {})
+        self.assertEqual([f[1] for f in found], ["unreadable", "no-blank-line"])
+        self.assertEqual(pl.unreadable_split(found, spec)[1], {"x.kt"})
+
+    def test_the_written_file_reads_a_revision_that_looks_like_a_float_as_text(self):
+        with tempfile.TemporaryDirectory() as d:
+            with unittest.mock.patch.object(pfx, "ROOT", Path(d)):
+                (Path(d) / "tests/parity/t").mkdir(parents=True)
+                result = {
+                    "tool": "t",
+                    "pairs": 1,
+                    "sudsy": {"broken": []},
+                    "reference": {},
+                    "rules": {},
+                }
+                with contextlib.redirect_stdout(io.StringIO()):
+                    pfx.write("t", result, "219e8438")
+                text = (Path(d) / "tests/parity/t/fix-share.yaml").read_text(
+                    encoding="utf-8"
+                )
+        self.assertIn(
+            'main: "219e8438"', text
+        )  # serde_saphyr reads it as a float otherwise
+
     def test_a_rule_is_found_under_the_name_of_its_catalog(self):
         classes = {"x": {"safe"}}
         self.assertEqual(pfx.lookup(classes, "vue/x", "vue/"), {"safe"})

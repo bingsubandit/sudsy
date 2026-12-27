@@ -20,7 +20,7 @@ reference:
     fixes-safe: 31,
     fixes-unsafe: 31
   }
-main: 43d50e87
+main: "219e8438"
 rules:
   "use-baseline": [58, "no", "no", 4, 0]
   "no-multiple-h1": [49, "no", "no", 0, 0]

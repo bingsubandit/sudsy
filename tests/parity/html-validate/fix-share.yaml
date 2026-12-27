@@ -3,9 +3,24 @@
 tool: html-validate
 version: 11.21.0
 pairs: 2246
-sudsy: {offers-safe: 1, offers-unsafe: 12, suggestion: 5, fixes-safe: 257, fixes-unsafe: 268}
-reference: {offers-safe: 447, offers-unsafe: 447, suggestion: 0, unknown: 0, fixes-safe: 447, fixes-unsafe: 447}
-main: af6eae41
+sudsy:
+  {
+    offers-safe: 1,
+    offers-unsafe: 12,
+    suggestion: 5,
+    fixes-safe: 260,
+    fixes-unsafe: 271
+  }
+reference:
+  {
+    offers-safe: 447,
+    offers-unsafe: 447,
+    suggestion: 0,
+    unknown: 0,
+    fixes-safe: 447,
+    fixes-unsafe: 447
+  }
+main: "219e8438"
 rules:
   "void-style": [865, "no", "no", 0, 0]
   "no-implicit-button-type": [258, "no", "no", 0, 0]
@@ -33,7 +48,7 @@ rules:
   "wcag/h30": [12, "no", "no", 0, 0]
   "element-name": [10, "no", "no", 0, 0]
   "attr-delimiter": [9, "no", "safe", 9, 9]
-  "attr-spacing": [9, "no", "no", 6, 0]
+  "attr-spacing": [9, "no", "no", 9, 0]
   "no-deprecated-attr": [9, "unsafe", "no", 9, 0]
   "text-content": [9, "no", "no", 0, 0]
   "prefer-tbody": [8, "no", "no", 0, 0]

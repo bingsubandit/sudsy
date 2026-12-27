@@ -3,9 +3,24 @@
 tool: rubocop
 version: 1.92.3
 pairs: 7714
-sudsy: {offers-safe: 1857, offers-unsafe: 5706, suggestion: 0, fixes-safe: 1857, fixes-unsafe: 5672}
-reference: {offers-safe: 4962, offers-unsafe: 6397, suggestion: 0, unknown: 0, fixes-safe: 4695, fixes-unsafe: 6120}
-main: af6eae41
+sudsy:
+  {
+    offers-safe: 1835,
+    offers-unsafe: 5706,
+    suggestion: 0,
+    fixes-safe: 1835,
+    fixes-unsafe: 5672
+  }
+reference:
+  {
+    offers-safe: 4962,
+    offers-unsafe: 6397,
+    suggestion: 0,
+    unknown: 0,
+    fixes-safe: 4695,
+    fixes-unsafe: 6120
+  }
+main: "219e8438"
 rules:
   "Lint/AmbiguousBlockAssociation": [1838, "safe", "safe", 1835, 1836]
   "Lint/UnusedMethodArgument": [1253, "unsafe", "safe", 958, 1024]
@@ -22,7 +37,7 @@ rules:
   "Lint/UselessAccessModifier": [100, "unsafe", "safe", 100, 100]
   "Lint/UnderscorePrefixedVariableName": [97, "no", "no", 0, 0]
   "Lint/RescueException": [74, "no", "no", 0, 0]
-  "Lint/BooleanSymbol": [35, "safe", "unsafe", 22, 35]
+  "Lint/BooleanSymbol": [35, "unsafe", "unsafe", 22, 35]
   "Lint/LiteralInInterpolation": [26, "no", "safe", 0, 26]
   "Lint/MixedRegexpCaptureTypes": [23, "no", "no", 0, 0]
   "Lint/Loop": [19, "no", "unsafe", 0, 19]

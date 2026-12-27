@@ -2,53 +2,53 @@
 # rules: upstream rule -> [findings both report, Sudsy offers, tool offers, Sudsy fixed (with unsafe), tool fixed (with unsafe)]
 tool: ktlint
 version: 1.8.0
-pairs: 109699
+pairs: 109715
 sudsy:
   {
     offers-safe: 1662,
     offers-unsafe: 1662,
     suggestion: 0,
-    fixes-safe: 54796,
-    fixes-unsafe: 54796
+    fixes-safe: 93766,
+    fixes-unsafe: 93766
   }
 reference:
   {
     offers-safe: 0,
     offers-unsafe: 0,
     suggestion: 0,
-    unknown: 109699,
-    fixes-safe: 73837,
-    fixes-unsafe: 73837
+    unknown: 109715,
+    fixes-safe: 93943,
+    fixes-unsafe: 93943
   }
-main: 43d50e87
+main: "219e8438"
 rules:
-  "function-signature": [29140, "no", "unknown", 14591, 22580]
-  "argument-list-wrapping": [23707, "no", "unknown", 3427, 22825]
-  "multiline-expression-wrapping": [14265, "no", "unknown", 14182, 8850]
-  "no-wildcard-imports": [13957, "no", "unknown", 3, 17]
-  "class-signature": [4557, "no", "unknown", 2185, 3186]
-  "trailing-comma-on-call-site": [4156, "no", "unknown", 4154, 1975]
-  "chain-method-continuation": [3035, "no", "unknown", 2541, 1488]
-  "function-expression-body": [2868, "no", "unknown", 2868, 2350]
-  "trailing-comma-on-declaration-site": [2770, "no", "unknown", 2770, 1517]
-  "parameter-list-wrapping": [2362, "no", "unknown", 1516, 2315]
-  "max-line-length": [1140, "no", "unknown", 507, 579]
+  "function-signature": [29140, "no", "unknown", 29122, 29140]
+  "argument-list-wrapping": [23723, "no", "unknown", 23723, 23723]
+  "multiline-expression-wrapping": [14265, "no", "unknown", 14255, 14265]
+  "no-wildcard-imports": [13957, "no", "unknown", 3, 3]
+  "class-signature": [4557, "no", "unknown", 4511, 4557]
+  "trailing-comma-on-call-site": [4156, "no", "unknown", 4156, 4156]
+  "chain-method-continuation": [3035, "no", "unknown", 2997, 3035]
+  "function-expression-body": [2868, "no", "unknown", 2868, 2868]
+  "trailing-comma-on-declaration-site": [2770, "no", "unknown", 2770, 2770]
+  "parameter-list-wrapping": [2362, "no", "unknown", 2362, 2362]
+  "max-line-length": [1140, "no", "unknown", 588, 581]
   "no-single-line-block-comment": [950, "safe", "unknown", 950, 950]
-  "when-entry-bracing": [932, "no", "unknown", 932, 636]
-  "wrapping": [875, "no", "unknown", 863, 857]
-  "multiline-if-else": [744, "no", "unknown", 685, 741]
-  "statement-wrapping": [642, "no", "unknown", 490, 642]
+  "when-entry-bracing": [932, "no", "unknown", 932, 932]
+  "wrapping": [875, "no", "unknown", 835, 875]
+  "multiline-if-else": [744, "no", "unknown", 739, 744]
+  "statement-wrapping": [642, "no", "unknown", 642, 642]
   "property-naming": [556, "no", "unknown", 0, 0]
-  "import-ordering": [448, "no", "unknown", 448, 445]
+  "import-ordering": [448, "no", "unknown", 448, 448]
   "modifier-order": [446, "safe", "unknown", 446, 446]
   "filename": [429, "no", "unknown", 0, 0]
-  "spacing-between-declarations-with-comments": [333, "no", "unknown", 258, 332]
+  "spacing-between-declarations-with-comments": [333, "no", "unknown", 333, 333]
   "spacing-between-declarations-with-annotations":
-    [309, "no", "unknown", 239, 308]
-  "if-else-wrapping": [275, "no", "unknown", 216, 264]
-  "blank-line-between-when-conditions": [263, "no", "unknown", 260, 262]
+    [309, "no", "unknown", 309, 309]
+  "if-else-wrapping": [275, "no", "unknown", 248, 269]
+  "blank-line-between-when-conditions": [263, "no", "unknown", 263, 263]
   "function-naming": [196, "no", "unknown", 0, 0]
-  "comment-spacing": [159, "safe", "unknown", 158, 159]
+  "comment-spacing": [159, "safe", "unknown", 159, 159]
   "no-unit-return": [107, "safe", "unknown", 107, 107]
   "class-naming": [50, "no", "unknown", 0, 0]
   "package-name": [12, "no", "unknown", 0, 0]

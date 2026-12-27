@@ -20,6 +20,6 @@ reference:
     fixes-safe: 0,
     fixes-unsafe: 0
   }
-main: 43d50e87
+main: "219e8438"
 rules:
   "jsonc/no-useless-escape": [14, "no", "suggestion", 0, 0]
