@@ -270,6 +270,10 @@ def lint_changed(tool, config, entries, sudsy, work, corpus=CORPUS):
     run = subprocess.run(
         [sudsy, "lint", "--format", "json", "."],
         cwd=work,
+        env={
+            **os.environ,
+            **({"SUDSY_NO_EMBEDDED_COMMENTS": "1"} if tool in pl.PLUGINS else {}),
+        },  # the plugins run with `noInlineConfig`
         capture_output=True,
         text=True,
         encoding="utf-8",

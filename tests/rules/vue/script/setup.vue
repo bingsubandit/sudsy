@@ -24,6 +24,8 @@ const as2 = _props.as
 const emit = defineEmits<{ go: [] }>()
 const model = defineModel<string>('size')
 //                                ^^^^^^ no-dupe-keys
+// eslint-disable-next-line vue/no-dupe-keys
+const need = computed(() => 1)
 </script>
 
 <template>

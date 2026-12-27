@@ -71,6 +71,8 @@ if [ -z "$test" ]; then
     fail_summary "$plog"
     exit 1
   }
+  # The ESLint plugins run with `noInlineConfig`: the script comments must not silence what the tool reports (its template comments still apply).
+  case "${tool:-}" in eslint-plugin-*) export SUDSY_NO_EMBEDDED_COMMENTS=1 ;; esac
   sudsy=$tdir/debug/sudsy
   [ -x "$sudsy" ] || sudsy=$sudsy.exe
 fi

@@ -281,7 +281,7 @@ Format: unclassified 0 of 77 differing files (0%).
 
 ## eslint-plugin-vue
 
-Lint: target 88.8% (1392 of 1567, 175 missed, measured on 7514c1f3); rules by missed findings:
+Lint: target 88.8% (1392 of 1567, 175 missed, measured on 192d4e23); rules by missed findings:
 1. `vue/html-indent` (144 missed)
 2. `vue/html-self-closing` (24 missed)
 3. `vue/no-template-shadow` (3 missed)

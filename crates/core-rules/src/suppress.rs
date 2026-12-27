@@ -131,6 +131,14 @@ impl Directive {
     }
 }
 
+/// `SUDSY_NO_EMBEDDED_COMMENTS=1`: the comments of embedded code silence nothing. A parity run of
+/// a tool whose reference ignores a script's comments (ESLint with `noInlineConfig`) sets it, as
+/// `SUDSY_ENABLE_ALL_LANGUAGES` is set for the enabled languages.
+fn no_embedded_comments() -> bool {
+    static OFF: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *OFF.get_or_init(|| std::env::var_os("SUDSY_NO_EMBEDDED_COMMENTS").is_some_and(|v| v == "1"))
+}
+
 pub struct Suppressions(Vec<Directive>);
 
 impl Suppressions {
@@ -150,17 +158,48 @@ impl Suppressions {
         Suppressions(out)
     }
 
+    /// The directives of the file's own comments, and of the comments of the code embedded in it
+    /// (a Vue `<script>`): those are read with the host's markers, since the rules that report
+    /// there are the host's, and the embedded language's comment syntax.
     fn comments(file: &FileContext<'_>) -> Vec<Directive> {
+        let mut out = Self::comments_in(file, file.grammar, file.root, file.text, 0, true);
+        for tree in file.embedded.iter().filter(|_| !no_embedded_comments()) {
+            let from = usize::from(tree.range.start());
+            let to = usize::from(tree.range.end());
+            // A region with no marker stem costs nothing: its grammar is not even loaded.
+            let Some(text) = file.text.get(from..to).filter(|t| {
+                let (stems, n) = stems(file.grammar);
+                stems[..n]
+                    .iter()
+                    .any(|s| memchr::memmem::find(t.as_bytes(), s.as_bytes()).is_some())
+            }) else {
+                continue;
+            };
+            if let Some(eg) = core_syntax::grammars::by_name(&tree.language) {
+                out.extend(Self::comments_in(file, eg, &tree.root, text, from, false));
+            }
+        }
+        out
+    }
+
+    /// The directives of the comments of one tree: `sg` is its grammar (comment syntax), `text`
+    /// its source, which starts at `base` in the file. Only the host tree has directive nodes,
+    /// annotations and next-node roles.
+    fn comments_in(
+        file: &FileContext<'_>,
+        sg: &Grammar,
+        root: &core_syntax::SyntaxNode,
+        text: &str,
+        base: usize,
+        host: bool,
+    ) -> Vec<Directive> {
         let g = file.grammar;
         // Most files have no directive: a text search for the markers' stems is much cheaper
         // than walking the tree, and the comments that hold a stem are looked up by position.
         let (stems, n) = stems(g);
         let mut at: Vec<usize> = Vec::new();
         for stem in &stems[..n] {
-            at.extend(memchr::memmem::find_iter(
-                file.text.as_bytes(),
-                stem.as_bytes(),
-            ));
+            at.extend(memchr::memmem::find_iter(text.as_bytes(), stem.as_bytes()));
         }
         if at.is_empty() {
             return Vec::new();
@@ -171,44 +210,51 @@ impl Suppressions {
         for i in at {
             let Some(token) = u32::try_from(i)
                 .ok()
-                .and_then(|i| file.root.token_at_offset(i.into()).right_biased())
+                .and_then(|i| root.token_at_offset(i.into()).right_biased())
             else {
                 continue;
             };
             let start = usize::from(token.text_range().start());
-            let is_comment = g.has_tag(token.kind(), "comment");
+            let is_comment = sg.has_tag(token.kind(), "comment");
             // a comment is looked at once, however many stems it holds
             if is_comment && start < done_to {
                 continue;
             }
             // a comment, or a preprocessor directive (`#pragma warning disable`) that is a node
-            let (range, text) = if is_comment {
+            let directive = if is_comment || !host {
+                None
+            } else {
+                token
+                    .parent_ancestors()
+                    .find(|n| g.has_tag(n.kind(), "directive"))
+            };
+            let (range, ctext) = if is_comment {
                 (token.text_range(), std::borrow::Cow::Borrowed(token.text()))
-            } else if let Some(n) = token
-                .parent_ancestors()
-                .find(|n| g.has_tag(n.kind(), "directive"))
-            {
+            } else if let Some(n) = directive {
                 (
                     n.text_range(),
                     std::borrow::Cow::Owned(n.text().to_string()),
                 )
             } else {
-                Self::annotation(file, &token, i, &mut out);
+                if host {
+                    Self::annotation(file, &token, i, &mut out);
+                }
                 continue;
             };
             done_to = usize::from(range.end());
-            let body = g.comment_body(&text);
-            let Some((row, act, rest)) = Self::marker(g, body) else {
+            let body = sg.comment_body(&ctext);
+            let Some((row, act, rest)) = Self::marker(g, sg, body) else {
                 continue;
             };
             let alone = || {
-                let before = &file.text[..start];
+                let before = &text[..start];
                 before[before.rfind('\n').map_or(0, |i| i + 1)..]
                     .trim()
                     .is_empty()
             };
             let kind = match act {
                 Act::Plain(k) | Act::Every(k) => k,
+                Act::NextNode { .. } if !host => continue,
                 Act::NextNode { header_file } => {
                     if !is_comment || !alone() {
                         continue;
@@ -244,9 +290,9 @@ impl Suppressions {
                     None => continue,
                 },
             };
-            let end = range.end();
+            let end = range.end() + TextSize::try_from(base).unwrap_or_default();
             // A comment that ends with its line break ends on the next line's start.
-            let ends_line = text.ends_with(['\n', '\r']);
+            let ends_line = ctext.ends_with(['\n', '\r']);
             let line = file.lines.line(end) - usize::from(ends_line);
             out.push(Directive {
                 kind,
@@ -346,7 +392,11 @@ impl Suppressions {
     /// The row whose marker starts the comment, or a part of it that another tool's comment
     /// separates by the line comment's prefix (`# pylint: disable=x  # noqa`), as a whole word:
     /// the longest marker wins. The text after the marker comes with it.
-    fn marker<'a>(g: &'a Grammar, body: &'a str) -> Option<(&'a Suppression, Act, &'a str)> {
+    fn marker<'a>(
+        g: &'a Grammar,
+        sg: &Grammar,
+        body: &'a str,
+    ) -> Option<(&'a Suppression, Act, &'a str)> {
         let mut best: Option<(&Suppression, Act, &str)> = None;
         let mut try_part = |first: bool, part: &'a str| {
             let part = part.trim().trim_start_matches('*').trim_start();
@@ -374,7 +424,7 @@ impl Suppressions {
                 }
             }
         };
-        match g.comments.line.as_deref().filter(|p| !p.is_empty()) {
+        match sg.comments.line.as_deref().filter(|p| !p.is_empty()) {
             Some(prefix) => {
                 for (i, part) in body.split(prefix).enumerate() {
                     try_part(i == 0, part);

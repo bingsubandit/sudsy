@@ -41925,7 +41925,7 @@
     },
     {
       "category": "correctness",
-      "default_level": "off",
+      "default_level": "error",
       "description": "Reports a name defined twice in `props`, `computed`, `data`, `methods` and `setup` of a component object, and a prop or `defineModel` of `<script setup>` that a top-level name of the script (a `const`, a function, an import) repeats, unless that name reads from the props object (`const a = props.a`, `toRef(props, 'a')`).",
       "example": {
         "config": null,
