@@ -32,7 +32,7 @@ pub(super) fn run(cx: &Cx, o: &Opts) -> Vec<(TextRange, String)> {
         }
         // the scope's own names (a class body's attributes) are left out
         if o.except_scopes
-            .contains(&cx.file.grammar.name(cx.m.scope(s.scope).node.kind()))
+            .contains(&cx.file.grammar.name(cx.m.scope(s.scope).kind))
         {
             continue;
         }
@@ -53,20 +53,9 @@ pub(super) fn run(cx: &Cx, o: &Opts) -> Vec<(TextRange, String)> {
             }
         }
     }
-    if !o.assigned_by.is_empty() {
-        let names: std::collections::HashSet<_> = cx.m.refs.iter().map(|r| r.range).collect();
-        for n in cx.file.root.descendants() {
-            if !o.assigned_by.contains(&cx.file.grammar.name(n.kind())) {
-                continue;
-            }
-            let Some(left) = n.first_child() else {
-                continue;
-            };
-            for t in left.children_with_tokens().filter_map(|e| e.into_token()) {
-                if names.contains(&t.text_range()) && cx.lang.is_global(t.text(), cx.file.path) {
-                    hits.push((t.text_range(), t.text().to_string()));
-                }
-            }
+    for (name, range) in &cx.m.assigned {
+        if cx.lang.is_global(name, cx.file.path) {
+            hits.push((*range, name.to_string()));
         }
     }
     hits.sort_by_key(|(r, _)| r.start());

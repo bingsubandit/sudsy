@@ -278,6 +278,11 @@ impl<L: Language> SyntaxNode<L> {
         NodeOrToken::from(self.raw.covering_element(range))
     }
 
+    /// The child element at `index` among all the children, nodes and tokens, in constant time.
+    pub fn child_or_token_at(&self, index: usize) -> Option<SyntaxElement<L>> {
+        self.raw.child_or_token_at(index).map(SyntaxElement::from)
+    }
+
     /// Finds a [`SyntaxElement`] which intersects with a given `range`. If
     /// there are several intersecting elements, any one can be returned.
     ///

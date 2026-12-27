@@ -46,8 +46,8 @@ COSTOFF = {  # precision and density meet the bar, the rule does not fit the +40
     "batch/no-execution-policy-bypass": "+1.5M instructions and 984 allocations, +25% and +247% of the batch lint bench",
     "batch/no-shift-in-block": "+1.9M instructions and 238 allocations, +32% and +60% of the batch lint bench",
     "batch/quote-cd-variable": "+2.6M instructions and 266 allocations, +42% and +67% of the batch lint bench",
-    "powershell/no-automatic-variable-assignment": "+0.2M instructions and 840 allocations, +1.4% and +2.8% of the github-actions lint-query bench (the first default-on PowerShell rule: its regions are parsed)",
-    "go/redefines-builtin-id": "builds the scope model: +22.7M instructions and 4,731 allocations, +167% and +486% of the go lint bench",
+    "go/redefines-builtin-id": "go lint +3.0 M instructions and 184 allocations, +30% and +19% on the CI base (the CI bench measured +62% for the walk before the last cut; builds only declarations, no references)",
+    "powershell/no-automatic-variable-assignment": "github-actions lint-query +1.0M instructions and 838 allocations, +2.1% and +2.8% (the first default-on PowerShell rule: its regions are parsed); ps1 lint +3.1M instructions and 2,195 allocations, +28% and +41%",
 }
 BAD = {
     "style",

@@ -13252,7 +13252,7 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "package a\n\nvar len = 1\n\nconst iota = 2\n\nfunc new() {}\n\nfunc f(copy int, s string) (error int) {\n\tmax := 1\n\tmin = 2\n\t_, print := 1, 2\n\treturn\n}\n\nfunc (string T) method() {}\n\nfunc g[any int]() {}\n",
+        "input": "package a\n\nvar len = 1\n\nconst iota = 2\n\nfunc new() {}\n\nfunc f(copy int, s string) (error int) {\n\tmax := 1\n\tmin = 2\n\t_, print := 1, 2\n\treturn\n}\n\nfunc (string T) method() {}\n\nfunc g[any int]() {}\n\nfunc h(s T) {\n\tfn := func(close int) { s.len = 1 }\n\tfn(1)\n}\n",
         "language": "go",
         "other_lines": [],
         "spans": [
@@ -13300,6 +13300,11 @@
             "column": 8,
             "length": 3,
             "line": 18
+          },
+          {
+            "column": 13,
+            "length": 5,
+            "line": 21
           }
         ]
       },

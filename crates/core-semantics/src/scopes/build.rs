@@ -11,7 +11,7 @@ use super::{
     Access, Decl, Flags, Model, RefId, Reference, Scope, ScopeId, Symbol, SymbolId, TextRef,
 };
 use core_syntax::{Grammar, SyntaxKind, SyntaxNode, TextRange, TextSize};
-use rowan::{GreenNodeData, GreenTokenData, NodeOrToken, WalkEvent};
+use rowan::{Children, GreenNodeData, GreenTokenData, NodeOrToken};
 use rustc_hash::FxHashSet as HashSet;
 use std::rc::Rc;
 
@@ -19,12 +19,12 @@ use std::rc::Rc;
 /// none for a plain read.
 type State = Access;
 
+#[derive(Default)]
 struct Frame {
     /// The state of each child node, when the row says anything about them: `len` entries of
     /// the binder's arena from `start`.
     start: usize,
     len: usize,
-    next: usize,
     scope: bool,
     decl: bool,
     params: bool,
@@ -34,6 +34,38 @@ struct Frame {
     hidden: Option<ScopeId>,
 }
 
+/// The range and kind of a node: all that a declaration or a reference keeps of it.
+#[derive(Clone, Copy)]
+struct Site {
+    range: TextRange,
+    kind: SyntaxKind,
+}
+
+impl Site {
+    fn of(node: &SyntaxNode) -> Site {
+        Site {
+            range: node.text_range(),
+            kind: node.kind(),
+        }
+    }
+}
+
+/// A node of the walk over the green tree. The `SyntaxNode` of it is made when a row or a scope
+/// needs it, so the many nodes that nothing in the table says anything about cost no cursor.
+struct Level<'a> {
+    green: &'a GreenNodeData,
+    kind: SyntaxKind,
+    start: TextSize,
+    children: Children<'a>,
+    /// The elements of `children` taken so far, and the position of this node in its parent.
+    taken: u32,
+    index: u32,
+    node: Option<SyntaxNode>,
+    /// The child nodes entered so far (they index the parent's states in the arena).
+    next: usize,
+    frame: Frame,
+}
+
 struct Ctx {
     flags: Flags,
     scope: ScopeId,
@@ -41,6 +73,8 @@ struct Ctx {
 }
 
 struct Binder<'a> {
+    root: SyntaxNode,
+    levels: Vec<Level<'a>>,
     grammar: &'a Grammar,
     table: &'a Table,
     model: Model,
@@ -54,11 +88,52 @@ struct Binder<'a> {
     arena: Vec<Option<(State, bool)>>,
     /// Every name once: symbols, scopes and references share it.
     names: HashSet<Rc<str>>,
+    /// Do references get recorded and resolved? (Not for [`bind_declarations`].)
+    refs: bool,
+    /// Kinds of statements whose left side names are collected into `Model::assigned`.
+    assigned: Vec<SyntaxKind>,
+    /// The names that are kept at all (`bind_declarations`): any other name is [`Self::blank`].
+    wanted: Option<&'a dyn Fn(&str) -> bool>,
+    blank: Rc<str>,
+    /// Per kind: 0 not known, 1 the table says something about it, 2 nothing.
+    plain: Vec<u8>,
 }
 
 /// The model of the tree under `root`.
 pub fn bind(root: &SyntaxNode, grammar: &Grammar, table: &Table) -> Model {
+    bind_with(root, grammar, table, true, Vec::new(), None)
+}
+
+/// The model of the tree under `root` for a rule that reads declarations and the targets of
+/// assignments: the own name tokens of the first child of each node of kind `assigned` go to
+/// `Model::assigned`. With `wanted`, only the names it accepts are declared, and names are neither
+/// recorded as references nor resolved (the rule must not read them, nor a scope's `node`); without
+/// it the model is the full one.
+pub fn bind_declarations(
+    root: &SyntaxNode,
+    grammar: &Grammar,
+    table: &Table,
+    assigned: &[&str],
+    wanted: Option<&dyn Fn(&str) -> bool>,
+) -> Model {
+    let kinds = assigned
+        .iter()
+        .filter_map(|k| grammar.kind_by_name(k))
+        .collect();
+    bind_with(root, grammar, table, wanted.is_none(), kinds, wanted)
+}
+
+fn bind_with(
+    root: &SyntaxNode,
+    grammar: &Grammar,
+    table: &Table,
+    refs: bool,
+    assigned: Vec<SyntaxKind>,
+    wanted: Option<&dyn Fn(&str) -> bool>,
+) -> Model {
     let mut b = Binder {
+        root: root.clone(),
+        levels: Vec::new(),
         grammar,
         table,
         model: Model::default(),
@@ -69,58 +144,141 @@ pub fn bind(root: &SyntaxNode, grammar: &Grammar, table: &Table) -> Model {
         deep: 0,
         arena: Vec::new(),
         names: HashSet::default(),
+        refs,
+        assigned,
+        wanted,
+        blank: "".into(),
+        plain: Vec::new(),
     };
-    let mut frames: Vec<Frame> = Vec::new();
-    for event in root.preorder() {
-        match event {
-            WalkEvent::Enter(node) => {
-                let (state, outside) = match frames.last_mut() {
-                    Some(parent) => {
-                        let i = parent.next;
-                        parent.next += 1;
-                        let hit = (i < parent.len).then(|| b.arena[parent.start + i]);
-                        hit.flatten().unwrap_or_default()
+    let green = root.green();
+    b.push(&green, root.text_range().start(), 0, Some(root.clone()));
+    b.start(Default::default(), false);
+    while let Some(top) = b.levels.last_mut() {
+        let found = top.children.next_node().map(|(n, offset, green)| {
+            top.taken += n as u32;
+            (green, top.taken - 1, top.start + offset)
+        });
+        match found {
+            Some((green, index, at)) => {
+                let (i, start, len) = (top.next, top.frame.start, top.frame.len);
+                top.next += 1;
+                let (state, outside) = (i < len)
+                    .then(|| b.arena[start + i])
+                    .flatten()
+                    .unwrap_or_default();
+                // Without references a node the table says nothing about is passed over (and its
+                // children are walked only if it has some).
+                if !b.refs && state == Access::NONE && !outside && b.is_plain(green) {
+                    if green.children().next_node().is_some() {
+                        b.push(green, at, index, None);
+                        let at = b.arena.len();
+                        b.levels.last_mut().expect("a level").frame.start = at;
                     }
-                    None => Default::default(),
-                };
-                let frame = b.enter(&node, state, outside);
-                frames.push(frame);
-            }
-            WalkEvent::Leave(_) => {
-                if let Some(frame) = frames.pop() {
-                    b.arena.truncate(frame.start);
-                    if frame.decl {
-                        b.ctxs.pop();
-                    }
-                    if frame.scope {
-                        b.scopes.pop();
-                    }
-                    if frame.params {
-                        b.params.pop();
-                    }
-                    if frame.inert {
-                        b.inert -= 1;
-                    }
-                    if frame.deep {
-                        b.deep -= 1;
-                    }
-                    b.scopes.extend(frame.hidden);
+                    continue;
                 }
+                b.push(green, at, index, None);
+                b.start(state, outside);
+            }
+            None => {
+                let Some(level) = b.levels.pop() else { break };
+                let frame = level.frame;
+                b.arena.truncate(frame.start);
+                if frame.decl {
+                    b.ctxs.pop();
+                }
+                if frame.scope {
+                    b.scopes.pop();
+                }
+                if frame.params {
+                    b.params.pop();
+                }
+                if frame.inert {
+                    b.inert -= 1;
+                }
+                if frame.deep {
+                    b.deep -= 1;
+                }
+                b.scopes.extend(frame.hidden);
             }
         }
     }
-    b.resolve();
+    if refs {
+        b.resolve();
+    }
     b.model
 }
 
-impl Binder<'_> {
-    fn enter(&mut self, node: &SyntaxNode, state: State, outside: bool) -> Frame {
-        let kind = node.kind();
+impl<'a> Binder<'a> {
+    fn push(
+        &mut self,
+        green: &'a GreenNodeData,
+        start: TextSize,
+        index: u32,
+        node: Option<SyntaxNode>,
+    ) {
+        self.levels.push(Level {
+            green,
+            kind: SyntaxKind(green.kind().0),
+            start,
+            children: green.children(),
+            taken: 0,
+            index,
+            node,
+            next: 0,
+            frame: Frame::default(),
+        });
+    }
+
+    /// Does the table say nothing about the node, and is it no collected statement?
+    fn is_plain(&mut self, green: &GreenNodeData) -> bool {
+        let kind = SyntaxKind(green.kind().0);
+        let i = kind.index() as usize;
+        if self.plain.len() <= i {
+            self.plain.resize(i + 1, 0);
+        }
+        if self.plain[i] == 0 {
+            let plain = self.table.row(kind).is_none()
+                && !self.table.is_params(kind)
+                && !self.table.is_scope(kind)
+                && !self.table.is_deep(kind)
+                && !self.assigned.contains(&kind);
+            self.plain[i] = 1 + u8::from(plain);
+        }
+        self.plain[i] == 2
+    }
+
+    /// The node of the level `depth` (made from its parent's, the root's is given).
+    fn node_at(&mut self, depth: usize) -> SyntaxNode {
+        if let Some(n) = &self.levels[depth].node {
+            return n.clone();
+        }
+        let parent = self.node_at(depth - 1);
+        let index = self.levels[depth].index as usize;
+        let node = parent
+            .child_or_token_at(index)
+            .and_then(|e| e.into_node())
+            .expect("the green child is a node");
+        self.levels[depth].node = Some(node.clone());
+        node
+    }
+
+    /// Enters the node of the last level and keeps what leaving it has to undo.
+    fn start(&mut self, state: State, outside: bool) {
+        let frame = self.enter(state, outside);
+        if let Some(level) = self.levels.last_mut() {
+            level.frame = frame;
+        }
+    }
+
+    fn enter(&mut self, state: State, outside: bool) -> Frame {
+        let (kind, green, start) = {
+            let l = self.levels.last().expect("a level");
+            (l.kind, l.green, l.start)
+        };
         let row = self.table.row(kind);
         let mut frame = Frame {
             start: self.arena.len(),
             len: 0,
-            next: 0,
             scope: false,
             decl: false,
             params: false,
@@ -130,26 +288,55 @@ impl Binder<'_> {
         };
         self.deep += u32::from(frame.deep);
         let outer = self.scopes.last().copied();
-        if self.table.is_params(kind) {
+        let (is_params, is_scope) = (self.table.is_params(kind), self.table.is_scope(kind));
+        let site = Site {
+            range: TextRange::at(start, green.text_len()),
+            kind,
+        };
+        // Nothing in the table is said about the node: no cursor is made for it.
+        if row.is_none()
+            && !is_params
+            && !is_scope
+            && !(!self.assigned.is_empty() && self.assigned.contains(&kind))
+        {
+            if self.table.is_bare() && (self.refs || state != Access::NONE) {
+                self.tokens(site, green, None, None, state);
+            }
+            return frame;
+        }
+        let collects = !self.assigned.is_empty() && self.assigned.contains(&kind);
+        // A model without references holds no node of a scope (they would stay alive with it).
+        let node = (row.is_some() || collects || (is_scope && self.refs))
+            .then(|| self.node_at(self.levels.len() - 1));
+        if is_params {
             self.params.push(outer.unwrap_or(ScopeId(0)));
             frame.params = true;
         }
-        if self.table.is_scope(kind) {
+        if is_scope {
             let id = ScopeId(self.model.scopes.len() as u32);
             let var = row.is_some_and(|r| r.var_scope);
             let (hidden, closed) = row.map_or((false, false), |r| (r.hidden, r.closed));
-            self.model
-                .scopes
-                .push(Scope::new(outer, node.clone(), var, hidden, closed));
+            self.model.scopes.push(Scope::new(
+                outer,
+                node.clone().unwrap_or_else(|| self.root.clone()),
+                kind,
+                var,
+                hidden,
+                closed,
+            ));
             self.scopes.push(id);
             frame.scope = true;
         }
+        if collects && let Some(node) = &node {
+            self.collect_assigned(node);
+        }
         let Some(row) = row else {
             if self.table.is_bare() {
-                self.tokens(node, None, state);
+                self.tokens(site, green, node.as_ref(), None, state);
             }
             return frame;
         };
+        let node = &node.expect("a row's node");
         if row.inert {
             self.inert += 1;
             frame.inert = true;
@@ -170,7 +357,7 @@ impl Binder<'_> {
         if row.reference {
             self.reference(node, state, row);
         }
-        if row.text && state.contains(Access::TYPE) {
+        if self.refs && row.text && state.contains(Access::TYPE) {
             self.model.texts.push(TextRef {
                 node_range: node.text_range(),
                 node_kind: kind,
@@ -178,13 +365,35 @@ impl Binder<'_> {
             });
         }
         if !row.tokens.is_empty() || self.table.is_bare() {
-            self.tokens(node, Some(row), state);
+            self.tokens(site, green, Some(node), Some(row), state);
         }
         if !row.children.is_empty() {
             self.flows(node, row, state);
             frame.len = self.arena.len() - frame.start;
         }
         frame
+    }
+
+    /// The names the first child of an assignment statement holds directly.
+    fn collect_assigned(&mut self, node: &SyntaxNode) {
+        if self.inert > 0 {
+            return;
+        }
+        let Some(left) = node.first_child() else {
+            return;
+        };
+        let green = left.green();
+        for (c, range) in own_parts(&green, left.text_range().start()) {
+            if let NodeOrToken::Token(t) = c
+                && self.table.is_name_token(SyntaxKind(t.kind().0))
+                && let Some((text, _)) = self.table.name_and_tail(t.text())
+            {
+                let name = self.intern(&text);
+                if self.wanted.is_none() || !Rc::ptr_eq(&name, &self.blank) {
+                    self.model.assigned.push((name, range));
+                }
+            }
+        }
     }
 
     /// Whether `name` is declared in the current scope or in one that it sees.
@@ -231,6 +440,11 @@ impl Binder<'_> {
     }
 
     fn intern(&mut self, name: &str) -> Rc<str> {
+        if let Some(wanted) = self.wanted
+            && !wanted(name)
+        {
+            return self.blank.clone();
+        }
         match self.names.get(name) {
             Some(n) => n.clone(),
             None => {
@@ -382,7 +596,7 @@ impl Binder<'_> {
             if let Some(child) = child
                 && let Some((name, range)) = self.name_token(&child, false)
             {
-                self.declare(name, range, &child);
+                self.declare(name, range, Site::of(&child));
                 break;
             }
         }
@@ -390,7 +604,7 @@ impl Binder<'_> {
             && let Some(child) = node.children().next()
             && let Some((name, range)) = self.name_token(&child, true)
         {
-            self.declare(name, range, &child);
+            self.declare(name, range, Site::of(&child));
         }
         if d.name_last
             && let Some(child) = node.children().last()
@@ -399,7 +613,7 @@ impl Binder<'_> {
                     .any(|(c, _)| matches!(c, NodeOrToken::Token(t) if t.text() == d.skip_token)))
             && let Some((name, range)) = self.last_name(&child)
         {
-            self.declare(name, range, &child);
+            self.declare(name, range, Site::of(&child));
         }
     }
 
@@ -429,6 +643,9 @@ impl Binder<'_> {
             let Some((name, range)) = self.name_token(&child, false) else {
                 continue;
             };
+            if self.wanted.is_some() && Rc::ptr_eq(&name, &self.blank) {
+                continue;
+            }
             let target = match how {
                 Redirect::Top => ScopeId(0),
                 Redirect::Outer => {
@@ -448,7 +665,7 @@ impl Binder<'_> {
             self.declare_in(
                 name.clone(),
                 range,
-                &child,
+                Site::of(&child),
                 (node.text_range(), node.kind()),
                 Flags::VALUE | Flags::REDIRECT,
                 target,
@@ -464,11 +681,11 @@ impl Binder<'_> {
             return;
         }
         if let Some((name, range)) = self.name_token(node, false) {
-            self.declare(name, range, node);
+            self.declare(name, range, Site::of(node));
         }
     }
 
-    fn declare(&mut self, name: Rc<str>, range: TextRange, binding: &SyntaxNode) {
+    fn declare(&mut self, name: Rc<str>, range: TextRange, binding: Site) {
         let Some(ctx) = self.ctxs.last() else { return };
         let node = (ctx.node.text_range(), ctx.node.kind());
         let (scope, flags) = (ctx.scope, ctx.flags);
@@ -479,11 +696,14 @@ impl Binder<'_> {
         &mut self,
         name: Rc<str>,
         range: TextRange,
-        binding: &SyntaxNode,
+        binding: Site,
         node: (TextRange, SyntaxKind),
         flags: Flags,
         mut scope: ScopeId,
     ) {
+        if self.wanted.is_some() && Rc::ptr_eq(&name, &self.blank) {
+            return;
+        }
         if let Some(target) = self.model.redirect(scope, &name) {
             scope = target;
         }
@@ -496,8 +716,8 @@ impl Binder<'_> {
             name: range,
             node_range: node.0,
             node_kind: node.1,
-            binding_range: binding.text_range(),
-            binding_kind: binding.kind(),
+            binding_range: binding.range,
+            binding_kind: binding.kind,
             flags,
             late,
             from: self.current(),
@@ -542,18 +762,18 @@ impl Binder<'_> {
         let Some((name, range)) = self.name_token(node, false) else {
             return;
         };
-        self.push_ref(node, name, range, state, row.implicit);
+        self.push_ref(Site::of(node), name, range, state, row.implicit);
     }
 
     fn push_ref(
         &mut self,
-        node: &SyntaxNode,
+        node: Site,
         name: Rc<str>,
         range: TextRange,
         state: State,
         implicit: Option<(Flags, Place)>,
     ) {
-        if self.table.is_dynamic_name(&name) {
+        if self.refs && self.table.is_dynamic_name(&name) {
             self.mark_dynamic();
         }
         let access = if state == Access::NONE {
@@ -571,7 +791,7 @@ impl Binder<'_> {
                 place
             };
             let scope = self.place_scope(place, false, None);
-            let at = (node.text_range(), node.kind());
+            let at = (node.range, node.kind);
             let flags = if access.contains(Access::BARE) {
                 flags | Flags::BARE
             } else {
@@ -579,10 +799,13 @@ impl Binder<'_> {
             };
             self.declare_in(name.clone(), range, node, at, flags, scope);
         }
+        if !self.refs {
+            return;
+        }
         self.model.refs.push(Reference {
             name,
-            node_range: node.text_range(),
-            node_kind: node.kind(),
+            node_range: node.range,
+            node_kind: node.kind,
             range,
             access,
             scope: self.current(),
@@ -593,17 +816,31 @@ impl Binder<'_> {
 
     /// What the own name tokens of `node` do: a row's `tokens` say, else (bare names) they are
     /// read, or take the state of the parent.
-    fn tokens(&mut self, node: &SyntaxNode, row: Option<&Row>, state: State) {
+    fn tokens(
+        &mut self,
+        site: Site,
+        green: &GreenNodeData,
+        node: Option<&SyntaxNode>,
+        row: Option<&Row>,
+        state: State,
+    ) {
         let uses = row.map_or(&[][..], |r| r.tokens);
         if uses.is_empty() && !self.table.is_bare() {
+            return;
+        }
+        // Without references, only the names that declare or implicitly declare matter.
+        if !self.refs
+            && uses.is_empty()
+            && !state.contains(Access::DECLARE)
+            && !(state.contains(Access::WRITE) && row.is_some_and(|r| r.implicit.is_some()))
+        {
             return;
         }
         let table = self.table;
         let deep = self.deep > 0;
         let labels = table.has_labels();
         let implicit = row.and_then(|r| r.implicit);
-        let green = node.green();
-        let base = node.text_range().start();
+        let base = site.range.start();
         let is_name = |c: &NodeOrToken<&GreenNodeData, &GreenTokenData>| match c {
             NodeOrToken::Token(t) => {
                 let kind = SyntaxKind(t.kind().0);
@@ -612,12 +849,12 @@ impl Binder<'_> {
             }
             NodeOrToken::Node(_) => false,
         };
-        let count = own_parts(&green, base).filter(|(c, _)| is_name(c)).count();
+        let count = own_parts(green, base).filter(|(c, _)| is_name(c)).count();
         if count == 0 {
             return;
         }
         let tokens = || {
-            own_parts(&green, base).filter_map(|(c, r)| match c {
+            own_parts(green, base).filter_map(|(c, r)| match c {
                 NodeOrToken::Token(t) => Some((t, r)),
                 NodeOrToken::Node(_) => None,
             })
@@ -627,7 +864,7 @@ impl Binder<'_> {
         let op_text = op.map(|(t, _)| t.text());
         let text_at = |text: &str| tokens().find(|(t, _)| t.text() == text).map(|(_, r)| r);
         let mut index = 0;
-        for (child, range) in own_parts(&green, base) {
+        for (child, range) in own_parts(green, base) {
             if !is_name(&child) {
                 continue;
             }
@@ -642,7 +879,7 @@ impl Binder<'_> {
                 Sel::Last => i + 1 == count,
                 Sel::LastBefore(text) => text_at(text).is_some_and(|stop| {
                     range.end() <= stop.start()
-                        && !own_parts(&green, base).any(|(c, r)| {
+                        && !own_parts(green, base).any(|(c, r)| {
                             is_name(&c) && r.start() > range.start() && r.end() <= stop.start()
                         })
                 }),
@@ -670,17 +907,17 @@ impl Binder<'_> {
             let text = &*text;
             // A member of a variable (`$a.b = 1`) is read through the variable, whatever the row says.
             let hit = hit.filter(|_| !tail);
-            let access = match hit.map(|(_, f)| settle(*f, node, table)) {
+            let access = match hit.map(|(_, f)| settle(*f, node.expect("a row's node"), table)) {
                 Some(Flow::Skip) => continue,
                 Some(Flow::Declare) => {
                     let name = self.intern(text);
-                    self.declare(name, range, node);
+                    self.declare(name, range, site);
                     continue;
                 }
                 // The node around declares: its names are bare tokens (Go `a, b := ...`).
                 None if state.contains(Access::DECLARE) => {
                     let name = self.intern(text);
-                    self.declare(name, range, node);
+                    self.declare(name, range, site);
                     continue;
                 }
                 Some(flow) => {
@@ -688,7 +925,7 @@ impl Binder<'_> {
                         self.grammar,
                         self.table,
                         &flow,
-                        node,
+                        node.expect("a row's node"),
                         state,
                         op_text,
                         &mut Vec::new(),
@@ -699,7 +936,7 @@ impl Binder<'_> {
             };
             if self.inert == 0 {
                 let name = self.intern(text);
-                self.push_ref(node, name, range, access, implicit);
+                self.push_ref(site, name, range, access, implicit);
             }
         }
     }

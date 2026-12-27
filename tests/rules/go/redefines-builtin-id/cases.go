@@ -25,3 +25,9 @@ func (string T) method() {}
 
 func g[any int]() {}
 //     ^^^ redefines-builtin-id
+
+func h(s T) {
+	fn := func(close int) { s.len = 1 }
+//          ^^^^^ redefines-builtin-id
+	fn(1)
+}

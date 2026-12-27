@@ -146,6 +146,12 @@ impl GreenNodeData {
         }
     }
 
+    /// The child at `index` and its offset in this node.
+    pub(crate) fn child_at(&self, index: usize) -> Option<(TextSize, GreenElementRef<'_>)> {
+        let child = self.slice().get(index)?;
+        Some((child.rel_offset(), child.as_ref()))
+    }
+
     pub(crate) fn child_at_range(
         &self,
         rel_range: TextRange,
@@ -290,6 +296,22 @@ impl GreenChild {
 #[derive(Debug, Clone)]
 pub struct Children<'a> {
     pub(crate) raw: slice::Iter<'a, GreenChild>,
+}
+
+impl<'a> Children<'a> {
+    /// The next child that is a node, skipping the tokens: how many children were taken to
+    /// reach it (it included), its offset in the parent and the node.
+    #[inline]
+    pub fn next_node(&mut self) -> Option<(usize, TextSize, &'a GreenNodeData)> {
+        let mut taken = 0;
+        for child in self.raw.by_ref() {
+            taken += 1;
+            if let GreenChild::Node { rel_offset, node } = child {
+                return Some((taken, *rel_offset, node));
+            }
+        }
+        None
+    }
 }
 
 // NB: forward everything stable that iter::Slice specializes as of Rust 1.39.0

@@ -1084,6 +1084,18 @@ impl SyntaxNode {
         }
     }
 
+    /// The child element at `index` among all children (nodes and tokens), without visiting the
+    /// ones before it.
+    pub fn child_or_token_at(&self, index: usize) -> Option<SyntaxElement> {
+        let (rel_offset, green) = self.green_ref().child_at(index)?;
+        Some(SyntaxElement::new(
+            green,
+            self.clone(),
+            index as u32,
+            self.offset() + rel_offset,
+        ))
+    }
+
     pub fn child_or_token_at_range(&self, range: TextRange) -> Option<SyntaxElement> {
         let rel_range = range - self.offset();
         self.green_ref()

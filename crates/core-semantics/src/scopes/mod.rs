@@ -14,7 +14,7 @@ mod build;
 mod rows;
 mod table;
 
-pub use build::bind;
+pub use build::{bind, bind_declarations};
 pub use rows::{Ordered, Spec};
 pub use table::{Declares, Flow, Place, Pred, Redirect, Row, Sel, Table};
 
@@ -123,7 +123,10 @@ impl Access {
 #[derive(Debug)]
 pub struct Scope {
     pub parent: Option<ScopeId>,
+    /// The node that opens the scope; the root of the tree in a model of `bind_declarations`.
     pub node: SyntaxNode,
+    /// The kind of the node that opens the scope.
+    pub kind: SyntaxKind,
     /// `var` declarations of the scopes inside it stop here.
     pub var: bool,
     /// Names are not looked up outside it.
@@ -265,6 +268,8 @@ pub struct Model {
     pub refs: Vec<Reference>,
     /// The leaves of rows with `text` that stand in a type position, in source order.
     pub texts: Vec<TextRef>,
+    /// The name tokens on the left of the statements `bind_declarations` was asked for.
+    pub assigned: Vec<(Rc<str>, TextRange)>,
 }
 
 impl Model {
@@ -420,6 +425,7 @@ impl Scope {
     pub(crate) fn new(
         parent: Option<ScopeId>,
         node: SyntaxNode,
+        kind: SyntaxKind,
         var: bool,
         hidden: bool,
         closed: bool,
@@ -427,6 +433,7 @@ impl Scope {
         Scope {
             parent,
             node,
+            kind,
             var,
             closed,
             dynamic: false,

@@ -25,7 +25,7 @@ use crate::rule::{Level, Rule, RuleContext, RuleMeta};
 use crate::tree::significant_range;
 use crate::{FileContext, Params, Re};
 pub use core_semantics::scopes::Ordered;
-use core_semantics::scopes::{Access, Flags, Model, ScopeId, Spec, Table, bind};
+use core_semantics::scopes::{Access, Flags, Model, ScopeId, Spec, Table, bind, bind_declarations};
 use core_syntax::{Grammar, SyntaxKind, SyntaxNode, TextRange};
 use cx::Cx;
 use std::collections::HashSet;
@@ -315,6 +315,23 @@ impl ScopeLang {
 
 thread_local! {
     static CACHE: FileCache<Model> = const { FileCache::new() };
+    static DECLARATIONS: FileCache<Model> = const { FileCache::new() };
+}
+
+/// The declarations of the file named like a predeclared identifier (no references), for the
+/// rules that read no reference; the
+/// names on the left of statements of the kinds `assigned` are listed in `Model::assigned`.
+fn declarations(lang: &ScopeLang, file: &FileContext<'_>, assigned: &[&str]) -> Rc<Model> {
+    DECLARATIONS.with(|c| {
+        c.get(file, || {
+            // An ordered language resolves the decorator of an overload through its import.
+            let wanted = |name: &str| lang.is_global(name, file.path);
+            let only: Option<&dyn Fn(&str) -> bool> =
+                lang.spec().ordered.is_none().then_some(&wanted);
+            let table = lang.table(file.grammar);
+            bind_declarations(file.root, file.grammar, table, assigned, only)
+        })
+    })
 }
 
 /// The model of the file, built by the first scope rule that runs on it (and shared with the
@@ -728,6 +745,22 @@ impl Rule for ScopeRule {
 
     fn check_file(&self, file: &FileContext<'_>, ctx: &mut RuleContext<'_>) {
         let lang = self.lang;
+        if matches!(self.check, Check::RedefinesBuiltin) {
+            let o = &ctx.options;
+            let opts = builtins::Opts {
+                allow: o.list("allow"),
+                kinds: o.list("kinds"),
+                except_parents: o.list("except_parents"),
+                except_scopes: o.list("except_scopes"),
+                assigned_by: o.list("assigned_by"),
+            };
+            let m = declarations(lang, file, &opts.assigned_by);
+            let template = self.template("redefinition of the built-in identifier `{name}`");
+            for (range, name) in builtins::run(&Cx::new(&m, file, lang), &opts) {
+                ctx.report(range, template.replace("{name}", &name));
+            }
+            return;
+        }
         let m = model(lang, file);
         if lang.spec().ordered.is_some()
             && let Some(which) = self.check.which()
@@ -904,20 +937,7 @@ impl Rule for ScopeRule {
                 }
                 report_hits(ctx, hits.into_iter().map(|h| (h, None)).collect(), "");
             }
-            Check::RedefinesBuiltin => {
-                let o = &ctx.options;
-                let opts = builtins::Opts {
-                    allow: o.list("allow"),
-                    kinds: o.list("kinds"),
-                    except_parents: o.list("except_parents"),
-                    except_scopes: o.list("except_scopes"),
-                    assigned_by: o.list("assigned_by"),
-                };
-                let template = self.template("redefinition of the built-in identifier `{name}`");
-                for (range, name) in builtins::run(&Cx::new(&m, file, lang), &opts) {
-                    ctx.report(range, template.replace("{name}", &name));
-                }
-            }
+            Check::RedefinesBuiltin => unreachable!("handled before the model is built"),
             Check::UndefinedVariable => {
                 let extra = lang.option_globals(ctx.options);
                 let template = self.template("the variable `{name}` is not defined");
