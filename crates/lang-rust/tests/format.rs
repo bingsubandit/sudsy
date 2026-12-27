@@ -437,8 +437,8 @@ fn a_one_element_tuple_hugging_a_block_keeps_its_comma() {
 #[test]
 fn a_method_call_on_an_open_range_keeps_the_blank_after_the_dots() {
     assert_eq!(
-        fmt("fn foo() {\n    || 1.. .method();\n    || .. .field;\n}\n"),
-        "fn foo() {\n    || 1.. .method();\n    || .. .field;\n}\n"
+        fmt("fn foo() {\n    || 1.. .method();\n    || .. .field;\n    || .. .m();\n}\n"),
+        "fn foo() {\n    || 1.. .method();\n    || .. .field;\n    || .. .m();\n}\n"
     );
 }
 

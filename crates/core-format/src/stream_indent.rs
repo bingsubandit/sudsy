@@ -265,12 +265,11 @@ impl Indents {
             }
             prev = p.prev_token();
         }
-        let squiggly = openers
-            .iter()
-            .rev()
-            .nth(bodies)
-            .is_none_or(|o| o.starts_with("<<~"));
-        Some(heredoc_text_value(text, squiggly))
+        let opener = openers.iter().rev().nth(bodies);
+        let squiggly = opener.is_none_or(|o| o.starts_with("<<~"));
+        // (a raw body, `<<~'P'`, has no interpolation: `#{` there is text, and the formatter moves its lines)
+        let raw = opener.is_some_and(|o| o.contains('\''));
+        Some(heredoc_text_value(text, squiggly, !raw))
     }
 
     /// The first token of the outermost call that has the heredoc of `opener` as an argument or
@@ -705,14 +704,14 @@ fn reindent(
 }
 
 /// [`Indents::heredoc_value`] of a body.
-fn heredoc_text_value(text: &str, squiggly: bool) -> Cow<'_, str> {
+fn heredoc_text_value(text: &str, squiggly: bool, interpolating: bool) -> Cow<'_, str> {
     let Some((body, label)) = text.rsplit_once('\n') else {
         return Cow::Borrowed(text);
     };
     if !squiggly {
         return Cow::Owned(format!("{body}\n{}", label.trim()));
     }
-    if interpolation_spans_lines(body) {
+    if interpolating && interpolation_spans_lines(body) {
         return Cow::Borrowed(text);
     }
     let blank = |l: &str| l.trim().is_empty();
@@ -738,22 +737,63 @@ fn heredoc_text_value(text: &str, squiggly: bool) -> Cow<'_, str> {
 /// Whether a `#{ ... }` of the body runs over a line break: the lines inside it are code, and a string
 /// literal there holds its continuation lines as value, so no line of such a body may be moved.
 fn interpolation_spans_lines(body: &str) -> bool {
-    let (mut depth, mut prev) = (0usize, ' ');
-    let mut chars = body.chars().peekable();
-    while let Some(c) = chars.next() {
-        match c {
-            '#' if prev != '\\' && depth == 0 && chars.peek() == Some(&'{') => {
-                chars.next();
-                depth = 1;
-            }
-            '{' if depth > 0 => depth += 1,
-            '}' if depth > 0 => depth -= 1,
-            '\n' if depth > 0 => return true,
-            _ => {}
+    let b = body.as_bytes();
+    let (mut i, mut spans) = (0, false);
+    while i < b.len() && !spans {
+        match b[i] {
+            // (an escaped `#{` is text; `\\` is one escaped backslash)
+            b'\\' => i += 2,
+            b'#' if b.get(i + 1) == Some(&b'{') => i = code_end(b, i + 2, &mut spans),
+            _ => i += 1,
         }
-        prev = c;
     }
-    false
+    spans
+}
+
+/// The index after the `}` that closes the code of an interpolation starting at `i` (the braces
+/// and strings inside it nest; `spans` is set when a line break stands in it).
+fn code_end(b: &[u8], mut i: usize, spans: &mut bool) -> usize {
+    let mut depth = 1;
+    while i < b.len() {
+        match b[i] {
+            b'\n' => {
+                *spans = true;
+                i += 1;
+            }
+            b'{' => {
+                depth += 1;
+                i += 1;
+            }
+            b'}' => {
+                depth -= 1;
+                i += 1;
+                if depth == 0 {
+                    return i;
+                }
+            }
+            q @ (b'"' | b'`' | b'\'') => i = string_end(b, i + 1, q, spans),
+            b'\\' => i += 2,
+            _ => i += 1,
+        }
+    }
+    i
+}
+
+/// The index after the string of quote `q` whose text starts at `i`.
+fn string_end(b: &[u8], mut i: usize, q: u8, spans: &mut bool) -> usize {
+    while i < b.len() {
+        match b[i] {
+            c if c == q => return i + 1,
+            b'\\' => i += 2,
+            b'\n' => {
+                *spans = true;
+                i += 1;
+            }
+            b'#' if q != b'\'' && b.get(i + 1) == Some(&b'{') => i = code_end(b, i + 2, spans),
+            _ => i += 1,
+        }
+    }
+    i
 }
 
 #[cfg(test)]
@@ -763,14 +803,14 @@ mod tests {
     #[test]
     fn the_value_of_a_body_ignores_a_uniform_move_but_not_one_inside_an_interpolation() {
         assert_eq!(
-            heredoc_text_value("  a\n    b\n  P", true),
-            heredoc_text_value("    a\n      b\n    P", true)
+            heredoc_text_value("  a\n    b\n  P", true, true),
+            heredoc_text_value("    a\n      b\n    P", true, true)
         );
         let (a, b) = ("  a #{f(\"x\n y\")}\n  P", "    a #{f(\"x\n   y\")}\n    P");
-        assert_ne!(heredoc_text_value(a, true), heredoc_text_value(b, true));
+        assert_ne!(heredoc_text_value(a, true, true), heredoc_text_value(b, true, true));
         assert_ne!(
-            heredoc_text_value("  a\nP", false),
-            heredoc_text_value("a\nP", false)
+            heredoc_text_value("  a\nP", false, true),
+            heredoc_text_value("a\nP", false, true)
         );
     }
 
@@ -780,5 +820,23 @@ mod tests {
         assert_eq!(reindent("<<~P", body, (0, None), 2), None);
         let body = "    a #{f(1)}\n  b\nP";
         assert!(reindent("<<~P", body, (0, None), 2).is_some());
+    }
+
+    #[test]
+    fn the_end_of_an_interpolation_skips_strings_and_escapes() {
+        use super::interpolation_spans_lines as spans;
+        assert!(spans("#{f(\"}\n x\")}"));
+        assert!(spans("\\\\#{f(\n1)}"));
+        assert!(!spans("\\#{f(\n1)}"));
+        assert!(!spans("#{f(\"}\")}\nx"));
+    }
+
+    #[test]
+    fn a_raw_body_is_compared_after_its_move() {
+        let (a, b) = ("  a #{\n  b\n  P", "    a #{\n    b\n    P");
+        assert_eq!(
+            heredoc_text_value(a, true, false),
+            heredoc_text_value(b, true, false)
+        );
     }
 }

@@ -58,6 +58,31 @@ jobs:
         with:
           key: ${{ matrix.name }}
           save-if: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+      # The first-use legs (scripts/first-use.sh, a quarter of the 124 repositories each) read the files with
+      # independent parsers: the toolchains of docs/ai/first-use.md, then scripts/first-use/install-tools.sh.
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+        if: ${{ startsWith(matrix.name, 'first-use') }}
+        with:
+          ruby-version: 3.4.6
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        if: ${{ startsWith(matrix.name, 'first-use') }}
+        with:
+          go-version: 1.26.12
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: ${{ startsWith(matrix.name, 'first-use') }}
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        if: ${{ startsWith(matrix.name, 'first-use') }}
+        with:
+          php-version: "8.4"
+          tools: composer
+      - name: first-use tools and worker
+        if: ${{ startsWith(matrix.name, 'first-use') }}
+        run: |
+          bash scripts/first-use/install-tools.sh
+          dotnet build workers/csharp/Sudsy.Worker -c Release --nologo -v q
       # The reference tools: the folders scripts/parity.sh installs into, keyed on every pin.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

@@ -523,3 +523,22 @@ fn a_less_mixin_named_by_a_number_is_called_as_written() {
         src
     );
 }
+
+#[test]
+fn a_less_mixin_call_argument_keeps_its_unit_case() {
+    // The argument can name a class (`.what--1X`), so its spelling is not ours to change.
+    let src = ".c {\n  .m(1X);\n  .m(1.0Px, 2E3);\n}\n";
+    assert_eq!(
+        assert_formats(lang_css::provider(Dialect::Less), "a.less", src),
+        src
+    );
+}
+
+#[test]
+fn a_less_dollar_interpolation_is_not_a_rule() {
+    let src = ".test {\n  ${prop-name}: red;\n}\n";
+    assert_eq!(
+        assert_formats(lang_css::provider(Dialect::Less), "a.less", src),
+        src
+    );
+}

@@ -135,7 +135,7 @@ impl Lexer<'_> {
                 self.name();
                 k::HASH
             }
-            b'@' if self.at(1) == b'{' && self.dialect == Dialect::Less => {
+            b'@' | b'$' if self.at(1) == b'{' && self.dialect == Dialect::Less => {
                 self.pos += 2;
                 k::INTERP_OPEN
             }

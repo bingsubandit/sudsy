@@ -1,0 +1,11 @@
+{
+  "dependencies": {
+    "@babel/parser": "^8.1.9",
+    "less": "^4.9.1",
+    "postcss": "^8.5.35",
+    "postcss-less": "^9.0.0",
+    "postcss-scss": "^4.0.9",
+    "sass": "^2.3.0",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # First-use sweep: sudsy with default options on pinned, shallow clones of well-known repos. Per repo:
 #   init --yes, lint, format, format again (stable?), format --check, then on the pristine tree fix (safe
-#   fixes) and fix again (stable?). The clone is only read and written by sudsy: no repo script, build, hook
+#   fixes) and fix again (stable?), and the same with fix --unsafe. The clone is only read and written by sudsy: no repo script, build, hook
 #   or install runs; the independent meaning checks (below) read the files with parsers.
-#   scripts/first-use.sh [NAME...]    every repo, or only the named ones (set FIRSTUSE_ALL=1: all languages)
+#   scripts/first-use.sh [--shard I/N] [--ratchet] [NAME...]    every repo, or only the named ones (set FIRSTUSE_ALL=1: all languages)
 # Per repo, under $CARGO_TARGET_DIR/firstuse: NAME.summary.json (counts, findings per rule, steps with exit,
 # wall time and peak memory, stderr messages per step, skipped files, unstable files of format and fix, crashes,
 # parse and meaning checks), NAME.samples.json (up to 10 findings per rule with their source lines),
@@ -33,6 +33,16 @@ ROOT="$CARGO_TARGET_DIR/firstuse"
 export FIRSTUSE_TOOLS="${FIRSTUSE_TOOLS:-$CARGO_TARGET_DIR/tools}"
 if [ -d "$FIRSTUSE_TOOLS" ]; then export FIRSTUSE_TREES="$PWD/scripts/first-use/trees.py"; else echo "note: $FIRSTUSE_TOOLS missing: no independent trees for Ruby, JS/TS, CSS, shell, Go, Java, PHP, Rust" >&2; fi
 mkdir -p "$ROOT/evidence"
+# Options: --shard I/N (the repositories whose number modulo N is I: the nightly splits the sweep over jobs),
+# --ratchet (exit 1 for a problem that is not a named row of scripts/first-use/known.tsv).
+SHARD="" RATCHET=0 NAMES=() RAN=()
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --shard) SHARD=$2 && shift 2 ;;
+    --ratchet) RATCHET=1 && shift ;;
+    *) NAMES+=("$1") && shift ;;
+  esac
+done
 
 # name, clone URL, commit (the default branch's HEAD when pinned)
 REPOS='
@@ -338,54 +348,7 @@ pathlib.Path(outp).write_text(json.dumps(res, indent=1))
 PYSUM='import collections, json, pathlib, re, subprocess, sys
 
 R = pathlib.Path(sys.argv[2])
-if sys.argv[1] == "table":
-    rows = [json.loads(p.read_text()) for p in sorted(R.glob("*.summary.json"))]
-    cols = ["repo", "status", "files", "errors", "warnings", "crashes", "unstable", "refused", "fix_unstable",
-            "parse_bad", "meaning_bad", "comments_bad", "fix_trees", "orig_unparsable", "lint_s", "lint_MB", "format_s", "format_MB", "fix_s", "fix_MB"]
-    print("| " + " | ".join(cols) + " |")
-    print("|" + "---|" * len(cols))
-    tot = collections.Counter()
-    for r in rows:
-        st, m = r["steps"], r.get("meaning", {})
-        vals = [r["repo"], r["status"], r["files"], r["errors"], r["warnings"], len(r["crashes"]) + len(r["crashes_unattributed"]),
-                r["unstable"]["count"], r["refused"]["count"], r["fix_unstable"]["count"], m.get("parse_bad"),
-                m.get("meaning_bad"), m.get("comments_bad"), m.get("fix_trees"), m.get("orig_unparsable"), st.get("lint", {}).get("wall_s"), st.get("lint", {}).get("peak_mb"),
-                st.get("format", {}).get("wall_s"), st.get("format", {}).get("peak_mb"), st.get("fix", {}).get("wall_s"),
-                st.get("fix", {}).get("peak_mb")]
-        for i in list(range(2, 14)) + [14, 16, 18]:
-            tot[cols[i]] += vals[i] or 0
-        print("| " + " | ".join("-" if v is None else str(v) for v in vals) + " |")
-    total = ["TOTAL", f"{len(rows)} repos"] + [tot[c] for c in cols[2:14]] + [tot["lint_s"], "max", tot["format_s"], "max", tot["fix_s"], "max"]
-    print("| " + " | ".join(str(v) for v in total) + " |")
-    # Every problem, one line each: what to sort by cause.
-    print("\nPROBLEMS")
-    for r in rows:
-        n, m = r["repo"], r.get("meaning", {})
-        for c in r["crashes"] + r["crashes_unattributed"]:
-            print(n + ": crash[" + c["step"] + "," + c.get("kind", "unattributed") + "] " + c.get("file", "") + " " + repr(c["message"][:160]))
-        for f in r["unstable"]["files"]:
-            print(n + ": second-format " + f)
-        for f in r["fix_unstable"]["files"]:
-            print(n + ": second-fix " + f)
-        for k in ("format", "fix"):
-            for e in m.get(k, {}).get("parse_broken", []):
-                print(n + ": parse-broken[" + k + "] " + e["file"] + " " + e["check"] + " " + repr(e["message"][-120:]))
-            for e in m.get(k, {}).get("reparse_errors", []):
-                print(n + ": reparse[" + k + "] " + e[:200])
-        for e in m.get("format", {}).get("meaning_changed", []):
-            print(n + ": meaning[format] " + e["file"] + " " + e["check"])
-        for k in ("format", "fix"):
-            for e in m.get(k, {}).get("comments_changed", []):
-                print(n + ": comments[" + k + "] " + e["file"] + " " + e["check"] + " " + e["detail"][:120])
-        for e in m.get("fix", {}).get("meaning_changed", []):
-            print(n + ": tree[fix] " + e["file"] + " " + e["check"])
-        for step, st in r["steps"].items():
-            if st["exit"] > 1:
-                print(n + ": exit " + str(st["exit"]) + " in " + step)
-    sys.exit(0)
-
-mode, root, name, url, sha, status, binp, dirp = sys.argv[1:9]
-ev = R / "evidence" / name
+STEPS = (("format", "format"), ("fix", "fix"), ("fixunsafe", "fixu"))
 
 
 def text(p):
@@ -393,6 +356,108 @@ def text(p):
         return pathlib.Path(p).read_text(errors="replace")
     except OSError:
         return ""
+
+
+def problems(r):
+    # (kind, file, message) of everything a run found; kinds that start with tree[ are changes to read, the others fail the run
+    m = r.get("meaning", {})
+    out = []
+    for c in r["crashes"]:
+        if c.get("kind") != "parse-error":
+            out.append((c["kind"] + "[" + c["step"] + "]", c.get("file", ""), repr(c["message"][:160])))
+    for c in r["crashes_unattributed"]:
+        out.append(("crash[" + c["step"] + "]", "-", repr(c["message"][:160])))
+    for f in r["refused"]["files"]:
+        if not any(k == "refused[" + c["step"] + "]" and g == f for c in r["crashes"] for k, g, _ in out):
+            out.append(("refused", f, ""))
+    for k, key in (("second-format", "unstable"), ("second-fix", "fix_unstable"), ("second-fixunsafe", "fixu_unstable")):
+        out += [(k, f, "") for f in r.get(key, {}).get("files", [])]
+    for k, _ in STEPS:
+        for e in m.get(k, {}).get("parse_broken", []):
+            out.append(("parse-broken[" + k + "]", e["file"], e["check"] + " " + repr(e["message"][-120:])))
+        for e in m.get(k, {}).get("reparse_errors", []):
+            out.append(("reparse[" + k + "]", e[:200], ""))
+        for e in m.get(k, {}).get("comments_changed", []):
+            out.append(("comments[" + k + "]", e["file"], e["check"] + " " + e["detail"][:120]))
+    for e in m.get("format", {}).get("meaning_changed", []):
+        out.append(("meaning[format]", e["file"], e["check"]))
+    for k in ("fix", "fixunsafe"):
+        for e in m.get(k, {}).get("meaning_changed", []):
+            out.append(("tree[" + k + "]", e["file"], e["check"]))
+    for step, st in r["steps"].items():
+        if st["exit"] > 2:  # (exit 2: files that failed, listed above by name when refused)
+            out.append(("exit " + str(st["exit"]), step, ""))
+    return out
+
+
+# `ratchet ROOT KNOWN NAME...`: every problem of the summaries of the named repositories must be listed in KNOWN (repo TAB file TAB kind TAB bug name, a
+# row of docs/ai/bugs.md); the target of each kind is 0. Prints one line per kind and per unknown problem; exit 1 when
+# a problem is unknown or a known one no longer happens. A repository that could not be cloned fails the run.
+if sys.argv[1] == "ratchet":
+    rows = [json.loads(p.read_text()) for p in sorted(R.glob("*.summary.json")) if p.name[:-len(".summary.json")] in sys.argv[4:]]
+    known = {}
+    for line in pathlib.Path(sys.argv[3]).read_text().splitlines():
+        if line.strip() and not line.startswith("#"):
+            repo, f, kind, bug = line.split("\t")
+            known[(repo, f, kind)] = bug
+    bad, seen, per_kind, named = 0, set(), collections.Counter(), collections.Counter()
+    for r in rows:
+        if r["status"] == "clone-failed":
+            print("clone-failed: " + r["repo"] + " " + text(R / (r["repo"] + ".clone.err"))[-200:].strip().replace("\n", " "))
+            bad += 1
+            continue
+        for kind, f, msg in problems(r):
+            if kind.startswith("tree["):
+                continue
+            key = (r["repo"], f, kind)
+            per_kind[kind] += 1
+            if key in known:
+                seen.add(key)
+                named[known[key]] += 1
+            else:
+                bad += 1
+                print("ratchet first-use " + kind + ": " + r["repo"] + ":" + f + " is not a known bug " + msg)
+    done = {r["repo"] for r in rows}
+    for key, bug in known.items():
+        if key[0] in done and key not in seen:
+            bad += 1
+            print("ratchet first-use stale: " + "/".join(key) + " (" + bug + ") no longer happens: delete its line")
+    for kind, n in sorted(per_kind.items()):
+        print("ratchet first-use " + kind + ": measured " + str(n) + ", target 0")
+    for bug, n in sorted(named.items()):
+        print("known bug " + bug + ": " + str(n) + " file(s)")
+    print("ratchet first-use: " + str(len(rows)) + " repos, " + str(bad) + " unknown or stale")
+    sys.exit(1 if bad else 0)
+if sys.argv[1] == "table":
+    rows = [json.loads(p.read_text()) for p in sorted(R.glob("*.summary.json"))]
+    cols = ["repo", "status", "files", "errors", "warnings", "crashes", "unstable", "refused", "fix_unstable",
+            "fixu_unstable", "parse_bad", "meaning_bad", "comments_bad", "fix_trees", "fixu_trees", "orig_unparsable", "lint_s", "lint_MB", "format_s", "format_MB", "fix_s", "fix_MB"]
+    print("| " + " | ".join(cols) + " |")
+    print("|" + "---|" * len(cols))
+    tot = collections.Counter()
+    for r in rows:
+        st, m = r["steps"], r.get("meaning", {})
+        vals = [r["repo"], r["status"], r["files"], r["errors"], r["warnings"], len(r["crashes"]) + len(r["crashes_unattributed"]),
+                r["unstable"]["count"], r["refused"]["count"], r["fix_unstable"]["count"], r.get("fixu_unstable", {}).get("count"),
+                m.get("parse_bad"), m.get("meaning_bad"), m.get("comments_bad"), m.get("fix_trees"), m.get("fixu_trees"),
+                m.get("orig_unparsable"), st.get("lint", {}).get("wall_s"), st.get("lint", {}).get("peak_mb"),
+                st.get("format", {}).get("wall_s"), st.get("format", {}).get("peak_mb"), st.get("fix", {}).get("wall_s"),
+                st.get("fix", {}).get("peak_mb")]
+        for i, c in enumerate(cols[2:], 2):
+            if not c.endswith("_MB"):
+                tot[c] += vals[i] or 0
+        print("| " + " | ".join("-" if v is None else str(v) for v in vals) + " |")
+    total = ["TOTAL", f"{len(rows)} repos"] + ["max" if c.endswith("_MB") else round(tot[c], 2) for c in cols[2:]]
+    print("| " + " | ".join(str(v) for v in total) + " |")
+    # Every problem, one line each: what to sort by cause.
+    print("\nPROBLEMS")
+    for r in rows:
+        for kind, f, msg in problems(r):
+            print(r["repo"] + ": " + kind + " " + f + (" " + msg if msg else ""))
+    sys.exit(0)
+
+mode, root, name, url, sha, status, binp, dirp = sys.argv[1:9]
+ev = R / "evidence" / name
 
 
 def git_show(path):
@@ -417,9 +482,10 @@ def err_entries(err):
         if m:
             out.append((m.group(1) or m.group(2), line.strip()[:300]))
     return out
-LABELS = ("init", "lint", "format", "fmt2", "fmtcheck", "fix", "fix2")
+LABELS = ("init", "lint", "format", "fmt2", "fmtcheck", "fix", "fix2", "fixu", "fixu2")
 PROBE = {"lint": ["lint", "--format", "json"], "format": ["format", "--check"], "fmt2": ["format", "--check"],
-         "fmtcheck": ["format", "--check"], "fix": ["lint", "--format", "json"], "fix2": ["lint", "--format", "json"]}
+         "fmtcheck": ["format", "--check"], "fix": ["lint", "--format", "json"], "fix2": ["lint", "--format", "json"],
+         "fixu": ["lint", "--format", "json"], "fixu2": ["lint", "--format", "json"]}
 PROBE_CAP = 1500
 
 steps = {}
@@ -490,7 +556,8 @@ def snapdiff(a, b):
 # The second format or the second fix changed a file (hash of every touched file after each run).
 fmt_unstable = snapdiff("f1", "f2")
 fix_unstable = snapdiff("x1", "x2")
-for path in fix_unstable[:20]:
+fixu_unstable = snapdiff("u1", "u2")
+for path in fix_unstable[:20] + fixu_unstable[:20]:
     keep(path)
 # Messages of stderr per step: paths and numbers removed, so equal reasons count together (refused, skipped, notes).
 messages = {}
@@ -503,7 +570,7 @@ for label in LABELS:
     c.pop("", None)
     if c:
         messages[label] = dict(c.most_common(15))
-meaning = {"format": {}, "fix": {}}
+meaning = {"format": {}, "fix": {}, "fixunsafe": {}}
 for k in meaning:
     try:
         meaning[k] = json.loads(text(f"{root}/{name}.mean.{k}.json") or "{}")
@@ -512,9 +579,10 @@ for k in meaning:
 mean_sum = {
     "parse_bad": sum(len(meaning[k].get("parse_broken", [])) + len(meaning[k].get("reparse_errors", [])) for k in meaning),
     "meaning_bad": len(meaning["format"].get("meaning_changed", [])),
-    "comments_bad": len(meaning["format"].get("comments_changed", [])) + len(meaning["fix"].get("comments_changed", [])),
+    "comments_bad": sum(len(meaning[k].get("comments_changed", [])) for k in meaning),
     "orig_unparsable": sum(n for k in meaning for c, n in meaning[k].get("checked", {}).items() if c.endswith("-orig-unparsable")),
     "fix_trees": len(meaning["fix"].get("meaning_changed", [])),
+    "fixu_trees": len(meaning["fixunsafe"].get("meaning_changed", [])),
 }
 # Refused: the safety check of the formatter kept the original file (a diagnostic or a crash of kind refused).
 refused = sorted({c["file"] for c in crashes if c["kind"] == "refused"} |
@@ -544,8 +612,9 @@ summary = {
     "unstable": {"count": len(unstable), "files": unstable[:50]},
     "format_changed_second_run": fmt_unstable[:50],
     "fix_unstable": {"count": len(fix_unstable), "files": fix_unstable[:50]},
+    "fixu_unstable": {"count": len(fixu_unstable), "files": fixu_unstable[:50]},
     "skipped": dict(collections.Counter(str(x.get("kind")) + ": " + str(x.get("reason")) for x in cj.get("skipped", []))),
-    "messages": messages, "meaning": {**mean_sum, "format": meaning["format"], "fix": meaning["fix"]},
+    "messages": messages, "meaning": {**mean_sum, "format": meaning["format"], "fix": meaning["fix"], "fixunsafe": meaning["fixunsafe"]},
     "refused": {"count": len(refused), "files": refused[:50]},
     "crashes": crashes, "crashes_unattributed": unattributed,
     # Tracked files by extension (the name for files without one): the table of files per language is made from it.
@@ -597,18 +666,33 @@ sweep() {
       mean snap "$dir" "$ROOT/$name.x2.snap"
       mean mean "$dir" "$BIN" "$ROOT/evidence/$name" fix "$ROOT/$name.mean.fix.json"
       git checkout -q -- .
+      step fixu fix --unsafe
+      mean snap "$dir" "$ROOT/$name.u1.snap"
+      step fixu2 fix --unsafe
+      mean snap "$dir" "$ROOT/$name.u2.snap"
+      mean mean "$dir" "$BIN" "$ROOT/evidence/$name" fixunsafe "$ROOT/$name.mean.fixunsafe.json"
+      git checkout -q -- .
     )
   fi
   python3 -I -c "$PYSUM" summary "$ROOT" "$name" "$url" "$sha" "$status" "$BIN" "$dir"
   rm -rf "$dir"
 }
 
+n=0
 while read -r name url sha; do
   [ -n "$name" ] || continue
-  if [ "$#" -gt 0 ] && ! printf '%s\n' "$@" | grep -qx "$name"; then
+  n=$((n + 1))
+  if [ "${#NAMES[@]}" -gt 0 ] && ! printf '%s\n' "${NAMES[@]}" | grep -qx "$name"; then
+    continue
+  fi
+  if [ -n "$SHARD" ] && [ $((n % ${SHARD#*/})) -ne "${SHARD%/*}" ]; then
     continue
   fi
   sweep "$name" "$url" "$sha"
+  RAN+=("$name")
 done <<<"$REPOS"
 
 python3 -I -c "$PYSUM" table "$ROOT"
+if [ "$RATCHET" = 1 ]; then
+  python3 -I -c "$PYSUM" ratchet "$ROOT" scripts/first-use/known.tsv "${RAN[@]}"
+fi

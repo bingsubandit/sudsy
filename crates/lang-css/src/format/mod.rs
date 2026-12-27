@@ -794,9 +794,11 @@ impl Pr<'_, '_> {
         doc::concat(vec![
             self.node_with(&value, |i| {
                 (!i.iter().any(|t| t.tok(k::LINE_COMMENT).is_some())).then(|| {
-                    // (a statement that starts with a number is a call of a mixin named `.3D`)
+                    // (a statement that starts with a number is a call of a mixin named `.3D`; the
+                    // arguments of a call can name a class, `.m(1X)`, so they are kept as written)
                     let named = matches!(i.first(), Some(Item::Tok(t) | Item::Func(t, _))
-                            if matches!(t.kind(), k::NUMBER | k::DIMENSION));
+                            if matches!(t.kind(), k::NUMBER | k::DIMENSION)
+                                || t.text().starts_with(['.', '#']));
                     doc::text(self.plain_numbers(i, !named))
                 })
             }),

@@ -23,6 +23,11 @@ for mode in ("format", "lint", "stability"):  # the other sections (speed-only t
                     "cmd": f"scripts/parity.sh coverage {tool}",
                 }
             )
+# the first-use sweep (124 repositories, scripts/first-use.sh) in four jobs; each runs about a quarter of the hour
+for i in range(4):
+    include.append(
+        {"name": f"first-use-{i}", "cmd": f"scripts/first-use.sh --ratchet --shard {i}/4"}
+    )
 for crate in sorted((root / "crates").glob("lang-*")):
     files = [*crate.glob("tests/*.rs"), *crate.glob("src/**/*.rs")]
     if any(
@@ -39,7 +44,11 @@ for crate in sorted((root / "crates").glob("lang-*")):
 # workflow_dispatch input: parity tools by name
 only = os.environ.get("ONLY", "").split()
 if only:
-    include = [e for e in include if any(e["name"].endswith(f"-{t}") for t in only)]
+    include = [
+        e
+        for e in include
+        if any(e["name"].endswith(f"-{t}") or e["name"].startswith(t) for t in only)
+    ]
 if "--list" in sys.argv:  # a dry run: one `name<TAB>command` line per job
     for e in include:
         print(f"{e['name']}\t{e['cmd']}")
