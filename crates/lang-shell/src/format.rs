@@ -35,6 +35,16 @@ impl NodeFormatter for ShellFormatter {
         }
     }
 
+    /// The blanks and line breaks inside a string are its text.
+    fn extra_check(&self, before: &SyntaxNode, after: &SyntaxNode) -> Result<(), String> {
+        core_format::safety::same_inner_trivia(
+            before,
+            after,
+            &[k::STRING],
+            &[k::WHITESPACE, k::NEWLINE],
+        )
+    }
+
     fn comment_style(
         &self,
         options: &core_config::ResolvedOptions,

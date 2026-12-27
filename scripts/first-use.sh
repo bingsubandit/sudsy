@@ -11,9 +11,11 @@
 # from git; flagged files also as PATH.format.after or PATH.fix.after). The clone is deleted after its run.
 # The table prints at the end. A repo with its own sudsy.yaml is skipped.
 # Meaning: after format and after fix, each touched file is compared with its original by a parser that is not
-# ours: Python ast (docstrings normalized), JSON, YAML, TOML and XML trees equal; JS/TS (node), shell (bash -n)
-# and Rust (rustfmt) parse; all touched files are linted again by sudsy (reparse). Fix changes trees on purpose
-# (unused imports, `is None`), so a fix's tree changes are listed to read, not counted as failures.
+# ours: Python ast (docstrings normalized), JSON, YAML, TOML and XML trees equal; Ruby, JS/TS/JSX, CSS/SCSS/Less,
+# shell, Go, Java, PHP and Rust trees and the comments of every file equal (scripts/first-use/trees.py, with the
+# parsers of $FIRSTUSE_TOOLS: docs/ai/first-use.md); all touched files are linted again by sudsy (reparse). Fix
+# changes trees on purpose (unused imports, `is None`), so a fix's tree changes are listed to read, not counted
+# as failures. Files whose original the independent parser rejects are counted per language (`orig_unparsable`).
 set -uo pipefail
 # Default options of a new user: the languages that are off by default stay off (the run notes their files).
 # FIRSTUSE_ALL=1 turns every language on.
@@ -27,6 +29,9 @@ BIN=$(checked_binary "$CARGO_TARGET_DIR") || exit 1
 require_checked_binary "$BIN" || exit 1
 export SUDSY_CSHARP_WORKER="${SUDSY_CSHARP_WORKER:-$PWD/workers/csharp/Sudsy.Worker/bin/Release/net10.0/Sudsy.Worker.dll}"
 ROOT="$CARGO_TARGET_DIR/firstuse"
+# The independent parsers of trees.py (docs/ai/first-use.md lists and pins them); without them only the checks of Python, JSON, YAML, TOML and XML run.
+export FIRSTUSE_TOOLS="${FIRSTUSE_TOOLS:-$CARGO_TARGET_DIR/tools}"
+if [ -d "$FIRSTUSE_TOOLS" ]; then export FIRSTUSE_TREES="$PWD/scripts/first-use/trees.py"; else echo "note: $FIRSTUSE_TOOLS missing: no independent trees for Ruby, JS/TS, CSS, shell, Go, Java, PHP, Rust" >&2; fi
 mkdir -p "$ROOT/evidence"
 
 # name, clone URL, commit (the default branch's HEAD when pinned)
@@ -194,9 +199,7 @@ if mode == "snap":
     sys.exit(0)
 
 binp, evroot, label, outp = sys.argv[3:7]
-CAP = 400  # files per extension for the checks that start a process
-res = {"touched": 0, "checked": {}, "parse_broken": [], "meaning_changed": [], "reparse_errors": []}
-used = {}
+res = {"touched": 0, "checked": {}, "parse_broken": [], "meaning_changed": [], "comments_changed": [], "reparse_errors": []}
 
 
 class Same(ast.NodeTransformer):
@@ -251,61 +254,23 @@ def xmlval(b):
     return n(ET.fromstring(b))
 
 
-def proc(argv, b, ext):
-    with tempfile.TemporaryDirectory() as t:
-        p = pathlib.Path(t) / ("x" + ext)
-        p.write_bytes(b)
-        r = subprocess.run([a.replace("FILE", str(p)) for a in argv], capture_output=True, cwd=t, timeout=60)
-        if r.returncode:
-            raise ValueError(r.stderr.decode(errors="replace")[-200:])
-
-
-def nodeparse(b, ext):
-    proc(["node", "--check", "FILE"], b, ext)
-
-
-def shparse(b, ext):
-    proc(["bash", "-n", "FILE"], b, ext)
-
-
-def rsparse(b, ext):
-    proc(["rustfmt", "--edition", "2021", "--emit", "stdout", "--config-path", "/dev/null", "FILE"], b, ext)
-
-
-# ext -> (name, value function: trees compared; or parse function: parse only, needs a process)
 TREE = {".py": ("python-ast", pyval), ".pyi": ("python-ast", pyval), ".json": ("json", jsonval),
         ".yaml": ("yaml", yamlval), ".yml": ("yaml", yamlval), ".toml": ("toml", tomlval),
         ".xml": ("xml", xmlval), ".csproj": ("xml", xmlval), ".props": ("xml", xmlval), ".targets": ("xml", xmlval)}
-PARSE = {".js": nodeparse, ".mjs": nodeparse, ".cjs": nodeparse,
-         ".sh": shparse, ".bash": shparse, ".rs": rsparse}
+TREES_EXTS = {".rb", ".rake", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts", ".css", ".scss", ".less",
+              ".sh", ".bash", ".go", ".java", ".php", ".rs"}
 files = touched()
 res["touched"] = len(files)
 for f in files:
     ext = pathlib.PurePosixPath(f).suffix.lower()
-    if ext not in TREE and ext not in PARSE:
+    if ext not in TREE:
         continue
     try:
         new = (d / f).read_bytes()
     except OSError:
         continue
     orig = git("show", "HEAD:" + f)
-    name = TREE[ext][0] if ext in TREE else ext
-    if ext in PARSE:
-        if used.get(ext, 0) >= CAP:
-            continue
-        used[ext] = used.get(ext, 0) + 1
-        try:
-            PARSE[ext](orig, ext)
-        except Exception:
-            res["checked"].setdefault(name + "-orig-unparsable", 0)
-            res["checked"][name + "-orig-unparsable"] += 1
-            continue
-        res["checked"][name] = res["checked"].get(name, 0) + 1
-        try:
-            PARSE[ext](new, ext)
-        except Exception as e:
-            res["parse_broken"].append({"file": f, "check": name, "message": str(e)[-200:]})
-        continue
+    name = TREE[ext][0]
     fn = TREE[ext][1]
     try:
         a = fn(orig)
@@ -326,18 +291,44 @@ for f in files:
             detail = "\n".join(la[max(0, i - 2):i + 3]) + "\n---\n" + "\n".join(lb[max(0, i - 2):i + 3])
         res["meaning_changed"].append({"file": f, "check": name, "detail": detail[:600]})
 
+# The languages with an independent parser (trees.py): the touched files before and after go to two folders.
+trees = pathlib.Path(os.environ["FIRSTUSE_TREES"]) if os.environ.get("FIRSTUSE_TREES") else None
+if trees and trees.exists():
+    with tempfile.TemporaryDirectory() as t:
+        for f in files:
+            if pathlib.PurePosixPath(f).suffix.lower() in TREES_EXTS:
+                for side, data in (("before", git("show", "HEAD:" + f)), ("after", (d / f).read_bytes() if (d / f).exists() else None)):
+                    if data is not None:
+                        q = pathlib.Path(t, side, f)
+                        q.parent.mkdir(parents=True, exist_ok=True)
+                        q.write_bytes(data)
+        r = subprocess.run(["python3", "-I", str(trees), t + "/before", t + "/after", t + "/out.json"], capture_output=True, text=True)
+        if r.returncode or not pathlib.Path(t, "out.json").exists():
+            res["parse_broken"].append({"file": "(trees.py)", "check": "trees", "message": (r.stderr or r.stdout)[-200:]})
+        else:
+            o = json.loads(pathlib.Path(t, "out.json").read_text())
+            for lang, n in o["checked"].items():
+                res["checked"][lang] = res["checked"].get(lang, 0) + n
+            for lang, n in o["orig_unparsable"].items():
+                res["checked"][lang + "-orig-unparsable"] = n
+            res["parse_broken"] += o["broken"]
+            res["meaning_changed"] += o["changed"]
+            res["comments_changed"] += o["comments"]
+
 # Reparse: sudsy lints every touched file again; a parse error here is a file the run left unparseable.
 for i in range(0, len(files), 300):
     r = subprocess.run([binp, "lint", "--format", "json", *files[i:i + 300]], cwd=d, capture_output=True, stdin=subprocess.DEVNULL)
     for line in r.stderr.decode(errors="replace").splitlines():
         if line.startswith("error:") and "file(s) checked" not in line:
             res["reparse_errors"].append(line[:300])
-for e in res["parse_broken"] + res["meaning_changed"]:
+for e in res["parse_broken"] + res["meaning_changed"] + res["comments_changed"]:
+    if e["file"] == "(trees.py)":
+        continue
     for tag, data in (("", git("show", "HEAD:" + e["file"])), (".%s.after" % label, (d / e["file"]).read_bytes())):
         dst = pathlib.Path(evroot) / (e["file"] + tag)
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_bytes(data)
-for k in ("parse_broken", "meaning_changed", "reparse_errors"):
+for k in ("parse_broken", "meaning_changed", "comments_changed", "reparse_errors"):
     res[k] = res[k][:200]
 pathlib.Path(outp).write_text(json.dumps(res, indent=1))
 '
@@ -350,7 +341,7 @@ R = pathlib.Path(sys.argv[2])
 if sys.argv[1] == "table":
     rows = [json.loads(p.read_text()) for p in sorted(R.glob("*.summary.json"))]
     cols = ["repo", "status", "files", "errors", "warnings", "crashes", "unstable", "refused", "fix_unstable",
-            "parse_bad", "meaning_bad", "fix_trees", "lint_s", "lint_MB", "format_s", "format_MB", "fix_s", "fix_MB"]
+            "parse_bad", "meaning_bad", "comments_bad", "fix_trees", "orig_unparsable", "lint_s", "lint_MB", "format_s", "format_MB", "fix_s", "fix_MB"]
     print("| " + " | ".join(cols) + " |")
     print("|" + "---|" * len(cols))
     tot = collections.Counter()
@@ -358,13 +349,13 @@ if sys.argv[1] == "table":
         st, m = r["steps"], r.get("meaning", {})
         vals = [r["repo"], r["status"], r["files"], r["errors"], r["warnings"], len(r["crashes"]) + len(r["crashes_unattributed"]),
                 r["unstable"]["count"], r["refused"]["count"], r["fix_unstable"]["count"], m.get("parse_bad"),
-                m.get("meaning_bad"), m.get("fix_trees"), st.get("lint", {}).get("wall_s"), st.get("lint", {}).get("peak_mb"),
+                m.get("meaning_bad"), m.get("comments_bad"), m.get("fix_trees"), m.get("orig_unparsable"), st.get("lint", {}).get("wall_s"), st.get("lint", {}).get("peak_mb"),
                 st.get("format", {}).get("wall_s"), st.get("format", {}).get("peak_mb"), st.get("fix", {}).get("wall_s"),
                 st.get("fix", {}).get("peak_mb")]
-        for i in list(range(2, 12)) + [12, 14, 16]:
+        for i in list(range(2, 14)) + [14, 16, 18]:
             tot[cols[i]] += vals[i] or 0
         print("| " + " | ".join("-" if v is None else str(v) for v in vals) + " |")
-    total = ["TOTAL", f"{len(rows)} repos"] + [tot[c] for c in cols[2:12]] + [tot["lint_s"], "max", tot["format_s"], "max", tot["fix_s"], "max"]
+    total = ["TOTAL", f"{len(rows)} repos"] + [tot[c] for c in cols[2:14]] + [tot["lint_s"], "max", tot["format_s"], "max", tot["fix_s"], "max"]
     print("| " + " | ".join(str(v) for v in total) + " |")
     # Every problem, one line each: what to sort by cause.
     print("\nPROBLEMS")
@@ -383,6 +374,9 @@ if sys.argv[1] == "table":
                 print(n + ": reparse[" + k + "] " + e[:200])
         for e in m.get("format", {}).get("meaning_changed", []):
             print(n + ": meaning[format] " + e["file"] + " " + e["check"])
+        for k in ("format", "fix"):
+            for e in m.get(k, {}).get("comments_changed", []):
+                print(n + ": comments[" + k + "] " + e["file"] + " " + e["check"] + " " + e["detail"][:120])
         for e in m.get("fix", {}).get("meaning_changed", []):
             print(n + ": tree[fix] " + e["file"] + " " + e["check"])
         for step, st in r["steps"].items():
@@ -518,6 +512,8 @@ for k in meaning:
 mean_sum = {
     "parse_bad": sum(len(meaning[k].get("parse_broken", [])) + len(meaning[k].get("reparse_errors", [])) for k in meaning),
     "meaning_bad": len(meaning["format"].get("meaning_changed", [])),
+    "comments_bad": len(meaning["format"].get("comments_changed", [])) + len(meaning["fix"].get("comments_changed", [])),
+    "orig_unparsable": sum(n for k in meaning for c, n in meaning[k].get("checked", {}).items() if c.endswith("-orig-unparsable")),
     "fix_trees": len(meaning["fix"].get("meaning_changed", [])),
 }
 # Refused: the safety check of the formatter kept the original file (a diagnostic or a crash of kind refused).

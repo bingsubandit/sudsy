@@ -288,6 +288,40 @@ fn less_inline_javascript_is_kept() {
     );
 }
 
+/// The case of a property name is a key where `@map[key]` looks it up (a detached ruleset, a mixin) or
+/// JavaScript reads it (`:export`); in other rules it is lowercase.
+#[test]
+fn property_names_that_are_keys_keep_their_case() {
+    let text = "@m: {\n  myKey: 1;\n}\n.mix() {\n  myKey: 2;\n}\n:export {\n  nest: {\n    myKey: 3;\n  }\n}\n";
+    assert_eq!(
+        assert_formats(lang_css::provider(Dialect::Less), "a.less", text),
+        text.replacen("}\n.mix", "};\n.mix", 1)
+    );
+    assert_eq!(
+        assert_formats(
+            lang_css::provider(Dialect::Less),
+            "a.less",
+            ".a {\n  myKey: 1;\n}\n"
+        ),
+        ".a {\n  mykey: 1;\n}\n"
+    );
+}
+
+/// The argument of `selector()` in `@supports` is a selector: `:after` and `ns|*` are not spaced.
+#[test]
+fn the_selector_function_of_supports_keeps_its_argument() {
+    let text = "@supports selector(:after) and selector(ns|*) {\n  a {\n    b: c;\n  }\n}\n";
+    assert_eq!(
+        assert_formats(lang_css::provider(Dialect::Css), "a.css", text),
+        text
+    );
+    let text = "@supports selector(\n:focus // c\n) {\n  a {\n    b: c;\n  }\n}\n";
+    assert_eq!(
+        assert_formats(lang_css::provider(Dialect::Less), "a.less", text),
+        text.replace(") {", ")\n{")
+    );
+}
+
 /// SCSS interpolation nests inside a string: its own quotes do not end the string.
 #[test]
 fn scss_interpolation_nests_in_strings() {
@@ -478,5 +512,14 @@ fn options() {
     assert_eq!(
         format_with("a.scss", "a{b:c}\n", &tabs),
         "a {\n\tb: c;\n}\n"
+    );
+}
+
+#[test]
+fn a_less_mixin_named_by_a_number_is_called_as_written() {
+    let src = ".a {\n  .3D(@a, @b);\n  .3();\n}\n";
+    assert_eq!(
+        assert_formats(lang_css::provider(Dialect::Less), "a.less", src),
+        src
     );
 }

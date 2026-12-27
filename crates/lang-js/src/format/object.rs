@@ -277,6 +277,8 @@ fn is_simple_number(s: &str) -> bool {
         && frac.is_none_or(|f| {
             !f.is_empty() && f.bytes().all(|b| b.is_ascii_digit()) && !f.ends_with('0')
         })
+        // (a number that reads back as another text, `0.99999999999999999` or `1e21`, is no name)
+        && s.parse::<f64>().is_ok_and(|n| n < 1e21 && n.to_string() == s)
 }
 
 /// Does the tree hold TypeScript syntax (Prettier's TypeScript parser keeps some quotes)?
@@ -362,7 +364,13 @@ impl KeyEdits {
                     .chars()
                     .next_back()
                     .is_some_and(|c| c == '$' || c == '_' || c.is_alphanumeric());
-                if (is_identifier(inner) || (is_simple_number(inner) && !ts())) && !glued {
+                // (`new(a): T` in a type declares a construct signature, `"new"(a): T` a method)
+                let construct = inner == "new"
+                    && matches!(object.kind(), k::TS_INTERFACE_BODY | k::TS_TYPE_LITERAL);
+                if (is_identifier(inner) || (is_simple_number(inner) && !ts()))
+                    && !glued
+                    && !construct
+                {
                     edits.push((start, None));
                     edits.push((end - 1, None));
                 }

@@ -1,0 +1,22 @@
+[package]
+name = "rustdump"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+syn = { version = "=2.0.119", features = [
+    "full",
+    "extra-traits",
+    "visit-mut",
+    "parsing",
+] }
+quote = "=1.0.47"
+proc-macro2 = "=1.0.112"
+ra_ap_rustc_lexer = { package = "ra-ap-rustc_lexer", version = "=0.186.0" }
+
+[[bin]]
+name = "rustdump"
+path = "main.rs"
+
+[workspace]

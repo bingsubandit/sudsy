@@ -531,6 +531,11 @@ impl NodeFormatter for LazyRules {
             SyntaxElement::Token(t) if self.get().cases.covers(t.kind()) => {
                 Cow::Owned(t.text().to_lowercase())
             }
+            SyntaxElement::Token(t)
+                if let Some(v) = self.get().stream.indents.heredoc_value(t, t.text()) =>
+            {
+                v
+            }
             _ => crate::context::default_value(item),
         }
     }

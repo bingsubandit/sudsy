@@ -222,9 +222,13 @@ fn cells(
     for (n, (i, d)) in items.iter().zip(docs).enumerate() {
         let mut cell = vec![d.clone()];
         let more = n + 1 < items.len();
+        // (an item with a `;` in it is `[value; length]`, which takes no comma)
         let ends = i.els.first().is_some_and(
             |e| matches!(e, SyntaxElement::Token(t) if style.last_texts.contains(&t.text())),
-        );
+        ) || i
+            .els
+            .iter()
+            .any(|e| matches!(e, SyntaxElement::Token(t) if t.text() == ";"));
         let one = style.single && items.len() == 1;
         if !more && (ends || one) {
             if one {

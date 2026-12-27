@@ -47,7 +47,13 @@ impl NodeFormatter for RustFormatter {
             keep_comments: true,
             blank_splits: true,
             list_kinds: vec!["UseTreeList".to_string()],
-            skip_attrs: SKIP_ATTRS.iter().map(|a| (*a).to_string()).collect(),
+            doc_prefixes: vec!["///".to_string()],
+            // (the order of the modules around a `#[macro_use]` one matters)
+            skip_attrs: SKIP_ATTRS
+                .iter()
+                .chain(&["#[macro_use]"])
+                .map(|a| (*a).to_string())
+                .collect(),
             ..core_rules::imports::Order::new(compare, &["*"])
         };
         core_rules::imports::sort_source(tree, text, grammar, &order)

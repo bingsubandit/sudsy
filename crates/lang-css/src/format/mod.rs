@@ -694,14 +694,46 @@ impl Pr<'_, '_> {
         doc::concat(parts)
     }
 
-    /// Is the declaration in an `:import` or `:export` rule (CSS modules)?
+    /// Are the property names of the declaration keys that are read by their case: in an `:import` or
+    /// `:export` rule (CSS modules), a Less detached ruleset (`@map: {`) or mixin definition
+    /// (`.mixin() {`), whose properties `@map[key]` looks up?
     fn in_icss(&self, node: &SyntaxNode) -> bool {
-        let selector = node
-            .ancestors()
-            .find(|a| a.kind() == k::RULE)
-            .and_then(|r| child(&r, k::PRELUDE))
-            .map(|p| value::raw_text(&p));
-        selector.is_some_and(|s| s.starts_with(":import") || s.starts_with(":export"))
+        node.ancestors()
+            .filter(|a| matches!(a.kind(), k::RULE | k::AT_RULE))
+            .filter_map(|r| child(&r, k::PRELUDE).map(|p| (r.kind(), p)))
+            .any(|(kind, p)| {
+                // (the text is read only for the preludes that can be one of these)
+                let mut words = p
+                    .descendants_with_tokens()
+                    .filter_map(|e| e.into_token())
+                    .filter(|t| !value::is_trivia(t.kind()));
+                let first = words.next();
+                let (head, call) = (
+                    first.as_ref().and_then(|t| t.text().chars().next()),
+                    words
+                        .last()
+                        .or(first)
+                        .is_some_and(|t| t.text().ends_with(')')),
+                );
+                if !(head == Some(':')
+                    || kind == k::RULE && call && matches!(head, Some('.' | '#')))
+                {
+                    return false;
+                }
+                let s = value::raw_text(&p);
+                let s = s.trim();
+                if kind == k::AT_RULE {
+                    return s.starts_with(':');
+                }
+                let name = s.get(1..).map(|n| {
+                    n.trim_start_matches(|c: char| c.is_alphanumeric() || c == '-' || c == '_')
+                });
+                s.starts_with(":import")
+                    || s.starts_with(":export")
+                    || (s.starts_with(['.', '#'])
+                        && s.ends_with(')')
+                        && name.is_some_and(|n| n.trim_start().starts_with('(')))
+            })
     }
 
     /// The value of a declaration with its flags (`!important`) and the closing text.
@@ -761,8 +793,12 @@ impl Pr<'_, '_> {
         };
         doc::concat(vec![
             self.node_with(&value, |i| {
-                (!i.iter().any(|t| t.tok(k::LINE_COMMENT).is_some()))
-                    .then(|| doc::text(self.plain_numbers(i, true)))
+                (!i.iter().any(|t| t.tok(k::LINE_COMMENT).is_some())).then(|| {
+                    // (a statement that starts with a number is a call of a mixin named `.3D`)
+                    let named = matches!(i.first(), Some(Item::Tok(t) | Item::Func(t, _))
+                            if matches!(t.kind(), k::NUMBER | k::DIMENSION));
+                    doc::text(self.plain_numbers(i, !named))
+                })
             }),
             doc::lit(";"),
             semicolon(node).map_or(Doc::Nil, |semi| self.trail(&semi)),

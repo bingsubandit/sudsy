@@ -232,3 +232,19 @@ fn a_subshell_right_after_a_substitution_opener_keeps_its_blank() {
     assert_eq!(fmt("sub=$( (ls))\n"), "sub=$( (ls))\n");
     assert_eq!(fmt("x=$( (cd a; ls) )\n"), "x=$( (\n\tcd a\n\tls\n))\n");
 }
+
+/// The blank lines between two substitutions of a string are its text.
+#[test]
+fn blank_lines_between_substitutions_of_a_string_are_kept() {
+    for src in [
+        "e \"$(a x)\n\n\n$(b y)\"\n",
+        "e \"$(a x)  \n  \nfoo\n\n\n$(b y)\"\n",
+    ] {
+        assert_eq!(fmt(src), src);
+    }
+    // (indentation that is no string text is the formatter's to change)
+    assert_eq!(
+        fmt("A=(\n    # c\n    \"x\"\n)\n"),
+        "A=(\n\t# c\n\t\"x\"\n)\n"
+    );
+}

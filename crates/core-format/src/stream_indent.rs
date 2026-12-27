@@ -14,6 +14,7 @@
 use crate::FormatCtx;
 use crate::stream::Tk;
 use core_syntax::{Grammar, SyntaxKind, SyntaxNode, SyntaxToken};
+use std::borrow::Cow;
 
 /// The kind names and words of a language's block structure.
 #[derive(Clone, Copy)]
@@ -245,6 +246,33 @@ impl Indents {
         }
     }
 
+    /// What the safety check compares of a heredoc body (`None`: `t` is no heredoc body): of a `<<~` one the text
+    /// without its common indentation and without the label's, which formatting moves with the opener (a body with
+    /// a multi-line interpolation as it is, since the formatter moves none of its lines); of another one the text
+    /// as it is, without the indentation of the closing label.
+    pub fn heredoc_value<'a>(&self, t: &SyntaxToken, text: &'a str) -> Option<Cow<'a, str>> {
+        if !self.heredoc_bodies.contains(&t.kind()) {
+            return None;
+        }
+        // (the bodies and openers pair up in order)
+        let (mut bodies, mut openers) = (0, Vec::new());
+        let mut prev = t.prev_token();
+        while let Some(p) = prev {
+            if self.heredoc_bodies.contains(&p.kind()) {
+                bodies += 1;
+            } else if self.heredoc_openers.contains(&p.kind()) {
+                openers.push(p.text().to_string());
+            }
+            prev = p.prev_token();
+        }
+        let squiggly = openers
+            .iter()
+            .rev()
+            .nth(bodies)
+            .is_none_or(|o| o.starts_with("<<~"));
+        Some(heredoc_text_value(text, squiggly))
+    }
+
     /// The first token of the outermost call that has the heredoc of `opener` as an argument or
     /// receiver (through calls and argument lists only).
     fn heredoc_outer(&self, opener: &SyntaxToken) -> Option<SyntaxToken> {
@@ -319,7 +347,11 @@ impl Indents {
         };
         let mut open: Vec<Open> = Vec::new();
         for i in 0..tks.len() {
-            if (i == 0 || tks[i].newline) && Some(tks[i].kind) != eof {
+            // (a heredoc body holds its own indentation: `heredocs` moves it where it moves)
+            if (i == 0 || tks[i].newline)
+                && Some(tks[i].kind) != eof
+                && !self.heredoc_bodies.contains(&tks[i].kind)
+            {
                 let line = tks[i].first_line;
                 let src = tks[i].gap.len() as isize;
                 let shift = match self.target(&pass, i) {
@@ -635,7 +667,7 @@ fn reindent(
     width: usize,
 ) -> Option<String> {
     let squiggly = opener.starts_with("<<~");
-    if body.contains(['\r', '\t']) {
+    if body.contains(['\r', '\t']) || (!opener.contains('\'') && interpolation_spans_lines(body)) {
         return None;
     }
     let (text, label) = body.rsplit_once('\n')?;
@@ -670,4 +702,83 @@ fn reindent(
         label.trim_start()
     );
     Some(format!("{out}\n{label}"))
+}
+
+/// [`Indents::heredoc_value`] of a body.
+fn heredoc_text_value(text: &str, squiggly: bool) -> Cow<'_, str> {
+    let Some((body, label)) = text.rsplit_once('\n') else {
+        return Cow::Borrowed(text);
+    };
+    if !squiggly {
+        return Cow::Owned(format!("{body}\n{}", label.trim()));
+    }
+    if interpolation_spans_lines(body) {
+        return Cow::Borrowed(text);
+    }
+    let blank = |l: &str| l.trim().is_empty();
+    let lead = |l: &str| l.len() - l.trim_start().len();
+    let min = body
+        .split('\n')
+        .filter(|l| !blank(l))
+        .map(lead)
+        .min()
+        .unwrap_or(0);
+    let lines: Vec<&str> = (body.split('\n'))
+        .map(|l| {
+            if blank(l) && l.len() <= min {
+                ""
+            } else {
+                &l[min..]
+            }
+        })
+        .collect();
+    Cow::Owned(format!("{}\n{}", lines.join("\n"), label.trim()))
+}
+
+/// Whether a `#{ ... }` of the body runs over a line break: the lines inside it are code, and a string
+/// literal there holds its continuation lines as value, so no line of such a body may be moved.
+fn interpolation_spans_lines(body: &str) -> bool {
+    let (mut depth, mut prev) = (0usize, ' ');
+    let mut chars = body.chars().peekable();
+    while let Some(c) = chars.next() {
+        match c {
+            '#' if prev != '\\' && depth == 0 && chars.peek() == Some(&'{') => {
+                chars.next();
+                depth = 1;
+            }
+            '{' if depth > 0 => depth += 1,
+            '}' if depth > 0 => depth -= 1,
+            '\n' if depth > 0 => return true,
+            _ => {}
+        }
+        prev = c;
+    }
+    false
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{heredoc_text_value, reindent};
+
+    #[test]
+    fn the_value_of_a_body_ignores_a_uniform_move_but_not_one_inside_an_interpolation() {
+        assert_eq!(
+            heredoc_text_value("  a\n    b\n  P", true),
+            heredoc_text_value("    a\n      b\n    P", true)
+        );
+        let (a, b) = ("  a #{f(\"x\n y\")}\n  P", "    a #{f(\"x\n   y\")}\n    P");
+        assert_ne!(heredoc_text_value(a, true), heredoc_text_value(b, true));
+        assert_ne!(
+            heredoc_text_value("  a\nP", false),
+            heredoc_text_value("a\nP", false)
+        );
+    }
+
+    #[test]
+    fn a_body_with_an_interpolation_over_lines_is_not_moved() {
+        let body = "    a #{f(\"x\n    y\")}\n  b\nP";
+        assert_eq!(reindent("<<~P", body, (0, None), 2), None);
+        let body = "    a #{f(1)}\n  b\nP";
+        assert!(reindent("<<~P", body, (0, None), 2).is_some());
+    }
 }
