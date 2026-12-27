@@ -1,6 +1,6 @@
 {
   "description": "A true polyglot formatter and linter for 38 languages: one binary and one config file in place of Prettier, ESLint, ruff and more",
-  "headline": "Ready for 34 languages, early support for 4 more.",
+  "headline": "Ready for 36 languages, early support for 2 more.",
   "keywords": [
     "formatter",
     "linter",
@@ -23,5 +23,5 @@
     "tflint",
     "html"
   ],
-  "ready": "Ready: HTML, JavaScript / TypeScript, CSS / SCSS / Less, JSON / JSONC, Markdown, Python, YAML, Shell, Dockerfile, SQL, Jupyter Notebook, Java, Batchfile, GitHub Actions, C#, PowerShell, Makefile, Kubernetes manifests, TOML, XML, Rust, Go, CMake, Kotlin, Vue / Svelte, Terraform (HCL), Angular templates, INI / EditorConfig / .gitignore, Helm templates, Ansible, Ruby, Procfile, GraphQL and Protobuf. The rest are in progress."
+  "ready": "Ready: HTML, JavaScript / TypeScript, CSS / SCSS / Less, JSON / JSONC, Markdown, Python, YAML, Shell, Dockerfile, SQL, Jupyter Notebook, Java, Batchfile, GitHub Actions, C#, PowerShell, Makefile, Kubernetes manifests, TOML, XML, Rust, Go, CMake, Kotlin, Vue / Svelte, Terraform (HCL), Angular templates, Gradle, INI / EditorConfig / .gitignore, Helm templates, Ansible, Ruby, Procfile, Mako, GraphQL and Protobuf. The rest are in progress."
 }

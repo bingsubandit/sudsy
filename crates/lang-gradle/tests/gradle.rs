@@ -43,6 +43,33 @@ fn command_expressions_parse() {
     }
 }
 
+/// Groovy forms of the corpus that the parser once rejected: a message after `assert`, a string as the name of a call,
+/// a lambda as a command argument, a spread in a list and a command, `*.` and `.@` receivers, array creation, a type
+/// after `def` in a field, a typed multiple assignment, a closure call that a dot goes on from, and `pipeline` as a name.
+#[test]
+fn groovy_forms_parse() {
+    for text in [
+        "assert a == 1, \"msg ${x}\"\n",
+        "task \"x${k}Test\"(type: Test) {\n    a = 1\n}\n",
+        "configurations.all (Configuration it) -> {\n    a = 1\n}\n",
+        "foo(a, (b) -> { c })\n",
+        "def x = [a, *args]\n",
+        "foo *args, b\n",
+        "all*.exclude group: 'a', module: \"b\"\n",
+        "def a = it.option.find { it.@name == 'n' }?.@value\n",
+        "def k = new byte[48]\nfoo(new String[0])\n",
+        "class A {\n    @Input\n    def File inputDir\n}\n",
+        "def (int major, int minor) = (v - 'x').split('a')\n",
+        "matching { it.name }.all { it.x }\n",
+        "def t = x as java.util.function.Predicate<Test>\n",
+        "task.attributes \"k\": a, \"j\": b ?: \"c\"\n",
+        "def ls = 1\npipeline = pipeline.replaceAll('a' + e.v, ls)\n",
+        "check.dependsOn \"x\"\nfoo()\n",
+    ] {
+        assert_parses(&provider(), "build.gradle", text);
+    }
+}
+
 /// Slashy strings, dollar-slashy strings and `\` continuations print back as written.
 #[test]
 fn slashy_strings_and_continuations_tile() {

@@ -178,7 +178,8 @@ fn gap(g: &Grammar, t: &SyntaxToken, tk: &mut Tk, continuation: Option<char>) {
         cur = p.prev_token();
         trivia.push(p);
     }
-    // (the blanks before a line break are kept after a continuation character that is a token)
+    // (the blanks before a line break are kept after a continuation character that is a token, not
+    // after a text `\` that ends in a continuation of its own: `a \\` + line break)
     let after_cont = || {
         continuation.is_some_and(|c| {
             prev.as_ref()
@@ -189,7 +190,7 @@ fn gap(g: &Grammar, t: &SyntaxToken, tk: &mut Tk, continuation: Option<char>) {
     for p in trivia.iter().rev() {
         let kind = p.kind();
         if g.has_tag(kind, "newline") {
-            if tk.breaks == 0 && !tk.gap.is_empty() && after_cont() {
+            if tk.breaks == 0 && !tk.gap.is_empty() && !tk.cont && after_cont() {
                 tk.tail.clone_from(&tk.gap);
             }
             tk.breaks += comments::count_breaks(p.text());
@@ -212,7 +213,7 @@ fn gap(g: &Grammar, t: &SyntaxToken, tk: &mut Tk, continuation: Option<char>) {
             tk.gap.clear();
         }
     }
-    if tk.breaks == 0 && !tk.gap.is_empty() && after_cont() {
+    if tk.breaks == 0 && !tk.gap.is_empty() && !tk.cont && after_cont() {
         tk.tail.clone_from(&tk.gap);
     }
     if commented && tk.breaks == 0 {

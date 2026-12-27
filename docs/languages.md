@@ -463,6 +463,19 @@ The status and the numbers of every language are in the generated table "Languag
   - Unwrapping `"${x}"` is a lint fix (`deprecated-interpolation`), not part of format.
 - **Reproduce (needs a source checkout):** `scripts/parity.sh format terraform`, `scripts/parity.sh coverage tflint`.
 
+## Gradle
+
+<!-- generated:measured-gradle -->
+- **Measured:** Ready.
+  - Format, stable: 100% of the files format stably, by the rules of the formatter (6,465 of 6,465 files).
+  - Lint: 48 rules, no reference tool to compare with.
+<!-- /generated -->
+
+- Files: `*.gradle` (Groovy DSL).
+- The formatter changes indentation (4 spaces by default), blanks around commas, braces and assignments, and blank lines. No reference formatter is compared: the format column is the stable share and the agreement with Spotless greclipse on held-out projects ([ai/design/gradle.md](ai/design/gradle.md)).
+- **Options:** `indent_size`, `indent_style`, `max_blank_lines`.
+- **Differences:** quotes, dependency parentheses and operator spacing stay as written.
+
 ## INI / EditorConfig / .gitignore
 
 <!-- generated:measured-ini-editorconfig-gitignore -->
@@ -530,6 +543,16 @@ The status and the numbers of every language are in the generated table "Languag
 - **Options:** `max_blank_lines`, `final_newline`, `keep_final_newline`, `end_of_line`.
 - **Differences:** the command, the comment text and the final newline stay as written.
 
+## Mako
+
+<!-- generated:measured-mako -->
+- **Measured:** Ready.
+  - Format, stable: 100% of the files format stably, by the rules of the formatter (1,029 of 1,029 files).
+  - Lint: 33 rules, no reference tool to compare with.
+<!-- /generated -->
+
+- Files: `*.mako` (`*.mak` is not claimed).
+
 ## GraphQL
 
 <!-- generated:measured-graphql -->
@@ -592,29 +615,6 @@ The status and the numbers of every language are in the generated table "Languag
   - One `use` per trait is not split.
   - `else if` to `elseif`, modifier order and import order are not rewritten.
 - **Reproduce (needs a source checkout):** `scripts/parity.sh format php-cs-fixer`, `scripts/parity.sh coverage phpstan`.
-
-## Gradle
-
-<!-- generated:measured-gradle -->
-- **Measured:** In progress.
-  - Format, stable: 99% of the files format stably, by the rules of the formatter (6,442 of 6,481 files).
-  - Lint: 48 rules, no reference tool to compare with.
-<!-- /generated -->
-
-- Files: `*.gradle` (Groovy DSL).
-- The formatter changes indentation (4 spaces by default), blanks around commas, braces and assignments, and blank lines. No reference formatter is compared: the format column is the stable share and the agreement with Spotless greclipse on held-out projects ([ai/design/gradle.md](ai/design/gradle.md)).
-- **Options:** `indent_size`, `indent_style`, `max_blank_lines`.
-- **Differences:** quotes, dependency parentheses and operator spacing stay as written.
-
-## Mako
-
-<!-- generated:measured-mako -->
-- **Measured:** In progress.
-  - Format, stable: 99% of the files format stably, by the rules of the formatter (1,034 of 1,036 files).
-  - Lint: 33 rules, no reference tool to compare with.
-<!-- /generated -->
-
-- Files: `*.mako` (`*.mak` is not claimed).
 
 ## Reproduce (needs a source checkout)
 

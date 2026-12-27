@@ -321,6 +321,11 @@ module.exports = grammar({
     [$._expression, $.command_chain],
     [$._type, $.command_chain],
     [$._comma_command],
+    [$._string_call],
+    [$._string_call, $._expression],
+    [$._string_call, $._command_argument, $._expression],
+    [$._closure_command, $._comma_command, $._expression],
+    [$._closure_command, $._expression],
     [$._comma_command, $._expression],
 
     // §4 — `a.b.c` could be a field_access chain (expression
@@ -449,7 +454,6 @@ module.exports = grammar({
       $.import_declaration,
       $.local_variable_declaration,
       $.multi_assignment_declaration,
-      $.pipeline_statement,
       $.method_declaration,
       $.labeled_statement,
       $.command_chain,
@@ -475,16 +479,44 @@ module.exports = grammar({
       // `foo bar` is two statements (a newline is not a token). The
       // receiver may be a dotted name (`inputs.property 'k', v`).
       seq(
-        field('receiver', choice($.identifier, $.field_access)),
-        field('argument', $._expression),
+        field('receiver', choice($.identifier, $.field_access, $.spread_dot_expression)),
+        field('argument', choice($._expression, $.spread_arguments)),
         repeat1($._command_rest),
+      ),
+      // A Java-style lambda as the argument (`configurations.all (Configuration it) -> { ... }`).
+      seq(
+        field('receiver', choice($.identifier, $.field_access)),
+        field('argument', $.lambda_expression),
+      ),
+      // A string as the name of a call (`task "x${k}"(type: Test) { ... }`).
+      prec(2, seq(
+        field('receiver', $.identifier),
+        field('argument', alias($._string_call, $.method_invocation)),
+      )),
+      // A dotted receiver with a string key as the first argument (`a.attributes "k": v, "j": w`).
+      seq(
+        field('receiver', $.field_access),
+        field('argument', alias($._command_string_key_argument, $.named_argument)),
+        repeat($._command_rest),
       ),
       // A dotted receiver with a named first argument (`foo.bar k: v`).
       prec(2, seq(
-        field('receiver', $.field_access),
+        field('receiver', choice($.field_access, $.spread_dot_expression)),
         field('argument', alias($._command_named_argument, $.named_argument)),
         repeat($._command_rest),
       )),
+    ),
+
+    _string_call: $ => seq(
+      field('function', $.string_literal),
+      field('arguments', $.argument_list),
+      optional(field('closure', $.closure)),
+    ),
+
+    // A name and a closure that a dot goes on from (`matching { ... }.all { ... }`).
+    _closure_command: $ => seq(
+      field('receiver', $.identifier),
+      field('argument', $.closure),
     ),
 
     _command_rest: $ => seq(',', field('argument', choice(
@@ -492,6 +524,7 @@ module.exports = grammar({
       alias($._command_continued_named_argument, $.named_argument),
       alias($._command_string_key_argument, $.named_argument),
       $._expression,
+      $.spread_arguments,
     ))),
 
     // A string as the key of a named argument (`attributes 'k': v`).
@@ -665,7 +698,7 @@ module.exports = grammar({
     assert_statement: $ => prec.right(seq(
       'assert',
       $._expression,
-      optional(seq(':', field('message', $._expression))),
+      optional(seq(choice(':', ','), field('message', $._expression))),
     )),
 
     // §4 — try / catch / finally. At least one of catch/finally is
@@ -957,7 +990,7 @@ module.exports = grammar({
       prec.dynamic(4, seq(
         repeat($.annotation),
         repeat($._modifier),
-        choice('def', field('type', $._type)),
+        choice(seq('def', optional(field('type', $._type))), field('type', $._type)),
         $.variable_declarator,
         repeat(seq(',', $.variable_declarator)),
       )),
@@ -1358,21 +1391,16 @@ module.exports = grammar({
     multi_assignment_declaration: $ => seq(
       'def',
       '(',
-      $.variable_declarator,
-      repeat(seq(',', $.variable_declarator)),
+      $._multi_assignment_target,
+      repeat(seq(',', $._multi_assignment_target)),
       ')',
       '=',
       field('value', $._expression),
     ),
 
-    // §4 / §10 row #37 — Jenkins-style `pipeline { … }` block.
-    // Closes murtaza64 #37 (pipeline as a regular statement, not
-    // a file-trailer-only construct). The body is a closure, since
-    // that's how Jenkins's DSL is shaped — `pipeline` is followed
-    // by a closure literal with nested stages, steps, etc.
-    pipeline_statement: $ => seq(
-      'pipeline',
-      field('body', $.closure),
+    _multi_assignment_target: $ => choice(
+      $.variable_declarator,
+      seq(field('type', $._type), $.variable_declarator),
     ),
 
     // §5.9 — annotation usage. Lands on its own here; class /
@@ -1465,6 +1493,7 @@ module.exports = grammar({
       $.direct_field_access_expression,
       $.method_reference_expression,
       $.object_creation_expression,
+      $.array_creation_expression,
       $.parenthesized_type_cast,
       $.cast_expression,
       $.membership_expression,
@@ -1477,7 +1506,7 @@ module.exports = grammar({
     lambda_expression: $ => prec.dynamic(-1, prec.right(seq(
       choice(
         $.identifier,
-        seq('(', optional(seq($.closure_parameter, repeat(seq(',', $.closure_parameter)))), ')'),
+        seq('(', optional(seq($.closure_parameter, repeat(seq(',', $.closure_parameter)))), choice(')', alias($._cast_close, ')'))),
       ),
       '->',
       field('body', $._expression),
@@ -1554,6 +1583,12 @@ module.exports = grammar({
       $.array_type,
       alias($._dotted_type, $.qualified_type),
       $.generic_type,
+      alias($._dotted_generic_type, $.generic_type),
+    ),
+
+    _dotted_generic_type: $ => seq(
+      field('base', alias($._dotted_type, $.qualified_type)),
+      field('arguments', $.type_arguments),
     ),
 
     _dotted_type: $ => seq(
@@ -1632,6 +1667,13 @@ module.exports = grammar({
       field('type', choice($._type, alias($._diamond_type, $.generic_type))),
       field('arguments', $.argument_list),
       optional(field('body', $.class_body)),
+    )),
+
+    // `new byte[48]`, `new String[0][]`.
+    array_creation_expression: $ => prec.right(PREC.PRIMARY, seq(
+      'new',
+      field('type', alias($.identifier, $.type_identifier)),
+      repeat1(seq(alias($._subscript_open, '['), optional(field('dimension', $._expression)), ']')),
     )),
 
     // §3.2 — Apache's createdName permits diamond, but ordinary types
@@ -1763,7 +1805,7 @@ module.exports = grammar({
     // discriminate without tree-shape heuristics.
 
     field_access: $ => prec.left(PREC.ACCESS, seq(
-      field('object', $._expression),
+      field('object', choice($._expression, alias($._closure_command, $.command_chain))),
       '.',
       field('field', $._property_name),
     )),
@@ -1797,7 +1839,7 @@ module.exports = grammar({
 
     direct_field_access_expression: $ => prec.left(PREC.ACCESS, seq(
       field('object', $._expression),
-      '.@',
+      choice('.@', '?.@'),
       field('field', $._property_name),
     )),
 
@@ -2143,8 +2185,8 @@ module.exports = grammar({
     list_literal: $ => seq(
       choice('[', alias($._subscript_open, '[')),
       optional(seq(
-        $._expression,
-        repeat(seq(',', $._expression)),
+        choice($._expression, $.spread_arguments),
+        repeat(seq(',', choice($._expression, $.spread_arguments))),
         optional(','),
       )),
       ']',

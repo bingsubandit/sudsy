@@ -1,26 +1,26 @@
 ratchet:
   procfile: 835
   batchfile: 719
-  gradle: 6442
+  gradle: 6465
   dockerfile: 563
   makefile: 1020
   github-actions: 393
   ini: 8
   editorconfig: 3
   gitignore: 118
-  mako: 1034
+  mako: 1029
   helm: 3014
 target-files:
   procfile: 835
   batchfile: 719
-  gradle: 6481
+  gradle: 6465
   dockerfile: 563
   makefile: 1021
   github-actions: 395
   ini: 8
   editorconfig: 3
   gitignore: 118
-  mako: 1036
+  mako: 1029
   helm: 3014
 # Files the language's own parser or runtime rejects: not formatter inputs. They must still be refused
 # (scripts/parity_stability.py); each names the proof (`helm template` 3.16.4 on a chart holding only the file).
@@ -28,3 +28,23 @@ invalid:
   helm:
     helm/kurtwuckertjr__wazuh-helm/templates/wazuh-master-sts.yaml: "helm template: parse error at (t/templates/t.yaml:37): 'wazuh/wazuh:3.10.2_' (a quoted character constant of several characters)"
     helm/mstoebich__helm-cluster-oauth/templates/oauth.ldap.yaml: 'helm template: parse error at (t/templates/t.yaml:10): function "mail" not defined (and `.Values.ldap-name` is not a field chain)'
+  mako:
+    mako/sqlalchemy__mako/test/templates/cmd_syntax.mako: "mako 1.4.3 Template(filename=...): SyntaxException: Expected: \\|,}; unterminated tag or expression (the file is `${x`)"
+    mako/hendrasaputra0501__btxjalan/reporting_module/purchase_register/purchase_register.mako: "mako 1.4.3 Template(filename=...): SyntaxException: Expected: \\|,}; unterminated tag or expression (line 275: `${formatLang((po_price_subtotal,digits=2) or ''}` has an unbalanced parenthesis)"
+  gradle:
+    gradle/apache__grails-core/grails-profiles/base/skeleton/build.gradle: "groovy 4.0.24 CompilationUnit (parse): Unexpected input: '{' @ line 1, column 13 (the file holds `<% %>` or `@x@` template markers)"
+    gradle/gradle__gradle/platforms/enterprise/enterprise-plugin-performance/src/templates/project-with-source/build.gradle: "groovy 4.0.24 CompilationUnit (parse): Unexpected input: '%' @ line 6, column 2 (the file holds `<% %>` or `@x@` template markers)"
+    gradle/gradle__gradle/testing/internal-performance-testing/src/templates/root-project/build.gradle: "groovy 4.0.24 CompilationUnit (parse): Unexpected input: '%' @ line 1, column 2 (the file holds `<% %>` or `@x@` template markers)"
+    gradle/gradle__gradle/testing/internal-performance-testing/src/templates/settings.gradle: "groovy 4.0.24 CompilationUnit (parse): Unexpected input: '%' @ line 1, column 2 (the file holds `<% %>` or `@x@` template markers)"
+    gradle/gradle__gradle/testing/performance/src/templates/config-inject/build.gradle: "groovy 4.0.24 CompilationUnit (parse): Unexpected input: '{' @ line 1, column 13 (the file holds `<% %>` or `@x@` template markers)"
+    gradle/gradle__gradle/testing/performance/src/templates/cpp-project/build.gradle: "groovy 4.0.24 CompilationUnit (parse): Unexpected input: '%' @ line 1, column 2 (the file holds `<% %>` or `@x@` template markers)"
+    gradle/gradle__gradle/testing/performance/src/templates/kts-settings/settings.gradle: "groovy 4.0.24 CompilationUnit (parse): Unexpected input: '%' @ line 17, column 2 (the file holds `<% %>` or `@x@` template markers)"
+    gradle/gradle__gradle/testing/performance/src/templates/native-component/build.gradle: "groovy 4.0.24 CompilationUnit (parse): Unexpected input: '{' @ line 3, column 7 (the file holds `<% %>` or `@x@` template markers)"
+    gradle/gradle__gradle/testing/performance/src/templates/native-dependents/build.gradle: "groovy 4.0.24 CompilationUnit (parse): Unexpected input: '{' @ line 4, column 7 (the file holds `<% %>` or `@x@` template markers)"
+    gradle/gradle__gradle/testing/performance/src/templates/native-dependents/settings.gradle: "groovy 4.0.24 CompilationUnit (parse): Unexpected input: '%' @ line 2, column 2 (the file holds `<% %>` or `@x@` template markers)"
+    gradle/gradle__gradle/testing/performance/src/templates/native-monolithic/common.gradle: "groovy 4.0.24 CompilationUnit (parse): Unexpected input: '%' @ line 4, column 2 (the file holds `<% %>` or `@x@` template markers)"
+    gradle/gradle__gradle/testing/performance/src/templates/native-monolithic/components.gradle: "groovy 4.0.24 CompilationUnit (parse): Unexpected input: '{' @ line 1, column 7 (the file holds `<% %>` or `@x@` template markers)"
+    gradle/gradle__gradle/testing/performance/src/templates/native-monolithic/prebuilt.gradle: "groovy 4.0.24 CompilationUnit (parse): Unexpected input: '{' @ line 2, column 7 (the file holds `<% %>` or `@x@` template markers)"
+    gradle/gradle__gradle/testing/performance/src/templates/native-pch-component/build.gradle: "groovy 4.0.24 CompilationUnit (parse): Unexpected input: '{' @ line 19, column 7 (the file holds `<% %>` or `@x@` template markers)"
+    gradle/gradle__gradle/testing/performance/src/templates/project-with-source/build.gradle: "groovy 4.0.24 CompilationUnit (parse): Unexpected input: '{' @ line 5, column 14 (the file holds `<% %>` or `@x@` template markers)"
+    gradle/ratpack__ratpack/perf/src/apps/metrics-jmx-groovy/build.gradle: "groovy 4.0.24 CompilationUnit (parse): Unexpected input: '{' @ line 1, column 14 (the file holds `<% %>` or `@x@` template markers)"

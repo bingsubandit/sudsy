@@ -52,6 +52,12 @@ fn a_template_of_another_host_keeps_its_blanks() {
 }
 
 #[test]
+fn a_backslash_before_a_continuation_keeps_the_line_break() {
+    let text = "<p>\n    a \\\\\n    b\n</p>\n";
+    assert_eq!(fmt(text), text);
+}
+
+#[test]
 fn tabs_become_spaces() {
     assert_eq!(
         fmt("% if x:\n\t<b/>\n% endif\n"),
