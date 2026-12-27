@@ -41,15 +41,17 @@ fn position(text: &str, offset: u32) -> (usize, usize) {
     core_rules::LineIndex::new(text).line_col(text, offset.into())
 }
 
-fn syntax_error(text: &str, errors: &[ParseError]) -> FileFormatError {
-    let first = &errors[0];
+/// The error that stops the formatter, when the tree has one (version errors do not).
+fn blocking(errors: &[ParseError], text: &str) -> Option<FileFormatError> {
+    let mut stops = errors.iter().filter(|e| e.blocks_format());
+    let first = stops.next()?;
     let (line, column) = position(text, first.start);
-    FileFormatError::Syntax {
+    Some(FileFormatError::Syntax {
         line,
         column,
         message: first.message.clone(),
-        count: errors.len(),
-    }
+        count: 1 + stops.count(),
+    })
 }
 
 /// Formats `file` with the provider. A file with syntax errors is an error and is left alone;
@@ -166,8 +168,8 @@ pub fn format_settled(
     if generated_skipped(provider, file, options) {
         return Ok((file.text.clone(), None));
     }
-    if !parsed.errors.is_empty() {
-        return Err(syntax_error(&file.text, &parsed.errors));
+    if let Some(error) = blocking(&parsed.errors, &file.text) {
+        return Err(error);
     }
     let rewritten = rewrite_loop(provider, file, parsed, options)?;
     let out = match &rewritten {
@@ -195,7 +197,7 @@ pub fn format_settled(
             ..done.clone()
         };
         if let Ok(reparsed) = provider.parse(&settled)
-            && reparsed.errors.is_empty()
+            && !reparsed.errors.iter().any(ParseError::blocks_format)
             && let Some((again, reparsed)) = rewrite_loop(provider, &settled, &reparsed, options)?
         {
             let out = format_checked(provider, &again, &reparsed, options, directives, embedder)?;
@@ -288,7 +290,7 @@ pub fn rewrite_loop(
             for_format: file.for_format,
         };
         let reparsed = provider.parse(&again)?;
-        if let Some(e) = reparsed.errors.first() {
+        if let Some(e) = reparsed.errors.iter().find(|e| e.blocks_format()) {
             return Err(FormatError::Safety(format!(
                 "the rewritten source does not parse: {}",
                 e.message
@@ -407,7 +409,7 @@ fn format_checked(
                 for_format: file.for_format,
             };
             let result = provider.parse(&again).map_err(|e| e.to_string())?;
-            match result.errors.first() {
+            match result.errors.iter().find(|e| e.blocks_format()) {
                 Some(e) => Err(format!("{}: {}", position_str(text, e), e.message)),
                 None => Ok(result.tree),
             }
@@ -481,7 +483,7 @@ impl Variants for Reparses<'_> {
             .provider
             .parse(&again)
             .ok()
-            .filter(|r| r.errors.is_empty())
+            .filter(|r| !r.errors.iter().any(ParseError::blocks_format))
             .map(|r| r.tree);
         self.parses.push((symbols.to_vec(), tree.clone()));
         tree

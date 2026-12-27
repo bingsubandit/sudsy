@@ -24,7 +24,7 @@ entries:
   SC2126: rule grep-count | Only a pipeline that is the `grep` and the `wc -l`.
   SC1007: rule assignment-space | Only a command prefix `var= cmd` (not `IFS=`), reported at the start of the command.
   SC2013: rule iterate-file-output | Only a `for` over `cat`, `sort`, `sed`, `head` or `tail` output.
-  SC2053: rule unquoted-pattern | Only an unquoted expansion on the right of `==`, `!=` or `=` in `[[ ]]`.
+  SC2053: rule unquoted-pattern | Only a right side of `==`, `!=` or `=` in `[[ ]]` that is one whole unquoted expansion (`$b`, `${b}`, `${b:-x}`), as shellcheck.
   SC2097: rule assignment-not-seen
   SC2098: rule assignment-not-seen | Only an expansion inside a double-quoted argument.
   SC2116: rule echo-in-substitution | Only `$(echo words)` with plain words.

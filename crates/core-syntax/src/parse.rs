@@ -38,10 +38,22 @@ impl ParseError {
         }
     }
 
+    /// The code of a syntax error.
+    pub const SYNTAX: &'static str = "syntax-error";
+    /// The code of syntax that is newer than the language version the file is written for: the
+    /// tree is complete, so the file is reported but still formatted.
+    pub const VERSION: &'static str = "unsupported-syntax";
+
+    /// Does this error stop the formatter?
+    #[inline]
+    pub fn blocks_format(&self) -> bool {
+        self.code != Self::VERSION
+    }
+
     /// A syntax error of a parser that has no codes for them.
     #[inline]
     pub fn syntax(start: u32, len: u32, message: impl Into<String>) -> Self {
-        Self::new(start, len, "syntax-error", message)
+        Self::new(start, len, Self::SYNTAX, message)
     }
 }
 

@@ -87,11 +87,17 @@ fn tree(src: &str, target: PythonVersion, mode: Mode) -> ParseResult {
     collector.visit_mod(parsed.syntax());
     let (nodes, stmts) = (collector.nodes, collector.stmts);
     let mut errors = first_per_statement(
-        (parsed.errors().iter())
-            .map(|e| (e.range(), e.error.to_string()))
-            .chain((parsed.unsupported_syntax_errors().iter()).map(|e| (e.range(), e.to_string()))),
+        (parsed.errors().iter()).map(|e| (e.range(), e.error.to_string())),
         &stmts,
+        ParseError::SYNTAX,
     );
+    // Syntax newer than the target version parses to the tree of any version: a finding that does
+    // not stop the formatter.
+    errors.extend(first_per_statement(
+        (parsed.unsupported_syntax_errors().iter()).map(|e| (e.range(), e.to_string())),
+        &stmts,
+        ParseError::VERSION,
+    ));
     let mut result = replay_grammar(src, grammar, &tokens, &nodes, |t, _| t);
     errors.append(&mut result.errors);
     errors.sort_by_key(|e| e.start);
@@ -109,6 +115,7 @@ pub fn parse_snippet(src: &str) -> ParseResult {
 fn first_per_statement(
     errors: impl Iterator<Item = (ruff_text_size::TextRange, String)>,
     stmts: &[(u32, u32)],
+    code: &str,
 ) -> Vec<ParseError> {
     let mut all: Vec<_> = errors.collect();
     all.sort_by_key(|(r, _)| r.start());
@@ -128,7 +135,7 @@ fn first_per_statement(
             open.pop();
         }
         if open.last().is_none_or(|o| seen.insert(o.0)) {
-            out.push(ParseError::syntax(at, range.len().to_u32(), message));
+            out.push(ParseError::new(at, range.len().to_u32(), code, message));
         }
     }
     out

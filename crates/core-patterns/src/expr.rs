@@ -14,7 +14,7 @@ use core_rules::doc_comments::{holder, leading_doc_text};
 use core_rules::paths::key_path;
 use core_rules::tree::TraversalCache;
 use core_rules::{Check, Opt, OptionDecl, Re, RegexCache, RuleHooks, RuleOptions};
-use core_syntax::{Grammar, SyntaxElement, SyntaxKind, SyntaxNode, TextRange};
+use core_syntax::{Grammar, SyntaxElement, SyntaxKind, SyntaxNode, TextRange, WalkEvent};
 use serde::Deserialize;
 use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;
@@ -58,6 +58,10 @@ pub struct Spec {
     pub pattern: Option<String>,
     pub kind: Option<String>,
     pub regex: Option<String>,
+    /// With `regex`: it reads the node's text with every nested node of these kinds replaced by `_`
+    /// (a quote inside a command substitution belongs to another quoting context).
+    #[serde(rename = "regex-skip")]
+    pub regex_skip: Option<Names>,
     /// The file path (with `/`) matches this regex; its named groups are captured.
     pub path: Option<String>,
     /// The file is (`true`) or is not (`false`) one of the language's `owned_files` (framework templates).
@@ -160,6 +164,32 @@ fn child_token(node: &SyntaxNode, kinds: &[SyntaxKind]) -> Option<Captures> {
         .then(Captures::new)
 }
 
+/// The text of `node` within `range` (its code, without trivia at the ends) with each nested node of
+/// one of `kinds` replaced by `_`.
+#[inline(never)]
+fn text_without(node: &SyntaxNode, kinds: &[SyntaxKind], range: TextRange) -> String {
+    let mut out = String::new();
+    let mut walk = node.preorder_with_tokens();
+    while let Some(event) = walk.next() {
+        match event {
+            WalkEvent::Enter(rowan::NodeOrToken::Node(n))
+                if n != *node && kinds.contains(&n.kind()) =>
+            {
+                out.push('_');
+                walk.skip_subtree();
+            }
+            WalkEvent::Enter(rowan::NodeOrToken::Token(t)) => {
+                if let Some(r) = t.text_range().intersect(range) {
+                    let from = usize::from(r.start() - t.text_range().start());
+                    out.push_str(&t.text()[from..from + usize::from(r.len())]);
+                }
+            }
+            _ => {}
+        }
+    }
+    out
+}
+
 /// What an expression is evaluated against.
 pub struct Ctx<'a> {
     pub grammar: &'a Grammar,
@@ -200,6 +230,8 @@ pub enum Expr {
     Regex(Re, Vec<String>),
     /// A `regex` with `${NAME}` (captures of the atoms before it, escaped), built for each match.
     RegexTemplate(String, RegexCache),
+    /// A `regex` over the node text without the nested nodes of these kinds.
+    RegexSkip(Re, Vec<SyntaxKind>),
     Doc(Re),
     Path(Re, Vec<String>),
     /// The file is (`true`) or is not (`false`) an owned file of the language.
@@ -514,6 +546,17 @@ impl Expr {
         } else if let Some(text) = spec.regex.as_ref().filter(|t| t.contains("${")) {
             Re::new(&template(text, |_| "x".into())).map_err(|e| format!("regex `{text}`: {e}"))?;
             all.push(Expr::RegexTemplate(text.clone(), RegexCache::default()));
+        } else if let (Some(text), Some(names)) = (&spec.regex, &spec.regex_skip) {
+            let re = regex(text).map_err(|e| format!("regex `{text}`: {e}"))?;
+            let names = names.list();
+            let kinds = names.iter().map(|name| {
+                parser
+                    .grammar()
+                    .kind_by_name(name)
+                    .filter(|k| !k.is_token())
+                    .ok_or_else(|| format!("`{name}` is not a node kind of the language"))
+            });
+            all.push(Expr::RegexSkip(re, kinds.collect::<Result<_, _>>()?));
         } else if let Some(text) = &spec.regex {
             let re = regex(text).map_err(|e| format!("regex `{text}`: {e}"))?;
             let groups = re.groups();
@@ -738,6 +781,11 @@ impl Expr {
                 }
                 let spans = re.groups_in(text, ascii)?;
                 Some(Capture::groups(groups, spans, range.start()).collect())
+            }
+            Expr::RegexSkip(re, kinds) => {
+                let range = cx.ranges.significant_range(node, cx.grammar);
+                re.is_match(&text_without(node, kinds, range))
+                    .then(Captures::new)
             }
             Expr::RegexTemplate(source, cache) => {
                 let range = cx.ranges.significant_range(node, cx.grammar);
@@ -994,6 +1042,7 @@ impl Expr {
             Expr::Kind(_)
             | Expr::Regex(..)
             | Expr::RegexTemplate(..)
+            | Expr::RegexSkip(..)
             | Expr::Doc(_)
             | Expr::Path(..)
             | Expr::OwnedFile(_)
@@ -1064,6 +1113,7 @@ impl Expr {
             Expr::Inside(e) | Expr::Parent(e) => e.metas(out),
             Expr::Kind(_)
             | Expr::RegexTemplate(..)
+            | Expr::RegexSkip(..)
             | Expr::Doc(_)
             | Expr::OwnedFile(_)
             | Expr::KeyPath(_)

@@ -24,3 +24,10 @@ A=1 echo "$A"
 A=1 cmd "$B"
 A=1 cmd "$A_"
 echo "$FUNCNAME" "${FUNCNAME[0]}"
+data=${data}$(f "$res" "A")
+docker "${opts[@]:+"${opts[@]}"}" "${opts[@]:-"${o[@]}"}" info
+docker "x${opts[@]:+"${opts[@]}"}" info
+[[ $OSTYPE == $1* ]]
+[[ $a == ${b}x ]]
+[[ $a == $b.txt ]]
+[[ $a = ${b:-x} ]]

@@ -617,7 +617,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `useless-method-definition` | ruby | suspicious | warn | none | Reports a method whose whole body is a bare `super`. Equivalent: rubocop Lint/UselessMethodDefinition. |
 | `useless-times` | ruby | suspicious | off | none | Reports `0.times` and `1.times` with a block. Equivalent: rubocop Lint/UselessTimes. |
 | `and-or-is-not-if-else` | shell | suspicious | off | none | Reports a list `a && b \|\| c` of three commands, unless `c` is `echo`, `printf`, `true`, `:`, `return` or `exit`. Equivalent: shellcheck SC2015 (partial). |
-| `array-in-string` | shell | correctness | off | none | Reports a double-quoted argument that holds `$@` or `${array[@]}` among other text, as in `"files: $@"`. Equivalent: shellcheck SC2145 (partial). |
+| `array-in-string` | shell | correctness | warn | none | Reports a double-quoted argument that holds `$@` or `${array[@]}` among other text, as in `"files: $@"`. Equivalent: shellcheck SC2145 (partial). |
 | `array-without-index` | shell | correctness | off | none | Reports `$BASH_SOURCE`, `$FUNCNAME` and the other bash arrays used without a subscript. Equivalent: shellcheck SC2128 (partial). |
 | `assignment-not-seen` | shell | correctness | off | none | Reports `var=value cmd "$var"`, where `$var` is used in the arguments of the command that the assignment is a prefix of. Equivalent: shellcheck SC2097, shellcheck SC2098 (partial). |
 | `assignment-space` | shell | correctness | warn | none | Reports a command prefix `var= cmd`, at the start of the command. Equivalent: shellcheck SC1007 (partial). |

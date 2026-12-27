@@ -31716,12 +31716,12 @@
     },
     {
       "category": "correctness",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a double-quoted argument that holds `$@` or `${array[@]}` among other text, as in `\"files: $@\"`.",
       "example": {
         "config": null,
-        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
-        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\ndata=${data}$(f \"$res\" \"A\")\ndocker \"${opts[@]:+\"${opts[@]}\"}\" \"${opts[@]:-\"${o[@]}\"}\" info\ndocker \"x${opts[@]:+\"${opts[@]}\"}\" info\n[[ $OSTYPE == $1* ]]\n[[ $a == ${b}x ]]\n[[ $a == $b.txt ]]\n[[ $a = ${b:-x} ]]\n",
+        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\ndata=${data}$(f \"$res\" \"A\")\ndocker \"${opts[@]:+\"${opts[@]}\"}\" \"${opts[@]:-\"${o[@]}\"}\" info\ndocker \"x${opts[@]:+\"${opts[@]}\"}\" info\n[[ $OSTYPE == $1* ]]\n[[ $a == ${b}x ]]\n[[ $a == $b.txt ]]\n[[ $a = ${b:-x} ]]\n",
         "language": "shell",
         "other_lines": [
           1,
@@ -31736,7 +31736,8 @@
           19,
           20,
           23,
-          26
+          26,
+          33
         ],
         "spans": [
           {
@@ -31753,6 +31754,11 @@
             "column": 9,
             "length": 10,
             "line": 22
+          },
+          {
+            "column": 10,
+            "length": 24,
+            "line": 29
           }
         ]
       },
@@ -31782,8 +31788,8 @@
       "description": "Reports `$BASH_SOURCE`, `$FUNCNAME` and the other bash arrays used without a subscript.",
       "example": {
         "config": null,
-        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
-        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\ndata=${data}$(f \"$res\" \"A\")\ndocker \"${opts[@]:+\"${opts[@]}\"}\" \"${opts[@]:-\"${o[@]}\"}\" info\ndocker \"x${opts[@]:+\"${opts[@]}\"}\" info\n[[ $OSTYPE == $1* ]]\n[[ $a == ${b}x ]]\n[[ $a == $b.txt ]]\n[[ $a = ${b:-x} ]]\n",
+        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\ndata=${data}$(f \"$res\" \"A\")\ndocker \"${opts[@]:+\"${opts[@]}\"}\" \"${opts[@]:-\"${o[@]}\"}\" info\ndocker \"x${opts[@]:+\"${opts[@]}\"}\" info\n[[ $OSTYPE == $1* ]]\n[[ $a == ${b}x ]]\n[[ $a == $b.txt ]]\n[[ $a = ${b:-x} ]]\n",
         "language": "shell",
         "other_lines": [
           1,
@@ -31800,7 +31806,9 @@
           19,
           20,
           22,
-          23
+          23,
+          29,
+          33
         ],
         "spans": [
           {
@@ -31836,8 +31844,8 @@
       "description": "Reports `var=value cmd \"$var\"`, where `$var` is used in the arguments of the command that the assignment is a prefix of.",
       "example": {
         "config": null,
-        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
-        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\ndata=${data}$(f \"$res\" \"A\")\ndocker \"${opts[@]:+\"${opts[@]}\"}\" \"${opts[@]:-\"${o[@]}\"}\" info\ndocker \"x${opts[@]:+\"${opts[@]}\"}\" info\n[[ $OSTYPE == $1* ]]\n[[ $a == ${b}x ]]\n[[ $a == $b.txt ]]\n[[ $a = ${b:-x} ]]\n",
+        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\ndata=${data}$(f \"$res\" \"A\")\ndocker \"${opts[@]:+\"${opts[@]}\"}\" \"${opts[@]:-\"${o[@]}\"}\" info\ndocker \"x${opts[@]:+\"${opts[@]}\"}\" info\n[[ $OSTYPE == $1* ]]\n[[ $a == ${b}x ]]\n[[ $a == $b.txt ]]\n[[ $a = ${b:-x} ]]\n",
         "language": "shell",
         "other_lines": [
           1,
@@ -31854,7 +31862,9 @@
           19,
           20,
           22,
-          26
+          26,
+          29,
+          33
         ],
         "spans": [
           {
@@ -31896,8 +31906,8 @@
       "description": "Reports a command prefix `var= cmd`, at the start of the command.",
       "example": {
         "config": null,
-        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
-        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\ndata=${data}$(f \"$res\" \"A\")\ndocker \"${opts[@]:+\"${opts[@]}\"}\" \"${opts[@]:-\"${o[@]}\"}\" info\ndocker \"x${opts[@]:+\"${opts[@]}\"}\" info\n[[ $OSTYPE == $1* ]]\n[[ $a == ${b}x ]]\n[[ $a == $b.txt ]]\n[[ $a = ${b:-x} ]]\n",
+        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\ndata=${data}$(f \"$res\" \"A\")\ndocker \"${opts[@]:+\"${opts[@]}\"}\" \"${opts[@]:-\"${o[@]}\"}\" info\ndocker \"x${opts[@]:+\"${opts[@]}\"}\" info\n[[ $OSTYPE == $1* ]]\n[[ $a == ${b}x ]]\n[[ $a == $b.txt ]]\n[[ $a = ${b:-x} ]]\n",
         "language": "shell",
         "other_lines": [
           1,
@@ -31914,7 +31924,9 @@
           20,
           22,
           23,
-          26
+          26,
+          29,
+          33
         ],
         "spans": [
           {
@@ -32070,8 +32082,8 @@
       "description": "Reports a command substitution that only runs `echo` on words, as in `$(echo $a $b)` or `$(echo \"$a\")`; an option of `echo` (`-n`) is not reported.",
       "example": {
         "config": null,
-        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
-        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\ndata=${data}$(f \"$res\" \"A\")\ndocker \"${opts[@]:+\"${opts[@]}\"}\" \"${opts[@]:-\"${o[@]}\"}\" info\ndocker \"x${opts[@]:+\"${opts[@]}\"}\" info\n[[ $OSTYPE == $1* ]]\n[[ $a == ${b}x ]]\n[[ $a == $b.txt ]]\n[[ $a = ${b:-x} ]]\n",
+        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\ndata=${data}$(f \"$res\" \"A\")\ndocker \"${opts[@]:+\"${opts[@]}\"}\" \"${opts[@]:-\"${o[@]}\"}\" info\ndocker \"x${opts[@]:+\"${opts[@]}\"}\" info\n[[ $OSTYPE == $1* ]]\n[[ $a == ${b}x ]]\n[[ $a == $b.txt ]]\n[[ $a = ${b:-x} ]]\n",
         "language": "shell",
         "other_lines": [
           1,
@@ -32087,7 +32099,9 @@
           20,
           22,
           23,
-          26
+          26,
+          29,
+          33
         ],
         "spans": [
           {
@@ -32128,8 +32142,8 @@
       "description": "Reports an `eval` whose argument expands an array with `[@]`.",
       "example": {
         "config": null,
-        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
-        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\ndata=${data}$(f \"$res\" \"A\")\ndocker \"${opts[@]:+\"${opts[@]}\"}\" \"${opts[@]:-\"${o[@]}\"}\" info\ndocker \"x${opts[@]:+\"${opts[@]}\"}\" info\n[[ $OSTYPE == $1* ]]\n[[ $a == ${b}x ]]\n[[ $a == $b.txt ]]\n[[ $a = ${b:-x} ]]\n",
+        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\ndata=${data}$(f \"$res\" \"A\")\ndocker \"${opts[@]:+\"${opts[@]}\"}\" \"${opts[@]:-\"${o[@]}\"}\" info\ndocker \"x${opts[@]:+\"${opts[@]}\"}\" info\n[[ $OSTYPE == $1* ]]\n[[ $a == ${b}x ]]\n[[ $a == $b.txt ]]\n[[ $a = ${b:-x} ]]\n",
         "language": "shell",
         "other_lines": [
           1,
@@ -32146,7 +32160,9 @@
           19,
           20,
           23,
-          26
+          26,
+          29,
+          33
         ],
         "spans": [
           {
@@ -32290,8 +32306,8 @@
       "description": "Reports a `for` loop over the output of `cat`, `sort`, `sed`, `head` or `tail`.",
       "example": {
         "config": null,
-        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
-        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\ndata=${data}$(f \"$res\" \"A\")\ndocker \"${opts[@]:+\"${opts[@]}\"}\" \"${opts[@]:-\"${o[@]}\"}\" info\ndocker \"x${opts[@]:+\"${opts[@]}\"}\" info\n[[ $OSTYPE == $1* ]]\n[[ $a == ${b}x ]]\n[[ $a == $b.txt ]]\n[[ $a = ${b:-x} ]]\n",
+        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\ndata=${data}$(f \"$res\" \"A\")\ndocker \"${opts[@]:+\"${opts[@]}\"}\" \"${opts[@]:-\"${o[@]}\"}\" info\ndocker \"x${opts[@]:+\"${opts[@]}\"}\" info\n[[ $OSTYPE == $1* ]]\n[[ $a == ${b}x ]]\n[[ $a == $b.txt ]]\n[[ $a = ${b:-x} ]]\n",
         "language": "shell",
         "other_lines": [
           1,
@@ -32308,7 +32324,9 @@
           19,
           22,
           23,
-          26
+          26,
+          29,
+          33
         ],
         "spans": [
           {
@@ -32784,8 +32802,8 @@
       "description": "Reports an unquoted `$var` or `${var}` among the elements of an array assignment, as in `arr=($x y)`.",
       "example": {
         "config": null,
-        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
-        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\ndata=${data}$(f \"$res\" \"A\")\ndocker \"${opts[@]:+\"${opts[@]}\"}\" \"${opts[@]:-\"${o[@]}\"}\" info\ndocker \"x${opts[@]:+\"${opts[@]}\"}\" info\n[[ $OSTYPE == $1* ]]\n[[ $a == ${b}x ]]\n[[ $a == $b.txt ]]\n[[ $a = ${b:-x} ]]\n",
+        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\ndata=${data}$(f \"$res\" \"A\")\ndocker \"${opts[@]:+\"${opts[@]}\"}\" \"${opts[@]:-\"${o[@]}\"}\" info\ndocker \"x${opts[@]:+\"${opts[@]}\"}\" info\n[[ $OSTYPE == $1* ]]\n[[ $a == ${b}x ]]\n[[ $a == $b.txt ]]\n[[ $a = ${b:-x} ]]\n",
         "language": "shell",
         "other_lines": [
           1,
@@ -32801,7 +32819,9 @@
           20,
           22,
           23,
-          26
+          26,
+          29,
+          33
         ],
         "spans": [
           {
@@ -32954,8 +32974,8 @@
       "description": "Reports a word made of two double-quoted strings with unquoted text between them, where a quoted part has a blank, as in `\"say \"hi\" now\"`.",
       "example": {
         "config": null,
-        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
-        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\ndata=${data}$(f \"$res\" \"A\")\ndocker \"${opts[@]:+\"${opts[@]}\"}\" \"${opts[@]:-\"${o[@]}\"}\" info\ndocker \"x${opts[@]:+\"${opts[@]}\"}\" info\n[[ $OSTYPE == $1* ]]\n[[ $a == ${b}x ]]\n[[ $a == $b.txt ]]\n[[ $a = ${b:-x} ]]\n",
+        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\ndata=${data}$(f \"$res\" \"A\")\ndocker \"${opts[@]:+\"${opts[@]}\"}\" \"${opts[@]:-\"${o[@]}\"}\" info\ndocker \"x${opts[@]:+\"${opts[@]}\"}\" info\n[[ $OSTYPE == $1* ]]\n[[ $a == ${b}x ]]\n[[ $a == $b.txt ]]\n[[ $a = ${b:-x} ]]\n",
         "language": "shell",
         "other_lines": [
           2,
@@ -32972,7 +32992,9 @@
           20,
           22,
           23,
-          26
+          26,
+          29,
+          33
         ],
         "spans": [
           {
@@ -33194,8 +33216,8 @@
       "description": "Reports an unquoted `$(...)` among the elements of an array assignment, as in `arr=($(cmd))`.",
       "example": {
         "config": null,
-        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
-        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\ndata=${data}$(f \"$res\" \"A\")\ndocker \"${opts[@]:+\"${opts[@]}\"}\" \"${opts[@]:-\"${o[@]}\"}\" info\ndocker \"x${opts[@]:+\"${opts[@]}\"}\" info\n[[ $OSTYPE == $1* ]]\n[[ $a == ${b}x ]]\n[[ $a == $b.txt ]]\n[[ $a = ${b:-x} ]]\n",
+        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\ndata=${data}$(f \"$res\" \"A\")\ndocker \"${opts[@]:+\"${opts[@]}\"}\" \"${opts[@]:-\"${o[@]}\"}\" info\ndocker \"x${opts[@]:+\"${opts[@]}\"}\" info\n[[ $OSTYPE == $1* ]]\n[[ $a == ${b}x ]]\n[[ $a == $b.txt ]]\n[[ $a = ${b:-x} ]]\n",
         "language": "shell",
         "other_lines": [
           1,
@@ -33212,7 +33234,9 @@
           20,
           22,
           23,
-          26
+          26,
+          29,
+          33
         ],
         "spans": [
           {
@@ -33356,8 +33380,8 @@
       "description": "Reports a `[[ ]]` or `[ -n ]` / `[ -z ]` test of the output of a pipeline or command that ends in `grep`.",
       "example": {
         "config": null,
-        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
-        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\ndata=${data}$(f \"$res\" \"A\")\ndocker \"${opts[@]:+\"${opts[@]}\"}\" \"${opts[@]:-\"${o[@]}\"}\" info\ndocker \"x${opts[@]:+\"${opts[@]}\"}\" info\n[[ $OSTYPE == $1* ]]\n[[ $a == ${b}x ]]\n[[ $a == $b.txt ]]\n[[ $a = ${b:-x} ]]\n",
+        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\ndata=${data}$(f \"$res\" \"A\")\ndocker \"${opts[@]:+\"${opts[@]}\"}\" \"${opts[@]:-\"${o[@]}\"}\" info\ndocker \"x${opts[@]:+\"${opts[@]}\"}\" info\n[[ $OSTYPE == $1* ]]\n[[ $a == ${b}x ]]\n[[ $a == $b.txt ]]\n[[ $a = ${b:-x} ]]\n",
         "language": "shell",
         "other_lines": [
           1,
@@ -33374,7 +33398,9 @@
           20,
           22,
           23,
-          26
+          26,
+          29,
+          33
         ],
         "spans": [
           {
@@ -33568,8 +33594,8 @@
       "description": "Reports a `==`, `!=` or `=` in `[[ ]]` whose right side is an unquoted expansion.",
       "example": {
         "config": null,
-        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
-        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\ndata=${data}$(f \"$res\" \"A\")\ndocker \"${opts[@]:+\"${opts[@]}\"}\" \"${opts[@]:-\"${o[@]}\"}\" info\ndocker \"x${opts[@]:+\"${opts[@]}\"}\" info\n[[ $OSTYPE == $1* ]]\n[[ $a == ${b}x ]]\n[[ $a == $b.txt ]]\n[[ $a = ${b:-x} ]]\n",
+        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\ndata=${data}$(f \"$res\" \"A\")\ndocker \"${opts[@]:+\"${opts[@]}\"}\" \"${opts[@]:-\"${o[@]}\"}\" info\ndocker \"x${opts[@]:+\"${opts[@]}\"}\" info\n[[ $OSTYPE == $1* ]]\n[[ $a == ${b}x ]]\n[[ $a == $b.txt ]]\n[[ $a = ${b:-x} ]]\n",
         "language": "shell",
         "other_lines": [
           1,
@@ -33586,13 +33612,19 @@
           20,
           22,
           23,
-          26
+          26,
+          29
         ],
         "spans": [
           {
             "column": 1,
             "length": 14,
             "line": 13
+          },
+          {
+            "column": 1,
+            "length": 18,
+            "line": 33
           }
         ]
       },
@@ -33608,7 +33640,7 @@
       "upstream": [
         {
           "id": "SC2053",
-          "note": "Only an unquoted expansion on the right of `==`, `!=` or `=` in `[[ ]]`.",
+          "note": "Only a right side of `==`, `!=` or `=` in `[[ ]]` that is one whole unquoted expansion (`$b`, `${b}`, `${b:-x}`), as shellcheck.",
           "partial": true,
           "tool": "shellcheck",
           "url": "https://www.shellcheck.net/wiki/SC2053"
@@ -33622,8 +33654,8 @@
       "description": "Reports `unset name[i]` with an unquoted subscript.",
       "example": {
         "config": null,
-        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
-        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\ndata=${data}$(f \"$res\" \"A\")\ndocker \"${opts[@]:+\"${opts[@]}\"}\" \"${opts[@]:-\"${o[@]}\"}\" info\ndocker \"x${opts[@]:+\"${opts[@]}\"}\" info\n[[ $OSTYPE == $1* ]]\n[[ $a == ${b}x ]]\n[[ $a == $b.txt ]]\n[[ $a = ${b:-x} ]]\n",
+        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\ndata=${data}$(f \"$res\" \"A\")\ndocker \"${opts[@]:+\"${opts[@]}\"}\" \"${opts[@]:-\"${o[@]}\"}\" info\ndocker \"x${opts[@]:+\"${opts[@]}\"}\" info\n[[ $OSTYPE == $1* ]]\n[[ $a == ${b}x ]]\n[[ $a == $b.txt ]]\n[[ $a = ${b:-x} ]]\n",
         "language": "shell",
         "other_lines": [
           1,
@@ -33640,7 +33672,9 @@
           20,
           22,
           23,
-          26
+          26,
+          29,
+          33
         ],
         "spans": [
           {

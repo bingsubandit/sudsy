@@ -42,3 +42,12 @@ A=1 cmd "$B"
 A=1 cmd "$A_"
 echo "$FUNCNAME" "${FUNCNAME[0]}"
 #     ^^^^^^^^^ array-without-index
+data=${data}$(f "$res" "A")
+docker "${opts[@]:+"${opts[@]}"}" "${opts[@]:-"${o[@]}"}" info
+docker "x${opts[@]:+"${opts[@]}"}" info
+#        ^^^^^^^^^^^^^^^^^^^^^^^^ array-in-string
+[[ $OSTYPE == $1* ]]
+[[ $a == ${b}x ]]
+[[ $a == $b.txt ]]
+[[ $a = ${b:-x} ]]
+^^^^^^^^^^^^^^^^^^ unquoted-pattern

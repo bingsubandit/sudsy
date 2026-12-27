@@ -88,7 +88,7 @@ pub fn option_schema() -> core_config::OptionSchema {
         core_config::OptionDef::boolean(core_config::opt::KEEP_STATEMENT_PARENTHESES, false, "Keep one pair of parentheses around an expression statement written with them (a notebook cell shows the value of its last expression)."),
         core_config::OptionDef::boolean(core_config::opt::MODULE_DOCSTRING, true, "Format the first string of a module as its docstring (quotes, indentation, the blank line after it). A notebook cell has none."),
         core_config::OptionDef::choice(core_config::opt::DIALECT, &["auto", "python", "ipython"], "auto", "`ipython` also reads IPython syntax: lines of `%magic`, `!shell` and `?help` stay as written. `auto` is Python."),
-        core_config::OptionDef::choice(core_config::opt::TARGET_VERSION, &["3.9", "3.10", "3.11", "3.12", "3.13", "3.14", "3.15"], "3.15", "The Python version whose syntax the file must follow: newer syntax is a syntax error (`lazy import` needs 3.15)."),
+        core_config::OptionDef::choice(core_config::opt::TARGET_VERSION, &["3.9", "3.10", "3.11", "3.12", "3.13", "3.14", "3.15"], "3.15", "The Python version whose syntax the file must follow: newer syntax is an `unsupported-syntax` error of the linter that does not stop the formatter (`lazy import` needs 3.15)."),
         ])
         .with_presets(vec![
         core_config::Preset::new("python/ruff", include_str!("../presets/ruff.yaml")),

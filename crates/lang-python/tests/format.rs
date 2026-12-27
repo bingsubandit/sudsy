@@ -450,3 +450,17 @@ fn strings_in_the_fields_of_a_triple_quoted_f_string_keep_their_quotes_when_they
         "x = f\"\"\"{'a(\"b\")' if g else \"c\"} {'a' == \"b\"=}\"\"\"\n"
     );
 }
+
+#[test]
+fn syntax_newer_than_the_target_version_is_formatted_and_not_written_anew() {
+    // The version error is a finding of the linter; the formatter keeps the quotes that the
+    // target version could not write, and formats the rest.
+    let target = vec![("target_version", OptionValue::String("3.10".into()))];
+    assert_eq!(
+        fmt_with(
+            target,
+            "x=1\nprint(f'{x[\"a\"]}')\nprint(f\"{x[\"a\"]}\")\n"
+        ),
+        "x = 1\nprint(f'{x[\"a\"]}')\nprint(f\"{x[\"a\"]}\")\n"
+    );
+}

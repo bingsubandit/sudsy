@@ -15,6 +15,7 @@ category: suspicious
 rule:
   kind: Concat
   regex: '\s"(?:\\.|[^"''`\s$*?\\])+"|"(?:\\.|[^"''`\s$*?\\])+"\s'
+  regex-skip: Subst
   not: { regex: "'" }
 ---
 id: array-in-string
@@ -30,12 +31,12 @@ why: >-
   To fix, use `$*` (or `${array[*]}`) to join them into one string, or put the array in a separate
   argument of its own.
 example: 'echo "args: $@"'
-severity: off
+severity: warn
 category: correctness
 rule:
   kind: String
   parent: { kind: Command }
-  not: { regex: '^"(?:\$@|\$\{[^"]*\})"$' }
+  not: { regex: '^"(?:\$@|\$\{(?:[^"]|"[^"]*")*\})"$' }
 token: { needs: '@', kind: [Word], regex: '^\s*(?:\$@|\$\{[A-Za-z_][A-Za-z0-9_]*\[@\].*\})\s*$' }
 ---
 id: quote-array-element
@@ -115,7 +116,7 @@ severity: off
 category: suspicious
 rule:
   kind: Test
-  regex: '^\[\[[^\]]*?(?:==|!=|\s=)\s+\$[A-Za-z_{0-9@#]'
+  regex: '^\[\[[^\]]*?(?:==|!=|\s=)\s+\$(?:[A-Za-z_][A-Za-z0-9_]*|[0-9@#]|\{[^{}"'']*\})(?:\s|$)'
 ---
 id: echo-in-substitution
 message: use the argument of echo directly instead of $(echo ...)

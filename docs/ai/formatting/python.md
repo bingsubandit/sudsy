@@ -10,7 +10,7 @@
 
 ruff's expression ranges exclude parentheses, so the adapter makes a `Parenthesized` node (tagged `#transparent`) around each parenthesized expression or pattern, one per pair, nested for `((x))`. The parentheses of a call or of a class's bases belong to `Arguments` and make none.
 
-Errors: ruff recovers from syntax errors and its errors cascade, so a file reports the first error of each statement (code `syntax-error`), and the version errors of the option `target_version` (`lazy import` before 3.15) are syntax errors. A file with errors is reported, not formatted.
+Errors: ruff recovers from syntax errors and its errors cascade, so a file reports the first error of each statement (code `syntax-error`), and syntax newer than the option `target_version` (`lazy import` before 3.15, a quote reused in an f-string before 3.12) is reported as an error with the code `unsupported-syntax`. A file with syntax errors is reported, not formatted; one with only `unsupported-syntax` errors is formatted (ruff and black do the same) and the formatter writes no syntax newer than the target (f-string quotes stay as written).
 
 ## Formatting
 The output is `ruff format` 0.17.4's (Black's style) under its defaults; `scripts/parity.sh format ruff` compares the two on the pinned corpus (black's test cases, ruff's formatter fixtures, six Black-formatted projects; numbers in [../performance/numbers.md](../performance/numbers.md)) and `tests/parity/ruff/differences.yaml` ratchets each group. Code: `crates/lang-python/src/format/` (`stmt` blocks, blank lines and comments, `paren` where parentheses stand, `expr`/`op` the expressions, `list` the bracketed lists on the shared `shapes::delimited_list` (`ListStyle`: trailing comma and magic comma by option), class bases as the shared declaration header clause, tuples without parentheses on `shapes::inline_list`, optional parentheses by `shapes::can_omit` and `head_fits`, docstrings on `literals::docstring`, `literal` strings and numbers).
@@ -59,5 +59,5 @@ Resolution is by name up the scope chain and does not depend on order, like hois
 | `keep_statement_parentheses` | bool | `false` | Keep one pair of parentheses around an expression statement written with them (a notebook cell shows the value of its last expression). |
 | `module_docstring` | bool | `true` | Format the first string of a module as its docstring (quotes, indentation, the blank line after it). A notebook cell has none. |
 | `dialect` | `auto`, `python`, `ipython` | `auto` | `ipython` also reads IPython syntax: lines of `%magic`, `!shell` and `?help` stay as written. `auto` is Python. |
-| `target_version` | `3.9`, `3.10`, `3.11`, `3.12`, `3.13`, `3.14`, `3.15` | `3.15` | The Python version whose syntax the file must follow: newer syntax is a syntax error (`lazy import` needs 3.15). |
+| `target_version` | `3.9`, `3.10`, `3.11`, `3.12`, `3.13`, `3.14`, `3.15` | `3.15` | The Python version whose syntax the file must follow: newer syntax is an `unsupported-syntax` error of the linter that does not stop the formatter (`lazy import` needs 3.15). |
 <!-- /generated -->

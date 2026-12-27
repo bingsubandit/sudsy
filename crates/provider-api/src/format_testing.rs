@@ -39,7 +39,7 @@ impl Subject for Formatting {
             .provider
             .parse(&self.source(text))
             .map_err(|e| e.to_string())?;
-        match r.errors.first() {
+        match r.errors.iter().find(|e| e.blocks_format()) {
             Some(e) => Err(format!("{} (byte {})", e.message, e.start)),
             None => {
                 check_shape(self.grammar(), &r, self.file);
