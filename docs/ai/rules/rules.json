@@ -8117,38 +8117,23 @@
     {
       "category": "suspicious",
       "default_level": "warn",
-      "description": "Reports the condition of an `if`, a ternary or a loop that is a literal (`if (true)`, `if (0)`, `x = true ? 1 : 2`, `while (false)`). The usual forms of an endless loop (`while (true)`, `while (1)`, `for (;true;)`, `do {} while (true)`) are left alone.",
+      "description": "Reports the condition of an `if`, a ternary or a loop that is a literal (`if (true)`, `if (0)`, `x = true ? 1 : 2`, `while (false)`). The usual forms of an endless loop (`while (true)`, `while (1)`, `for (;true;)`, `do {} while (true)`) are left alone, and so is `do {} while (0)`, the C macro idiom.",
       "example": {
         "config": null,
-        "fixed": "{ a(); }\n{ b(); }\nvar x = (y + 1), w = v;\n",
-        "input": "if (true) { a(); } else { b(); }\nif (false) { a(); } else { b(); }\nif (0) { a(); }\nvar x = true ? y + 1 : z, w = false ? 1 : v;\n",
-        "language": "js",
+        "fixed": "void f(int a) {\n  { h(); }\n  while (1) { if (a) { break; } }\n  do { g(); } while (0);\n  if (a) { g(); }\n}\n",
+        "input": "void f(int a) {\n  if (0) { g(); } else { h(); }\n  if (false) { g(); }\n  while (1) { if (a) { break; } }\n  do { g(); } while (0);\n  if (a) { g(); }\n}\n",
+        "language": "cpp",
         "other_lines": [],
         "spans": [
           {
-            "column": 5,
-            "length": 4,
-            "line": 1
-          },
-          {
-            "column": 5,
-            "length": 5,
+            "column": 6,
+            "length": 3,
             "line": 2
           },
           {
-            "column": 5,
-            "length": 1,
+            "column": 6,
+            "length": 7,
             "line": 3
-          },
-          {
-            "column": 9,
-            "length": 4,
-            "line": 4
-          },
-          {
-            "column": 31,
-            "length": 5,
-            "line": 4
           }
         ]
       },
@@ -8168,13 +8153,28 @@
       ],
       "options": [
         {
-          "default": [],
+          "default": [
+            "DoStatement"
+          ],
+          "description": "The kinds of a loop that tests after its body: `do {} while (0)` and `do {} while (false)` run once on purpose and are left alone.",
+          "name": "do_while",
+          "type": "list"
+        },
+        {
+          "default": [
+            "true",
+            "1"
+          ],
           "description": "The spellings of a test that is always true; with `falsy`, they let the fix replace an `if` or a ternary by the branch that runs.",
           "name": "truthy",
           "type": "list"
         },
         {
-          "default": [],
+          "default": [
+            "false",
+            "0",
+            "nullptr"
+          ],
           "description": "The spellings of a test that is always false.",
           "name": "falsy",
           "type": "list"
@@ -8582,12 +8582,13 @@
       "description": "Reports an equality or comparison whose two sides are the same tokens (`x === x`, `x < x`). `x != x` used as a test for NaN is reported too. Two calls (`f() === f()`) count as the same tokens and are reported.",
       "example": {
         "config": null,
-        "fixed": "class Cases {\n  void f(int a) {\n    if (true) { g(); }\n    try { g(); } catch (Exception e) { }\n    if (a > 1) { } else { g(); }\n  }\n}\n",
-        "input": "class Cases {\n  void f(int a) {\n    if (a == a) { g(); }\n    try { g(); } catch (Exception e) { }\n    if (a > 1) { } else { g(); }\n  }\n}\n",
+        "fixed": "class Cases {\n  void f(int a) {\n    if (true) { g(); }\n    try { g(); } catch (Exception e) { }\n    if (a > 1) { } else { g(); }\n    if (false) { g(); } else { h(); }\n    while (true) { g(); }\n  }\n}\n",
+        "input": "class Cases {\n  void f(int a) {\n    if (a == a) { g(); }\n    try { g(); } catch (Exception e) { }\n    if (a > 1) { } else { g(); }\n    if (false) { g(); } else { h(); }\n    while (true) { g(); }\n  }\n}\n",
         "language": "java",
         "other_lines": [
           4,
-          5
+          5,
+          6
         ],
         "spans": [
           {

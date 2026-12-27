@@ -29,9 +29,11 @@ pub fn replace_by_branch(
     text: &str,
     truth: Truth<'_>,
 ) -> Option<Vec<Edit>> {
-    let cond = slot_node(node, g, "condition")?;
-    let test = text[significant_range(&cond, g)]
-        .trim_matches(|c: char| c == '(' || c == ')' || c.is_whitespace());
+    let test = match g.slot(node, "condition")? {
+        SyntaxElement::Node(cond) => text[significant_range(&cond, g)].to_string(),
+        SyntaxElement::Token(t) => t.text().to_string(),
+    };
+    let test = test.trim_matches(|c: char| c == '(' || c == ')' || c.is_whitespace());
     let keep_then = truth(test)?;
     let then = slot_node(node, g, "then")?;
     let whole = significant_range(node, g);

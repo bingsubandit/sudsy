@@ -3,5 +3,7 @@ class Cases {
     if (true) { g(); }
     try { g(); } catch (Exception e) { }
     if (a > 1) { } else { g(); }
+    if (false) { g(); } else { h(); }
+    while (true) { g(); }
   }
 }

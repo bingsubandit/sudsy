@@ -4922,8 +4922,22 @@
                     "options": {
                       "additionalProperties": false,
                       "properties": {
+                        "do_while": {
+                          "default": [
+                            "DoStatement"
+                          ],
+                          "description": "The kinds of a loop that tests after its body: `do {} while (0)` and `do {} while (false)` run once on purpose and are left alone.",
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
                         "falsy": {
-                          "default": [],
+                          "default": [
+                            "false",
+                            "0",
+                            "nullptr"
+                          ],
                           "description": "The spellings of a test that is always false.",
                           "items": {
                             "type": "string"
@@ -4931,7 +4945,10 @@
                           "type": "array"
                         },
                         "truthy": {
-                          "default": [],
+                          "default": [
+                            "true",
+                            "1"
+                          ],
                           "description": "The spellings of a test that is always true; with `falsy`, they let the fix replace an `if` or a ternary by the branch that runs.",
                           "items": {
                             "type": "string"

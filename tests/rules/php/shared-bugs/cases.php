@@ -3,6 +3,7 @@ if ($a == $a) { }
 //  ^^^^^^^^ no-self-compare
 //            ^^^ no-empty-block
 if (true) { g(); }
+//  ^^^^ no-constant-condition
 while ($a = f()) { g(); }
 //     ^^^^^^^^ no-assignment-in-condition
 $d = ['k' => 1, 'k' => 2];

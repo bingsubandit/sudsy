@@ -99,6 +99,9 @@ pub struct Spec {
     /// The kind name of the node's parent is not an item of this `list` option.
     #[serde(rename = "parent-kind-not-in-option")]
     pub parent_kind_not_in_option: Option<String>,
+    /// The kind name of the node is an item of this `list` option.
+    #[serde(rename = "kind-in-option")]
+    pub kind_in_option: Option<String>,
     /// A `#catch` whose body raises the caught error again: a `#throw` with no `value`, or a `value`
     /// or `cause` that is the catch's `binding` (nested `try`, functions and classes are not read).
     pub rethrows: Option<bool>,
@@ -143,6 +146,10 @@ pub struct Spec {
     pub cell_output: Option<bool>,
     /// The node, looked through parentheses and single-child wrappers, holds this rule.
     pub inner: Option<Box<Spec>>,
+    /// The element is a token (never a node) and holds this rule: a test that costs nothing on
+    /// the nodes around it.
+    #[serde(rename = "only-token")]
+    pub only_token: Option<Box<Spec>>,
 }
 
 /// Has `node` a direct child token of one of `kinds`? Kept out of line: `Expr::matches` is on the path of every pattern rule.
@@ -213,6 +220,7 @@ pub enum Expr {
     Option(String),
     InOption(String),
     ParentKindNotInOption(String),
+    KindInOption(String),
     Rethrows,
     RegexOption(String, RegexCache),
     All(Vec<Expr>),
@@ -229,6 +237,7 @@ pub enum Expr {
     Commented,
     CellOutput,
     Inner(Box<Expr>),
+    Token(Box<Expr>),
 }
 
 /// The node under parentheses and wrappers that hold nothing else (a Kotlin `Condition`) and
@@ -263,6 +272,26 @@ pub(crate) fn unwrap(node: &SyntaxNode, g: &Grammar) -> SyntaxNode {
         }
         n = only;
     }
+}
+
+/// `unwrap`, then the one code token of a bracket node that holds no node (Java `(true)`,
+/// C++ `(0)`): literals of some grammars are tokens, not nodes.
+fn unwrap_element(node: &SyntaxNode, g: &Grammar) -> SyntaxElement {
+    let n = unwrap(node, g);
+    if n.children().next().is_none() {
+        let mut code = n
+            .children_with_tokens()
+            .filter_map(|e| e.into_token())
+            .filter(|t| !g.is_trivia(t.kind()));
+        if let (Some(open), Some(t), Some(close), None) =
+            (code.next(), code.next(), code.next(), code.next())
+            && open.text() == "("
+            && close.text() == ")"
+        {
+            return SyntaxElement::Token(t);
+        }
+    }
+    SyntaxElement::Node(n)
 }
 
 /// No node and no token between the first and the last (the brackets): a block with no statement,
@@ -641,6 +670,15 @@ impl Expr {
             }
             all.push(Expr::ParentKindNotInOption(name.clone()));
         }
+        if let Some(name) = &spec.kind_in_option {
+            if !options
+                .iter()
+                .any(|o| o.name == name && matches!(o.default, Opt::List(_)))
+            {
+                return Err(format!("option `{name}` is not a declared `list` option"));
+            }
+            all.push(Expr::KindInOption(name.clone()));
+        }
         if spec.empty == Some(true) {
             all.push(Expr::Empty);
         }
@@ -656,11 +694,14 @@ impl Expr {
         if let Some(s) = &spec.inner {
             all.push(Expr::Inner(Box::new(sub(s)?)));
         }
+        if let Some(s) = &spec.only_token {
+            all.push(Expr::Token(Box::new(sub(s)?)));
+        }
         match all.len() {
             0 => Err(
                 "a rule needs at least one of pattern, kind, regex, words, path, owned-file, nth, inside, not-inside, \
-                      has, not-has, parent, child, key-path, top-level, top-level-in-option, option, in-option, parent-kind-not-in-option, all, any, not, role, operator, fields, \
-                      items, single, same, empty, bare, commented, cell-output, inner, regex-option, rethrows"
+                      has, not-has, parent, child, key-path, top-level, top-level-in-option, option, in-option, parent-kind-not-in-option, kind-in-option, all, any, not, role, operator, fields, \
+                      items, single, same, empty, bare, commented, cell-output, inner, only-token, regex-option, rethrows"
                     .into(),
             ),
             1 => Ok(all.remove(0)),
@@ -771,6 +812,10 @@ impl Expr {
                 .parent()
                 .is_none_or(|p| !cx.options.list_has(name, cx.grammar.name(p.kind()), false))
                 .then(Captures::new),
+            Expr::KindInOption(name) => cx
+                .options
+                .list_has(name, cx.grammar.name(node.kind()), false)
+                .then(Captures::new),
             Expr::Rethrows => {
                 let g = cx.grammar;
                 let text = |e: SyntaxElement| match e {
@@ -869,7 +914,8 @@ impl Expr {
             Expr::Bare => is_bare(node, cx.grammar).then(Captures::new),
             Expr::Commented => is_commented(node, cx).then(Captures::new),
             Expr::CellOutput => is_cell_output(node, cx).then(Captures::new),
-            Expr::Inner(e) => e.matches(&unwrap(node, cx.grammar), cx),
+            Expr::Inner(e) => e.matches_element(&unwrap_element(node, cx.grammar), cx),
+            Expr::Token(_) => None,
         }
     }
 
@@ -895,6 +941,7 @@ impl Expr {
             }),
             Expr::Any(list) => list.iter().find_map(|x| x.matches_element(e, cx)),
             Expr::Not(x) => x.matches_element(e, cx).is_none().then(Captures::new),
+            Expr::Inner(x) | Expr::Token(x) => x.matches_element(e, cx),
             _ => None,
         }
     }
@@ -908,7 +955,8 @@ impl Expr {
             | Expr::Not(e)
             | Expr::Parent(e)
             | Expr::Child(e)
-            | Expr::Inner(e) => e.templated(),
+            | Expr::Inner(e)
+            | Expr::Token(e) => e.templated(),
             Expr::All(list) | Expr::Any(list) => list.iter().any(Expr::templated),
             Expr::Fields(list) | Expr::Items(list) => list.iter().any(|(_, e)| e.templated()),
             _ => false,
@@ -922,7 +970,9 @@ impl Expr {
             Expr::Pattern(p) => p.metas().iter().any(|m| m.multi),
             Expr::Inside(_) | Expr::Has(_) => true,
             Expr::All(list) | Expr::Any(list) => list.iter().any(Expr::superlinear),
-            Expr::Not(e) | Expr::Parent(e) | Expr::Child(e) | Expr::Inner(e) => e.superlinear(),
+            Expr::Not(e) | Expr::Parent(e) | Expr::Child(e) | Expr::Inner(e) | Expr::Token(e) => {
+                e.superlinear()
+            }
             Expr::Fields(list) | Expr::Items(list) => list.iter().any(|(_, e)| e.superlinear()),
             Expr::Kind(_)
             | Expr::Regex(..)
@@ -939,6 +989,7 @@ impl Expr {
             | Expr::Option(_)
             | Expr::InOption(_)
             | Expr::ParentKindNotInOption(_)
+            | Expr::KindInOption(_)
             | Expr::RegexOption(..)
             | Expr::Rethrows
             | Expr::Role(..)
@@ -1005,6 +1056,7 @@ impl Expr {
             | Expr::Option(_)
             | Expr::InOption(_)
             | Expr::ParentKindNotInOption(_)
+            | Expr::KindInOption(_)
             | Expr::RegexOption(..)
             | Expr::Rethrows
             | Expr::Has(_)
@@ -1021,7 +1073,8 @@ impl Expr {
             | Expr::Bare
             | Expr::Commented
             | Expr::CellOutput
-            | Expr::Inner(_) => {}
+            | Expr::Inner(_)
+            | Expr::Token(_) => {}
         }
     }
 }

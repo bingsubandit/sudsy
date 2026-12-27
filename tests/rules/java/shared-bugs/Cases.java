@@ -6,5 +6,8 @@ class Cases {
 //               ^^^^^^^^^^^^^^^^^^^^^^^ no-empty-catch
     if (a > 1) { } else { g(); }
 //             ^^^ no-empty-block
+    if (false) { g(); } else { h(); }
+//     ^^^^^^^ no-constant-condition
+    while (true) { g(); }
   }
 }

@@ -3,7 +3,8 @@ message: the condition is a constant
 description: >-
   Reports the condition of an `if`, a ternary or a loop that is a literal (`if (true)`, `if (0)`, `x
   = true ? 1 : 2`, `while (false)`). The usual forms of an endless loop (`while (true)`, `while
-  (1)`, `for (;true;)`, `do {} while (true)`) are left alone.
+  (1)`, `for (;true;)`, `do {} while (true)`) are left alone, and so is `do {} while (0)`, the C macro
+  idiom.
 why: >-
   With a literal as the test one branch always runs and the other never does, so the test is either
   dead code or a switch that was left on while debugging.
@@ -16,12 +17,21 @@ report-on: field condition
 rule:
   role: [conditional, loop]
   fields:
-    condition: { inner: { role: literal } }
+    condition:
+      inner:
+        any:
+          - { role: literal }
+          - only-token: { any: [{ in-option: truthy }, { in-option: falsy }] }
   not:
     all:
       - { role: loop }
-      - fields: { condition: { inner: { regex: '^(?:true|True|TRUE|1)$' } } }
+      - any:
+          - fields: { condition: { inner: { regex: '^(?:true|True|TRUE|1)$' } } }
+          - all:
+              - { kind-in-option: do_while }
+              - fields: { condition: { inner: { in-option: falsy } } }
 options:
+  - { name: do_while, type: list, default: [], description: "The kinds of a loop that tests after its body: `do {} while (0)` and `do {} while (false)` run once on purpose and are left alone." }
   - { name: truthy, type: list, default: [], description: "The spellings of a test that is always true; with `falsy`, they let the fix replace an `if` or a ternary by the branch that runs." }
   - { name: falsy, type: list, default: [], description: "The spellings of a test that is always false." }
 fix: ''

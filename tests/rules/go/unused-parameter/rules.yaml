@@ -1,2 +1,3 @@
 unused-parameter: warn
 redefines-builtin-id: off
+no-constant-condition: off

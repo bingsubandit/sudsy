@@ -4,6 +4,7 @@
 
 language go 28 "Go"
 roles
+rule no-constant-condition truthy "true" falsy "false"
 comments line "//" block "/*" "*/"
 suppress disable-next-line "sudsy-disable-next-line"
 suppress disable-line "sudsy-disable-line"
