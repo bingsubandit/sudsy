@@ -21,6 +21,19 @@ pub enum OutputFormat {
     Github,
 }
 
+impl From<core_config::Output> for OutputFormat {
+    fn from(o: core_config::Output) -> OutputFormat {
+        use core_config::Output;
+        match o {
+            Output::Human => OutputFormat::Human,
+            Output::Concise => OutputFormat::Concise,
+            Output::Json => OutputFormat::Json,
+            Output::Sarif => OutputFormat::Sarif,
+            Output::Github => OutputFormat::Github,
+        }
+    }
+}
+
 /// The diagnostics of one file, with the text they point into.
 pub struct FileDiagnostics {
     /// As printed: relative to the working directory, with `/`.

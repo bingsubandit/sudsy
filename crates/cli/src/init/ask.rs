@@ -18,6 +18,8 @@ pub struct Flags {
     pub ci: bool,
     /// `--enable`: languages to turn on, also those off by default.
     pub enable: Vec<String>,
+    /// `--fix`: whether `sudsy fix` applies unsafe fixes.
+    pub allow_unsafe: Option<bool>,
 }
 
 pub fn ask(world: &World, flags: &Flags, p: &mut dyn Prompter) -> Result<Answers> {
@@ -26,6 +28,7 @@ pub fn ask(world: &World, flags: &Flags, p: &mut dyn Prompter) -> Result<Answers
     enable(world, flags, p, &mut a)?;
     style(world, flags, p, &mut a)?;
     lint(world, flags, p, &mut a)?;
+    fixes(world, flags, p, &mut a)?;
     agents(world, flags, p, &mut a)?;
     editor(world, flags, p, &mut a)?;
     Ok(a)
@@ -238,6 +241,71 @@ fn lint(world: &World, flags: &Flags, p: &mut dyn Prompter, a: &mut Answers) -> 
         a.lint_tools = having;
     }
     Ok(())
+}
+
+/// Which fixes `sudsy fix` applies. The recommendation depends on the repository: unsafe for a
+/// new one, safe for an existing one; it is the default choice and `--yes` takes it.
+fn fixes(world: &World, flags: &Flags, p: &mut dyn Prompter, a: &mut Answers) -> Result<()> {
+    let (recommended, reason) = recommendation(world.new_repo);
+    let at = match flags.allow_unsafe {
+        Some(allow) => usize::from(allow),
+        None => {
+            let mark = |own: usize, text: &str| {
+                if own == usize::from(recommended) {
+                    format!("recommended {reason}; {text}")
+                } else {
+                    text.to_string()
+                }
+            };
+            let items = [
+                Item::new("Safe fixes only", mark(0, "they never change behaviour")),
+                Item::new(
+                    "Safe and unsafe fixes",
+                    mark(1, "unsafe fixes can change behaviour, so review the diff"),
+                ),
+            ];
+            p.select(
+                "Which fixes does `sudsy fix` apply?",
+                &items,
+                usize::from(recommended),
+            )?
+        }
+    };
+    a.allow_unsafe = at == 1;
+    let mode = if a.allow_unsafe {
+        "safe and unsafe"
+    } else {
+        "safe only"
+    };
+    let why = if flags.allow_unsafe.is_some() {
+        "--fix".to_string()
+    } else if (at == 1) == recommended {
+        format!("recommended {reason}")
+    } else {
+        format!(
+            "your choice; {} is recommended {reason}",
+            recommendation_name(recommended)
+        )
+    };
+    p.say(&format!("Fixes: {mode} ({why})"));
+    Ok(())
+}
+
+/// Whether unsafe is recommended, and the reason shown with the mark.
+fn recommendation(new_repo: bool) -> (bool, &'static str) {
+    if new_repo {
+        (true, "for new repos")
+    } else {
+        (false, "for existing repos")
+    }
+}
+
+fn recommendation_name(unsafe_: bool) -> &'static str {
+    if unsafe_ {
+        "safe and unsafe"
+    } else {
+        "safe only"
+    }
 }
 
 /// One question; what it writes is in the option.

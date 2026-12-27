@@ -127,6 +127,23 @@ impl Repo {
         self.shown.join(rel)
     }
 
+    /// Whether the clone is shallow (its history is cut off).
+    pub fn is_shallow(&self) -> bool {
+        let mut command = git(&self.top);
+        command.args(["rev-parse", "--is-shallow-repository"]);
+        output(command).is_ok_and(|out| String::from_utf8_lossy(&out).trim() == "true")
+    }
+
+    /// The number of commits of `HEAD`, counted up to `cap`; 0 without a commit.
+    pub fn commits_up_to(&self, cap: usize) -> usize {
+        let mut command = git(&self.top);
+        command.args(["rev-list", "--count", &format!("--max-count={cap}"), "HEAD"]);
+        output(command)
+            .ok()
+            .and_then(|out| String::from_utf8_lossy(&out).trim().parse().ok())
+            .unwrap_or(0)
+    }
+
     /// The files git does not track and does not ignore.
     pub fn untracked(&self) -> Result<Vec<String>, GitError> {
         let mut command = git(&self.top);

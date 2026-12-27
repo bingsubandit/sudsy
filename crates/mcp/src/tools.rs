@@ -45,7 +45,7 @@ fn fix_args() -> Vec<(&'static str, Value)> {
             "unsafe",
             json!({"type": "boolean", "description":
                 "Also apply the unsafe fixes (they can change behaviour; a report lists them as \
-                 `fix ID (unsafe)`). Default false: only the safe ones."}),
+                 `fix ID (unsafe)`). Default: `fix.unsafe` of sudsy.yaml (false when unset); false means only the safe ones."}),
         ),
         (
             "apply",
@@ -207,6 +207,14 @@ impl Args<'_> {
         }
     }
 
+    /// A flag that can be absent: `None` leaves the choice to the config.
+    fn opt_flag(&self, key: &str) -> Result<Option<bool>, Bad> {
+        match self.0.get(key) {
+            None | Some(Value::Null) => Ok(None),
+            _ => self.flag(key).map(Some),
+        }
+    }
+
     fn strings(&self, key: &str) -> Result<Vec<String>, Bad> {
         let bad = || format!("`{key}` must be a list of strings");
         match self.0.get(key) {
@@ -247,7 +255,7 @@ struct Reply {
 fn report(paths: Vec<PathBuf>, new: Option<String>) -> ReportArgs {
     ReportArgs {
         paths,
-        format: OutputFormat::Human,
+        format: Some(OutputFormat::Human),
         analysis: None,
         new,
     }
@@ -280,10 +288,13 @@ fn run(name: &str, args: &Args) -> Result<anyhow::Result<Reply>, Bad> {
             captured(|sink| commands::check::run(lint, sink))
         }
         "fix" => {
+            let (allow_unsafe, apply) = (args.opt_flag("unsafe")?, args.strings("apply")?);
+            // Absent `unsafe` follows `fix.unsafe` of sudsy.yaml; `false` means safe only.
             let fix = commands::fix::FixArgs {
                 report: report(args.paths()?, None),
-                allow_unsafe: args.flag("unsafe")?,
-                apply: args.strings("apply")?,
+                allow_unsafe: allow_unsafe == Some(true),
+                safe: allow_unsafe == Some(false) && apply.is_empty(),
+                apply,
             };
             if fix.allow_unsafe && !fix.apply.is_empty() {
                 return Err("give `unsafe` or `apply`, not both".into());

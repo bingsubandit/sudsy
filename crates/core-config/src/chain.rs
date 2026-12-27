@@ -6,7 +6,7 @@ use crate::PRESET_PREFIX;
 use crate::error::ConfigError;
 use crate::glob::Matcher;
 use crate::load::{parse_str, read_source};
-use crate::model::{Config, Depth, Need, Plugins};
+use crate::model::{Config, Depth, FixSection, Need, Output, Plugins};
 use crate::presets::language_of;
 use crate::resolve::Source;
 use crate::schema::OptionSchema;
@@ -289,6 +289,34 @@ impl ConfigChain {
             .unwrap_or(true)
     }
 
+    /// Whether `sudsy fix` applies unsafe fixes by default (`fix.unsafe`): the last file that
+    /// sets it, else false; with where it was set.
+    pub fn fix_unsafe(&self) -> (bool, Source) {
+        self.files
+            .iter()
+            .rev()
+            .find_map(|l| {
+                let v = l.config.fix.allow_unsafe.as_ref()?;
+                let (line, column) = (v.referenced.line(), v.referenced.column());
+                Some((v.value, l.source(line, column, "fix")))
+            })
+            .unwrap_or((false, Source::Default))
+    }
+
+    /// The default `--format` (`output`): the last file that sets it, else human; with where it
+    /// was set.
+    pub fn output(&self) -> (Output, Source) {
+        self.files
+            .iter()
+            .rev()
+            .find_map(|l| {
+                let v = l.config.output.as_ref()?;
+                let (line, column) = (v.referenced.line(), v.referenced.column());
+                Some((v.value, l.source(line, column, "output")))
+            })
+            .unwrap_or((Output::default(), Source::Default))
+    }
+
     /// What the chain says about each language it names (`languages:`); a file closer to the
     /// user wins.
     pub fn needs(&self) -> BTreeMap<&str, Need> {
@@ -441,10 +469,12 @@ impl ConfigChain {
         let config = parse_str(preset.text).map_err(in_preset)?;
         if !config.include.is_empty()
             || config.analysis.is_some()
+            || config.output.is_some()
+            || config.fix != FixSection::default()
             || config.plugins != Plugins::default()
         {
             return Err(in_preset(ConfigError::new(
-                "a preset cannot set include, analysis or plugins",
+                "a preset cannot set include, analysis, output, fix or plugins",
             )));
         }
         stack.push(name.to_string());

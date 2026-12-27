@@ -11,6 +11,9 @@ exclude:
   ["**/Generated/**"] # in addition to ignore files
 analysis: standard # fast | standard (default) | deep
 skip_minified: true # default: leave minified files out of a walk
+fix:
+  { unsafe: true } # default false: `sudsy fix` and the MCP `fix` tool apply unsafe fixes too
+output: json # human (default) | concise | json | sarif | github: default of `--format`
 format:
   { line_width: 100 } # shared: every language
 lint: { rules: { max-line-length: warn } }
@@ -39,7 +42,14 @@ overrides:
 
 ## Resolution (highest first)
 
-CLI flags (`--analysis`) -> matching `overrides` -> language section -> top-level shared settings -> `extends` chain -> `.editorconfig` -> provider defaults. Across tiers this order holds whichever file wrote the value; within a tier, chain files apply base first so the file closest to the user wins. Presets sit below all files. `sudsy config print [file]` shows the result and the source (file:line, `preset <name>`, `.editorconfig`, default) of every value. A comment-only edit re-resolves options (locations take part in equality).
+CLI flags (`--analysis`, `--format`, `--unsafe`, `--safe`) -> matching `overrides` -> language section -> top-level shared settings -> `extends` chain -> `.editorconfig` -> provider defaults. Across tiers this order holds whichever file wrote the value; within a tier, chain files apply base first so the file closest to the user wins. Presets sit below all files. `sudsy config print [file]` shows the result and the source (file:line, `preset <name>`, `.editorconfig`, default) of every value. A comment-only edit re-resolves options (locations take part in equality).
+
+## `fix` and `output`
+
+Whole-run defaults of commands; the last file of the `extends` chain that sets one wins, a flag beats it. Neither is allowed in `overrides` (a run has no path) or in a preset: both are errors saying so. `config print` shows each with its source (`fix.unsafe: true (sudsy.yaml:2:6 (fix))`).
+
+- `output` is the default of `--format` of `lint`, `fix` and `check` (`ReportArgs::format`). The hook and the MCP tools always print the human report.
+- `fix.unsafe` is the default of `sudsy fix` (`--unsafe` and `--safe` beat it; `--apply` ignores it) and of the MCP `fix` tool when the call has no `unsafe` (`unsafe: false` is safe only). When the setting turned the unsafe fixes on, the stderr summary line ends with `, N unsafe fix(es) applied (...)` (`FixOutcome::applied_unsafe`). `sudsy hook stop` (`fix::safe_new`) and `source.fixAll.sudsy` in the editor never read it; tests in `crates/cli/tests/defaults.rs` and `crates/lsp/tests/session.rs`. `init` runs its own `fix` on new files with `--safe`.
 
 ## Dialects
 

@@ -55,6 +55,19 @@ pub struct World {
     pub claude_dir: bool,
     pub vscode_dir: bool,
     pub github: bool,
+    /// A new repository: no git repository, no commit, or fewer than [`NEW_REPO_COMMITS`]
+    /// commits; a shallow clone is an existing one.
+    pub new_repo: bool,
+}
+
+/// A repository with fewer commits than this is new.
+const NEW_REPO_COMMITS: usize = 20;
+
+fn is_new_repo(dir: &Path) -> bool {
+    match core_workspace::git::Repo::discover(dir) {
+        Ok(repo) => !repo.is_shallow() && repo.commits_up_to(NEW_REPO_COMMITS) < NEW_REPO_COMMITS,
+        Err(_) => true,
+    }
 }
 
 impl World {
@@ -77,6 +90,7 @@ impl World {
             claude_dir: dir.join(".claude").is_dir(),
             vscode_dir: dir.join(".vscode").is_dir(),
             github,
+            new_repo: is_new_repo(dir),
         })
     }
 
@@ -93,6 +107,7 @@ impl World {
             claude_dir: false,
             vscode_dir: false,
             github: false,
+            new_repo: false,
         }
     }
 

@@ -66,6 +66,19 @@ fn header(out: &mut String, project: &Project) {
         let _ = writeln!(out, "presets: {}", presets.join(", "));
     }
     let _ = writeln!(out, "analysis: {}", chain.depth().as_str());
+    let (allow_unsafe, source) = chain.fix_unsafe();
+    let _ = writeln!(
+        out,
+        "fix.unsafe: {allow_unsafe} ({})",
+        describe(project, &source)
+    );
+    let (format, source) = chain.output();
+    let _ = writeln!(
+        out,
+        "output: {} ({})",
+        format.as_str(),
+        describe(project, &source)
+    );
     for (label, patterns) in [("include", true), ("exclude", false)].map(|(label, include)| {
         let patterns: Vec<&str> = chain
             .files

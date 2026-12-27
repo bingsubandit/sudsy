@@ -58,6 +58,8 @@ Style, naming, ordering, layout owned by the formatter, opinions and noisy rules
 | Unsafe     | Can change behavior or needs a newer language version. | `sudsy fix --unsafe`, `sudsy fix --apply <id>`, or the editor quick fix titled "(unsafe)" |
 | Suggestion | One of several possible changes.                       | Editor quick fix, or `sudsy fix --apply <id>`                                             |
 
+`fix: { unsafe: true }` in `sudsy.yaml` makes `sudsy fix` (and the MCP `fix` tool) apply unsafe fixes without `--unsafe`; the run says how many on stderr, and `--safe` turns it off for one run. `--apply` ignores it. The stop hook and fix on save in the editor apply safe fixes only, whatever the setting.
+
 `sudsy fix` applies fixes in rounds, at most 10. After each round it parses the file again. If the file no longer parses, it undoes that round and names the rules in a warning. Then it formats the file. Fixes that overlap wait for the next round.
 
 ### Turn a rule off in code

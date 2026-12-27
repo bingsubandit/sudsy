@@ -169,6 +169,12 @@ impl<'de> Deserialize<'de> for Override {
                         "files" => files = Some(map.next_value()?),
                         "format" => format = map.next_value()?,
                         "lint" => lint = map.next_value()?,
+                        "fix" | "output" => {
+                            return Err(de::Error::custom(format!(
+                                "`{key}` applies to a whole run and cannot be set in `overrides`; \
+                                 set it at the top level"
+                            )));
+                        }
                         _ => {
                             let section = language_section(&mut map, &key, OVERRIDE_KEYS)?;
                             languages.insert(key, section);
@@ -230,6 +236,39 @@ impl Depth {
             Depth::Deep => "deep",
         }
     }
+}
+
+/// The format of a report (`output:`), the default of `--format`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Output {
+    #[default]
+    Human,
+    Concise,
+    Json,
+    Sarif,
+    Github,
+}
+
+impl Output {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Output::Human => "human",
+            Output::Concise => "concise",
+            Output::Json => "json",
+            Output::Sarif => "sarif",
+            Output::Github => "github",
+        }
+    }
+}
+
+/// `fix:`: the defaults of `sudsy fix`.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct FixSection {
+    /// Apply the unsafe fixes too (`--unsafe`); false when unset.
+    #[serde(rename = "unsafe")]
+    pub allow_unsafe: Option<Spanned<bool>>,
 }
 
 /// What the project says about a language (`languages:`): whether it is on, and whether it may be
@@ -294,6 +333,9 @@ pub struct Config {
     pub analysis: Option<Depth>,
     /// Leave minified files out of a walk (default true).
     pub skip_minified: Option<bool>,
+    /// The default of `--format` of `lint`, `fix` and `check`; `human` when unset.
+    pub output: Option<Spanned<Output>>,
+    pub fix: FixSection,
     /// Shared format options (every language).
     pub format: Options,
     pub lint: LintSection,
@@ -310,6 +352,8 @@ const CONFIG_KEYS: &[&str] = &[
     "exclude",
     "analysis",
     "skip_minified",
+    "output",
+    "fix",
     "format",
     "lint",
     "plugins",
@@ -334,6 +378,8 @@ impl<'de> Deserialize<'de> for Config {
                         "exclude" => c.exclude = map.next_value()?,
                         "analysis" => c.analysis = map.next_value()?,
                         "skip_minified" => c.skip_minified = map.next_value()?,
+                        "output" => c.output = map.next_value()?,
+                        "fix" => c.fix = map.next_value()?,
                         "format" => c.format = map.next_value()?,
                         "lint" => c.lint = map.next_value()?,
                         "plugins" => c.plugins = map.next_value()?,

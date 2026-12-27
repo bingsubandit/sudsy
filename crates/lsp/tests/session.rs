@@ -403,3 +403,23 @@ fn the_new_scope_shows_only_findings_head_lacks_until_head_moves() {
     assert!(client.diagnostics(&uri).is_empty());
     client.shutdown();
 }
+
+#[test]
+fn fix_all_stays_safe_with_fix_unsafe_set() {
+    let t = tempfile::tempdir().unwrap();
+    write(
+        t.path(),
+        "sudsy.yaml",
+        "fix: { unsafe: true }\nlint:\n  rules:\n    ambiguous-booleans: warn\n    document-start: warn\n",
+    );
+    let mut client = Client::start(t.path(), providers());
+    let text = "a: yes\n";
+    let uri = client.open("c.yaml", "yaml", text);
+    let only = Some(vec![CodeActionKind::new("source.fixAll")]);
+    let actions = client.code_actions(&uri, whole(0), only);
+    assert_eq!(
+        apply_action(text, &uri, actions[0].edit.as_ref().unwrap()),
+        "---\na: yes\n"
+    );
+    client.shutdown();
+}

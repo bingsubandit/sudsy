@@ -26,6 +26,21 @@ pub struct Answers {
     pub ci: bool,
     /// Languages turned on in the config (`languages: { rust: on }`), also those off by default.
     pub enable: Vec<String>,
+    /// `sudsy fix` applies the unsafe fixes too (`fix: { unsafe: true }`).
+    pub allow_unsafe: bool,
+}
+
+/// `text` with the `fix:` setting at its end when the answer is not the default.
+pub fn with_fix(mut text: String, allow_unsafe: bool) -> String {
+    if allow_unsafe {
+        if !text.ends_with('\n') {
+            text.push('\n');
+        }
+        text.push_str(
+            "# `sudsy fix` also applies unsafe fixes (they can change behaviour: review the diff); `--safe` skips them.\nfix: { unsafe: true }\n",
+        );
+    }
+    text
 }
 
 /// `languages: { a: on, b: on }` for the config, empty for no language.
@@ -144,7 +159,7 @@ pub fn plan(
         .map(|p| (p.name.as_str(), p.text))
         .collect();
     let (text, mut report) = out.render(header, &known);
-    let text = with_languages(text, &a.enable);
+    let text = with_fix(with_languages(text, &a.enable), a.allow_unsafe);
     report.not_migrated.extend(dropped);
     let sources: Vec<&str> = used
         .iter()

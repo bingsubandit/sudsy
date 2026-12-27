@@ -10,7 +10,7 @@ The hooks (`.claude/settings.json`) lint each edit and fix and format when you s
 ## A finding to fix or silence
 
 - Fix it in the code first. `sudsy rules <id>` explains a rule: what it reports, why, its options, the presets that turn it on. `sudsy rules <text>` searches ids, descriptions and the ids of other tools (`sudsy rules truthy`); `--language <lang>` narrows it. Use that to find the rule behind a behaviour.
-- `sudsy fix` applies the safe fixes. A finding with `fix ab12cd (unsafe)` or `(suggestion)` has an id: `sudsy fix --apply ab12cd,ef34gh` applies exactly those (suggestions only this way). Ids change when the line's text changes; read them again after an edit. An unknown id exits 2 and lists the current ones.
+- `sudsy fix` applies the safe fixes (and the unsafe ones when `fix: { unsafe: true }` is in `sudsy.yaml`; `--safe` skips them). A finding with `fix ab12cd (unsafe)` or `(suggestion)` has an id: `sudsy fix --apply ab12cd,ef34gh` applies exactly those (suggestions only this way). Ids change when the line's text changes; read them again after an edit. An unknown id exits 2 and lists the current ones.
 - `sudsy fix --unsafe` applies every safe and unsafe fix at once. Fine when the project has tests you run afterwards and you read the diff; otherwise apply the ids you checked.
 - Silence only when the finding is wrong here, with the rule id (no id silences every rule). Comments in the file's own syntax:
 

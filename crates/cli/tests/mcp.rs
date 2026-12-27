@@ -159,3 +159,28 @@ fn search_and_test_rule_match_by_syntax() {
         text(&r[4])
     );
 }
+
+#[test]
+fn fix_follows_the_setting_unless_the_call_says_unsafe_false() {
+    let t = tempfile::tempdir().unwrap();
+    let dir = t.path();
+    write(
+        dir,
+        "sudsy.yaml",
+        "fix: { unsafe: true }\nlint:\n  rules:\n    ambiguous-booleans: error\n",
+    );
+    write(dir, "a.yaml", "- yes\n-   1\n");
+    let r = session(
+        dir,
+        &[("fix", json!({"unsafe": false})), ("fix", json!({}))],
+    );
+    // `unsafe: false` is safe only: formatted, `yes` stays.
+    assert!(
+        text(&r[0]).contains("error[ambiguous-booleans]"),
+        "{}",
+        text(&r[0])
+    );
+    // Without it the setting applies.
+    assert!(text(&r[1]).contains("1 file(s) changed"), "{}", text(&r[1]));
+    assert_eq!(read(dir, "a.yaml"), "- \"yes\"\n- 1\n");
+}

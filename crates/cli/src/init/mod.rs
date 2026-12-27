@@ -108,6 +108,17 @@ pub struct InitArgs {
     /// default; repeat for several. `init` only asks about those it found.
     #[arg(long = "enable", value_name = "LANGUAGE")]
     enable: Vec<String>,
+    /// Which fixes `sudsy fix` applies, written to the config as `fix: { unsafe: true }`; without
+    /// it a terminal is asked (recommended: `unsafe` for a new repository, `safe` for an existing
+    /// one, which `--yes` takes) and anything else keeps `safe`.
+    #[arg(long, value_enum)]
+    fix: Option<FixMode>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
+enum FixMode {
+    Safe,
+    Unsafe,
 }
 
 /// `--enable` names known languages.
@@ -223,6 +234,7 @@ fn interactive(args: InitArgs) -> Result<()> {
         agents: args.agents,
         vscode: args.vscode,
         ci: args.ci,
+        allow_unsafe: args.fix.map(|m| m == FixMode::Unsafe),
     };
     js_config::resolve(
         &mut world,
@@ -302,7 +314,8 @@ fn settle(plan: &Plan, dir: &Path) -> bool {
     };
     let (created, updated) = (of(Action::Create), of(Action::Update));
     if !created.is_empty() {
-        sudsy(dir, &["fix"], &created);
+        // Safe only, whatever `fix.unsafe` the new config says.
+        sudsy(dir, &["fix", "--safe"], &created);
     }
     !updated.is_empty() && !sudsy(dir, &["format", "--check"], &updated)
 }
@@ -435,6 +448,7 @@ fn init(args: InitArgs) -> Result<()> {
             .collect();
         check_enable(&args.enable, &providers)?;
         let text = plan::with_languages(starter(args.presets, &presets)?, &args.enable);
+        let text = plan::with_fix(text, args.fix == Some(FixMode::Unsafe));
         std::fs::write(&path, text)?;
         eprintln!("wrote {}", path.display());
         return Ok(());
@@ -459,6 +473,7 @@ fn init(args: InitArgs) -> Result<()> {
     check_enable(&args.enable, &providers)?;
     let mut answers = Answers {
         enable: args.enable.clone(),
+        allow_unsafe: args.fix == Some(FixMode::Unsafe),
         tools: all.clone(),
         lint_tools: all,
         ..Answers::default()

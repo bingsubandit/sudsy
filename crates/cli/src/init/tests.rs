@@ -45,7 +45,7 @@ fn nothing_found_asks_neither_style_nor_lint_and_every_language_is_set_up() {
     let t = tree(&[("a.py", "x = 1\n"), ("b.json", "{}\n"), ("c.json", "{}\n")]);
     let world = World::load(t.path(), &providers(), false).unwrap();
     // One question only: the agents.
-    let (a, said) = run(&world, "\n");
+    let (a, said) = run(&world, "\n\n");
     let a = a.unwrap();
     assert!(said.contains("Found: json 2, python 1"), "{said}");
     assert!(!said.contains("Style") && !said.contains("Lint"), "{said}");
@@ -62,8 +62,8 @@ fn nothing_found_asks_neither_style_nor_lint_and_every_language_is_set_up() {
 fn ending_the_input_at_any_question_cancels() {
     let t = tree(&[("a.py", "x = 1\n"), (".vscode/a.json", "{}\n")]);
     let world = World::load(t.path(), &providers(), false).unwrap();
-    // The agents, then the VS Code extension.
-    for answered in 0..2 {
+    // The fixes, the agents, then the VS Code extension.
+    for answered in 0..3 {
         let err = answers(&world, &"\n".repeat(answered)).unwrap_err();
         assert!(err.downcast_ref::<Cancelled>().is_some(), "{answered}");
     }
@@ -73,7 +73,7 @@ fn ending_the_input_at_any_question_cancels() {
 fn the_agent_question_defaults_to_yes_with_a_claude_folder_and_lists_what_it_writes() {
     let t = tree(&[("a.py", ""), (".claude/settings.json", "{}\n")]);
     let world = World::load(t.path(), &providers(), false).unwrap();
-    let (a, said) = run(&world, "\n");
+    let (a, said) = run(&world, "\n\n");
     assert!(a.unwrap().agents);
     for file in [
         ".claude/skills, .agents/skills",
@@ -84,8 +84,8 @@ fn the_agent_question_defaults_to_yes_with_a_claude_folder_and_lists_what_it_wri
     }
     let t = tree(&[("a.py", "")]);
     let world = World::load(t.path(), &providers(), false).unwrap();
-    assert!(!answers(&world, "\n").unwrap().agents);
-    assert!(answers(&world, "1\n").unwrap().agents);
+    assert!(!answers(&world, "\n\n").unwrap().agents);
+    assert!(answers(&world, "\n1\n").unwrap().agents);
 }
 
 fn found(tool: Tool, name: &str, width: i64) -> Found {
@@ -107,9 +107,9 @@ fn two_tools_that_set_one_value_differently_are_asked_which_wins() {
         found(Tool::Prettier, "prettier", 2),
         found(Tool::Biome, "biome", 4),
     ];
-    let first = answers(&world, "\n\n\n").unwrap();
+    let first = answers(&world, "\n\n\n\n").unwrap();
     assert!(config(&world, &first, t.path()).contains("indent_size: 2"));
-    let second = answers(&world, "\n2\n\n").unwrap();
+    let second = answers(&world, "\n2\n\n\n").unwrap();
     assert!(second.take_later.contains("json.format.indent_size"));
     assert!(config(&world, &second, t.path()).contains("indent_size: 4"));
 }
@@ -202,7 +202,7 @@ fn style_and_lint_are_asked_when_a_tool_config_was_found() {
     let mut world = World::load(t.path(), &providers(), false).unwrap();
     world.tools = vec![tool_with_lint(100)];
     // Enter: keep the tools' settings, Sudsy's default rule set, no agents.
-    let (a, said) = run(&world, "\n\n\n");
+    let (a, said) = run(&world, "\n\n\n\n");
     let a = a.unwrap();
     assert!(
         said.contains("Keep your tools' settings · eslint: js"),
@@ -218,21 +218,21 @@ fn style_and_lint_are_asked_when_a_tool_config_was_found() {
         "{text}"
     );
     // The rule set of the tool added.
-    let a = answers(&world, "\n2\n\n").unwrap();
+    let a = answers(&world, "\n2\n\n\n").unwrap();
     let text = config(&world, &a, t.path());
     assert!(
         text.contains("line_width: 100") && text.contains("preset:js/eslint-recommended"),
         "{text}"
     );
     // Sudsy's style with the tool's rule set.
-    let a = answers(&world, "2\n2\n\n").unwrap();
+    let a = answers(&world, "2\n2\n\n\n").unwrap();
     let text = config(&world, &a, t.path());
     assert!(
         !text.contains("line_width") && text.contains("preset:js/eslint-recommended"),
         "{text}"
     );
     // Sudsy's style and default rules: nothing of the tool.
-    let a = answers(&world, "2\n\n\n").unwrap();
+    let a = answers(&world, "2\n\n\n\n").unwrap();
     assert!(!config(&world, &a, t.path()).contains("eslint"));
 }
 
@@ -242,7 +242,7 @@ fn a_rule_set_the_kept_style_already_extends_is_not_offered_as_lint() {
     let mut world = World::load(t.path(), &providers(), false).unwrap();
     world.tools = vec![tool_out("yamllint", Some("yaml/yamllint"), &[], 0)];
     // Style, agents: no lint question.
-    let (a, said) = run(&world, "\n\n");
+    let (a, said) = run(&world, "\n\n\n");
     assert!(a.is_ok() && !said.contains("Lint"), "{said}");
 }
 
@@ -364,4 +364,70 @@ mod js {
             "{problem}"
         );
     }
+}
+
+#[test]
+fn the_fix_question_marks_the_recommendation_with_its_reason_and_defaults_to_it() {
+    let t = tree(&[("a.py", "")]);
+    let mut world = World::load(t.path(), &providers(), false).unwrap();
+    world.new_repo = true;
+    let (a, said) = run(&world, "\n\n");
+    assert!(a.unwrap().allow_unsafe);
+    assert!(
+        said.contains("Which fixes does `sudsy fix` apply?")
+            && said.contains("Safe fixes only · they never change behaviour")
+            && said.contains(
+                "Safe and unsafe fixes · recommended for new repos; unsafe fixes can change behaviour, so review the diff"
+            )
+            && said.contains("Fixes: safe and unsafe (recommended for new repos)"),
+        "{said}"
+    );
+    // An existing one: safe is marked and the default.
+    world.new_repo = false;
+    let (a, said) = run(&world, "\n\n");
+    assert!(!a.unwrap().allow_unsafe);
+    assert!(
+        said.contains(
+            "Safe fixes only · recommended for existing repos; they never change behaviour"
+        ) && said.contains(
+            "Safe and unsafe fixes · unsafe fixes can change behaviour, so review the diff"
+        ) && said.contains("Fixes: safe only (recommended for existing repos)"),
+        "{said}"
+    );
+    // Against the recommendation: the summary says it was the person's choice.
+    let (a, said) = run(&world, "2\n\n");
+    assert!(a.unwrap().allow_unsafe);
+    assert!(
+        said.contains(
+            "Fixes: safe and unsafe (your choice; safe only is recommended for existing repos)"
+        ),
+        "{said}"
+    );
+    // A flag answers it and nothing is asked.
+    let mut p = Lines {
+        input: "\n".as_bytes(),
+        out: Vec::new(),
+    };
+    let flags = Flags {
+        allow_unsafe: Some(false),
+        ..Flags::default()
+    };
+    let a = ask(&world, &flags, &mut p).unwrap();
+    assert!(!a.allow_unsafe);
+    assert!(!String::from_utf8(p.out).unwrap().contains("Which fixes"));
+}
+
+#[test]
+fn only_the_unsafe_answer_is_written_with_one_comment() {
+    let t = tree(&[("a.py", "")]);
+    let world = World::load(t.path(), &providers(), false).unwrap();
+    let mut a = Answers::default();
+    assert!(!config(&world, &a, t.path()).contains("fix:"));
+    a.allow_unsafe = true;
+    let text = config(&world, &a, t.path());
+    assert!(
+        text.ends_with("`--safe` skips them.\nfix: { unsafe: true }\n")
+            && text.matches('#').count() == 2,
+        "{text}"
+    );
 }

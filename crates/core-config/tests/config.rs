@@ -815,3 +815,31 @@ fn oversized_config_is_refused_and_outside_errors_withhold_text() {
         "{e}"
     );
 }
+
+#[test]
+fn fix_and_output_are_run_wide_settings_with_a_source() {
+    use core_config::Output;
+    let c = parse_str("fix: { unsafe: true }\noutput: sarif\n").unwrap();
+    assert!(c.fix.allow_unsafe.as_ref().unwrap().value);
+    assert_eq!(c.output.as_ref().unwrap().value, Output::Sarif);
+    let e = error_of("fix: { unsfe: true }\n");
+    assert!(e.message.contains("unsfe"), "{e}");
+    let e = error_of("output: loud\n");
+    assert_eq!(e.line, Some(1), "{e}");
+    // Not per path: an override says why.
+    for key in ["fix: { unsafe: true }", "output: json"] {
+        let e = error_of(&format!("overrides:\n  - files: [\"a/**\"]\n    {key}\n"));
+        assert!(e.message.contains("cannot be set in `overrides`"), "{e}");
+    }
+    // The last file of a chain wins, and the source names its line.
+    let none = ConfigChain::default();
+    assert!(!none.fix_unsafe().0);
+    assert_eq!(none.output().0, Output::Human);
+    let chain = ConfigChain::from_config(c).unwrap();
+    let (value, source) = chain.fix_unsafe();
+    assert!(
+        value && matches!(source, Source::Config { line: 1, .. }),
+        "{source}"
+    );
+    assert_eq!(chain.output().0, Output::Sarif);
+}

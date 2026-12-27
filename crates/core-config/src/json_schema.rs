@@ -3,7 +3,7 @@
 //!
 //! concept: none (generated: JSON schema of sudsy.yaml)
 
-use crate::model::{Depth, OptionValue};
+use crate::model::{Depth, OptionValue, Output};
 use crate::schema::{OptionDef, OptionKind, OptionSchema, shared};
 use serde_json::{Map, Value, json};
 
@@ -246,6 +246,30 @@ pub fn json_schema(languages: &[(&str, &OptionSchema)], rules: &[RuleSchema]) ->
             "type": "boolean",
             "default": true,
             "description": "Leave minified files (a `.min.` name, or long lines on average) out of a walk; files named on the command line are always handled."
+        }),
+    );
+    properties.insert(
+        "output".into(),
+        json!({
+            "type": "string",
+            "enum": ["human", "concise", "json", "sarif", "github"],
+            "default": Output::Human.as_str(),
+            "description": "Default of `--format` for `lint`, `fix` and `check`; the flag wins."
+        }),
+    );
+    properties.insert(
+        "fix".into(),
+        json!({
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "unsafe": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "`sudsy fix` and the MCP `fix` tool also apply the unsafe fixes, which can change behaviour (`--unsafe`); `--safe` turns it off for one run. The stop hook and fix-on-save in the editor apply safe fixes only."
+                }
+            },
+            "description": "Defaults of `sudsy fix`."
         }),
     );
     properties.insert(

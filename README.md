@@ -47,7 +47,7 @@ a.py:3:6: warning[none-comparison]: compare to None with `is` or `is not`, not `
 b.js:3:18: warning[no-debugger]: a call that stops in a debugger was left in the code
 ```
 
-With no config, lint reports likely bugs only, never style. `sudsy format` rewrites the files. `sudsy fix` applies safe fixes, then formats.
+With no config, lint reports likely bugs only, never style. `sudsy format` rewrites the files. `sudsy fix` applies safe fixes (by default), then formats.
 
 ## Why
 
@@ -163,7 +163,7 @@ Corpora, tool versions and the main differences per language: [docs/languages.md
 
 - **Your own rules:** [YAML patterns](docs/rules.md#pattern-rules) with fixes, and sandboxed [Wasm plugins](docs/rules.md#wasm-plugins).
 - **One config for every language:** one [`sudsy.yaml`](docs/configuration.md), with `overrides` per path and presets that reproduce each tool.
-- **Safe fixes:** `sudsy fix` applies only [safe fixes](docs/rules.md#fixes), re-parses after each round and undoes a round that leaves the file unparsable.
+- **Safe fixes:** `sudsy fix` applies only [safe fixes](docs/rules.md#fixes) by default (`fix: { unsafe: true }` adds the unsafe ones), re-parses after each round and undoes a round that leaves the file unparsable.
 - **Meaning check:** tests and corpus runs [compare the syntax tree before and after formatting](docs/ai/formatting/engine.md) and fail on any change, and on a second format that changes anything.
 
 ## Performance

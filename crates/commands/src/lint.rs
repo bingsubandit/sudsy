@@ -37,9 +37,9 @@ impl From<Analysis> for Depth {
 pub struct ReportArgs {
     /// Files or directories; the current directory when omitted.
     pub paths: Vec<PathBuf>,
-    /// How diagnostics are printed.
-    #[arg(long, value_enum, default_value_t)]
-    pub format: OutputFormat,
+    /// How diagnostics are printed; overrides `output` in sudsy.yaml (`human` when neither).
+    #[arg(long, value_enum)]
+    pub format: Option<OutputFormat>,
     /// Analysis depth; overrides `analysis` in sudsy.yaml.
     #[arg(long, value_enum)]
     pub analysis: Option<Analysis>,
@@ -86,7 +86,7 @@ impl LintArgs {
             keep_new_of(session, base, loaded, files)?;
         }
         let report = Report {
-            format: self.report.format,
+            format: self.report.format(session),
             collapse: self.rule.is_empty(),
             new: base.is_some(),
         };
@@ -122,6 +122,12 @@ pub fn keep_new_of(
 impl ReportArgs {
     pub fn open(&self, sink: Arc<Sink>) -> Result<Session> {
         Session::open(&self.paths, self.analysis.map(Depth::from), sink)
+    }
+
+    /// `--format`, else `output` of the config.
+    pub fn format(&self, session: &Session) -> OutputFormat {
+        self.format
+            .unwrap_or_else(|| session.project.chain.output().0.into())
     }
 
     /// The revision of `--new`, checked before any file is read or written.

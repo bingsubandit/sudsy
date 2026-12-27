@@ -3,7 +3,7 @@
 //!
 //! concept: none (infrastructure: fix loop)
 
-use crate::diagnostic::{Diagnostic, Fix};
+use crate::diagnostic::{Diagnostic, Fix, FixKind};
 use core_syntax::TextRange;
 
 /// Most rounds of collect, apply and re-run.
@@ -73,6 +73,8 @@ pub struct Analysis {
 pub struct FixOutcome {
     pub text: String,
     pub applied: usize,
+    /// Of `applied`, the unsafe fixes.
+    pub applied_unsafe: usize,
     pub iterations: usize,
     /// Set when a round's result did not parse: the rules whose fixes broke the parse are dropped
     /// and named here; when the kept rules break it together, the round is undone, the loop stops
@@ -91,6 +93,7 @@ pub fn fix_loop<E>(
     let mut out = FixOutcome {
         text,
         applied: 0,
+        applied_unsafe: 0,
         iterations: 0,
         broke: None,
     };
@@ -158,6 +161,7 @@ pub fn fix_loop<E>(
         }
         out.iterations += 1;
         out.applied += chosen.len();
+        out.applied_unsafe += chosen.iter().filter(|f| f.kind == FixKind::Unsafe).count();
         out.text = next;
         analysis = after;
     }

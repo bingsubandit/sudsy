@@ -12391,6 +12391,18 @@
       },
       "type": "array"
     },
+    "fix": {
+      "additionalProperties": false,
+      "description": "Defaults of `sudsy fix`.",
+      "properties": {
+        "unsafe": {
+          "default": false,
+          "description": "`sudsy fix` and the MCP `fix` tool also apply the unsafe fixes, which can change behaviour (`--unsafe`); `--safe` turns it off for one run. The stop hook and fix-on-save in the editor apply safe fixes only.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
     "format": {
       "additionalProperties": false,
       "properties": {
@@ -14864,6 +14876,18 @@
         }
       },
       "type": "object"
+    },
+    "output": {
+      "default": "human",
+      "description": "Default of `--format` for `lint`, `fix` and `check`; the flag wins.",
+      "enum": [
+        "human",
+        "concise",
+        "json",
+        "sarif",
+        "github"
+      ],
+      "type": "string"
     },
     "overrides": {
       "items": {

@@ -1,4 +1,4 @@
-//! `sudsy fix [--unsafe | --apply ID,...] [paths...]`: applies fixes until none is left, or
+//! `sudsy fix [--unsafe | --safe | --apply ID,...] [paths...]`: applies fixes until none is left, or
 //! exactly the fixes named by id, then formats, and reports what remains.
 
 use crate::lint::{self, Collected, Report, ReportArgs, exit_code};
@@ -20,9 +20,13 @@ use std::sync::Arc;
 pub struct FixArgs {
     #[command(flatten)]
     pub report: ReportArgs,
-    /// Also apply fixes that can change behavior or need a newer language version.
-    #[arg(long = "unsafe", conflicts_with = "apply")]
+    /// Also apply fixes that can change behavior or need a newer language version (the default
+    /// when `fix.unsafe` is true in sudsy.yaml).
+    #[arg(long = "unsafe", conflicts_with_all = ["apply", "safe"])]
     pub allow_unsafe: bool,
+    /// Apply the safe fixes only, whatever `fix.unsafe` says in sudsy.yaml.
+    #[arg(long, conflicts_with = "apply")]
+    pub safe: bool,
     /// Apply exactly the fixes with these ids (comma-separated or repeated; the report prints them
     /// as `fix ID (kind)`), suggestions included, and no other fix.
     #[arg(long, value_delimiter = ',', value_name = "ID")]
@@ -48,6 +52,8 @@ struct Fixed {
     /// Rules whose fixes made the file unparseable, so that round was not applied.
     broke: Option<Vec<String>>,
     named: Named,
+    /// Unsafe fixes applied.
+    unsafe_applied: usize,
 }
 
 /// The fixes of a file that were named by id.
@@ -161,9 +167,11 @@ fn fix_file(db: &Database, project: &Project, path: &Path, mode: &Mode) -> Resul
     let file = load(db, project, path).map_err(Failed::File)?;
     let (before, had_bom) = (file.text(db).clone(), file.had_bom(db));
     let shown = project.show(path);
+    let mut unsafe_applied = 0;
     let (mut text, mut broke, named) = match mode {
         Mode::Kinds { allow_unsafe } => {
             let outcome = fix_text(db, file, |fix| fix.kind.applies(*allow_unsafe))?;
+            unsafe_applied += outcome.applied_unsafe;
             (outcome.text, outcome.broke, Named::default())
         }
         Mode::Ids(wanted) => apply_named(db, file, &shown, wanted)?,
@@ -177,6 +185,7 @@ fn fix_file(db: &Database, project: &Project, path: &Path, mode: &Mode) -> Resul
                 let outcome = fix_text(db, transient(db, file, &text), |fix| {
                     fix.kind.applies(*allow_unsafe)
                 })?;
+                unsafe_applied += outcome.applied_unsafe;
                 if let Some(rules) = outcome.broke {
                     let all = broke.get_or_insert_with(Vec::new);
                     all.extend(rules);
@@ -212,6 +221,7 @@ fn fix_file(db: &Database, project: &Project, path: &Path, mode: &Mode) -> Resul
         diagnostics,
         broke,
         named,
+        unsafe_applied,
     })
 }
 
@@ -222,6 +232,8 @@ struct Applied<'a> {
     changed: usize,
     /// Fixes applied by id.
     applied: usize,
+    /// Unsafe fixes applied by kind.
+    unsafe_applied: usize,
     /// The ids found in the files.
     found: HashSet<String>,
     /// The path and the file as read of each entry of `collected.files`.
@@ -254,6 +266,7 @@ fn apply_all<'a>(session: &'a Session, mode: &Mode) -> Result<Applied<'a>> {
         },
         changed: 0,
         applied: 0,
+        unsafe_applied: 0,
         found: HashSet::new(),
         handles: Vec::new(),
     };
@@ -276,6 +289,7 @@ fn apply_all<'a>(session: &'a Session, mode: &Mode) -> Result<Applied<'a>> {
                     ));
                 }
                 out.applied += fixed.named.applied;
+                out.unsafe_applied += fixed.unsafe_applied;
                 out.found.extend(fixed.named.found);
                 out.handles.push((path, fixed.file));
                 out.collected.files.push(FileDiagnostics {
@@ -326,9 +340,12 @@ pub fn run(args: FixArgs, sink: Arc<Sink>) -> Result<u8> {
         .into_iter()
         .filter(|id| wanted_set.insert(id.clone()))
         .collect();
+    // A flag beats `fix.unsafe`; `--apply` names its fixes and ignores it.
+    let from_setting = !(args.allow_unsafe || args.safe || !args.apply.is_empty())
+        && session.project.chain.fix_unsafe().0;
     let mode = if args.apply.is_empty() {
         Mode::Kinds {
-            allow_unsafe: args.allow_unsafe,
+            allow_unsafe: args.allow_unsafe || from_setting,
         }
     } else {
         Mode::Ids(&wanted_set)
@@ -339,14 +356,24 @@ pub fn run(args: FixArgs, sink: Arc<Sink>) -> Result<u8> {
             .sink
             .message(format_args!("{} fix(es) applied", applied.applied));
     }
-    session
-        .sink
-        .message(format_args!("{} file(s) changed", applied.changed));
+    // The setting, not the flag, turned the unsafe fixes on: say what it did.
+    let unsafe_note = if from_setting {
+        format!(
+            ", {} unsafe fix(es) applied (`fix.unsafe` in sudsy.yaml; `--safe` turns it off)",
+            applied.unsafe_applied
+        )
+    } else {
+        String::new()
+    };
+    session.sink.message(format_args!(
+        "{} file(s) changed{unsafe_note}",
+        applied.changed
+    ));
     if let Some(base) = &base {
         applied.keep_new(&session.db, base)?;
     }
     let report = Report {
-        format: args.report.format,
+        format: args.report.format(&session),
         collapse: true,
         new: base.is_some(),
     };
