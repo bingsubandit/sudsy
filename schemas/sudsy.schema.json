@@ -5814,8 +5814,35 @@
               "description": "Reports a rule or declaration that starts with `//`."
             },
             "no-invalid-position-at-import-rule": {
-              "$ref": "#/definitions/rule",
-              "description": "Reports an `@import` that comes after a rule that is not `@charset`, `@layer` or another `@import`."
+              "description": "Reports an `@import` that comes after a rule that is not `@charset`, `@layer` or another `@import`.",
+              "oneOf": [
+                {
+                  "$ref": "#/definitions/level"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "level": {
+                      "$ref": "#/definitions/level"
+                    },
+                    "options": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "report_in_preprocessors": {
+                          "default": false,
+                          "description": "Report the misplaced `@import` in SCSS and Less files too, as stylelint does.",
+                          "type": "boolean"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "level"
+                  ],
+                  "type": "object"
+                }
+              ]
             },
             "no-invalid-position-declaration": {
               "$ref": "#/definitions/rule",

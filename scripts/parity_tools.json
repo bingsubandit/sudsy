@@ -3054,6 +3054,7 @@
           "levels": [""],
           "file": "0.file",
           "rule": "0.rule",
+          "rule_sub": ["^ConfigurationNotAllowedOnArm64$", "ParserError"],
           "message": "0.message",
           "line": "0.line"
         }

@@ -1,7 +1,7 @@
 differences: {}
 files: {}
 target: 89.9
-measured: {covered: 1818, total: 2022, main: '7514c1f3'}  # of the target; `main`: the origin/main commit the measured tree is based on
+measured: {covered: 1818, total: 2022, main: '127dd722'}  # of the target; `main`: the origin/main commit the measured tree is based on
 missed:  # rule -> findings that count as missing, layout left after `sudsy format` included; covered + these = total (COVERAGE_WRITE=1 scripts/parity.sh coverage <tool> writes both)
   function-name-case: 54
   declaration-block-no-redundant-longhand-properties: 44

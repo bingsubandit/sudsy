@@ -1,3 +1,51 @@
+differences:
+  suppress-warnings-annotation: "choice  `@SuppressWarnings(\"MemberName\")` on a declaration silences the Checkstyle rule of that name in Sudsy; the tool reports it anyway, because the bundled google_checks.xml has no SuppressWarningsFilter"
+files:
+  java/gson/gson/src/test/java/com/google/gson/functional/FieldNamingTest.java checkstyle:NonConstantFieldName 102: suppress-warnings-annotation
+  java/gson/gson/src/test/java/com/google/gson/functional/FieldNamingTest.java checkstyle:NonConstantFieldName 103: suppress-warnings-annotation
+  java/gson/gson/src/test/java/com/google/gson/functional/FieldNamingTest.java checkstyle:NonConstantFieldName 104: suppress-warnings-annotation
+  java/gson/gson/src/test/java/com/google/gson/functional/FieldNamingTest.java checkstyle:NonConstantFieldName 105: suppress-warnings-annotation
+  java/gson/gson/src/test/java/com/google/gson/functional/FieldNamingTest.java checkstyle:NonConstantFieldName 106: suppress-warnings-annotation
+  java/gson/gson/src/test/java/com/google/gson/functional/FieldNamingTest.java checkstyle:NonConstantFieldName 112: suppress-warnings-annotation
+  java/gson/gson/src/test/java/com/google/gson/functional/VersioningTest.java checkstyle:NonConstantFieldName 193: suppress-warnings-annotation
+  java/gson/gson/src/test/java/com/google/gson/functional/VersioningTest.java checkstyle:NonConstantFieldName 200: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 311: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 313: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 314: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 315: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 319: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 320: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 323: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 324: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 328: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 334: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 335: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 336: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 337: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 339: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 340: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 341: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 342: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 343: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 344: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 345: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 347: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 348: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 350: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 351: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 358: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 359: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 360: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 361: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 364: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 366: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 367: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 368: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 369: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 370: suppress-warnings-annotation
+  java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java checkstyle:NonConstantFieldName 372: suppress-warnings-annotation
+intentional:
+  suppress-warnings-annotation: tool-wrong
 target: 88.6
 fixes:  # gap name or lint rule -> one line: where and what to change
   MissingJavadocMethod: "cause: no rule. Shared family `missing-doc-comment` (core-rules): public or protected method and constructor of public types without a `/** */` before it; Java as rows and options (allowed annotations, accessors)"
@@ -15,7 +63,7 @@ fixes:  # gap name or lint rule -> one line: where and what to change
   SingleSpaceSeparator: "cause: no rule. Token pattern rule: one space between tokens on a line"
   JavadocMissingLeadingAsterisk: "cause: no rule. Check on the shared doc-comment parser"
   JavadocTagContinuationIndentation: "cause: no rule. Check on the shared doc-comment parser"
-measured: {covered: 53092, total: 59966, main: '9129483d'}  # of the target; `main`: the origin/main commit the measured tree is based on
+measured: {covered: 53092, total: 59923, main: '127dd722'}  # of the target; `main`: the origin/main commit the measured tree is based on
 missed:  # rule -> findings that count as missing, layout left after `sudsy format` included; covered + these = total (COVERAGE_WRITE=1 scripts/parity.sh coverage <tool> writes both)
   Indentation: 4344
   EmptyLineSeparator: 658
@@ -26,7 +74,6 @@ missed:  # rule -> findings that count as missing, layout left after `sudsy form
   OverloadMethodsDeclarationOrder: 72
   OperatorWrapNL: 71
   LocalFinalVariableName: 56
-  NonConstantFieldName: 43
   MissingJavadocMethod: 38
   JavadocLeadingAsteriskAlign: 33
   SummaryJavadoc: 30

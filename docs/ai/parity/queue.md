@@ -145,7 +145,7 @@ Lint: target 89.7% (2119 of 2362, 243 missed, measured on 2a570ae8); rules by mi
 
 ## checkstyle
 
-Lint: target 88.6% (53092 of 59966, 6874 missed, measured on 9129483d); rules by missed findings:
+Lint: target 88.6% (53092 of 59923, 6831 missed, measured on 127dd722); rules by missed findings:
 1. `Indentation` (4344 missed)
 2. `EmptyLineSeparator` (658 missed)
 3. `VariableDeclarationUsageDistance` (632 missed) Fix: cause: no rule. Scope family: statements between a local's declaration and its first use
@@ -155,14 +155,14 @@ Lint: target 88.6% (53092 of 59966, 6874 missed, measured on 9129483d); rules by
 7. `OverloadMethodsDeclarationOrder` (72 missed)
 8. `OperatorWrapNL` (71 missed)
 9. `LocalFinalVariableName` (56 missed)
-10. `NonConstantFieldName` (43 missed) Fix: cause: no rule. Naming rows: Google's pattern for non-constant fields (`static` non-final)
-11. `MissingJavadocMethod` (38 missed) Fix: cause: no rule. Shared family `missing-doc-comment` (core-rules): public or protected method and constructor of public types without a `/** */` before it; Java as rows and options (allowed annotations, accessors)
-12. `JavadocLeadingAsteriskAlign` (33 missed)
-13. `SummaryJavadoc` (30 missed) Fix: cause: no rule. `doc-summary` check on the shared doc-comment parser: first sentence ends with a period, no forbidden fragment
-14. `JavadocMissingLeadingAsterisk` (29 missed) Fix: cause: no rule. Check on the shared doc-comment parser
-15. `LocalVariableName` (28 missed)
+10. `MissingJavadocMethod` (38 missed) Fix: cause: no rule. Shared family `missing-doc-comment` (core-rules): public or protected method and constructor of public types without a `/** */` before it; Java as rows and options (allowed annotations, accessors)
+11. `JavadocLeadingAsteriskAlign` (33 missed)
+12. `SummaryJavadoc` (30 missed) Fix: cause: no rule. `doc-summary` check on the shared doc-comment parser: first sentence ends with a period, no forbidden fragment
+13. `JavadocMissingLeadingAsterisk` (29 missed) Fix: cause: no rule. Check on the shared doc-comment parser
+14. `LocalVariableName` (28 missed)
+15. `PatternVariableName` (28 missed)
 
-41 more rules: 327 missed.
+40 more rules: 299 missed.
 
 ## clang-format
 
@@ -421,9 +421,9 @@ Format: unclassified 0 of 15 differing files (0%).
 36. `kt-array-hug` (1 files): an annotation argument array stays on the `=` line in ktlint (`foo = [`); fix: a shared option: keep `name = [` on the `=` line in annotation arguments
 37. `kt-ctor-annot-header` (1 files): the annotated constructor header differs; fix: classify further
 38. `kt-template-braces` (1 files): `${name}` is written as `$name` by ktlint; fix: a shared rule: `${name}` to `$name` when no identifier char follows
-Lint: target 92.3% (109638 of 118837, 9199 missed, measured on bede0bee); rules by missed findings:
-1. `function-signature` (1665 missed)
-2. `multiline-expression-wrapping` (933 missed)
+Lint: target 92.3% (109699 of 118836, 9137 missed, measured on 127dd722); rules by missed findings:
+1. `function-signature` (1660 missed)
+2. `multiline-expression-wrapping` (904 missed)
 3. `blank-line-between-when-conditions` (726 missed)
 4. `string-template-indent` (534 missed)
 5. `indent` (509 missed)
@@ -438,7 +438,7 @@ Lint: target 92.3% (109638 of 118837, 9199 missed, measured on bede0bee); rules 
 14. `no-unit-return` (188 missed)
 15. `function-naming` (160 missed)
 
-50 more rules: 1804 missed.
+48 more rules: 1776 missed.
 
 ## kube-linter
 
@@ -601,7 +601,7 @@ Format: unclassified 26 of 555 differing files (5%).
 
 ## psscriptanalyzer
 
-Lint: target 87.1% (933 of 1071, 138 missed, measured on eb292297); rules by missed findings:
+Lint: target 87.1% (933 of 1071, 138 missed, measured on 127dd722); rules by missed findings:
 1. `PSUseOutputTypeCorrectly` (59 missed)
 2. `PSUseDeclaredVarsMoreThanAssignments` (17 missed)
 3. `PSProvideCommentHelp` (14 missed)
@@ -614,9 +614,9 @@ Lint: target 87.1% (933 of 1071, 138 missed, measured on eb292297); rules by mis
 10. `PSPossibleIncorrectUsageOfAssignmentOperator` (3 missed)
 11. `PSUseBOMForUnicodeEncodedFile` (2 missed)
 12. `UnexpectedToken` (2 missed)
-13. `ConfigurationNotAllowedOnArm64` (1 missed)
-14. `InvalidLeftHandSide` (1 missed)
-15. `MissingLoopStatement` (1 missed)
+13. `InvalidLeftHandSide` (1 missed)
+14. `MissingLoopStatement` (1 missed)
+15. `MissingStatementBlock` (1 missed)
 
 7 more rules: 7 missed.
 
@@ -867,7 +867,7 @@ Lint: target 94.8% (12023 of 12686, 663 missed, measured on 7514c1f3); rules by 
 
 ## stylelint-less
 
-Lint: target 85.2% (8376 of 9829, 1453 missed, measured on ); rules by missed findings:
+Lint: target 85.4% (8494 of 9947, 1453 missed, measured on 127dd722); rules by missed findings:
 1. `declaration-property-value-no-unknown` (806 missed)
 2. `selector-pseudo-element-colon-notation` (156 missed)
 3. `media-query-no-invalid` (121 missed)
@@ -888,7 +888,7 @@ Lint: target 85.2% (8376 of 9829, 1453 missed, measured on ); rules by missed fi
 
 ## stylelint-scss
 
-Lint: target 89.9% (1818 of 2022, 204 missed, measured on 7514c1f3); rules by missed findings:
+Lint: target 89.9% (1818 of 2022, 204 missed, measured on 127dd722); rules by missed findings:
 1. `function-name-case` (54 missed)
 2. `declaration-block-no-redundant-longhand-properties` (44 missed)
 3. `at-rule-empty-line-before` (30 missed)

@@ -37,7 +37,7 @@ The clang-format run does not compare line wrapping (the `wrap_compare` `note` o
 | blinter | 85.1% | `032e2f36` | 144 | 34 | 5 | 72 | 0 | 33 | 0 | 72 |
 | buf | 89.7% | `2a570ae8` | 47 | 22 | 3 | 0 | 0 | 0 | 22 | 0 |
 | checkmake | 100.0% | `7514c1f3` | 5 | 4 | 1 | 0 | 0 | 0 | 0 | 0 |
-| checkstyle | 88.6% | `9129483d` | 132 | 37 | 24 | 65 | 0 | 6 | 0 | 65 |
+| checkstyle | 88.6% | `127dd722` | 132 | 37 | 24 | 65 | 0 | 6 | 0 | 65 |
 | clang-format | - | - | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 | clippy | - | - | 508 | 0 | 0 | 66 | 0 | 0 | 442 | 66 |
 | cmake-lint | 97.2% | `92bc171a` | 35 | 8 | 0 | 24 | 0 | 0 | 3 | 24 |
@@ -56,7 +56,7 @@ The clang-format run does not compare line wrapping (the `wrap_compare` `note` o
 | html-eslint | 88.1% | `916059a8` | 66 | 15 | 18 | 33 | 0 | 0 | 0 | 33 |
 | html-validate | 92.5% | `2607e39a` | 97 | 34 | 40 | 20 | 0 | 1 | 2 | 20 |
 | htmlhint | 91.6% | `0c8a3dcc` | 44 | 10 | 7 | 27 | 0 | 0 | 0 | 27 |
-| ktlint | 92.3% | `bede0bee` | 100 | 53 | 11 | 36 | 0 | 0 | 0 | 36 |
+| ktlint | 92.3% | `127dd722` | 100 | 53 | 11 | 36 | 0 | 0 | 0 | 36 |
 | kube-linter | 89.9% | `eb5d4d90` | 26 | 13 | 0 | 11 | 0 | 2 | 0 | 11 |
 | kubeconform | 96.1% | `81899480` | 10 | 2 | 0 | 8 | 0 | 0 | 0 | 8 |
 | markdownlint | 99.0% | `7514c1f3` | 53 | 23 | 19 | 0 | 0 | 0 | 11 | 0 |
@@ -64,7 +64,7 @@ The clang-format run does not compare line wrapping (the `wrap_compare` `note` o
 | php-cs-fixer | - | - | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
 | phpstan | 36.3% | `062a8f18` | 19 | 0 | 7 | 10 | 0 | 2 | 0 | 10 |
 | prettier | - | - | 59 | 38 | 9 | 2 | 0 | 3 | 7 | 2 |
-| psscriptanalyzer | 87.1% | `eb292297` | 75 | 12 | 14 | 1 | 0 | 0 | 48 | 1 |
+| psscriptanalyzer | 87.1% | `127dd722` | 75 | 12 | 14 | 1 | 0 | 0 | 48 | 1 |
 | revive | 97.5% | `1d6de91f` | 105 | 12 | 4 | 7 | 0 | 0 | 82 | 7 |
 | roslynator | 0.4% | `66718389` | 340 | 28 | 7 | 286 | 18 | 1 | 0 | 286 |
 | rubocop | 96.2% | `7514c1f3` | 160 | 27 | 5 | 69 | 0 | 0 | 59 | 69 |
@@ -75,8 +75,8 @@ The clang-format run does not compare line wrapping (the `wrap_compare` `note` o
 | sqlfluff | 90.2% | `bede0bee` | 97 | 47 | 0 | 31 | 0 | 0 | 19 | 31 |
 | stylecop | 87.3% | `e98263ba` | 197 | 126 | 10 | 1 | 39 | 21 | 0 | 1 |
 | stylelint | 94.8% | `7514c1f3` | 150 | 90 | 11 | 45 | 0 | 0 | 4 | 45 |
-| stylelint-less | 85.2% | `` | 6 | 0 | 0 | 5 | 0 | 0 | 1 | 5 |
-| stylelint-scss | 89.9% | `7514c1f3` | 71 | 16 | 2 | 52 | 0 | 0 | 1 | 52 |
+| stylelint-less | 85.4% | `127dd722` | 6 | 0 | 0 | 5 | 0 | 0 | 1 | 5 |
+| stylelint-scss | 89.9% | `127dd722` | 71 | 16 | 2 | 52 | 0 | 0 | 1 | 52 |
 | taplo | - | - | 23 | 11 | 7 | 0 | 0 | 0 | 5 | 0 |
 | terraform | - | - | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
 | tflint | 93.0% | `7514c1f3` | 20 | 8 | 4 | 0 | 0 | 0 | 8 | 0 |

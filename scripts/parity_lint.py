@@ -1116,12 +1116,7 @@ def proof_plain(
     left = [f for f in found if f[1] in layout and f[0] not in fatal and not pinned(f)]
     per = collections.Counter(f[1] for f in left)
     rejected = sorted(
-        {
-            Path(m).name
-            for m in re.findall(
-                r"^error: (.+?): (?:\d+:\d+:|\1 is not valid UTF-8)", run.stderr, re.M
-            )
-        }
+        {Path(m).name for m in parity_coverage.rejected_names(run.stderr)}
     )
     print(
         f"proof: `sudsy format` exit {run.returncode}; formatter findings {len(before)} before, {len(left)} after in {len({f[0] for f in left})} files: "

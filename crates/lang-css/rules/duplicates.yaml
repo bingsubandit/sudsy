@@ -89,7 +89,8 @@ params: { check: import-position }
 message: "@import must come before every other rule except @charset and @layer"
 description: >-
   Reports an `@import` that comes after a rule that is not `@charset`, `@layer` or another
-  `@import`. Not reported in SCSS and Less, which take an `@import` anywhere.
+  `@import`. Not reported in SCSS and Less, which take an `@import` anywhere, unless the option
+  `report_in_preprocessors` is on.
 why: >-
   CSS ignores an `@import` that is not at the top of the stylesheet, so the file it names is never
   loaded and the styles silently are missing. There is no error in the browser.
@@ -98,6 +99,8 @@ why: >-
 example: "a {}\n@import 'a.css';   # reported"
 category: correctness
 fix-kind: unsafe
+options:
+  - { name: report_in_preprocessors, type: bool, default: false, description: "Report the misplaced `@import` in SCSS and Less files too, as stylelint does." }
 ---
 id: declaration-block-no-shorthand-property-overrides
 family: check

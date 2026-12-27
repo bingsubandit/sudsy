@@ -213,7 +213,7 @@ fn import_position(c: &Check, at: &SyntaxNode, ctx: &mut RuleContext<'_>) {
     // Sass and Less take an `@import` anywhere ("Less doesn't care where you put @import statements").
     if model::at_name(at) != "import"
         || at.parent().is_none_or(|p| p.kind() != k::STYLESHEET)
-        || super::table::dialect(ctx).is_some()
+        || (super::table::dialect(ctx).is_some() && !ctx.options.bool("report_in_preprocessors"))
     {
         return;
     }

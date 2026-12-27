@@ -335,8 +335,10 @@ pub fn redundant_semicolons(
         {
             continue;
         }
-        // Right after an empty node (the missing body of `while (a());`): the `;` is that body.
-        if t.prev_sibling_or_token()
+        // Right after an empty node (the missing body of `while (a());`, also with a line break in
+        // between): the `;` is that body.
+        if std::iter::successors(t.prev_sibling_or_token(), |p| p.prev_sibling_or_token())
+            .find(|p| !grammar.is_trivia(p.kind()))
             .and_then(|p| p.into_node())
             .is_some_and(|p| p.text_range().is_empty())
         {

@@ -57,7 +57,7 @@ files:
   no-cmdlet-aliases-cases.ps1 sudsy:no-cmdlet-aliases 8: platform-native-alias
 target: 87.1
 
-measured: {covered: 933, total: 1071, main: 'eb292297'}  # of the target; `main`: the origin/main commit the measured tree is based on
+measured: {covered: 933, total: 1071, main: '127dd722'}  # of the target; `main`: the origin/main commit the measured tree is based on
 missed:  # rule -> findings that count as missing, layout left after `sudsy format` included; covered + these = total (COVERAGE_WRITE=1 scripts/parity.sh coverage <tool> writes both)
   PSUseOutputTypeCorrectly: 59
   PSUseDeclaredVarsMoreThanAssignments: 17
@@ -71,7 +71,6 @@ missed:  # rule -> findings that count as missing, layout left after `sudsy form
   PSPossibleIncorrectUsageOfAssignmentOperator: 3
   PSUseBOMForUnicodeEncodedFile: 2
   UnexpectedToken: 2
-  ConfigurationNotAllowedOnArm64: 1
   InvalidLeftHandSide: 1
   MissingLoopStatement: 1
   MissingStatementBlock: 1
@@ -80,4 +79,5 @@ missed:  # rule -> findings that count as missing, layout left after `sudsy form
   PSAvoidUsingComputerNameHardcoded: 1
   PSShouldProcess: 1
   PSUseSingularNouns: 1
+  ParserError: 1
   RedirectionNotSupported: 1

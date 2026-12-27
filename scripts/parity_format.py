@@ -834,7 +834,11 @@ class Differences:
             {},
         )  # `files` names (a name may end in `:N`: N files of the group have it as their first cause) and per key the files so attributed
         for k, v in (data.get("files") or {}).items():
-            names = [n.strip() for n in v.split(",")]
+            names = [
+                n.strip()
+                for n in v.split(",")
+                if n.strip().partition(":")[0] != "unclassified"
+            ]  # `unclassified` is no gap: the files without a name are the `unclassified:` count
             self.files[k] = [n.partition(":")[0] for n in names]
             self.listed[k] = sum(int(n.partition(":")[2] or 0) for n in names)
         self.fixes = (

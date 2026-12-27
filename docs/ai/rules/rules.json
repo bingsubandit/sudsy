@@ -5599,20 +5599,18 @@
     {
       "category": "correctness",
       "default_level": "warn",
-      "description": "Reports an `@import` that comes after a rule that is not `@charset`, `@layer` or another `@import`. Not reported in SCSS and Less, which take an `@import` anywhere.",
+      "description": "Reports an `@import` that comes after a rule that is not `@charset`, `@layer` or another `@import`. Not reported in SCSS and Less, which take an `@import` anywhere, unless the option `report_in_preprocessors` is on.",
       "example": {
-        "config": null,
-        "fixed": "@charset \"utf-8\";\n@import \"a.css\";\n@import url(a.css);\n@import \"a.css\" screen;\n@layer base;\n@import \"b.css\";\n@import \"c.css\";\na { color: red }\n",
-        "input": "@charset \"utf-8\";\n@import \"a.css\";\n@import url(a.css);\n@import \"a.css\" screen;\n@layer base;\n@import \"b.css\";\na { color: red }\n@import \"c.css\";\n",
+        "config": "no-invalid-position-at-import-rule: { level: warn, options: { report_in_preprocessors: true } }\n",
+        "fixed": "@import \"a\";\n$a: 1;\n",
+        "input": "$a: 1;\n@import \"a\";\n",
         "language": "css",
-        "other_lines": [
-          3
-        ],
+        "other_lines": [],
         "spans": [
           {
             "column": 1,
-            "length": 16,
-            "line": 8
+            "length": 12,
+            "line": 2
           }
         ]
       },
@@ -5623,7 +5621,14 @@
         "less",
         "scss"
       ],
-      "options": [],
+      "options": [
+        {
+          "default": false,
+          "description": "Report the misplaced `@import` in SCSS and Less files too, as stylelint does.",
+          "name": "report_in_preprocessors",
+          "type": "bool"
+        }
+      ],
       "presets": [
         "css/stylelint-recommended"
       ],

@@ -30,7 +30,10 @@ css:
       no-duplicate-selectors: error
       no-empty-source: error
       no-invalid-double-slash-comments: error
-      no-invalid-position-at-import-rule: error
+      no-invalid-position-at-import-rule:
+        level: error
+        options:
+          report_in_preprocessors: true
       no-invalid-position-declaration: error
       property-no-deprecated: error
       property-no-unknown: error

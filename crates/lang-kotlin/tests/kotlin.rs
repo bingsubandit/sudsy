@@ -270,6 +270,11 @@ fn the_semicolon_of_an_empty_loop_body_stays() {
         fmt("fun f() {\n    while (a());\n    for (i in b);\n}\n"),
         "fun f() {\n    while (a());\n    for (i in b);\n}\n"
     );
+    // (in a lambda, with the `;` on the next line, and not taken for the body of the next statement)
+    assert_eq!(
+        fmt("fun f() {\n    run {\n        while (a())\n            ;\n        b()\n    }\n}\n"),
+        "fun f() {\n    run {\n        while (a());\n        b()\n    }\n}\n"
+    );
 }
 
 /// Supertypes one per line after a `constructor` keyword put the body one level further in; a

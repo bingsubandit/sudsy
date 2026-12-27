@@ -304,17 +304,15 @@ def proof(
 
 
 def rejected_files(stderr, work, sources):
-    """The corpus files `sudsy format` reports (`error: FILE: LINE:COL:`, or `error: FILE: FILE is not valid UTF-8 ...` for a file it cannot read)."""
+    """The corpus files `sudsy format` reports (`error: FILE: LINE:COL:`, or `error: FILE: FILE is not valid text ...` for a file it cannot read)."""
     return {
-        n
-        for n in (
-            norm(m, work)
-            for m in re.findall(
-                r"^error: (.+?): (?:\d+:\d+:|\1 is not valid UTF-8)", stderr, re.M
-            )
-        )
-        if n in sources
+        n for n in map(lambda m: norm(m, work), rejected_names(stderr)) if n in sources
     }
+
+
+def rejected_names(stderr):
+    """The file names of the `error:` lines of `sudsy format`: a syntax error, or a file that is no text."""
+    return re.findall(r"^error: (.+?): (?:\d+:\d+:|\1 is not valid text)", stderr, re.M)
 
 
 def invalid_inputs(spec, sources, rejected, found):

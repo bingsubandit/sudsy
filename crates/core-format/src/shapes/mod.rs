@@ -51,8 +51,8 @@ pub use block::{
     BlockStyle, Continuations, LabelStyle, annotation_line, blank_before, block, block_between,
     block_open_inside, braces, document, empty_braces, headed_braces, labeled, labeled_statement,
     one_statement_block, one_statement_or_block, open_comments, opens_inside, single_line_body,
-    source_blank_lines, spread_cases_style, statement_sequence, statement_sequence_with,
-    statements_after_break, terminator_when_broken,
+    source_blank_lines, spread_cases_style, statement_sequence, statement_sequence_of,
+    statement_sequence_with, statements_after_break, terminator_when_broken,
 };
 pub use bracket_list::{
     BracketStyle, HugKinds, Item as ListItem, Print, Short, Simplicity, bracket_list,
@@ -292,21 +292,26 @@ pub(crate) fn container_around(
     open: &SyntaxToken,
     close: &SyntaxToken,
 ) -> Result<Container, FormatError> {
-    let g = cx.grammar;
-    let mut slots: Vec<Slot> = Vec::new();
-    for e in items
-        .children_with_tokens()
-        .filter(|e| !g.is_trivia(e.kind()))
-    {
-        place(g, &[], &mut slots, e)
-            .map_err(|m| FormatError::Shape(format!("{}: {m}", g.name(items.kind()))))?;
-    }
     Ok(Container {
         open: open.clone(),
         close: close.clone(),
         prefix: None,
-        slots,
+        slots: slots_of(cx, items)?,
     })
+}
+
+/// The items of `node` with their separator tokens (`;`) and no delimiters.
+pub(crate) fn slots_of(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Result<Vec<Slot>, FormatError> {
+    let g = cx.grammar;
+    let mut slots: Vec<Slot> = Vec::new();
+    for e in node
+        .children_with_tokens()
+        .filter(|e| !g.is_trivia(e.kind()))
+    {
+        place(g, &[], &mut slots, e)
+            .map_err(|m| FormatError::Shape(format!("{}: {m}", g.name(node.kind()))))?;
+    }
+    Ok(slots)
 }
 
 /// The container formed by the elements of `node` from the delimiter token `open` to the

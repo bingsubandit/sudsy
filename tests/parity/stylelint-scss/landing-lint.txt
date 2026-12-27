@@ -29,6 +29,7 @@ b6fa7bd119f4d4f7 css/bootstrap/site/assets/scss/_brand.scss
 ed616bdb67a9a428 css/bootstrap/site/assets/scss/_buttons.scss
 18d45ab5461cecaa css/bootstrap/site/assets/scss/_clipboard-js.scss
 45d8a22ba04b665d css/bootstrap/site/assets/scss/_footer.scss
+c729e183da3c8b1a css/bootstrap/site/assets/scss/_masthead.scss
 4e3ae940d9c4659a css/bootstrap/site/assets/scss/_placeholder-img.scss
 e3b0c44298fc1c14 css/bootstrap/site/assets/scss/_scrolling.scss
 4e6a33d85da2243d css/bootstrap/site/assets/scss/_sidebar.scss

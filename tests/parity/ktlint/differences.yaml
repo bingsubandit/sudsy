@@ -873,10 +873,10 @@ files:
   corpus/nowinandroid/feature/search/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/search/impl/SearchViewModel.kt: kt-dot-chain-sudsy
   corpus/nowinandroid/feature/topic/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/topic/impl/TopicScreen.kt: kt-comment-other
   corpus/nowinandroid/lint/src/test/kotlin/com/google/samples/apps/nowinandroid/lint/designsystem/DesignSystemDetectorTest.kt: kt-raw-string-lines
-measured: {covered: 109638, total: 118837, main: 'bede0bee'}  # of the target; `main`: the origin/main commit the measured tree is based on
+measured: {covered: 109699, total: 118836, main: '127dd722'}  # of the target; `main`: the origin/main commit the measured tree is based on
 missed:  # rule -> findings that count as missing, layout left after `sudsy format` included; covered + these = total (COVERAGE_WRITE=1 scripts/parity.sh coverage <tool> writes both)
-  function-signature: 1665
-  multiline-expression-wrapping: 933
+  function-signature: 1660
+  multiline-expression-wrapping: 904
   blank-line-between-when-conditions: 726
   string-template-indent: 534
   indent: 509
@@ -905,23 +905,22 @@ missed:  # rule -> findings that count as missing, layout left after `sudsy form
   parameter-list-wrapping: 61
   spacing-between-declarations-with-comments: 55
   mixed-condition-operators: 52
-  chain-method-continuation: 47
+  chain-method-continuation: 45
   no-semi: 39
   comment-spacing: 36
   function-expression-body: 36
   class-signature: 34
   value-parameter-comment: 34
   string-template: 26
-  trailing-comma-on-call-site: 23
   spacing-between-declarations-with-annotations: 20
   enum-wrapping: 17
   no-empty-file: 11
   property-naming: 9
-  no-wildcard-imports: 8
   property-wrapping: 8
   unnecessary-parentheses-before-trailing-lambda: 7
   no-line-break-before-assignment: 6
   no-multi-spaces: 6
+  trailing-comma-on-call-site: 6
   annotation-spacing: 5
   no-empty-class-body: 5
   parameter-list-spacing: 5
@@ -938,5 +937,4 @@ missed:  # rule -> findings that count as missing, layout left after `sudsy form
   enum-entry-name-case: 1
   keyword-spacing: 1
   modifier-list-spacing: 1
-  no-empty-first-line-in-class-body: 1
   paren-spacing: 1

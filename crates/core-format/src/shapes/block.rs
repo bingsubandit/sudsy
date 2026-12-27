@@ -751,6 +751,25 @@ pub fn statement_sequence_with(
     ))
 }
 
+/// [`statement_sequence_with`] for the children of `node`, whose separator tokens (`;` after
+/// `while (a);`) stay at the end of their statement.
+pub fn statement_sequence_of(
+    cx: &FormatCtx<'_>,
+    node: &SyntaxNode,
+    max_blank_lines: usize,
+    force_blank: Option<BlankRule>,
+    keep_same_line: bool,
+) -> Result<Doc, FormatError> {
+    let slots = super::slots_of(cx, node)?;
+    Ok(sequence_items(
+        cx,
+        render_slots(cx, &slots, true)?,
+        max_blank_lines,
+        force_blank,
+        keep_same_line,
+    ))
+}
+
 fn sequence_items(
     cx: &FormatCtx<'_>,
     mut items: Vec<Rendered>,

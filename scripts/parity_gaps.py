@@ -266,7 +266,10 @@ def main():
     if a.classify:
         for group, names in sorted(classify(files).items()):
             print(
-                f"  {group}: " + ", ".join(f"{k}:{v}" for k, v in names.most_common())
+                f"  {group}: "
+                + ", ".join(
+                    f"{k}:{v}" for k, v in names.most_common() if k != "unclassified"
+                )
             )
     if a.steps:
         order = greedy({n: set(c) for n, c in causes.items()}, a.steps)

@@ -21,7 +21,6 @@ a8a3cc77d786c3c2 java/error-prone/check_api/src/main/java/com/google/errorprone/
 82ec17ffae22c3f7 java/error-prone/check_api/src/main/java/com/google/errorprone/util/ErrorProneComment.java
 e3b0c44298fc1c14 java/error-prone/check_api/src/test/java/com/google/errorprone/util/MoreAnnotationsTest.java
 e3b0c44298fc1c14 java/error-prone/core/src/main/java/com/google/errorprone/bugpatterns/AmbiguousMethodReference.java
-352ba263d01278f2 java/error-prone/core/src/main/java/com/google/errorprone/bugpatterns/ClassCanBeStatic.java
 1958c117d540128e java/error-prone/core/src/main/java/com/google/errorprone/bugpatterns/GetClassOnClass.java
 e3b0c44298fc1c14 java/error-prone/core/src/main/java/com/google/errorprone/bugpatterns/RecordAccessorInCompactConstructor.java
 e3b0c44298fc1c14 java/error-prone/core/src/main/java/com/google/errorprone/bugpatterns/TransientMisuse.java
@@ -38,6 +37,7 @@ e3b0c44298fc1c14 java/google-java-format/idea_plugin/src/main/java/com/google/go
 b93b7ea72aec63e3 java/gson/gson/src/main/java/com/google/gson/internal/Primitives.java
 cb943ac4e7081777 java/gson/gson/src/main/java/com/google/gson/internal/TroubleshootingGuide.java
 dc425e6fea886de6 java/gson/gson/src/test/java/com/google/gson/internal/StreamsTest.java
+06e83caa62525b40 java/gson/metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java
 9de8eb00a5956a52 java/gson/test-shrinker/src/main/java/com/example/TestExecutor.java
 e3b0c44298fc1c14 java/guava/android/guava-testlib/src/com/google/common/collect/testing/AnEnum.java
 b005f01936a0ee3f java/guava/android/guava-testlib/src/com/google/common/collect/testing/ReserializingTestSetGenerator.java

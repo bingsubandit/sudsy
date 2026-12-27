@@ -39,7 +39,7 @@ missed: # lint: rule -> findings that count as missing, all of them, layout left
   SC2086: 28
 sets: # format with a gap list (clang-format): ranked cause sets, one line each (scripts/parity_gaps.py --steps --yaml); the queue shows the top
   - "spacing Rpar|Ident in Cast: +100 files, 1007 equal after it"
-unclassified: 12 # format: most differing files of the ratchet groups that no `name:N` explains (a ratchet)
+unclassified: 12 # format: most differing files of the ratchet groups that no `name:N` explains (a ratchet; `unclassified` is no `files` name: `parity_gaps.py --classify` leaves those files out and the reader ignores such a name)
 not-comparable: # lint coverage: rule -> evidence that its findings change with what the corpus lacks; left out of the target and printed with their count in every run (Roslynator)
   RCS1130: compiler 0, driver 10
 pins: # file -> pin of Sudsy's output for it, for the tool-wrong names (scripts/parity.sh --pin <tool> prints them)

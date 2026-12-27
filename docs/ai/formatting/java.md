@@ -32,6 +32,13 @@ Checkstyle is the reference (catalog: [../parity/checkstyle.yaml](../parity/chec
 
 The preset `java/google` (`extends: [preset:java/google@1]`) sets 2-column indent, width 100 and turns on the style checks of `google_checks.xml` that exist (`array-type-style`, `no-wildcard-imports`, `modifier-order`, `curly`, `max-line-length`, `naming-convention` with Google's patterns). AOSP style is `indent_size: 4`.
 
+Where Sudsy differs from Checkstyle by design:
+
+<!-- generated:differences:checkstyle -->
+
+- `suppress-warnings-annotation`: `@SuppressWarnings("MemberName")` on a declaration silences the Checkstyle rule of that name in Sudsy; the tool reports it anyway, because the bundled google_checks.xml has no SuppressWarningsFilter
+<!-- /generated -->
+
 ## Options
 <!-- generated:options -->
 | Option | Values | Default | Description |

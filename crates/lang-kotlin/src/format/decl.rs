@@ -35,7 +35,8 @@ fn statements(
         .filter(|n| !n.text_range().is_empty())
         .collect();
     if items.len() != kids(cx, node).len() {
-        return generic(cx, node);
+        return shapes::statement_sequence_of(cx, node, max_blank, force, false)
+            .or_else(|_| generic(cx, node));
     }
     shapes::statement_sequence_with(cx, &items, max_blank, force, false)
 }

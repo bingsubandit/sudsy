@@ -87,7 +87,7 @@ class Runner(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
             (folder / "differences.yaml").write_text(
-                "differences:\n  a: gap  one\n  b: gap  two\nfiles:\n  real-world: a:5, b\nfixes:\n  a: x\n  gone: y\nunclassified: 3\n",
+                "differences:\n  a: gap  one\n  b: gap  two\nfiles:\n  real-world: a:5, unclassified:2, b\nfixes:\n  a: x\n  gone: y\nunclassified: 3\n",
                 encoding="utf-8",
             )
             diffs = pf.Differences(folder)
@@ -259,7 +259,7 @@ class Runner(unittest.TestCase):
     def test_a_file_only_sudsy_rejects_stays_counted_and_a_nul_refusal_is_a_rejection(
         self,
     ):
-        err = "error: a.sql: 1:1: syntax error\nerror: n.kt: n.kt is not valid UTF-8 text (or holds a NUL byte)\nerror: z.sql: 2:2: x\n"
+        err = "error: a.sql: 1:1: syntax error\nerror: n.kt: n.kt is not valid text: not UTF-8, or full of NUL bytes (binary, or UTF-16 without a mark)\nerror: z.sql: 2:2: x\n"
         sources = {"a.sql": Path("a.sql"), "n.kt": Path("n.kt"), "z.sql": Path("z.sql")}
         rejected = pc.rejected_files(err, Path("."), sources)
         self.assertEqual(rejected, {"a.sql", "n.kt", "z.sql"})
