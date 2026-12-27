@@ -140,26 +140,20 @@ struct FormatDiff {
     mask: u8,
 }
 
-fn words(p: &mut Params, key: &str) -> Vec<String> {
-    p.optional(key)
-        .map(|s| s.split_whitespace().map(str::to_string).collect())
-        .unwrap_or_default()
-}
-
 fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String> {
     let mut rule = FormatDiff {
         meta,
         message: p.text("message")?,
-        kinds: words(&mut p, "kind"),
-        until: words(&mut p, "until"),
-        through: words(&mut p, "through"),
-        skip: words(&mut p, "skip"),
+        kinds: p.words("kind"),
+        until: p.words("until"),
+        through: p.words("through"),
+        skip: p.words("skip"),
         multiline: p.optional("multiline").is_some_and(|v| v == "true"),
         at_start: p.optional("at").is_some_and(|v| v == "start"),
         leading: p.optional("leading").is_some_and(|v| v == "comments"),
         mask: Change::Split as u8 | Change::Join as u8,
     };
-    let change = words(&mut p, "change");
+    let change = p.words("change");
     if !change.is_empty() {
         rule.mask = 0;
         for w in &change {

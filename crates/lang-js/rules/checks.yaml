@@ -18,8 +18,8 @@ severity: error
 category: suspicious
 ---
 id: no-dupe-else-if
-family: check
-params: { check: dupe-else-if }
+family: simplify
+params: { check: duplicate-condition, or: "||", and: "&&" }
 message: "This branch can never execute. Its condition is a duplicate or covered by previous conditions in the if-else-if chain."
 description: >-
   Reports an `else if` whose condition cannot be true at that point: it repeats a condition of an
@@ -388,23 +388,6 @@ why: >-
 example: "interface I { a(): void; b(): void; a(x: number): void }   # the last a is reported"
 severity: off
 category: style
----
-id: no-unexpected-multiline
-family: check
-params: { check: unexpected-multiline }
-message: "Unexpected newline between {name}."
-description: >-
-  Reports a line that begins with `(`, `[` or a template literal right after a line that ends an
-  expression, where the two lines are one expression: `var d = a` followed by `(b);` calls `a(b)`. A
-  line that begins with `/`, `+` or another operator is not reported.
-why: >-
-  Automatic semicolon insertion does not insert a semicolon before `(`, `[` or a template, so the
-  new line continues the expression above: `a` followed by `(b)` is a call and followed by `[b]` is
-  a property access, and the program runs with a different meaning than the layout shows.
-
-  To fix, end the statement with a semicolon, or join the lines on purpose.
-example: "var a = b\n(c || d).e()   # reported"
-category: suspicious
 ---
 id: no-control-regex
 family: regex

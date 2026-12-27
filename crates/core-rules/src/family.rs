@@ -47,6 +47,13 @@ impl Params {
         self.0.remove(key)
     }
 
+    /// The white-space separated words of param `key`; none when it is missing.
+    pub fn words(&mut self, key: &str) -> Vec<String> {
+        self.optional(key)
+            .map(|s| s.split_whitespace().map(str::to_string).collect())
+            .unwrap_or_default()
+    }
+
     /// `key` is one of `options` (`(text, value)` pairs); the first pair is the default unless
     /// `required`.
     pub fn choice<T: Copy>(

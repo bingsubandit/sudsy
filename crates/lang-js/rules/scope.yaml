@@ -19,8 +19,9 @@ options:
   - { name: environments, type: list, default: [], description: "Named global sets to turn on: `browser`, `node` and `test` (describe, it, expect, jest, vi). ESLint's `env`." }
 ---
 id: no-const-assign
-family: check
-params: { check: const-assign }
+family: scope
+params: { check: assign-to-declared, of: constant }
+fix-kind: unsafe
 message: "'{name}' is constant."
 description: >-
   Reports a write to a `const` variable after its declaration: an assignment, `++` or `--`, or a
@@ -29,14 +30,15 @@ why: >-
   Assigning to a `const` throws a `TypeError` when the line runs, so the program fails where the
   change was meant.
 
-  To fix, declare the variable with `let`, or stop reassigning it.
+  To fix, declare the variable with `let`, or stop reassigning it. The unsafe fix writes `let` for
+  `const` in the declaration.
 example: "const a = 1; a = 2;   # the second a is reported"
 severity: error
 category: suspicious
 ---
 id: no-class-assign
-family: check
-params: { check: class-assign }
+family: scope
+params: { check: assign-to-declared, of: class }
 message: "'{name}' is a class."
 description: >-
   Reports an assignment to a class that is declared by name (`class K {} K = 1;`).
@@ -52,8 +54,8 @@ severity: error
 category: suspicious
 ---
 id: no-func-assign
-family: check
-params: { check: func-assign }
+family: scope
+params: { check: assign-to-declared, of: function }
 message: "'{name}' is a function."
 description: >-
   Reports an assignment to a function that is declared by name (`function f() {} f = 0;`), also

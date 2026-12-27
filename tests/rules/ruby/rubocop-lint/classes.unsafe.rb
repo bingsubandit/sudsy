@@ -4,10 +4,27 @@ class B < StandardError
     super(msg)
   end
   def foo=(_v)
-    return 1
+    return
   end
   def bar(a, b = 1)
     super
+  end
+  def ==(_other)
+    return 1
+  end
+  def []=(_k, v)
+    return
+  end
+  def initialize_copy(_o)
+    return 1
+  end
+  def self.initialize
+    return
+  end
+  def foo=(v)
+    return if v
+    -> { return 1 }.call
+    define_method(:x) { return 2 }
   end
   private
   private_class_method def self.baz; end

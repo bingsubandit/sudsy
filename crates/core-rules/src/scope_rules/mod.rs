@@ -26,7 +26,7 @@ use crate::tree::significant_range;
 use crate::{FileContext, Params, Re};
 pub use core_semantics::scopes::Ordered;
 use core_semantics::scopes::{Access, Flags, Model, ScopeId, Spec, Table, bind, bind_declarations};
-use core_syntax::{Grammar, SyntaxKind, SyntaxNode, TextRange};
+use core_syntax::{Grammar, SyntaxKind, SyntaxNode, SyntaxNodeExt, TextRange};
 use cx::Cx;
 use rustc_hash::FxHashSet as HashSet;
 use std::path::Path;
@@ -52,6 +52,7 @@ pub struct ScopeLang {
     deep: (&'static [&'static str], &'static [&'static str]),
     argument_blocks: &'static [&'static str],
     escape: &'static str,
+    reassignable: Option<(&'static str, &'static str)>,
     lowercase_undefined: bool,
     first_undefined: bool,
     spec: OnceLock<Spec>,
@@ -78,6 +79,7 @@ impl ScopeLang {
             deep: (&[], &[]),
             argument_blocks: &[],
             escape: "\\",
+            reassignable: None,
             lowercase_undefined: false,
             first_undefined: false,
             spec: OnceLock::new(),
@@ -184,6 +186,14 @@ impl ScopeLang {
     /// backslash, by default).
     pub const fn expansion_escape(mut self, escape: &'static str) -> Self {
         self.escape = escape;
+        self
+    }
+
+    /// The keyword of a declaration that cannot be assigned to (`const`) and the one of a
+    /// declaration that can (`let`): `assign-to-declared` of constants writes the second for the
+    /// first.
+    pub const fn reassignable(mut self, constant: &'static str, mutable: &'static str) -> Self {
+        self.reassignable = Some((constant, mutable));
         self
     }
 
@@ -379,8 +389,28 @@ enum Check {
     AmbiguousName(Declared, &'static [&'static str]),
     /// A declaration named like a predeclared identifier (`globals`).
     RedefinesBuiltin,
+    /// A write to a name declared as the given kind (`const`, a class, a function).
+    AssignToDeclared(Assigned),
     /// A type parameter named like an earlier one of its list.
     DuplicateTypeParameter,
+}
+
+/// What an `assign-to-declared` check says cannot be assigned to.
+#[derive(Clone, Copy)]
+enum Assigned {
+    Constant,
+    Class,
+    Function,
+}
+
+impl Assigned {
+    fn has(self, flags: Flags) -> bool {
+        match self {
+            Assigned::Constant => flags.contains(Flags::CONST),
+            Assigned::Class => flags.contains(Flags::CLASS),
+            Assigned::Function => flags.contains(Flags::FUNCTION),
+        }
+    }
 }
 
 /// What an `ambiguous-name` check looks at: functions, classes, or the other declarations that
@@ -460,6 +490,15 @@ pub fn build(
         }
         ("undefined-variable", Some("star-usage")) => Check::StarUsage,
         ("redeclared-variable", Some("type-parameter")) => Check::DuplicateTypeParameter,
+        ("assign-to-declared", None) => Check::AssignToDeclared(p.choice(
+            "of",
+            true,
+            &[
+                ("constant", Assigned::Constant),
+                ("class", Assigned::Class),
+                ("function", Assigned::Function),
+            ],
+        )?),
         ("unused-variable", Some("annotation")) => Check::UnusedAnnotation,
         ("unused-variable", Some("unpacked")) => Check::UnusedUnpacked,
         (_, Some(mode)) => return Err(format!("param `mode`: unknown mode `{mode}`")),
@@ -651,6 +690,7 @@ impl Rule for ScopeRule {
             | Check::UndefinedExport
             | Check::RedefinesBuiltin
             | Check::DuplicateTypeParameter
+            | Check::AssignToDeclared(_)
             | Check::AmbiguousName(..) => {
                 unreachable!("a row of the rule files gives its metadata")
             }
@@ -937,6 +977,27 @@ impl Rule for ScopeRule {
                 }
                 report_hits(ctx, hits.into_iter().map(|h| (h, None)).collect(), "");
             }
+            Check::AssignToDeclared(of) => {
+                let template = self.template("'{name}' cannot be assigned to");
+                let mut hits = Vec::new();
+                for id in m.symbol_ids() {
+                    let s = m.symbol(id);
+                    if !s.decls.first().is_some_and(|d| of.has(d.flags)) {
+                        continue;
+                    }
+                    let mut writes = m.refs_of(id).filter(|r| r.is_write()).peekable();
+                    if writes.peek().is_none() {
+                        continue;
+                    }
+                    let fix = (matches!(of, Assigned::Constant) && ctx.meta.fix.is_some())
+                        .then(|| lang.reassignable.and_then(|k| keyword_swap(file, s, k)))
+                        .flatten();
+                    for r in writes {
+                        hits.push(((r.range, template.replace("{name}", &s.name)), fix.clone()));
+                    }
+                }
+                report_hits(ctx, hits, "Declare it with the keyword of a variable");
+            }
             Check::RedefinesBuiltin => unreachable!("handled before the model is built"),
             Check::UndefinedVariable => {
                 let extra = lang.option_globals(ctx.options);
@@ -1022,6 +1083,17 @@ impl Rule for ScopeRule {
             }
         }
     }
+}
+
+/// The edit that writes the mutable keyword for the constant one in the declaration of `sym`.
+fn keyword_swap(
+    file: &FileContext<'_>,
+    sym: &core_semantics::scopes::Symbol,
+    (constant, mutable): (&str, &str),
+) -> Option<Vec<crate::Edit>> {
+    let declaration = sym.decls.first()?.node(file.root).parent()?;
+    let keyword = declaration.tokens().find(|t| t.text() == constant)?;
+    Some(vec![crate::Edit::replace(keyword.text_range(), mutable)])
 }
 
 /// The names written in the interpolations (`#{...}`, or the opener the row names) of the tokens of

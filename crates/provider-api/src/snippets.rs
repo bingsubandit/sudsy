@@ -155,6 +155,9 @@ impl LazyRules {
             if core_rules::value_rules::applies(g) {
                 rules.extend(core_rules::value_rules::RULES);
             }
+            if core_rules::unexpected_multiline::applies(g) {
+                rules.push(&core_rules::unexpected_multiline::UnexpectedMultiline);
+            }
             if core_rules::escapes::applies(g) {
                 rules.push(&core_rules::escapes::InvalidEscapeSequence);
             }

@@ -50,16 +50,10 @@ struct BlankLineBefore {
     directive: Option<String>,
 }
 
-fn words(p: &mut Params, key: &str) -> Vec<String> {
-    p.optional(key)
-        .map(|s| s.split_whitespace().map(str::to_string).collect())
-        .unwrap_or_default()
-}
-
 fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String> {
     let multi_line = p.choice("always", true, &[("true", false), ("multi-line", true)])?;
-    let except = words(&mut p, "except");
-    let ignore = words(&mut p, "ignore");
+    let except = p.words("except");
+    let ignore = p.words("ignore");
     let has = |l: &[String], w: &str| l.iter().any(|x| x == w);
     for w in &except {
         if ![
@@ -99,8 +93,8 @@ fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String
         after_comment: has(&ignore, "after-comment"),
         single_line_block: has(&ignore, "inside-single-line-block"),
         inline: has(&ignore, "inline"),
-        skip: words(&mut p, "skip"),
-        only: words(&mut p, "only"),
+        skip: p.words("skip"),
+        only: p.words("only"),
         token: p.optional("token"),
         directive: if has(&ignore, "directive") {
             Some(p.text("directive")?)

@@ -6,8 +6,8 @@
 
 use super::tree::{method_name, span};
 use crate::generated::kind as k;
-use core_rules::RuleContext;
 use core_rules::checks::NodeCheck;
+use core_rules::{RuleContext, remove_node};
 use core_syntax::SyntaxNodeExt;
 use core_syntax::roles::code_tokens;
 use core_syntax::{SyntaxNode, SyntaxToken};
@@ -431,6 +431,13 @@ pub fn return_in_void_context(check: &NodeCheck, node: &SyntaxNode, ctx: &mut Ru
                     })
         });
     if !scoped && let Some(keyword) = code_tokens(node).next() {
-        check.hit(ctx, keyword.text_range(), &def);
+        let text = ctx.file.text;
+        let fix = node.child(k::ARGUMENTS).map(|a| {
+            (
+                "Return nothing",
+                vec![remove_node::with_blank_before(&a, text)],
+            )
+        });
+        check.hit_edits(ctx, keyword.text_range(), &def, fix);
     }
 }

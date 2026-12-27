@@ -12,6 +12,8 @@ a = b = c = 1
 ^^^^^^^^^^^^^^^^^^ percent-format-positional-count-mismatch
 "%(x)s" % {"x": 1, "y": 2}
 ^^^^^^^^^^^^^^^^^^^^^^^^^^ percent-format-extra-named-arguments
+"%(x)s" % {"y": 2, "x": 1}
+^^^^^^^^^^^^^^^^^^^^^^^^^^ percent-format-extra-named-arguments
 "%(x)s %(y)s" % {"x": 1}
 ^^^^^^^^^^^^^^^^^^^^^^^^ percent-format-missing-argument
 "%s %s" % (a,)

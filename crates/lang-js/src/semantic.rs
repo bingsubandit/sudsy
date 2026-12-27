@@ -17,6 +17,7 @@ use std::rc::Rc;
 
 /// The scope rules' view of the language: `../scope.rows` and the globals of `../globals`.
 pub static LANG: ScopeLang = ScopeLang::new(include_str!("../scope.rows"))
+    .reassignable("const", "let")
     .globals(include_str!("../globals/es2026.txt"))
     .globals_if(&[("commonjs", include_str!("../globals/commonjs.txt"))])
     .environments(&[

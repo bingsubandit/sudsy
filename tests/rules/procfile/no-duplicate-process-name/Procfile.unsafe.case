@@ -1,0 +1,3 @@
+web: a
+worker: b
+web_2: c

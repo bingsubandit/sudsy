@@ -4,7 +4,7 @@
 //! the arguments of the call); the tags of [`shape`] say what an argument is. A format string is
 //! read as the language's library reads it; which right-hand sides are one value, a sequence or a
 //! mapping follows ruff. One analysis of a node serves every rule: each reports its own findings. The
-//! unsafe fix of `string-dot-format-extra-positional-arguments`, `string-dot-format-extra-named-arguments`
+//! unsafe fix of `string-dot-format-extra-positional-arguments`, `string-dot-format-extra-named-arguments`, `percent-format-extra-named-arguments` (a dict entry)
 //! and `percent-format-positional-count-mismatch` (a tuple with too many values) deletes the unused
 //! arguments when they are neighbours in their list.
 //!
@@ -135,7 +135,7 @@ rules! {
          format string was edited, or a placeholder was misspelled and the value is never \
          shown.\n\
          To fix, remove the key, or add the placeholder."
-        "\"%(a)s\" % {\"a\": 1, \"b\": 2}";
+        "\"%(a)s\" % {\"a\": 1, \"b\": 2}" fix Unsafe;
     PercentMissingName "percent-format-missing-argument" Correctness Warn
         "`%`-format string is missing argument(s) for placeholder(s): {name}"
         "Reports a `%` format with named placeholders that the dict does not have."
@@ -352,7 +352,7 @@ fn operator(
             }
         }
         Rhs::Sequence => count(&mut out, 1, Vec::new()),
-        Rhs::Dict(keys) => {
+        Rhs::Dict(keys, nodes) => {
             if named || pos == 0 {
                 if let Some(keys) = keys {
                     let unused: Vec<_> = keys.iter().filter(|k| !spec.names.contains(k)).collect();
@@ -360,7 +360,13 @@ fn operator(
                         spec.names.iter().filter(|k| !keys.contains(k)).collect();
                     missing.sort();
                     if !unused.is_empty() {
-                        out.push((Kind::PercentExtraNames, join(unused), Vec::new()));
+                        let delete = keys
+                            .iter()
+                            .zip(nodes.chunks(2))
+                            .filter(|(k, _)| !spec.names.contains(k))
+                            .flat_map(|(_, pair)| pair.iter().cloned())
+                            .collect();
+                        out.push((Kind::PercentExtraNames, join(unused), delete));
                     }
                     if !missing.is_empty() {
                         out.push((Kind::PercentMissingName, join(missing), Vec::new()));
@@ -395,7 +401,7 @@ fn interpolates_percent(r: &Reader<'_>, rhs: &Rhs, right: &SyntaxNode, spec: &Sp
     let right = core_syntax::roles::un(right);
     match rhs {
         Rhs::Tuple(t) => !named && !t.iter().any(|e| r.tag(&core_syntax::roles::un(e), "rest")),
-        Rhs::Dict(keys) => named && keys.is_some(),
+        Rhs::Dict(keys, _) => named && keys.is_some(),
         Rhs::Unknown => ["reference", "member-access", "index", "call"]
             .iter()
             .any(|t| r.tag(&right, t)),

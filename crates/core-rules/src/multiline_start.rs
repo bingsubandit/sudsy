@@ -25,17 +25,12 @@ struct MultilineStart {
     kinds: Vec<(String, Option<String>)>,
 }
 
-fn words(p: &mut Params, key: &str) -> Vec<String> {
-    p.optional(key)
-        .map(|s| s.split_whitespace().map(str::to_string).collect())
-        .unwrap_or_default()
-}
-
 fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String> {
     let rule = MultilineStart {
         meta,
         message: p.text("message")?,
-        kinds: words(&mut p, "kind")
+        kinds: p
+            .words("kind")
             .into_iter()
             .map(|k| match k.split_once('=') {
                 Some((n, t)) => (n.to_string(), Some(t.to_string())),

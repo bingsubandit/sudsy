@@ -1,8 +1,10 @@
 if [ $? -eq 0 ]; then :; fi
 if [ "$?" != 0 ]; then :; fi
 [ $x -eq 0 ]
-[ -f a -o -f b ]
+[ -f a ] || [ -f b ]
 [ -a file ]
+[ "$a" = b ] && [ -d c ]
+[ -f a -o -f b -o -f c ]
 [[ -f a && -f b ]]
 [ ! -z "$x" ]
 [ ! -n "$x" ]

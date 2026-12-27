@@ -41,6 +41,7 @@ Not ranked: INI, EditorConfig and `.gitignore` have no reference tool. Measured 
 
 ## Small tasks
 
+- SQL `null-comparison`, `unused-cte` and `self-alias` (`lang-sql/src/rules.rs`) are Rust checks of the flat, opaque SQL tree, with fixes through shared edit helpers; moving them needs sibling-token atoms (`null-comparison` and `self-alias`, with the T-SQL assignment exclusion) and a CTE declare/use scope (`unused-cte`).
 - Regex builder: a rule regex built without the lazy DFA and one-pass table (`meta::Config::hybrid(false).onepass(false)`) cut lint allocs 5-40% and svelte lint instr 9.5% on the small bench inputs, but CI showed lint instr up (md +298%, bat +515%, dockerfile +28%, sh +37%, yaml +18%) and 1 MB yaml/svelte files 4-8% slower (release, aarch64, taskset one cpu, median of 11): choose per pattern by text size (lean for texts under a few KB, the full build above).
 - Once the pinned release of the repo's own `sudsy check` (`scripts/gate.sh`, `ci.yml` job `self-check`) reads `languages: { x: on }`, add that line to `sudsy.yaml` for the languages the repository has and that are off by default (markdown, js, csharp, powershell today); until then the pinned 0.0.4 would refuse the key.
 - Move the if / else chain walks of Java (`lang-java/src/format/stmt.rs:95-107`) and JS (`lang-js/src/format/stmt.rs:145-158`) onto `shapes::conditional_chain`, and give the `compound` path of `layout.rs` the same chain code.

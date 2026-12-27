@@ -18,8 +18,8 @@ pub(super) struct Reader<'g> {
 /// The right side of an operator format.
 pub(super) enum Rhs {
     Tuple(Vec<SyntaxNode>),
-    /// The string keys, when every key is one.
-    Dict(Option<Vec<String>>),
+    /// The string keys, when every key is one, and the key and value nodes of each entry in order.
+    Dict(Option<Vec<String>>, Vec<SyntaxNode>),
     Sequence,
     Single,
     Unknown,
@@ -123,6 +123,32 @@ impl Reader<'_> {
         keys.filter(|_| !spread)
     }
 
+    /// The key node and the value node of each entry of a dict display, in order; none when an
+    /// entry is not `key : value-node`.
+    fn dict_nodes(&self, d: &SyntaxNode, count: usize) -> Vec<SyntaxNode> {
+        let g = self.g;
+        let mut nodes = Vec::new();
+        let mut after_separator = false;
+        for e in d.children_with_tokens() {
+            match e {
+                SyntaxElement::Node(n) if after_separator => {
+                    nodes.push(n);
+                    after_separator = false;
+                }
+                SyntaxElement::Node(n) => nodes.push(n),
+                SyntaxElement::Token(t) if g.has_tag(t.kind(), "key-separator") => {
+                    after_separator = true;
+                }
+                SyntaxElement::Token(_) => {}
+            }
+        }
+        if nodes.len() == 2 * count && !after_separator {
+            nodes
+        } else {
+            Vec::new()
+        }
+    }
+
     pub fn classify(&self, e: &SyntaxNode) -> Rhs {
         let mut e = un(e);
         while self.tag(&e, "named-expr") {
@@ -134,7 +160,11 @@ impl Reader<'_> {
         if self.tag(&e, "tuple") {
             Rhs::Tuple(e.children().collect())
         } else if self.tag(&e, "dict") {
-            Rhs::Dict(self.dict_keys(&e))
+            let keys = self.dict_keys(&e);
+            let nodes = keys
+                .as_ref()
+                .map_or_else(Vec::new, |k| self.dict_nodes(&e, k.len()));
+            Rhs::Dict(keys, nodes)
         } else if self.tag(&e, "display") {
             Rhs::Sequence
         } else if self.single(&e) {

@@ -111,6 +111,7 @@ pub mod text_fix;
 pub mod todo_comment;
 pub mod token_case;
 pub mod tree;
+pub mod unexpected_multiline;
 pub mod unicode_escape;
 pub mod unique;
 pub mod unit_doc;

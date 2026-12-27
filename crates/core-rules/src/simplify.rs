@@ -14,7 +14,8 @@
 //!   several words of them; `inside` lists the tags a `break` may be in besides `loop`; a `yield`
 //!   is also outside in a comprehension), `identical-operands` (`a == a`: a `#binary`, or a
 //!   `#call` of an operator method on an `object` with one argument; `operators` lists the
-//!   operators checked; `fix-compare: true` writes the constant result), `repeat-once` (a call of `method` on an integer of at most `max` with a
+//!   operators checked; `fix-compare: true` writes the constant result), `repeat-once` (a call
+//!   of `method` on an integer of at most `max` with a
 //!   block, in the fields named by `with`: Ruby `0.times { }`), `constant-first` (a comparison
 //!   whose left operand is a constant and whose right is not; `calls` name the functions whose
 //!   call is a constant, `owners` and `members` the `owner.member` constants), `assert-false`
@@ -22,13 +23,15 @@
 //!   the same kind), `lonely-if` (an `if` that is the only statement of an `else`),
 //!   `superfluous-else` (a final `else` after branches that all end in one of the `jump`
 //!   statements `return`, `throw`, `break`, `continue` or `goto`, as words; an `if` with an `else` that does counts, unless `flat: true`: only a jump
-//!   statement itself does).
+//!   statement itself does), `duplicate-condition` (a branch of a chain whose condition an
+//!   earlier branch covers: the condition, or each `or` operand of it, is a whole earlier
+//!   condition or one of its `or` operands; params `or` and `and` are the operators).
 //! - the message has `{name}` where the check passes a name.
 //!
 //! concept: simplify
 //! what: Statements and expressions that say in several words what fewer say, and jumps with nothing to jump out of.
 //! tools: ruff SIM, PLR, RET and B rules, ESLint no-lonely-if no-else-return no-unneeded-ternary no-extra-boolean-cast, RuboCop Lint simplifications
-//! rules: collapsible-if, needless-bool, if-with-same-arms, boolean-conditional, twisted-conditional, negated-comparison, double-negation, redundant-cast, jump-outside, identical-operands, repeat-once, constant-first, assert-false, nested-with, lonely-if, superfluous-else
+//! rules: collapsible-if, needless-bool, if-with-same-arms, boolean-conditional, twisted-conditional, negated-comparison, double-negation, redundant-cast, jump-outside, identical-operands, repeat-once, constant-first, assert-false, nested-with, lonely-if, superfluous-else, no-dupe-else-if
 //! reads: family:simplify
 
 use crate::text_fix::TextFix;
@@ -74,6 +77,10 @@ enum Check {
         jump: Vec<&'static str>,
         flat: bool,
     },
+    DuplicateCondition {
+        or: String,
+        and: String,
+    },
 }
 
 /// What makes an expression a constant besides a literal.
@@ -102,12 +109,6 @@ struct Simplify {
     compare: bool,
 }
 
-fn words(p: &mut Params, key: &str) -> Vec<String> {
-    p.optional(key)
-        .map(|s| s.split_whitespace().map(str::to_string).collect())
-        .unwrap_or_default()
-}
-
 fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String> {
     let name = p.text("check")?;
     let flag = |p: &mut Params, k: &str| {
@@ -129,19 +130,19 @@ fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String
         "negated-comparison" => (
             Check::NegatedComparison {
                 operator: p.text("operator")?,
-                except_in: words(&mut p, "except-in"),
+                except_in: p.words("except-in"),
                 guard: p.flag("except-guard")?,
             },
             vec!["unary"],
         ),
         "double-negation" => (Check::DoubleNegation, vec!["unary"]),
         "redundant-cast" => (
-            Check::RedundantCast(words(&mut p, "calls")),
+            Check::RedundantCast(p.words("calls")),
             vec!["unary", "call"],
         ),
         "jump-outside" => {
             let mut jump = Vec::new();
-            for w in words(&mut p, "jump") {
+            for w in p.words("jump") {
                 match JUMPS.iter().find(|j| **j == w) {
                     Some(j) => jump.push(*j),
                     None => return Err(format!("param `jump`: unknown jump `{w}`")),
@@ -150,13 +151,13 @@ fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String
             (
                 Check::Jump {
                     jump: jump.clone(),
-                    inside: words(&mut p, "inside"),
+                    inside: p.words("inside"),
                 },
                 jump,
             )
         }
         "identical-operands" => (
-            Check::IdenticalOperands(words(&mut p, "operators")),
+            Check::IdenticalOperands(p.words("operators")),
             vec!["binary", "call"],
         ),
         "repeat-once" => (
@@ -166,15 +167,15 @@ fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String
                     .text("max")?
                     .parse()
                     .map_err(|_| "param `max`: not an integer".to_string())?,
-                with: words(&mut p, "with"),
+                with: p.words("with"),
             },
             vec!["call"],
         ),
         "constant-first" => (
             Check::ConstantFirst(Constants {
-                calls: words(&mut p, "calls"),
-                owners: words(&mut p, "owners"),
-                members: words(&mut p, "members"),
+                calls: p.words("calls"),
+                owners: p.words("owners"),
+                members: p.words("members"),
             }),
             vec!["binary"],
         ),
@@ -183,7 +184,7 @@ fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String
         "lonely-if" => (Check::LonelyIf, vec!["conditional"]),
         "superfluous-else" => {
             let mut jump = Vec::new();
-            for w in words(&mut p, "jump") {
+            for w in p.words("jump") {
                 match ["return", "throw", "break", "continue", "goto"]
                     .iter()
                     .find(|j| **j == w)
@@ -195,6 +196,13 @@ fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String
             let flat = p.flag("flat")?;
             (Check::SuperfluousElse { jump, flat }, vec!["conditional"])
         }
+        "duplicate-condition" => (
+            Check::DuplicateCondition {
+                or: p.text("or")?,
+                and: p.text("and")?,
+            },
+            vec!["conditional"],
+        ),
         other => return Err(format!("param `check`: unknown check `{other}`")),
     };
     let compare = p.flag("fix-compare")?;
@@ -302,6 +310,12 @@ impl Rule for Simplify {
             Check::LonelyIf => {
                 if let Some(inner) = lonely_if(g, node) {
                     self.report(ctx, significant_range(&inner, g), "", None);
+                }
+                return;
+            }
+            Check::DuplicateCondition { or, and } => {
+                for c in duplicate_conditions(g, node, or, and) {
+                    self.report(ctx, significant_range(&c, g), "", None);
                 }
                 return;
             }
@@ -604,6 +618,71 @@ fn following(g: &Grammar, n: &SyntaxNode) -> Vec<Branch> {
         } else {
             out.push((e.clone(), false, unblock(g, vec![e])));
         }
+    }
+    out
+}
+
+/// `node` split at the binary operator `op`, parentheses looked through.
+fn operands(g: &Grammar, node: &SyntaxNode, op: &str, out: &mut Vec<SyntaxNode>) {
+    let node = un(node);
+    if g.has_tag(node.kind(), "binary")
+        && g.slot(&node, "operator")
+            .and_then(|o| o.into_token())
+            .is_some_and(|t| t.text() == op)
+        && let (Some(l), Some(r)) = (self::node(g, &node, "left"), self::node(g, &node, "right"))
+    {
+        operands(g, &l, op, out);
+        operands(g, &r, op, out);
+        return;
+    }
+    out.push(node);
+}
+
+/// `node` as an `or` of `and`s of source texts.
+fn disjunction(g: &Grammar, node: &SyntaxNode, or: &str, and: &str) -> Vec<Vec<String>> {
+    let mut ors = Vec::new();
+    operands(g, node, or, &mut ors);
+    ors.iter()
+        .map(|o| {
+            let mut ands = Vec::new();
+            operands(g, o, and, &mut ands);
+            ands.iter().map(code_text).collect()
+        })
+        .collect()
+}
+
+/// The conditions of the branches after `n` that the branches before them cover: each `or` term
+/// of the condition, or of one of its `and` operands, contains all the `and` terms of an earlier
+/// condition's `or` term.
+fn duplicate_conditions(g: &Grammar, n: &SyntaxNode, or: &str, and: &str) -> Vec<SyntaxNode> {
+    if !is_statement_conditional(g, n) || is_elif(g, n) {
+        return Vec::new();
+    }
+    let mut earlier = node(g, n, "condition")
+        .map(|c| disjunction(g, &c, or, and))
+        .into_iter()
+        .collect::<Vec<_>>();
+    let mut out = Vec::new();
+    for (branch, tested, _) in following(g, n) {
+        let Some(test) = tested.then(|| node(g, &branch, "condition")).flatten() else {
+            break;
+        };
+        let test = un(&test);
+        let mut conditions = vec![test.clone()];
+        operands(g, &test, and, &mut conditions);
+        let mut list: Vec<_> = conditions
+            .iter()
+            .map(|c| disjunction(g, c, or, and))
+            .collect();
+        for e in &earlier {
+            for ors in &mut list {
+                ors.retain(|o| !e.iter().any(|a| a.iter().all(|x| o.contains(x))));
+            }
+        }
+        if list.iter().any(Vec::is_empty) {
+            out.push(test.clone());
+        }
+        earlier.push(disjunction(g, &test, or, and));
     }
     out
 }

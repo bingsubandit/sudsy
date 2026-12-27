@@ -16912,7 +16912,7 @@
       "description": "Reports an assignment to a class that is declared by name (`class K {} K = 1;`).",
       "example": {
         "config": null,
-        "fixed": "import d, { n as m } from \"m\";\nimport * as ns from \"ns\";\nconst c = 1; c = 2; c += 1; c++; [c] = [1]; ({ c } = {}); for (c of []) { /* intentionally empty */ }\nclass K { static f() { K = 1; } } K = 2; (class L { f() { L = 1; } });\nfunction g() {} g = 3; (function h() { h = 1; });\nd = 1; m++; ns = 1; ns.x = 1; delete ns.y; ns.a.b = 1; [ns.z] = []; Object.assign(ns, {}); Object.keys(ns);\nconst o = { c }; const [q] = [c]; var v = 1; v = 2; let l = 1; l = 2;\n",
+        "fixed": "import d, { n as m } from \"m\";\nimport * as ns from \"ns\";\nlet c = 1; c = 2; c += 1; c++; [c] = [1]; ({ c } = {}); for (c of []) {}\nclass K { static f() { K = 1; } } K = 2; (class L { f() { L = 1; } });\nfunction g() {} g = 3; (function h() { h = 1; });\nd = 1; m++; ns = 1; ns.x = 1; delete ns.y; ns.a.b = 1; [ns.z] = []; Object.assign(ns, {}); Object.keys(ns);\nconst o = { c }; const [q] = [c]; var v = 1; v = 2; let l = 1; l = 2;\n",
         "input": "import d, { n as m } from \"m\";\nimport * as ns from \"ns\";\nconst c = 1; c = 2; c += 1; c++; [c] = [1]; ({ c } = {}); for (c of []) {}\nclass K { static f() { K = 1; } } K = 2; (class L { f() { L = 1; } });\nfunction g() {} g = 3; (function h() { h = 1; });\nd = 1; m++; ns = 1; ns.x = 1; delete ns.y; ns.a.b = 1; [ns.z] = []; Object.assign(ns, {}); Object.keys(ns);\nconst o = { c }; const [q] = [c]; var v = 1; v = 2; let l = 1; l = 2;\n",
         "language": "js",
         "other_lines": [
@@ -17014,7 +17014,7 @@
       "description": "Reports a write to a `const` variable after its declaration: an assignment, `++` or `--`, or a destructuring target (`[c] = [1]`). The initializer is not a write.",
       "example": {
         "config": null,
-        "fixed": "import d, { n as m } from \"m\";\nimport * as ns from \"ns\";\nconst c = 1; c = 2; c += 1; c++; [c] = [1]; ({ c } = {}); for (c of []) { /* intentionally empty */ }\nclass K { static f() { K = 1; } } K = 2; (class L { f() { L = 1; } });\nfunction g() {} g = 3; (function h() { h = 1; });\nd = 1; m++; ns = 1; ns.x = 1; delete ns.y; ns.a.b = 1; [ns.z] = []; Object.assign(ns, {}); Object.keys(ns);\nconst o = { c }; const [q] = [c]; var v = 1; v = 2; let l = 1; l = 2;\n",
+        "fixed": "import d, { n as m } from \"m\";\nimport * as ns from \"ns\";\nlet c = 1; c = 2; c += 1; c++; [c] = [1]; ({ c } = {}); for (c of []) {}\nclass K { static f() { K = 1; } } K = 2; (class L { f() { L = 1; } });\nfunction g() {} g = 3; (function h() { h = 1; });\nd = 1; m++; ns = 1; ns.x = 1; delete ns.y; ns.a.b = 1; [ns.z] = []; Object.assign(ns, {}); Object.keys(ns);\nconst o = { c }; const [q] = [c]; var v = 1; v = 2; let l = 1; l = 2;\n",
         "input": "import d, { n as m } from \"m\";\nimport * as ns from \"ns\";\nconst c = 1; c = 2; c += 1; c++; [c] = [1]; ({ c } = {}); for (c of []) {}\nclass K { static f() { K = 1; } } K = 2; (class L { f() { L = 1; } });\nfunction g() {} g = 3; (function h() { h = 1; });\nd = 1; m++; ns = 1; ns.x = 1; delete ns.y; ns.a.b = 1; [ns.z] = []; Object.assign(ns, {}); Object.keys(ns);\nconst o = { c }; const [q] = [c]; var v = 1; v = 2; let l = 1; l = 2;\n",
         "language": "js",
         "other_lines": [
@@ -17055,7 +17055,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "no-const-assign",
       "languages": [
         "js"
@@ -17074,7 +17074,7 @@
           "url": "https://eslint.org/docs/latest/rules/no-const-assign"
         }
       ],
-      "why": "Assigning to a `const` throws a `TypeError` when the line runs, so the program fails where the change was meant.\n\nTo fix, declare the variable with `let`, or stop reassigning it."
+      "why": "Assigning to a `const` throws a `TypeError` when the line runs, so the program fails where the change was meant.\n\nTo fix, declare the variable with `let`, or stop reassigning it. The unsafe fix writes `let` for `const` in the declaration."
     },
     {
       "category": "suspicious",
@@ -17758,7 +17758,7 @@
       "description": "Reports an assignment to a function that is declared by name (`function f() {} f = 0;`), also `f++`.",
       "example": {
         "config": null,
-        "fixed": "import d, { n as m } from \"m\";\nimport * as ns from \"ns\";\nconst c = 1; c = 2; c += 1; c++; [c] = [1]; ({ c } = {}); for (c of []) { /* intentionally empty */ }\nclass K { static f() { K = 1; } } K = 2; (class L { f() { L = 1; } });\nfunction g() {} g = 3; (function h() { h = 1; });\nd = 1; m++; ns = 1; ns.x = 1; delete ns.y; ns.a.b = 1; [ns.z] = []; Object.assign(ns, {}); Object.keys(ns);\nconst o = { c }; const [q] = [c]; var v = 1; v = 2; let l = 1; l = 2;\n",
+        "fixed": "import d, { n as m } from \"m\";\nimport * as ns from \"ns\";\nlet c = 1; c = 2; c += 1; c++; [c] = [1]; ({ c } = {}); for (c of []) {}\nclass K { static f() { K = 1; } } K = 2; (class L { f() { L = 1; } });\nfunction g() {} g = 3; (function h() { h = 1; });\nd = 1; m++; ns = 1; ns.x = 1; delete ns.y; ns.a.b = 1; [ns.z] = []; Object.assign(ns, {}); Object.keys(ns);\nconst o = { c }; const [q] = [c]; var v = 1; v = 2; let l = 1; l = 2;\n",
         "input": "import d, { n as m } from \"m\";\nimport * as ns from \"ns\";\nconst c = 1; c = 2; c += 1; c++; [c] = [1]; ({ c } = {}); for (c of []) {}\nclass K { static f() { K = 1; } } K = 2; (class L { f() { L = 1; } });\nfunction g() {} g = 3; (function h() { h = 1; });\nd = 1; m++; ns = 1; ns.x = 1; delete ns.y; ns.a.b = 1; [ns.z] = []; Object.assign(ns, {}); Object.keys(ns);\nconst o = { c }; const [q] = [c]; var v = 1; v = 2; let l = 1; l = 2;\n",
         "language": "js",
         "other_lines": [
@@ -17806,7 +17806,7 @@
       "description": "Reports a write to an imported name (`import a from 'a'; a = 1`, `bb = 2`), and a write to a member of a namespace import (`ns.x = 1`), a `delete ns.y` and `Object.assign(ns, {})`.",
       "example": {
         "config": null,
-        "fixed": "import d, { n as m } from \"m\";\nimport * as ns from \"ns\";\nconst c = 1; c = 2; c += 1; c++; [c] = [1]; ({ c } = {}); for (c of []) { /* intentionally empty */ }\nclass K { static f() { K = 1; } } K = 2; (class L { f() { L = 1; } });\nfunction g() {} g = 3; (function h() { h = 1; });\nd = 1; m++; ns = 1; ns.x = 1; delete ns.y; ns.a.b = 1; [ns.z] = []; Object.assign(ns, {}); Object.keys(ns);\nconst o = { c }; const [q] = [c]; var v = 1; v = 2; let l = 1; l = 2;\n",
+        "fixed": "import d, { n as m } from \"m\";\nimport * as ns from \"ns\";\nlet c = 1; c = 2; c += 1; c++; [c] = [1]; ({ c } = {}); for (c of []) {}\nclass K { static f() { K = 1; } } K = 2; (class L { f() { L = 1; } });\nfunction g() {} g = 3; (function h() { h = 1; });\nd = 1; m++; ns = 1; ns.x = 1; delete ns.y; ns.a.b = 1; [ns.z] = []; Object.assign(ns, {}); Object.keys(ns);\nconst o = { c }; const [q] = [c]; var v = 1; v = 2; let l = 1; l = 2;\n",
         "input": "import d, { n as m } from \"m\";\nimport * as ns from \"ns\";\nconst c = 1; c = 2; c += 1; c++; [c] = [1]; ({ c } = {}); for (c of []) {}\nclass K { static f() { K = 1; } } K = 2; (class L { f() { L = 1; } });\nfunction g() {} g = 3; (function h() { h = 1; });\nd = 1; m++; ns = 1; ns.x = 1; delete ns.y; ns.a.b = 1; [ns.z] = []; Object.assign(ns, {}); Object.keys(ns);\nconst o = { c }; const [q] = [c]; var v = 1; v = 2; let l = 1; l = 2;\n",
         "language": "js",
         "other_lines": [
@@ -18638,11 +18638,11 @@
     {
       "category": "suspicious",
       "default_level": "warn",
-      "description": "Reports a line that begins with `(`, `[` or a template literal right after a line that ends an expression, where the two lines are one expression: `var d = a` followed by `(b);` calls `a(b)`. A line that begins with `/`, `+` or another operator is not reported.",
+      "description": "Reports a line that begins with `(`, `[` or a template literal right after a line that ends an expression, where the two lines are one expression: `var d = a` followed by `(b);` calls `a(b)`. A line that begins with `/`, `+` or another operator is not reported. The unsafe fix ends the first expression with a semicolon.",
       "example": {
         "config": null,
-        "fixed": null,
-        "input": "const a = b\n  (c || d).e();\n",
+        "fixed": "const a = b;\n  (c || d).e();\nx = y;\n[1].forEach(f);\nt = tag;\n`x`;\ncall(p\n  (q));\nr = u?.\n  [v];\nf\n();\n",
+        "input": "const a = b\n  (c || d).e();\nx = y\n[1].forEach(f);\nt = tag\n`x`;\ncall(p\n  (q));\nr = u?.\n  [v];\nf\n();\n",
         "language": "js",
         "other_lines": [],
         "spans": [
@@ -18650,10 +18650,25 @@
             "column": 3,
             "length": 1,
             "line": 2
+          },
+          {
+            "column": 1,
+            "length": 1,
+            "line": 4
+          },
+          {
+            "column": 1,
+            "length": 3,
+            "line": 6
+          },
+          {
+            "column": 3,
+            "length": 1,
+            "line": 8
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "no-unexpected-multiline",
       "languages": [
         "js"
@@ -23522,10 +23537,10 @@
     {
       "category": "correctness",
       "default_level": "warn",
-      "description": "Reports a process name with a character outside `A-Z`, `a-z`, `0-9`, `_` and `-` (`web.1:`, `my app:`). foreman and honcho read a line as a process only when the name matches `[A-Za-z0-9_-]+`; Heroku's article calls the name alphanumeric. No fix.",
+      "description": "Reports a process name with a character outside `A-Z`, `a-z`, `0-9`, `_` and `-` (`web.1:`, `my app:`). foreman and honcho read a line as a process only when the name matches `[A-Za-z0-9_-]+`; Heroku's article calls the name alphanumeric. The unsafe fix writes `-` for each other character (the name may then repeat another).",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "web: bundle exec puma\nweb-1: sleep 1\nmy-app: sleep 1\nok_name-2: sleep 1\n",
         "input": "web: bundle exec puma\nweb.1: sleep 1\nmy app: sleep 1\nok_name-2: sleep 1\n",
         "language": "procfile",
         "other_lines": [],
@@ -23542,7 +23557,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "invalid-process-name",
       "languages": [
         "procfile"
@@ -23585,10 +23600,10 @@
     {
       "category": "correctness",
       "default_level": "warn",
-      "description": "Reports a process name that appears twice, on the second line. overmind stops with \"Process names must be unique\" and honcho asserts. No fix.",
+      "description": "Reports a process name that appears twice, on the second line. overmind stops with \"Process names must be unique\" and honcho asserts. The unsafe fix renames the second process `name_2`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "web: a\nworker: b\nweb_2: c\n",
         "input": "web: a\nworker: b\nweb: c\n",
         "language": "procfile",
         "other_lines": [],
@@ -23600,7 +23615,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "no-duplicate-process-name",
       "languages": [
         "procfile"
@@ -24944,7 +24959,7 @@
       "description": "Reports a `raise` with no exception in code that no `except` clause of its function contains.",
       "example": {
         "config": null,
-        "fixed": "raise NotImplemented\nraise NotImplemented(\"a\")\nraise NotImplementedError\nraise RuntimeError(\"No active exception to reraise\")\n",
+        "fixed": "raise NotImplementedError\nraise NotImplementedError(\"a\")\nraise NotImplementedError\nraise\n",
         "input": "raise NotImplemented\nraise NotImplemented(\"a\")\nraise NotImplementedError\nraise\n",
         "language": "python",
         "other_lines": [
@@ -27972,8 +27987,8 @@
       "description": "Reports a `%` format that has named placeholders (`%(a)s`) applied to a tuple, list or set.",
       "example": {
         "config": null,
-        "fixed": null,
-        "input": "a = b = c = 1\n\"%\" % a\n\"%z\" % a\n\"%s %(x)s\" % a\n\"%(x)s\" % (a,)\n\"%s %s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1, \"y\": 2}\n\"%(x)s %(y)s\" % {\"x\": 1}\n\"%s %s\" % (a,)\n\"%*s\" % {\"x\": 1}\n\"%s\" % a\n\"%s %s\" % (*a,)\n\"%(x)s\" % {\"x\": 1, **a}\n\"%%\" % ()\nb\"%s\" % (a, b)\n",
+        "fixed": "a = b = c = 1\n\"%\" % a\n\"%z\" % a\n\"%s %(x)s\" % a\n\"%(x)s\" % (a,)\n\"%s %s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1}\n\"%(x)s %(y)s\" % {\"x\": 1}\n\"%s %s\" % (a,)\n\"%*s\" % {\"x\": 1}\n\"%s\" % a\n\"%s %s\" % (*a,)\n\"%(x)s\" % {\"x\": 1, **a}\n\"%%\" % ()\nb\"%s\" % (a, b)\n",
+        "input": "a = b = c = 1\n\"%\" % a\n\"%z\" % a\n\"%s %(x)s\" % a\n\"%(x)s\" % (a,)\n\"%s %s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1, \"y\": 2}\n\"%(x)s\" % {\"y\": 2, \"x\": 1}\n\"%(x)s %(y)s\" % {\"x\": 1}\n\"%s %s\" % (a,)\n\"%*s\" % {\"x\": 1}\n\"%s\" % a\n\"%s %s\" % (*a,)\n\"%(x)s\" % {\"x\": 1, **a}\n\"%%\" % ()\nb\"%s\" % (a, b)\n",
         "language": "python",
         "other_lines": [
           2,
@@ -27983,7 +27998,8 @@
           7,
           8,
           9,
-          10
+          10,
+          11
         ],
         "spans": [
           {
@@ -28018,8 +28034,8 @@
       "description": "Reports a `%` format that has several positional placeholders applied to a dict.",
       "example": {
         "config": null,
-        "fixed": null,
-        "input": "a = b = c = 1\n\"%\" % a\n\"%z\" % a\n\"%s %(x)s\" % a\n\"%(x)s\" % (a,)\n\"%s %s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1, \"y\": 2}\n\"%(x)s %(y)s\" % {\"x\": 1}\n\"%s %s\" % (a,)\n\"%*s\" % {\"x\": 1}\n\"%s\" % a\n\"%s %s\" % (*a,)\n\"%(x)s\" % {\"x\": 1, **a}\n\"%%\" % ()\nb\"%s\" % (a, b)\n",
+        "fixed": "a = b = c = 1\n\"%\" % a\n\"%z\" % a\n\"%s %(x)s\" % a\n\"%(x)s\" % (a,)\n\"%s %s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1}\n\"%(x)s %(y)s\" % {\"x\": 1}\n\"%s %s\" % (a,)\n\"%*s\" % {\"x\": 1}\n\"%s\" % a\n\"%s %s\" % (*a,)\n\"%(x)s\" % {\"x\": 1, **a}\n\"%%\" % ()\nb\"%s\" % (a, b)\n",
+        "input": "a = b = c = 1\n\"%\" % a\n\"%z\" % a\n\"%s %(x)s\" % a\n\"%(x)s\" % (a,)\n\"%s %s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1, \"y\": 2}\n\"%(x)s\" % {\"y\": 2, \"x\": 1}\n\"%(x)s %(y)s\" % {\"x\": 1}\n\"%s %s\" % (a,)\n\"%*s\" % {\"x\": 1}\n\"%s\" % a\n\"%s %s\" % (*a,)\n\"%(x)s\" % {\"x\": 1, **a}\n\"%%\" % ()\nb\"%s\" % (a, b)\n",
         "language": "python",
         "other_lines": [
           2,
@@ -28028,7 +28044,8 @@
           5,
           7,
           8,
-          9
+          9,
+          10
         ],
         "spans": [
           {
@@ -28039,7 +28056,7 @@
           {
             "column": 1,
             "length": 16,
-            "line": 10
+            "line": 11
           }
         ]
       },
@@ -28068,8 +28085,8 @@
       "description": "Reports a `%` format applied to a dict that has keys that no placeholder names.",
       "example": {
         "config": null,
-        "fixed": null,
-        "input": "a = b = c = 1\n\"%\" % a\n\"%z\" % a\n\"%s %(x)s\" % a\n\"%(x)s\" % (a,)\n\"%s %s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1, \"y\": 2}\n\"%(x)s %(y)s\" % {\"x\": 1}\n\"%s %s\" % (a,)\n\"%*s\" % {\"x\": 1}\n\"%s\" % a\n\"%s %s\" % (*a,)\n\"%(x)s\" % {\"x\": 1, **a}\n\"%%\" % ()\nb\"%s\" % (a, b)\n",
+        "fixed": "a = b = c = 1\n\"%\" % a\n\"%z\" % a\n\"%s %(x)s\" % a\n\"%(x)s\" % (a,)\n\"%s %s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1}\n\"%(x)s %(y)s\" % {\"x\": 1}\n\"%s %s\" % (a,)\n\"%*s\" % {\"x\": 1}\n\"%s\" % a\n\"%s %s\" % (*a,)\n\"%(x)s\" % {\"x\": 1, **a}\n\"%%\" % ()\nb\"%s\" % (a, b)\n",
+        "input": "a = b = c = 1\n\"%\" % a\n\"%z\" % a\n\"%s %(x)s\" % a\n\"%(x)s\" % (a,)\n\"%s %s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1, \"y\": 2}\n\"%(x)s\" % {\"y\": 2, \"x\": 1}\n\"%(x)s %(y)s\" % {\"x\": 1}\n\"%s %s\" % (a,)\n\"%*s\" % {\"x\": 1}\n\"%s\" % a\n\"%s %s\" % (*a,)\n\"%(x)s\" % {\"x\": 1, **a}\n\"%%\" % ()\nb\"%s\" % (a, b)\n",
         "language": "python",
         "other_lines": [
           2,
@@ -28077,19 +28094,24 @@
           4,
           5,
           6,
-          8,
           9,
-          10
+          10,
+          11
         ],
         "spans": [
           {
             "column": 1,
             "length": 26,
             "line": 7
+          },
+          {
+            "column": 1,
+            "length": 26,
+            "line": 8
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "percent-format-extra-named-arguments",
       "languages": [
         "python"
@@ -28114,8 +28136,8 @@
       "description": "Reports a `\"...\" % x` whose format string does not parse, such as a `%` at the end of the string.",
       "example": {
         "config": null,
-        "fixed": null,
-        "input": "a = b = c = 1\n\"%\" % a\n\"%z\" % a\n\"%s %(x)s\" % a\n\"%(x)s\" % (a,)\n\"%s %s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1, \"y\": 2}\n\"%(x)s %(y)s\" % {\"x\": 1}\n\"%s %s\" % (a,)\n\"%*s\" % {\"x\": 1}\n\"%s\" % a\n\"%s %s\" % (*a,)\n\"%(x)s\" % {\"x\": 1, **a}\n\"%%\" % ()\nb\"%s\" % (a, b)\n",
+        "fixed": "a = b = c = 1\n\"%\" % a\n\"%z\" % a\n\"%s %(x)s\" % a\n\"%(x)s\" % (a,)\n\"%s %s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1}\n\"%(x)s %(y)s\" % {\"x\": 1}\n\"%s %s\" % (a,)\n\"%*s\" % {\"x\": 1}\n\"%s\" % a\n\"%s %s\" % (*a,)\n\"%(x)s\" % {\"x\": 1, **a}\n\"%%\" % ()\nb\"%s\" % (a, b)\n",
+        "input": "a = b = c = 1\n\"%\" % a\n\"%z\" % a\n\"%s %(x)s\" % a\n\"%(x)s\" % (a,)\n\"%s %s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1, \"y\": 2}\n\"%(x)s\" % {\"y\": 2, \"x\": 1}\n\"%(x)s %(y)s\" % {\"x\": 1}\n\"%s %s\" % (a,)\n\"%*s\" % {\"x\": 1}\n\"%s\" % a\n\"%s %s\" % (*a,)\n\"%(x)s\" % {\"x\": 1, **a}\n\"%%\" % ()\nb\"%s\" % (a, b)\n",
         "language": "python",
         "other_lines": [
           3,
@@ -28125,7 +28147,8 @@
           7,
           8,
           9,
-          10
+          10,
+          11
         ],
         "spans": [
           {
@@ -28160,8 +28183,8 @@
       "description": "Reports a `%` format with named placeholders that the dict does not have.",
       "example": {
         "config": null,
-        "fixed": null,
-        "input": "a = b = c = 1\n\"%\" % a\n\"%z\" % a\n\"%s %(x)s\" % a\n\"%(x)s\" % (a,)\n\"%s %s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1, \"y\": 2}\n\"%(x)s %(y)s\" % {\"x\": 1}\n\"%s %s\" % (a,)\n\"%*s\" % {\"x\": 1}\n\"%s\" % a\n\"%s %s\" % (*a,)\n\"%(x)s\" % {\"x\": 1, **a}\n\"%%\" % ()\nb\"%s\" % (a, b)\n",
+        "fixed": "a = b = c = 1\n\"%\" % a\n\"%z\" % a\n\"%s %(x)s\" % a\n\"%(x)s\" % (a,)\n\"%s %s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1}\n\"%(x)s %(y)s\" % {\"x\": 1}\n\"%s %s\" % (a,)\n\"%*s\" % {\"x\": 1}\n\"%s\" % a\n\"%s %s\" % (*a,)\n\"%(x)s\" % {\"x\": 1, **a}\n\"%%\" % ()\nb\"%s\" % (a, b)\n",
+        "input": "a = b = c = 1\n\"%\" % a\n\"%z\" % a\n\"%s %(x)s\" % a\n\"%(x)s\" % (a,)\n\"%s %s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1, \"y\": 2}\n\"%(x)s\" % {\"y\": 2, \"x\": 1}\n\"%(x)s %(y)s\" % {\"x\": 1}\n\"%s %s\" % (a,)\n\"%*s\" % {\"x\": 1}\n\"%s\" % a\n\"%s %s\" % (*a,)\n\"%(x)s\" % {\"x\": 1, **a}\n\"%%\" % ()\nb\"%s\" % (a, b)\n",
         "language": "python",
         "other_lines": [
           2,
@@ -28170,14 +28193,15 @@
           5,
           6,
           7,
-          9,
-          10
+          8,
+          10,
+          11
         ],
         "spans": [
           {
             "column": 1,
             "length": 24,
-            "line": 8
+            "line": 9
           }
         ]
       },
@@ -28206,8 +28230,8 @@
       "description": "Reports a `%` format that has both positional placeholders (`%s`) and named ones (`%(a)s`).",
       "example": {
         "config": null,
-        "fixed": null,
-        "input": "a = b = c = 1\n\"%\" % a\n\"%z\" % a\n\"%s %(x)s\" % a\n\"%(x)s\" % (a,)\n\"%s %s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1, \"y\": 2}\n\"%(x)s %(y)s\" % {\"x\": 1}\n\"%s %s\" % (a,)\n\"%*s\" % {\"x\": 1}\n\"%s\" % a\n\"%s %s\" % (*a,)\n\"%(x)s\" % {\"x\": 1, **a}\n\"%%\" % ()\nb\"%s\" % (a, b)\n",
+        "fixed": "a = b = c = 1\n\"%\" % a\n\"%z\" % a\n\"%s %(x)s\" % a\n\"%(x)s\" % (a,)\n\"%s %s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1}\n\"%(x)s %(y)s\" % {\"x\": 1}\n\"%s %s\" % (a,)\n\"%*s\" % {\"x\": 1}\n\"%s\" % a\n\"%s %s\" % (*a,)\n\"%(x)s\" % {\"x\": 1, **a}\n\"%%\" % ()\nb\"%s\" % (a, b)\n",
+        "input": "a = b = c = 1\n\"%\" % a\n\"%z\" % a\n\"%s %(x)s\" % a\n\"%(x)s\" % (a,)\n\"%s %s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1, \"y\": 2}\n\"%(x)s\" % {\"y\": 2, \"x\": 1}\n\"%(x)s %(y)s\" % {\"x\": 1}\n\"%s %s\" % (a,)\n\"%*s\" % {\"x\": 1}\n\"%s\" % a\n\"%s %s\" % (*a,)\n\"%(x)s\" % {\"x\": 1, **a}\n\"%%\" % ()\nb\"%s\" % (a, b)\n",
         "language": "python",
         "other_lines": [
           2,
@@ -28217,7 +28241,8 @@
           7,
           8,
           9,
-          10
+          10,
+          11
         ],
         "spans": [
           {
@@ -28294,8 +28319,8 @@
       "description": "Reports a `%` format with a `*` width or precision applied to a dict.",
       "example": {
         "config": null,
-        "fixed": null,
-        "input": "a = b = c = 1\n\"%\" % a\n\"%z\" % a\n\"%s %(x)s\" % a\n\"%(x)s\" % (a,)\n\"%s %s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1, \"y\": 2}\n\"%(x)s %(y)s\" % {\"x\": 1}\n\"%s %s\" % (a,)\n\"%*s\" % {\"x\": 1}\n\"%s\" % a\n\"%s %s\" % (*a,)\n\"%(x)s\" % {\"x\": 1, **a}\n\"%%\" % ()\nb\"%s\" % (a, b)\n",
+        "fixed": "a = b = c = 1\n\"%\" % a\n\"%z\" % a\n\"%s %(x)s\" % a\n\"%(x)s\" % (a,)\n\"%s %s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1}\n\"%(x)s %(y)s\" % {\"x\": 1}\n\"%s %s\" % (a,)\n\"%*s\" % {\"x\": 1}\n\"%s\" % a\n\"%s %s\" % (*a,)\n\"%(x)s\" % {\"x\": 1, **a}\n\"%%\" % ()\nb\"%s\" % (a, b)\n",
+        "input": "a = b = c = 1\n\"%\" % a\n\"%z\" % a\n\"%s %(x)s\" % a\n\"%(x)s\" % (a,)\n\"%s %s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1, \"y\": 2}\n\"%(x)s\" % {\"y\": 2, \"x\": 1}\n\"%(x)s %(y)s\" % {\"x\": 1}\n\"%s %s\" % (a,)\n\"%*s\" % {\"x\": 1}\n\"%s\" % a\n\"%s %s\" % (*a,)\n\"%(x)s\" % {\"x\": 1, **a}\n\"%%\" % ()\nb\"%s\" % (a, b)\n",
         "language": "python",
         "other_lines": [
           2,
@@ -28305,13 +28330,14 @@
           6,
           7,
           8,
-          9
+          9,
+          10
         ],
         "spans": [
           {
             "column": 1,
             "length": 16,
-            "line": 10
+            "line": 11
           }
         ]
       },
@@ -28340,8 +28366,8 @@
       "description": "Reports a `%` format with a conversion character that Python does not know, as in `\"%z\" % x`.",
       "example": {
         "config": null,
-        "fixed": null,
-        "input": "a = b = c = 1\n\"%\" % a\n\"%z\" % a\n\"%s %(x)s\" % a\n\"%(x)s\" % (a,)\n\"%s %s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1, \"y\": 2}\n\"%(x)s %(y)s\" % {\"x\": 1}\n\"%s %s\" % (a,)\n\"%*s\" % {\"x\": 1}\n\"%s\" % a\n\"%s %s\" % (*a,)\n\"%(x)s\" % {\"x\": 1, **a}\n\"%%\" % ()\nb\"%s\" % (a, b)\n",
+        "fixed": "a = b = c = 1\n\"%\" % a\n\"%z\" % a\n\"%s %(x)s\" % a\n\"%(x)s\" % (a,)\n\"%s %s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1}\n\"%(x)s %(y)s\" % {\"x\": 1}\n\"%s %s\" % (a,)\n\"%*s\" % {\"x\": 1}\n\"%s\" % a\n\"%s %s\" % (*a,)\n\"%(x)s\" % {\"x\": 1, **a}\n\"%%\" % ()\nb\"%s\" % (a, b)\n",
+        "input": "a = b = c = 1\n\"%\" % a\n\"%z\" % a\n\"%s %(x)s\" % a\n\"%(x)s\" % (a,)\n\"%s %s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1, \"y\": 2}\n\"%(x)s\" % {\"y\": 2, \"x\": 1}\n\"%(x)s %(y)s\" % {\"x\": 1}\n\"%s %s\" % (a,)\n\"%*s\" % {\"x\": 1}\n\"%s\" % a\n\"%s %s\" % (*a,)\n\"%(x)s\" % {\"x\": 1, **a}\n\"%%\" % ()\nb\"%s\" % (a, b)\n",
         "language": "python",
         "other_lines": [
           2,
@@ -28351,7 +28377,8 @@
           7,
           8,
           9,
-          10
+          10,
+          11
         ],
         "spans": [
           {
@@ -28499,7 +28526,7 @@
       "description": "Reports a `raise` of `NotImplemented`, with or without a call.",
       "example": {
         "config": null,
-        "fixed": "raise NotImplemented\nraise NotImplemented(\"a\")\nraise NotImplementedError\nraise RuntimeError(\"No active exception to reraise\")\n",
+        "fixed": "raise NotImplementedError\nraise NotImplementedError(\"a\")\nraise NotImplementedError\nraise\n",
         "input": "raise NotImplemented\nraise NotImplemented(\"a\")\nraise NotImplementedError\nraise\n",
         "language": "python",
         "other_lines": [
@@ -28518,7 +28545,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "safe",
       "id": "raise-not-implemented",
       "languages": [
         "python"
@@ -28535,7 +28562,7 @@
           "url": "https://docs.astral.sh/ruff/rules/F901/"
         }
       ],
-      "why": "`NotImplemented` is the value that binary operators return to say \"I cannot do this for that type\". It is not an exception, so raising it fails with a `TypeError` that hides the real reason.\n\nTo fix, raise `NotImplementedError`."
+      "why": "`NotImplemented` is the value that binary operators return to say \"I cannot do this for that type\". It is not an exception, so raising it fails with a `TypeError` that hides the real reason.\n\nTo fix, raise `NotImplementedError`; the safe fix does."
     },
     {
       "category": "suspicious",
@@ -30531,25 +30558,27 @@
       "description": "Reports a constant, class or module defined directly in a block. `enums` blocks (Sorbet) are not reported.",
       "example": {
         "config": null,
-        "fixed": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  private\n  private_class_method def self.baz; end\n  def qux; end\nend\nclass C\n  def run\n    super\n  end\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
-        "input": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  private\n  def self.baz; end\n  private\n  def qux; end\n  public\nend\nclass C\n  def run\n    super\n  end\n  private\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
+        "fixed": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return\n  end\n  def bar(a, b = 1)\n    super\n  end\n  def ==(_other)\n    return 1\n  end\n  def []=(_k, v)\n    return\n  end\n  def initialize_copy(_o)\n    return 1\n  end\n  def self.initialize\n    return\n  end\n  def foo=(v)\n    return if v\n    -> { return 1 }.call\n    define_method(:x) { return 2 }\n  end\n  private\n  private_class_method def self.baz; end\n  def qux; end\nend\nclass C\n  def run\n    super\n  end\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
+        "input": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  def ==(_other)\n    return 1\n  end\n  def []=(_k, v)\n    return v\n  end\n  def initialize_copy(_o)\n    return 1\n  end\n  def self.initialize\n    return 1, 2\n  end\n  def foo=(v)\n    return if v\n    -> { return 1 }.call\n    define_method(:x) { return 2 }\n  end\n  private\n  def self.baz; end\n  private\n  def qux; end\n  public\nend\nclass C\n  def run\n    super\n  end\n  private\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
         "language": "ruby",
         "other_lines": [
           1,
           3,
           7,
-          13,
-          14,
           16,
-          19,
           22,
-          25
+          30,
+          31,
+          33,
+          36,
+          39,
+          42
         ],
         "spans": [
           {
             "column": 12,
             "length": 5,
-            "line": 28
+            "line": 45
           }
         ]
       },
@@ -30727,25 +30756,27 @@
       "description": "Reports `private` or `protected` before `def self.name`, which does not affect it. `private_class_method :name` in the class makes the method private on purpose and is not reported.",
       "example": {
         "config": null,
-        "fixed": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  private\n  private_class_method def self.baz; end\n  def qux; end\nend\nclass C\n  def run\n    super\n  end\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
-        "input": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  private\n  def self.baz; end\n  private\n  def qux; end\n  public\nend\nclass C\n  def run\n    super\n  end\n  private\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
+        "fixed": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return\n  end\n  def bar(a, b = 1)\n    super\n  end\n  def ==(_other)\n    return 1\n  end\n  def []=(_k, v)\n    return\n  end\n  def initialize_copy(_o)\n    return 1\n  end\n  def self.initialize\n    return\n  end\n  def foo=(v)\n    return if v\n    -> { return 1 }.call\n    define_method(:x) { return 2 }\n  end\n  private\n  private_class_method def self.baz; end\n  def qux; end\nend\nclass C\n  def run\n    super\n  end\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
+        "input": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  def ==(_other)\n    return 1\n  end\n  def []=(_k, v)\n    return v\n  end\n  def initialize_copy(_o)\n    return 1\n  end\n  def self.initialize\n    return 1, 2\n  end\n  def foo=(v)\n    return if v\n    -> { return 1 }.call\n    define_method(:x) { return 2 }\n  end\n  private\n  def self.baz; end\n  private\n  def qux; end\n  public\nend\nclass C\n  def run\n    super\n  end\n  private\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
         "language": "ruby",
         "other_lines": [
           1,
           3,
           7,
-          14,
           16,
-          19,
           22,
-          25,
-          28
+          31,
+          33,
+          36,
+          39,
+          42,
+          45
         ],
         "spans": [
           {
             "column": 3,
             "length": 3,
-            "line": 13
+            "line": 30
           }
         ]
       },
@@ -30774,19 +30805,21 @@
       "description": "Reports a class that inherits `Exception` directly (`class A < Exception`, `Class.new(Exception)`).",
       "example": {
         "config": null,
-        "fixed": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  private\n  private_class_method def self.baz; end\n  def qux; end\nend\nclass C\n  def run\n    super\n  end\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
-        "input": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  private\n  def self.baz; end\n  private\n  def qux; end\n  public\nend\nclass C\n  def run\n    super\n  end\n  private\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
+        "fixed": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return\n  end\n  def bar(a, b = 1)\n    super\n  end\n  def ==(_other)\n    return 1\n  end\n  def []=(_k, v)\n    return\n  end\n  def initialize_copy(_o)\n    return 1\n  end\n  def self.initialize\n    return\n  end\n  def foo=(v)\n    return if v\n    -> { return 1 }.call\n    define_method(:x) { return 2 }\n  end\n  private\n  private_class_method def self.baz; end\n  def qux; end\nend\nclass C\n  def run\n    super\n  end\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
+        "input": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  def ==(_other)\n    return 1\n  end\n  def []=(_k, v)\n    return v\n  end\n  def initialize_copy(_o)\n    return 1\n  end\n  def self.initialize\n    return 1, 2\n  end\n  def foo=(v)\n    return if v\n    -> { return 1 }.call\n    define_method(:x) { return 2 }\n  end\n  private\n  def self.baz; end\n  private\n  def qux; end\n  public\nend\nclass C\n  def run\n    super\n  end\n  private\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
         "language": "ruby",
         "other_lines": [
           3,
           7,
-          13,
-          14,
           16,
-          19,
           22,
-          25,
-          28
+          30,
+          31,
+          33,
+          36,
+          39,
+          42,
+          45
         ],
         "spans": [
           {
@@ -30928,25 +30961,27 @@
       "description": "Reports `initialize` of a class with a parent other than `Object`, and the callbacks `inherited` and `method_added`, that do not call `super`.",
       "example": {
         "config": null,
-        "fixed": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  private\n  private_class_method def self.baz; end\n  def qux; end\nend\nclass C\n  def run\n    super\n  end\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
-        "input": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  private\n  def self.baz; end\n  private\n  def qux; end\n  public\nend\nclass C\n  def run\n    super\n  end\n  private\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
+        "fixed": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return\n  end\n  def bar(a, b = 1)\n    super\n  end\n  def ==(_other)\n    return 1\n  end\n  def []=(_k, v)\n    return\n  end\n  def initialize_copy(_o)\n    return 1\n  end\n  def self.initialize\n    return\n  end\n  def foo=(v)\n    return if v\n    -> { return 1 }.call\n    define_method(:x) { return 2 }\n  end\n  private\n  private_class_method def self.baz; end\n  def qux; end\nend\nclass C\n  def run\n    super\n  end\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
+        "input": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  def ==(_other)\n    return 1\n  end\n  def []=(_k, v)\n    return v\n  end\n  def initialize_copy(_o)\n    return 1\n  end\n  def self.initialize\n    return 1, 2\n  end\n  def foo=(v)\n    return if v\n    -> { return 1 }.call\n    define_method(:x) { return 2 }\n  end\n  private\n  def self.baz; end\n  private\n  def qux; end\n  public\nend\nclass C\n  def run\n    super\n  end\n  private\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
         "language": "ruby",
         "other_lines": [
           1,
           3,
           7,
-          13,
-          14,
           16,
-          19,
           22,
-          28
+          30,
+          31,
+          33,
+          36,
+          39,
+          45
         ],
         "spans": [
           {
             "column": 3,
             "length": 1,
-            "line": 25
+            "line": 42
           }
         ]
       },
@@ -31259,29 +31294,39 @@
       "description": "Reports `return value` in `initialize` or a setter method, whose result is ignored.",
       "example": {
         "config": null,
-        "fixed": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  private\n  private_class_method def self.baz; end\n  def qux; end\nend\nclass C\n  def run\n    super\n  end\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
-        "input": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  private\n  def self.baz; end\n  private\n  def qux; end\n  public\nend\nclass C\n  def run\n    super\n  end\n  private\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
+        "fixed": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return\n  end\n  def bar(a, b = 1)\n    super\n  end\n  def ==(_other)\n    return 1\n  end\n  def []=(_k, v)\n    return\n  end\n  def initialize_copy(_o)\n    return 1\n  end\n  def self.initialize\n    return\n  end\n  def foo=(v)\n    return if v\n    -> { return 1 }.call\n    define_method(:x) { return 2 }\n  end\n  private\n  private_class_method def self.baz; end\n  def qux; end\nend\nclass C\n  def run\n    super\n  end\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
+        "input": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  def ==(_other)\n    return 1\n  end\n  def []=(_k, v)\n    return v\n  end\n  def initialize_copy(_o)\n    return 1\n  end\n  def self.initialize\n    return 1, 2\n  end\n  def foo=(v)\n    return if v\n    -> { return 1 }.call\n    define_method(:x) { return 2 }\n  end\n  private\n  def self.baz; end\n  private\n  def qux; end\n  public\nend\nclass C\n  def run\n    super\n  end\n  private\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
         "language": "ruby",
         "other_lines": [
           1,
           3,
-          13,
-          14,
-          16,
-          19,
-          22,
-          25,
-          28
+          30,
+          31,
+          33,
+          36,
+          39,
+          42,
+          45
         ],
         "spans": [
           {
             "column": 5,
             "length": 6,
             "line": 7
+          },
+          {
+            "column": 5,
+            "length": 6,
+            "line": 16
+          },
+          {
+            "column": 5,
+            "length": 6,
+            "line": 22
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "return-in-void-context",
       "languages": [
         "ruby"
@@ -31298,7 +31343,7 @@
           "url": "https://docs.rubocop.org/rubocop/latest/cops_lint.html#lintreturninvoidcontext"
         }
       ],
-      "why": "`new` always returns the new object, and an assignment `a.x = 1` evaluates to `1` whatever the setter returns. The value cannot be used by anyone, so it is a sign of a misunderstanding.\n\nTo fix, return nothing: `return` alone is fine."
+      "why": "`new` always returns the new object, and an assignment `a.x = 1` evaluates to `1` whatever the setter returns. The value cannot be used by anyone, so it is a sign of a misunderstanding.\n\nTo fix, return nothing: `return` alone is fine (the unsafe fix writes it)."
     },
     {
       "category": "suspicious",
@@ -31513,18 +31558,20 @@
       "description": "Reports a method whose whole body is a bare `super`.",
       "example": {
         "config": null,
-        "fixed": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  private\n  private_class_method def self.baz; end\n  def qux; end\nend\nclass C\n  def run\n    super\n  end\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
-        "input": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  private\n  def self.baz; end\n  private\n  def qux; end\n  public\nend\nclass C\n  def run\n    super\n  end\n  private\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
+        "fixed": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return\n  end\n  def bar(a, b = 1)\n    super\n  end\n  def ==(_other)\n    return 1\n  end\n  def []=(_k, v)\n    return\n  end\n  def initialize_copy(_o)\n    return 1\n  end\n  def self.initialize\n    return\n  end\n  def foo=(v)\n    return if v\n    -> { return 1 }.call\n    define_method(:x) { return 2 }\n  end\n  private\n  private_class_method def self.baz; end\n  def qux; end\nend\nclass C\n  def run\n    super\n  end\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
+        "input": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  def ==(_other)\n    return 1\n  end\n  def []=(_k, v)\n    return v\n  end\n  def initialize_copy(_o)\n    return 1\n  end\n  def self.initialize\n    return 1, 2\n  end\n  def foo=(v)\n    return if v\n    -> { return 1 }.call\n    define_method(:x) { return 2 }\n  end\n  private\n  def self.baz; end\n  private\n  def qux; end\n  public\nend\nclass C\n  def run\n    super\n  end\n  private\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
         "language": "ruby",
         "other_lines": [
           1,
           7,
-          13,
-          14,
           16,
           22,
-          25,
-          28
+          30,
+          31,
+          33,
+          39,
+          42,
+          45
         ],
         "spans": [
           {
@@ -31535,7 +31582,7 @@
           {
             "column": 3,
             "length": 1,
-            "line": 19
+            "line": 36
           }
         ]
       },
@@ -32128,24 +32175,26 @@
       "description": "Reports a pipeline from `find` into `xargs` without `-print0` and `-0`.",
       "example": {
         "config": null,
-        "fixed": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a -o -f b ]\n[ -a file ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . -print0 | xargs -0 rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
-        "input": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a -o -f b ]\n[ -a file ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . | xargs rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
+        "fixed": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a ] || [ -f b ]\n[ -a file ]\n[ \"$a\" = b ] && [ -d c ]\n[ -f a -o -f b -o -f c ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . -print0 | xargs -0 rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
+        "input": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a -o -f b ]\n[ -a file ]\n[ \"$a\" = b -a -d c ]\n[ -f a -o -f b -o -f c ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . | xargs rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
         "language": "shell",
         "other_lines": [
           1,
           2,
           4,
+          6,
           7,
-          8,
+          9,
           10,
-          11,
-          13
+          12,
+          13,
+          15
         ],
         "spans": [
           {
             "column": 1,
             "length": 17,
-            "line": 14
+            "line": 16
           }
         ]
       },
@@ -32288,24 +32337,26 @@
       "description": "Reports a `for` loop over the output of `find`.",
       "example": {
         "config": null,
-        "fixed": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a -o -f b ]\n[ -a file ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . -print0 | xargs -0 rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
-        "input": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a -o -f b ]\n[ -a file ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . | xargs rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
+        "fixed": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a ] || [ -f b ]\n[ -a file ]\n[ \"$a\" = b ] && [ -d c ]\n[ -f a -o -f b -o -f c ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . -print0 | xargs -0 rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
+        "input": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a -o -f b ]\n[ -a file ]\n[ \"$a\" = b -a -d c ]\n[ -f a -o -f b -o -f c ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . | xargs rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
         "language": "shell",
         "other_lines": [
           1,
           2,
           4,
+          6,
           7,
-          8,
+          9,
           10,
-          11,
-          14
+          12,
+          13,
+          16
         ],
         "spans": [
           {
             "column": 1,
             "length": 38,
-            "line": 13
+            "line": 15
           }
         ]
       },
@@ -32334,28 +32385,30 @@
       "description": "Reports a `for` loop over the output of `ls`.",
       "example": {
         "config": null,
-        "fixed": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a -o -f b ]\n[ -a file ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . -print0 | xargs -0 rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
-        "input": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a -o -f b ]\n[ -a file ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . | xargs rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
+        "fixed": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a ] || [ -f b ]\n[ -a file ]\n[ \"$a\" = b ] && [ -d c ]\n[ -f a -o -f b -o -f c ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . -print0 | xargs -0 rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
+        "input": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a -o -f b ]\n[ -a file ]\n[ \"$a\" = b -a -d c ]\n[ -f a -o -f b -o -f c ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . | xargs rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
         "language": "shell",
         "other_lines": [
           1,
           2,
           4,
+          6,
           7,
-          8,
-          13,
-          14
+          9,
+          10,
+          15,
+          16
         ],
         "spans": [
           {
             "column": 1,
             "length": 26,
-            "line": 10
+            "line": 12
           },
           {
             "column": 1,
             "length": 30,
-            "line": 11
+            "line": 13
           }
         ]
       },
@@ -33187,28 +33240,38 @@
       "description": "Reports a `[ ]` test that joins conditions with `-a` or `-o`.",
       "example": {
         "config": null,
-        "fixed": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a -o -f b ]\n[ -a file ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . -print0 | xargs -0 rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
-        "input": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a -o -f b ]\n[ -a file ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . | xargs rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
+        "fixed": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a ] || [ -f b ]\n[ -a file ]\n[ \"$a\" = b ] && [ -d c ]\n[ -f a -o -f b -o -f c ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . -print0 | xargs -0 rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
+        "input": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a -o -f b ]\n[ -a file ]\n[ \"$a\" = b -a -d c ]\n[ -f a -o -f b -o -f c ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . | xargs rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
         "language": "shell",
         "other_lines": [
           1,
           2,
-          7,
-          8,
+          9,
           10,
-          11,
+          12,
           13,
-          14
+          15,
+          16
         ],
         "spans": [
           {
             "column": 1,
             "length": 16,
             "line": 4
+          },
+          {
+            "column": 1,
+            "length": 20,
+            "line": 6
+          },
+          {
+            "column": 1,
+            "length": 24,
+            "line": 7
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "test-and-or",
       "languages": [
         "shell"
@@ -33225,7 +33288,7 @@
           "url": "https://www.shellcheck.net/wiki/SC2166"
         }
       ],
-      "why": "POSIX marks `-a` and `-o` obsolescent: with operands that look like operators (`[ \"$a\" = -o -a x ]`) the result is not defined and shells disagree. `&&` and `||` between two tests have no such ambiguity.\n\nTo fix, write `[ a ] && [ b ]`, or use `[[ ]]`."
+      "why": "POSIX marks `-a` and `-o` obsolescent: with operands that look like operators (`[ \"$a\" = -o -a x ]`) the result is not defined and shells disagree. `&&` and `||` between two tests have no such ambiguity.\n\nTo fix, write `[ a ] && [ b ]`, or use `[[ ]]`. The unsafe fix splits a test of exactly two simple conditions (`-f a`, `$x = y`) into two tests joined by `&&` or `||`; it changes the meaning when the test is an operand of another `&&` or `||` or is negated."
     },
     {
       "category": "style",
@@ -33233,17 +33296,19 @@
       "description": "Reports a test that compares `$?` with a number, as in `[ $? -eq 0 ]`.",
       "example": {
         "config": null,
-        "fixed": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a -o -f b ]\n[ -a file ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . -print0 | xargs -0 rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
-        "input": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a -o -f b ]\n[ -a file ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . | xargs rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
+        "fixed": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a ] || [ -f b ]\n[ -a file ]\n[ \"$a\" = b ] && [ -d c ]\n[ -f a -o -f b -o -f c ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . -print0 | xargs -0 rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
+        "input": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a -o -f b ]\n[ -a file ]\n[ \"$a\" = b -a -d c ]\n[ -f a -o -f b -o -f c ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . | xargs rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
         "language": "shell",
         "other_lines": [
           4,
+          6,
           7,
-          8,
+          9,
           10,
-          11,
+          12,
           13,
-          14
+          15,
+          16
         ],
         "spans": [
           {
@@ -33338,28 +33403,30 @@
       "description": "Reports a test that negates `-z` or `-n`, as in `[ ! -z \"$x\" ]`.",
       "example": {
         "config": null,
-        "fixed": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a -o -f b ]\n[ -a file ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . -print0 | xargs -0 rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
-        "input": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a -o -f b ]\n[ -a file ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . | xargs rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
+        "fixed": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a ] || [ -f b ]\n[ -a file ]\n[ \"$a\" = b ] && [ -d c ]\n[ -f a -o -f b -o -f c ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . -print0 | xargs -0 rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
+        "input": "if [ $? -eq 0 ]; then :; fi\nif [ \"$?\" != 0 ]; then :; fi\n[ $x -eq 0 ]\n[ -f a -o -f b ]\n[ -a file ]\n[ \"$a\" = b -a -d c ]\n[ -f a -o -f b -o -f c ]\n[[ -f a && -f b ]]\n[ ! -z \"$x\" ]\n[ ! -n \"$x\" ]\n[ -z \"$x\" ]\nfor f in $(ls); do :; done\nfor f in `ls /tmp`; do :; done\nfor f in *.txt; do :; done\nfor f in $(find . -name x); do :; done\nfind . | xargs rm\nfind . -print0 | xargs -0 rm\nfind . | xargs -0 rm\nfind . -name x | wc -l\n",
         "language": "shell",
         "other_lines": [
           1,
           2,
           4,
-          10,
-          11,
+          6,
+          7,
+          12,
           13,
-          14
+          15,
+          16
         ],
         "spans": [
           {
             "column": 1,
             "length": 13,
-            "line": 7
+            "line": 9
           },
           {
             "column": 1,
             "length": 13,
-            "line": 8
+            "line": 10
           }
         ]
       },
@@ -33830,15 +33897,16 @@
       "description": "Reports `SELECT DISTINCT` in a query that has `GROUP BY`.",
       "example": {
         "config": null,
-        "fixed": null,
-        "input": "select a from t where a = null and b <> null and c != NULL and null = d;\nselect a from t where a is null and b is not null and c = 'null';\nselect distinct a from t group by a;\nselect distinct a from t;\nselect a from t group by a;\nselect a as a, b as c, d.e as e from t;\nselect a from t as x join u as x on x.a = x.b;\nselect a from t join u on t.a = u.a join t on t.a = t.b;\nselect a from t join u on t.a = u.a join v on t.a = v.b;\nwith a as (select 1), b as (select 2), c as (select * from a) select * from c;\nwith recursive r as (select 1 union all select n from r) select 2;\n",
+        "fixed": "select a from t where a = null and b <> null and c != NULL and null = d;\nselect a from t where a is null and b is not null and c = 'null';\nselect distinct a from t group by a;\nselect distinct a from t;\nselect a from t group by a;\nselect a, b as c, d.e as e from t;\nselect a from t as x join u as x on x.a = x.b;\nselect a from t join u on t.a = u.a join t on t.a = t.b;\nselect a from t join u on t.a = u.a join v on t.a = v.b;\nwith a as (select 1), b as (select 2), c as (select * from a) select * from c;\nwith recursive r as (select 1 union all select n from r) select 2;\nwith a as (select 1) select 2;\n",
+        "input": "select a from t where a = null and b <> null and c != NULL and null = d;\nselect a from t where a is null and b is not null and c = 'null';\nselect distinct a from t group by a;\nselect distinct a from t;\nselect a from t group by a;\nselect a as a, b as c, d.e as e from t;\nselect a from t as x join u as x on x.a = x.b;\nselect a from t join u on t.a = u.a join t on t.a = t.b;\nselect a from t join u on t.a = u.a join v on t.a = v.b;\nwith a as (select 1), b as (select 2), c as (select * from a) select * from c;\nwith recursive r as (select 1 union all select n from r) select 2;\nwith a as (select 1) select 2;\n",
         "language": "sql",
         "other_lines": [
           1,
           6,
           7,
           8,
-          10
+          10,
+          12
         ],
         "spans": [
           {
@@ -33916,14 +33984,15 @@
       "description": "Reports two tables of one `FROM` clause with the same alias, or the same name when there is no alias.",
       "example": {
         "config": null,
-        "fixed": null,
-        "input": "select a from t where a = null and b <> null and c != NULL and null = d;\nselect a from t where a is null and b is not null and c = 'null';\nselect distinct a from t group by a;\nselect distinct a from t;\nselect a from t group by a;\nselect a as a, b as c, d.e as e from t;\nselect a from t as x join u as x on x.a = x.b;\nselect a from t join u on t.a = u.a join t on t.a = t.b;\nselect a from t join u on t.a = u.a join v on t.a = v.b;\nwith a as (select 1), b as (select 2), c as (select * from a) select * from c;\nwith recursive r as (select 1 union all select n from r) select 2;\n",
+        "fixed": "select a from t where a = null and b <> null and c != NULL and null = d;\nselect a from t where a is null and b is not null and c = 'null';\nselect distinct a from t group by a;\nselect distinct a from t;\nselect a from t group by a;\nselect a, b as c, d.e as e from t;\nselect a from t as x join u as x on x.a = x.b;\nselect a from t join u on t.a = u.a join t on t.a = t.b;\nselect a from t join u on t.a = u.a join v on t.a = v.b;\nwith a as (select 1), b as (select 2), c as (select * from a) select * from c;\nwith recursive r as (select 1 union all select n from r) select 2;\nwith a as (select 1) select 2;\n",
+        "input": "select a from t where a = null and b <> null and c != NULL and null = d;\nselect a from t where a is null and b is not null and c = 'null';\nselect distinct a from t group by a;\nselect distinct a from t;\nselect a from t group by a;\nselect a as a, b as c, d.e as e from t;\nselect a from t as x join u as x on x.a = x.b;\nselect a from t join u on t.a = u.a join t on t.a = t.b;\nselect a from t join u on t.a = u.a join v on t.a = v.b;\nwith a as (select 1), b as (select 2), c as (select * from a) select * from c;\nwith recursive r as (select 1 union all select n from r) select 2;\nwith a as (select 1) select 2;\n",
         "language": "sql",
         "other_lines": [
           1,
           3,
           6,
-          10
+          10,
+          12
         ],
         "spans": [
           {
@@ -34569,18 +34638,19 @@
     {
       "category": "correctness",
       "default_level": "warn",
-      "description": "Reports `= NULL`, `<> NULL` and `!= NULL`.",
+      "description": "Reports `= NULL`, `<> NULL` and `!= NULL`. The unsafe fix writes `IS NULL` or `IS NOT NULL` for the operator when `NULL` is on its right: the query then finds the rows it was meant to, which changes its result.",
       "example": {
         "config": null,
-        "fixed": null,
-        "input": "select a from t where a = null and b <> null and c != NULL and null = d;\nselect a from t where a is null and b is not null and c = 'null';\nselect distinct a from t group by a;\nselect distinct a from t;\nselect a from t group by a;\nselect a as a, b as c, d.e as e from t;\nselect a from t as x join u as x on x.a = x.b;\nselect a from t join u on t.a = u.a join t on t.a = t.b;\nselect a from t join u on t.a = u.a join v on t.a = v.b;\nwith a as (select 1), b as (select 2), c as (select * from a) select * from c;\nwith recursive r as (select 1 union all select n from r) select 2;\n",
+        "fixed": "select a from t where a = null and b <> null and c != NULL and null = d;\nselect a from t where a is null and b is not null and c = 'null';\nselect distinct a from t group by a;\nselect distinct a from t;\nselect a from t group by a;\nselect a, b as c, d.e as e from t;\nselect a from t as x join u as x on x.a = x.b;\nselect a from t join u on t.a = u.a join t on t.a = t.b;\nselect a from t join u on t.a = u.a join v on t.a = v.b;\nwith a as (select 1), b as (select 2), c as (select * from a) select * from c;\nwith recursive r as (select 1 union all select n from r) select 2;\nwith a as (select 1) select 2;\n",
+        "input": "select a from t where a = null and b <> null and c != NULL and null = d;\nselect a from t where a is null and b is not null and c = 'null';\nselect distinct a from t group by a;\nselect distinct a from t;\nselect a from t group by a;\nselect a as a, b as c, d.e as e from t;\nselect a from t as x join u as x on x.a = x.b;\nselect a from t join u on t.a = u.a join t on t.a = t.b;\nselect a from t join u on t.a = u.a join v on t.a = v.b;\nwith a as (select 1), b as (select 2), c as (select * from a) select * from c;\nwith recursive r as (select 1 union all select n from r) select 2;\nwith a as (select 1) select 2;\n",
         "language": "sql",
         "other_lines": [
           3,
           6,
           7,
           8,
-          10
+          10,
+          12
         ],
         "spans": [
           {
@@ -34605,7 +34675,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "null-comparison",
       "languages": [
         "sql"
@@ -34726,18 +34796,19 @@
     {
       "category": "cleanup",
       "default_level": "off",
-      "description": "Reports an alias that repeats the name it is given to, as in `a AS a`.",
+      "description": "Reports an alias that repeats the name it is given to, as in `a AS a`. The fix deletes the alias (and its `AS`): the name of the column stays.",
       "example": {
         "config": null,
-        "fixed": null,
-        "input": "select a from t where a = null and b <> null and c != NULL and null = d;\nselect a from t where a is null and b is not null and c = 'null';\nselect distinct a from t group by a;\nselect distinct a from t;\nselect a from t group by a;\nselect a as a, b as c, d.e as e from t;\nselect a from t as x join u as x on x.a = x.b;\nselect a from t join u on t.a = u.a join t on t.a = t.b;\nselect a from t join u on t.a = u.a join v on t.a = v.b;\nwith a as (select 1), b as (select 2), c as (select * from a) select * from c;\nwith recursive r as (select 1 union all select n from r) select 2;\n",
+        "fixed": "select a from t where a = null and b <> null and c != NULL and null = d;\nselect a from t where a is null and b is not null and c = 'null';\nselect distinct a from t group by a;\nselect distinct a from t;\nselect a from t group by a;\nselect a, b as c, d.e as e from t;\nselect a from t as x join u as x on x.a = x.b;\nselect a from t join u on t.a = u.a join t on t.a = t.b;\nselect a from t join u on t.a = u.a join v on t.a = v.b;\nwith a as (select 1), b as (select 2), c as (select * from a) select * from c;\nwith recursive r as (select 1 union all select n from r) select 2;\nwith a as (select 1) select 2;\n",
+        "input": "select a from t where a = null and b <> null and c != NULL and null = d;\nselect a from t where a is null and b is not null and c = 'null';\nselect distinct a from t group by a;\nselect distinct a from t;\nselect a from t group by a;\nselect a as a, b as c, d.e as e from t;\nselect a from t as x join u as x on x.a = x.b;\nselect a from t join u on t.a = u.a join t on t.a = t.b;\nselect a from t join u on t.a = u.a join v on t.a = v.b;\nwith a as (select 1), b as (select 2), c as (select * from a) select * from c;\nwith recursive r as (select 1 union all select n from r) select 2;\nwith a as (select 1) select 2;\n",
         "language": "sql",
         "other_lines": [
           1,
           3,
           7,
           8,
-          10
+          10,
+          12
         ],
         "spans": [
           {
@@ -34747,7 +34818,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "safe",
       "id": "self-alias",
       "languages": [
         "sql"
@@ -35054,11 +35125,11 @@
     {
       "category": "suspicious",
       "default_level": "warn",
-      "description": "Reports a common table expression that nothing in the `WITH` statement refers to.",
+      "description": "Reports a common table expression that nothing in the `WITH` statement refers to. The unsafe fix deletes it (the whole `WITH` when it is the only one), unless it holds an `INSERT`, `UPDATE` or `DELETE`, which has an effect.",
       "example": {
         "config": null,
-        "fixed": null,
-        "input": "select a from t where a = null and b <> null and c != NULL and null = d;\nselect a from t where a is null and b is not null and c = 'null';\nselect distinct a from t group by a;\nselect distinct a from t;\nselect a from t group by a;\nselect a as a, b as c, d.e as e from t;\nselect a from t as x join u as x on x.a = x.b;\nselect a from t join u on t.a = u.a join t on t.a = t.b;\nselect a from t join u on t.a = u.a join v on t.a = v.b;\nwith a as (select 1), b as (select 2), c as (select * from a) select * from c;\nwith recursive r as (select 1 union all select n from r) select 2;\n",
+        "fixed": "select a from t where a = null and b <> null and c != NULL and null = d;\nselect a from t where a is null and b is not null and c = 'null';\nselect distinct a from t group by a;\nselect distinct a from t;\nselect a from t group by a;\nselect a, b as c, d.e as e from t;\nselect a from t as x join u as x on x.a = x.b;\nselect a from t join u on t.a = u.a join t on t.a = t.b;\nselect a from t join u on t.a = u.a join v on t.a = v.b;\nwith a as (select 1), b as (select 2), c as (select * from a) select * from c;\nwith recursive r as (select 1 union all select n from r) select 2;\nwith a as (select 1) select 2;\n",
+        "input": "select a from t where a = null and b <> null and c != NULL and null = d;\nselect a from t where a is null and b is not null and c = 'null';\nselect distinct a from t group by a;\nselect distinct a from t;\nselect a from t group by a;\nselect a as a, b as c, d.e as e from t;\nselect a from t as x join u as x on x.a = x.b;\nselect a from t join u on t.a = u.a join t on t.a = t.b;\nselect a from t join u on t.a = u.a join v on t.a = v.b;\nwith a as (select 1), b as (select 2), c as (select * from a) select * from c;\nwith recursive r as (select 1 union all select n from r) select 2;\nwith a as (select 1) select 2;\n",
         "language": "sql",
         "other_lines": [
           1,
@@ -35072,10 +35143,15 @@
             "column": 23,
             "length": 1,
             "line": 10
+          },
+          {
+            "column": 6,
+            "length": 1,
+            "line": 12
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "unused-cte",
       "languages": [
         "sql"

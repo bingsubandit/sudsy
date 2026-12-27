@@ -1,71 +1,14 @@
-//! Rules about single statements and expressions: `no-unexpected-multiline`,
-//! `no-duplicate-enum-values`, `no-unsafe-finally` and `require-yield`.
+//! Rules about single statements and expressions: `no-duplicate-enum-values`, `no-unsafe-finally` and `require-yield`.
 //!
-//! concept: new no-unexpected-multiline, unique-names, new no-unsafe-finally, new require-yield
-//! what: no-unexpected-multiline: A line break that changes the meaning of an expression.
+//! concept: unique-names, new no-unsafe-finally, new require-yield
 //! what: no-unsafe-finally: Control flow statements inside a finally block.
 //! what: require-yield: A generator function without a yield.
 
 use super::{Check, code_text, has_own, span};
 use crate::generated::kind as k;
 use core_rules::RuleContext;
-use core_syntax::{Grammar, SyntaxNode, SyntaxToken, TextRange};
+use core_syntax::{Grammar, SyntaxNode};
 use std::collections::HashSet;
-
-/// The last code token before `t`.
-fn code_before(t: &SyntaxToken, g: &Grammar) -> Option<SyntaxToken> {
-    std::iter::successors(t.prev_token(), |p| p.prev_token()).find(|p| !g.is_trivia(p.kind()))
-}
-
-/// Reports a line break between the code before `open` and `open`.
-fn break_before(c: &Check, open: &SyntaxToken, ctx: &mut RuleContext<'_>, what: &str) {
-    let Some(prev) = code_before(open, ctx.file.grammar) else {
-        return;
-    };
-    let gap = TextRange::new(prev.text_range().end(), open.text_range().start());
-    if ctx.file.text[gap].contains('\n') {
-        c.hit(ctx, open.text_range(), what);
-    }
-}
-
-/// `no-unexpected-multiline`: `a\n[b]`, `a\n(b)` and a template on a line of its own after its tag.
-pub(super) fn unexpected_multiline(c: &Check, n: &SyntaxNode, ctx: &mut RuleContext<'_>) {
-    let g = ctx.file.grammar;
-    let own = |text: &str| {
-        n.children_with_tokens()
-            .filter_map(|e| e.into_token())
-            .find(|t| t.text() == text)
-    };
-    if has_own(n, "?.") {
-        return;
-    }
-    match n.kind() {
-        k::COMPUTED_MEMBER_EXPRESSION => {
-            if let Some(open) = own("[") {
-                break_before(c, &open, ctx, "object and [ of property access");
-            }
-        }
-        k::CALL_EXPRESSION => {
-            let arguments = n
-                .children()
-                .skip(1)
-                .any(|a| a.kind() != k::TS_TYPE_PARAMETER_INSTANTIATION);
-            if let (true, Some(open)) = (arguments, own("(")) {
-                break_before(c, &open, ctx, "function and ( of function call");
-            }
-        }
-        _ => {
-            let first = n.children().last().and_then(|q| {
-                q.descendants_with_tokens()
-                    .filter_map(|e| e.into_token())
-                    .find(|t| !g.is_trivia(t.kind()))
-            });
-            if let Some(open) = first {
-                break_before(c, &open, ctx, "template tag and template literal");
-            }
-        }
-    }
-}
 
 /// The value of a constant enum initializer, written so equal values read equal.
 fn enum_value(init: &SyntaxNode) -> Option<String> {

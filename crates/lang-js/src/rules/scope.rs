@@ -8,7 +8,7 @@ use super::{Check, code_text};
 use crate::generated::kind as k;
 use crate::semantic::{Cx, model};
 use core_rules::RuleContext;
-use core_semantics::scopes::{Flags, Reference, Symbol};
+use core_semantics::scopes::{Flags, Reference};
 use core_syntax::{SyntaxNode, TextRange, TextSize};
 
 pub(super) type Hit = (TextRange, String);
@@ -36,38 +36,6 @@ pub(super) fn ref_at(cx: &Cx, start: TextSize) -> Option<&Reference> {
         .binary_search_by_key(&start, |r| r.range.start())
         .ok()?;
     refs.get(i)
-}
-
-/// The write references of the symbols `want` selects, reported at the identifier.
-fn writes(c: &Check, ctx: &mut RuleContext<'_>, want: impl Fn(&Cx, &Symbol) -> bool) {
-    run(ctx, |cx| {
-        let mut hits = Vec::new();
-        for id in cx.s.symbol_ids() {
-            let sym = cx.s.symbol(id);
-            if !want(cx, sym) {
-                continue;
-            }
-            for r in cx.s.refs_of(id).filter(|r| r.is_write()) {
-                hits.push((r.range, c.message.replace("{name}", &sym.name)));
-            }
-        }
-        hits
-    });
-}
-
-/// `no-const-assign`
-pub(super) fn const_assign(c: &Check, _n: &SyntaxNode, ctx: &mut RuleContext<'_>) {
-    writes(c, ctx, |_, s| s.flags.contains(Flags::CONST));
-}
-
-/// `no-class-assign`
-pub(super) fn class_assign(c: &Check, _n: &SyntaxNode, ctx: &mut RuleContext<'_>) {
-    writes(c, ctx, |_, s| s.decls[0].node_kind == k::CLASS);
-}
-
-/// `no-func-assign`
-pub(super) fn func_assign(c: &Check, _n: &SyntaxNode, ctx: &mut RuleContext<'_>) {
-    writes(c, ctx, |_, s| s.decls[0].node_kind == k::FUNCTION);
 }
 
 /// The start of the assignment, update, `delete`, call or `for` loop an identifier is part of.

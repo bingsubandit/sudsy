@@ -12,6 +12,25 @@ class B < StandardError
   def bar(a, b = 1)
     super
   end
+  def ==(_other)
+    return 1
+  end
+  def []=(_k, v)
+    return v
+#   ^^^^^^ return-in-void-context
+  end
+  def initialize_copy(_o)
+    return 1
+  end
+  def self.initialize
+    return 1, 2
+#   ^^^^^^ return-in-void-context
+  end
+  def foo=(v)
+    return if v
+    -> { return 1 }.call
+    define_method(:x) { return 2 }
+  end
   private
   def self.baz; end
 # ^^^ ineffective-access-modifier

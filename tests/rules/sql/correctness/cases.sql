@@ -18,3 +18,5 @@ select a from t join u on t.a = u.a join v on t.a = v.b;
 with a as (select 1), b as (select 2), c as (select * from a) select * from c;
 --                    ^ unused-cte
 with recursive r as (select 1 union all select n from r) select 2;
+with a as (select 1) select 2;
+--   ^ unused-cte

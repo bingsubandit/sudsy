@@ -123,7 +123,6 @@ concept no-conditional-comment # users: html
 concept no-default-summary # users: csharp
 concept no-doc-placeholder # users: csharp
 concept no-doc-slashes-in-plain-comment # users: csharp
-concept no-dupe-else-if # users: js
 concept no-duplicate-class # users: html
 concept no-duplicate-doc-text # users: csharp
 concept no-duplicate-id # users: html
@@ -137,7 +136,6 @@ concept no-redundant-for # users: html
 concept no-returns-on-void # users: csharp
 concept no-throw-generic # users: python (shared)
 concept no-typename-prefix # users: graphql
-concept no-unexpected-multiline # users: js
 concept no-unsafe-finally # users: js
 concept null-comparison # users: sql
 concept nullable-shorthand # users: csharp
@@ -183,6 +181,7 @@ concept trailing-comment-alignment # users: toml (shared)
 concept type-expression-layout # users: js
 concept typescript-type-checks # users: js
 concept unary-expression-layout # users: js
+concept unexpected-multiline # users: js (shared)
 concept unicode-escape # users: java (shared)
 concept unique-landmark # users: html
 concept unique-targets # users: makefile
@@ -310,7 +309,6 @@ local lang-java/parser/types.rs recursive-descent-parser # lang: java
 local lang-js/format/rewrite.rs source-rewrite # lang: js
 local lang-js/format/ts/heritage.rs heritage-clause-layout # lang: js
 local lang-js/format/ts/parens.rs source-rewrite # lang: js
-local lang-js/rules/dupes.rs unique-names # lang: js
 local lang-js/rules/misc.rs statement-shape-checks # lang: js
 local lang-js/rules/stmts.rs unique-names # lang: js
 local lang-json/lexer.rs source-lexer # lang: json

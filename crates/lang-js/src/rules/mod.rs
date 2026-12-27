@@ -18,7 +18,7 @@ use crate::generated::kind as k;
 use core_rules::tree::significant_range;
 use core_rules::{Family, Params, Rule, RuleContext, RuleMeta};
 use core_syntax::roles::{code_text, code_tokens as own_code, has_own_token as has_own, un};
-use core_syntax::{Grammar, SyntaxElement, SyntaxNode, SyntaxToken, TextRange};
+use core_syntax::{Grammar, SyntaxNode, SyntaxToken, TextRange};
 
 pub static RULES: &[&dyn Rule] = &[];
 
@@ -50,7 +50,6 @@ const CHECKS: &[Entry] = &[
         &[k::CLASS_BODY],
         dupes::dupe_class_members,
     ),
-    ("dupe-else-if", &[k::IF_STATEMENT], dupes::dupe_else_if),
     ("useless-catch", &[k::TRY_STATEMENT], misc::useless_catch),
     (
         "use-isnan",
@@ -85,22 +84,10 @@ const CHECKS: &[Entry] = &[
         literals::loss_of_precision,
     ),
     (
-        "unexpected-multiline",
-        &[
-            k::COMPUTED_MEMBER_EXPRESSION,
-            k::CALL_EXPRESSION,
-            k::TAGGED_TEMPLATE_EXPRESSION,
-        ],
-        stmts::unexpected_multiline,
-    ),
-    (
         "duplicate-enum-values",
         &[k::TS_ENUM_DECLARATION],
         stmts::duplicate_enum_values,
     ),
-    ("const-assign", &[k::PROGRAM], scope::const_assign),
-    ("class-assign", &[k::PROGRAM], scope::class_assign),
-    ("func-assign", &[k::PROGRAM], scope::func_assign),
     ("import-assign", &[k::PROGRAM], scope::import_assign),
     ("prefer-const", &[k::PROGRAM], binder::prefer_const),
     (
@@ -202,23 +189,4 @@ fn operator(n: &SyntaxNode) -> String {
     own_code(n)
         .find(ops)
         .map_or_else(String::new, |t| t.text().to_string())
-}
-
-/// The condition of an `if`, `while`, `do`, `for` or `?:`, as written (parentheses included).
-fn test_of(n: &SyntaxNode) -> Option<SyntaxNode> {
-    match n.kind() {
-        k::DO_WHILE_STATEMENT => n.children().nth(1),
-        k::FOR_STATEMENT => {
-            let mut semicolons = 0;
-            for e in n.children_with_tokens() {
-                match e {
-                    SyntaxElement::Token(t) if t.kind() == k::SEMICOLON => semicolons += 1,
-                    SyntaxElement::Node(c) if semicolons == 1 => return Some(c),
-                    _ => {}
-                }
-            }
-            None
-        }
-        _ => n.children().next(),
-    }
 }

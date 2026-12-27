@@ -6,6 +6,10 @@ if [ "$?" != 0 ]; then :; fi
 [ -f a -o -f b ]
 ^^^^^^^^^^^^^^^^ test-and-or
 [ -a file ]
+[ "$a" = b -a -d c ]
+^^^^^^^^^^^^^^^^^^^^ test-and-or
+[ -f a -o -f b -o -f c ]
+^^^^^^^^^^^^^^^^^^^^^^^^ test-and-or
 [[ -f a && -f b ]]
 [ ! -z "$x" ]
 ^^^^^^^^^^^^^ test-negated-empty

@@ -8,13 +8,13 @@ files:
   commands/cases shellcheck:unused-variable 12: read-target-unused
   commands/cases.unsafe shellcheck:unused-variable 12: read-target-unused
   loops-and-tests/cases sudsy:unassigned-variable 3: test-guarded-variable
-  loops-and-tests/cases sudsy:unused-variable 10: unused-each-binding
-  loops-and-tests/cases sudsy:unused-variable 11: unused-each-binding
   loops-and-tests/cases sudsy:unused-variable 12: unused-each-binding
+  loops-and-tests/cases sudsy:unused-variable 13: unused-each-binding
+  loops-and-tests/cases sudsy:unused-variable 14: unused-each-binding
   loops-and-tests/cases.unsafe sudsy:unassigned-variable 3: test-guarded-variable
-  loops-and-tests/cases.unsafe sudsy:unused-variable 10: unused-each-binding
-  loops-and-tests/cases.unsafe sudsy:unused-variable 11: unused-each-binding
   loops-and-tests/cases.unsafe sudsy:unused-variable 12: unused-each-binding
+  loops-and-tests/cases.unsafe sudsy:unused-variable 13: unused-each-binding
+  loops-and-tests/cases.unsafe sudsy:unused-variable 14: unused-each-binding
   scope/cases shellcheck:unused-variable 9: read-target-unused
   words/cases shellcheck:unassigned-variable 23: uppercase-unassigned
   words/cases shellcheck:unused-variable 9: read-target-unused

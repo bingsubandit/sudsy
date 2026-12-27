@@ -1,0 +1,4 @@
+web: bundle exec puma
+worker: a
+clock:	b
+heroku-ps: scale up

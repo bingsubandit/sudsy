@@ -327,7 +327,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `no-case-declarations` | js | suspicious | off | none | Reports a `let`, `const`, `using`, function or class declared directly in a `case` or `default` clause. Equivalent: eslint no-case-declarations. |
 | `no-class-assign` | js | suspicious | error | none | Reports an assignment to a class that is declared by name (`class K {} K = 1;`). Equivalent: eslint no-class-assign. |
 | `no-compare-neg-zero` | js | suspicious | warn | none | Reports a comparison with `-0` on either side of `==`, `!=`, `===`, `!==`, `<`, `<=`, `>` or `>=`. Equivalent: eslint no-compare-neg-zero. |
-| `no-const-assign` | js | suspicious | error | none | Reports a write to a `const` variable after its declaration: an assignment, `++` or `--`, or a destructuring target (`[c] = [1]`). Equivalent: eslint no-const-assign. |
+| `no-const-assign` | js | suspicious | error | unsafe | Reports a write to a `const` variable after its declaration: an assignment, `++` or `--`, or a destructuring target (`[c] = [1]`). Equivalent: eslint no-const-assign. |
 | `no-debugger` | js, python | suspicious | warn | unsafe | Reports a statement or a call that stops the program in a debugger: a `debugger;` statement, a call of one of the `calls` of the language (Python `breakpoint()`, `pdb.set_trace()`), or an import matching the option `imports`. Options: `calls` (default `[]`): Calls that start a debugger; `imports` (default `"\b\B"`): An import of a debugger module. Equivalent: eslint no-debugger, ruff T100. |
 | `no-delete-var` | js | suspicious | error | unsafe | Reports `delete` applied to a plain variable name, also in parentheses (`delete x`, `delete (x)`). Equivalent: eslint no-delete-var. |
 | `no-dupe-class-members` | js | suspicious | error | unsafe | Reports a class member whose name is already used by another member of the class: two methods, two fields, a field and a method, two getters. Equivalent: eslint no-dupe-class-members. |
@@ -356,7 +356,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `no-shadow-restricted-names` | js | suspicious | error | none | Reports a variable, function, class, parameter or function-expression name that is `NaN`, `Infinity`, `eval`, `arguments` or `undefined`. Equivalent: eslint no-shadow-restricted-names (partial). |
 | `no-sparse-arrays` | js | suspicious | warn | suggestion | Reports a hole in an array literal, at the extra comma: `[1, , 2]` and `[, 1]`. Equivalent: eslint no-sparse-arrays. |
 | `no-this-alias` | js | style | off | none | Reports `const self = this`, `let self = this` and `self = this`: a variable that holds `this`. Equivalent: typescript-eslint no-this-alias (partial). |
-| `no-unexpected-multiline` | js | suspicious | warn | none | Reports a line that begins with `(`, `[` or a template literal right after a line that ends an expression, where the two lines are one expression: `var d = a` followed by `(b);` calls `a(b)`. Equivalent: eslint no-unexpected-multiline. |
+| `no-unexpected-multiline` | js | suspicious | warn | unsafe | Reports a line that begins with `(`, `[` or a template literal right after a line that ends an expression, where the two lines are one expression: `var d = a` followed by `(b);` calls `a(b)`. Equivalent: eslint no-unexpected-multiline. |
 | `no-unnecessary-type-constraint` | js | suspicious | warn | none | Reports a type parameter constrained to `any` or `unknown` (`<T extends unknown>`, also with a default). Equivalent: typescript-eslint no-unnecessary-type-constraint. |
 | `no-unneeded-ternary` | js | style | off | none | Reports a conditional expression whose two arms are both boolean literals: `a ? true : false` (the same as `!!a`), `a ? false : true` (`!a`), and `a ? true : true`. Equivalent: eslint no-unneeded-ternary (partial). |
 | `no-unsafe-finally` | js | suspicious | warn | none | Reports `return`, `throw`, and a `break` or `continue` that leaves the `finally` block, written in a `finally`. Equivalent: eslint no-unsafe-finally. |
@@ -453,9 +453,9 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `supports-should-process` | powershell | suspicious | off | none | Reports a function whose name has the verb `New`, `Set`, `Remove`, `Start`, `Stop`, `Restart`, `Reset` or `Update` and whose text has no `SupportsShouldProcess`, or has `SupportsShouldProcess = $false`. Equivalent: psscriptanalyzer PSUseShouldProcessForStateChangingFunctions (partial). |
 | `empty-command` | procfile | correctness | warn | none | Reports a `name:` line with nothing after the colon. |
 | `indented-process` | procfile | correctness | warn | safe | Reports a process line that starts with blanks. |
-| `invalid-process-name` | procfile | correctness | warn | none | Reports a process name with a character outside `A-Z`, `a-z`, `0-9`, `_` and `-` (`web.1:`, `my app:`). |
+| `invalid-process-name` | procfile | correctness | warn | unsafe | Reports a process name with a character outside `A-Z`, `a-z`, `0-9`, `_` and `-` (`web.1:`, `my app:`). |
 | `missing-space-after-colon` | procfile | correctness | warn | safe | Reports `name:command` with no blank after the colon. |
-| `no-duplicate-process-name` | procfile | correctness | warn | none | Reports a process name that appears twice, on the second line. |
+| `no-duplicate-process-name` | procfile | correctness | warn | unsafe | Reports a process name that appears twice, on the second line. |
 | `no-process` | procfile | correctness | warn | none | Reports a Procfile with no `name: command` line (only comments, blank lines or text no runner reads). |
 | `stray-line` | procfile | correctness | warn | none | Reports a line that is not blank, not a comment and has no process name before a colon (`bundle exec puma`, `: cmd`). |
 | `enum-first-value-zero` | protobuf | correctness | warn | none | Reports an enum whose first value is not 0. Options: `proto2` (default `false`): Check proto2 files too, as buf does. Equivalent: buf ENUM_FIRST_VALUE_ZERO. |
@@ -546,7 +546,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `outdated-version-block` | python | suspicious | warn | none | Reports a test of `sys.version_info` against a version older than the `target_version`, or of `sys.version_info[0]` against a number. Equivalent: ruff UP036. |
 | `percent-format-expected-mapping` | python | correctness | warn | none | Reports a `%` format that has named placeholders (`%(a)s`) applied to a tuple, list or set. Equivalent: ruff F502. |
 | `percent-format-expected-sequence` | python | correctness | warn | none | Reports a `%` format that has several positional placeholders applied to a dict. Equivalent: ruff F503. |
-| `percent-format-extra-named-arguments` | python | correctness | warn | none | Reports a `%` format applied to a dict that has keys that no placeholder names. Equivalent: ruff F504. |
+| `percent-format-extra-named-arguments` | python | correctness | warn | unsafe | Reports a `%` format applied to a dict that has keys that no placeholder names. Equivalent: ruff F504. |
 | `percent-format-invalid-format` | python | correctness | warn | none | Reports a `"..." % x` whose format string does not parse, such as a `%` at the end of the string. Equivalent: ruff F501. |
 | `percent-format-missing-argument` | python | correctness | warn | none | Reports a `%` format with named placeholders that the dict does not have. Equivalent: ruff F505. |
 | `percent-format-mixed-positional-and-named` | python | correctness | warn | none | Reports a `%` format that has both positional placeholders (`%s`) and named ones (`%(a)s`). Equivalent: ruff F506. |
@@ -555,7 +555,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `percent-format-unsupported-format-character` | python | correctness | warn | none | Reports a `%` format with a conversion character that Python does not know, as in `"%z" % x`. Equivalent: ruff F509. |
 | `printf-string-formatting` | python | style | off | none | Reports a `"..." % x` whose format string and values pair up: a tuple with as many values as placeholders, a dict for named fields, or one value for one placeholder. Equivalent: ruff UP031. |
 | `quoted-annotation` | python | style | off | none | Reports a quoted name in a parameter, return or variable annotation when the `target_version` does not evaluate annotations at definition (3.14 and later). Equivalent: ruff UP037. |
-| `raise-not-implemented` | python | correctness | warn | none | Reports a `raise` of `NotImplemented`, with or without a call. Equivalent: ruff F901. |
+| `raise-not-implemented` | python | correctness | warn | safe | Reports a `raise` of `NotImplemented`, with or without a call. Equivalent: ruff F901. |
 | `raise-without-from-inside-except` | python | suspicious | off | none | Reports a `raise` of an exception inside an `except` clause without `from`. Equivalent: ruff B904. |
 | `redundant-tuple-in-exception-handler` | python | style | off | safe | Reports an `except` clause that names a tuple of one exception, `except (E,):`. Equivalent: ruff B013. |
 | `regex-flag-alias` | python | style | off | none | Reports `re.A`, `re.I`, `re.L`, `re.M`, `re.S`, `re.U` and `re.X`, the short names of `re.ASCII`, `re.IGNORECASE`, `re.LOCALE`, `re.MULTILINE`, `re.DOTALL`, `re.UNICODE` and `re.VERBOSE`. Equivalent: ruff FURB167. |
@@ -608,7 +608,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `post-condition-loop` | ruby | suspicious | warn | none | Reports `begin ... end while cond` and `begin ... end until cond`. Equivalent: rubocop Lint/Loop. |
 | `raise-exception` | ruby | suspicious | warn | none | Reports `raise Exception` and `raise Exception.new`. Equivalent: rubocop Lint/RaiseException. |
 | `redundant-string-coercion` | ruby | suspicious | off | none | Reports `to_s` on the last expression of a `#{...}` and on an argument of `puts`, `print` or `warn`. Equivalent: rubocop Lint/RedundantStringCoercion. |
-| `return-in-void-context` | ruby | suspicious | warn | none | Reports `return value` in `initialize` or a setter method, whose result is ignored. Equivalent: rubocop Lint/ReturnInVoidContext. |
+| `return-in-void-context` | ruby | suspicious | warn | unsafe | Reports `return value` in `initialize` or a setter method, whose result is ignored. Equivalent: rubocop Lint/ReturnInVoidContext. |
 | `struct-new-override` | ruby | suspicious | warn | none | Reports a `Struct.new` member that has the name of a method of `Struct` (`:hash`, `:size`, `:count`). Equivalent: rubocop Lint/StructNewOverride. |
 | `underscore-prefixed-variable-used` | ruby | style | off | none | Reports a variable whose name starts with `_`, which says it is unused, but that is read. Equivalent: rubocop Lint/UnderscorePrefixedVariableName. |
 | `unused-block-argument` | ruby | cleanup | off | none | Reports a block parameter that the block never reads. Equivalent: rubocop Lint/UnusedBlockArgument. |
@@ -644,7 +644,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `quote-variable` | shell | suspicious | warn | unsafe | Reports an unquoted `$var` or `${var}` in the arguments of a command. Equivalent: shellcheck SC2086 (partial). |
 | `read-without-raw` | shell | suspicious | off | none | Reports a `read` without `-r`. Equivalent: shellcheck SC2162. |
 | `split-command-output` | shell | suspicious | off | none | Reports an unquoted `$(...)` among the elements of an array assignment, as in `arr=($(cmd))`. Equivalent: shellcheck SC2207. |
-| `test-and-or` | shell | suspicious | warn | none | Reports a `[ ]` test that joins conditions with `-a` or `-o`. Equivalent: shellcheck SC2166. |
+| `test-and-or` | shell | suspicious | warn | unsafe | Reports a `[ ]` test that joins conditions with `-a` or `-o`. Equivalent: shellcheck SC2166. |
 | `test-exit-status` | shell | style | off | none | Reports a test that compares `$?` with a number, as in `[ $? -eq 0 ]`. Equivalent: shellcheck SC2181 (partial). |
 | `test-grep-output` | shell | suspicious | off | none | Reports a `[[ ]]` or `[ -n ]` / `[ -z ]` test of the output of a pipeline or command that ends in `grep`. Equivalent: shellcheck SC2143 (partial). |
 | `test-negated-empty` | shell | style | off | none | Reports a test that negates `-z` or `-n`, as in `[ ! -z "$x" ]`. Equivalent: shellcheck SC2236. |
@@ -671,17 +671,17 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `keyword-identifier` | sql | style | off | none | Reports an unquoted name written like a keyword of the dialect, such as a column called `year` or `name`. Equivalent: sqlfluff RF04. |
 | `literal-case` | sql | style | off | safe | Reports `NULL`, `TRUE` or `FALSE` not in the case that the `policy` option sets. Options: `policy` (default `"consistent"`; one of `consistent`, `upper`, `lower`, `capitalise`): The case the words must be in: `consistent` follows the first one written. Equivalent: sqlfluff CP04. |
 | `needless-quotes` | sql | style | off | none | Reports a quoted name that is a plain word, not reserved, and already in the case the dialect folds unquoted names to (upper case for ansi, lower case for postgres), so the quotes change nothing. Equivalent: sqlfluff RF06. |
-| `null-comparison` | sql | correctness | warn | none | Reports `= NULL`, `<> NULL` and `!= NULL`. Equivalent: sqlfluff CV05. |
+| `null-comparison` | sql | correctness | warn | unsafe | Reports `= NULL`, `<> NULL` and `!= NULL`. Equivalent: sqlfluff CV05. |
 | `prefer-coalesce` | sql | style | off | none | Reports a call of `IFNULL` or `NVL`. Equivalent: sqlfluff CV02. |
 | `right-join` | sql | style | off | none | Reports a `RIGHT` join. Equivalent: sqlfluff CV08. |
-| `self-alias` | sql | cleanup | off | none | Reports an alias that repeats the name it is given to, as in `a AS a`. Equivalent: sqlfluff AL09. |
+| `self-alias` | sql | cleanup | off | safe | Reports an alias that repeats the name it is given to, as in `a AS a`. Equivalent: sqlfluff AL09. |
 | `special-chars-in-identifier` | sql | style | off | none | Reports a quoted identifier with a space or another character that is not a letter, a digit or an underscore. Equivalent: sqlfluff RF05. |
 | `type-case` | sql | style | off | safe | Reports a data type name not in the case that the `policy` option sets. Options: `policy` (default `"consistent"`; one of `consistent`, `upper`, `lower`, `capitalise`): The case the words must be in: `consistent` follows the first one written. Equivalent: sqlfluff CP05. |
 | `union-distinct` | sql | suspicious | warn | safe | Reports a `UNION` that names neither `DISTINCT` nor `ALL`. Equivalent: sqlfluff AM02. |
 | `unknown-columns` | sql | style | off | none | Reports a wildcard of the outermost query that resolves to a table: a `*` over a table, or over a subquery or common table that has one itself. Equivalent: sqlfluff AM04. |
 | `unqualified-reference` | sql | style | off | none | Reports a column reference without a table in a select over more than one table or view. Equivalent: sqlfluff RF02. |
 | `unused-alias` | sql | style | off | none | Reports a table alias in a `FROM` clause that no qualified reference of the select, nested queries included, uses. Equivalent: sqlfluff AL05. |
-| `unused-cte` | sql | suspicious | warn | none | Reports a common table expression that nothing in the `WITH` statement refers to. Equivalent: sqlfluff ST03. |
+| `unused-cte` | sql | suspicious | warn | unsafe | Reports a common table expression that nothing in the `WITH` statement refers to. Equivalent: sqlfluff ST03. |
 | `no-duplicate-include` | xml | correctness | warn | none | Reports an element of a project file (`PackageReference`, `ProjectReference`, `Compile`, ...) that has the same `Include` as an earlier element of the same name in the same parent, on the later one. |
 | `ambiguous-booleans` | github-actions, yaml | suspicious | off | unsafe | Reports a plain `yes`, `no`, `on`, `off`, `True`, `TRUE`, `False` or `FALSE` (in the usual casings), which are booleans to a YAML 1.1 parser and strings to a YAML 1.2 parser. Options: `check_keys` (default `true`): Also check mapping keys. Turn it off to keep GitHub workflow `on:`; `allowed` (default `[]`): Spellings that are not reported, for example `["on"]`; `report_true_false` (default `false`): Also report `true` and `false` (unless listed in `allowed`), for code that wants every boolean quoted or spelled out. Equivalent: ansible-lint yaml[truthy], yamllint truthy, yamllint truthy.allowed-values, yamllint truthy.check-keys. |
 | `ansible-command-changed-when` | github-actions, yaml | suspicious | off | none | Reports a task that runs `command`, `shell` or `raw` (short, `ansible.builtin.` or `ansible.legacy.` name; the `commands` option) with none of `changed_when`, `creates`, `removes` and not both `async` and `poll: 0`. Options: `commands` (default `["command", "shell", "raw", "ansible.builtin.command", "ansible.builtin.shell", "ansible.builtin.raw", "ansible.legacy.command", "ansible.legacy.shell", "ansible.legacy.raw"]`): Modules that run a command. Equivalent: ansible-lint no-changed-when. |

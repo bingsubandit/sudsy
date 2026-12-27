@@ -62,7 +62,7 @@ why: >-
   `NotImplemented` is the value that binary operators return to say "I cannot do this for that
   type". It is not an exception, so raising it fails with a `TypeError` that hides the real reason.
 
-  To fix, raise `NotImplementedError`.
+  To fix, raise `NotImplementedError`; the safe fix does.
 example: 'raise NotImplemented'
 severity: warn
 category: correctness
@@ -70,3 +70,8 @@ rule:
   any:
     - { pattern: 'raise NotImplemented' }
     - { pattern: 'raise NotImplemented($$$ARGS)' }
+fix-regex: '^raise\s+(?<N>NotImplemented)\b'
+fix: 'NotImplementedError'
+fix-on: $N
+fix-title: Raise NotImplementedError
+fix-kind: safe

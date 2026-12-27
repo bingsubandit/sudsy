@@ -71,7 +71,8 @@ impl TextFix {
     }
 
     /// Adds the `fix-map` of a rule: `groups` names the groups (comma separated) and `pairs` is
-    /// `text:replacement` pairs separated by `|` (`==:is|!=:is not`). Both or none.
+    /// `text:replacement` pairs separated by `|` (`==:is|!=:is not`; `\|` is a bar of the text).
+    /// Both or none.
     pub fn with_map(
         mut self,
         groups: Option<String>,
@@ -93,10 +94,11 @@ impl TextFix {
             }
         }
         let pairs = pairs
+            .replace("\\|", "\u{0}")
             .split('|')
             .map(|p| {
                 p.split_once(':')
-                    .map(|(a, b)| (a.to_string(), b.to_string()))
+                    .map(|(a, b)| (a.to_string(), b.replace('\u{0}', "|")))
                     .ok_or_else(|| format!("fix-map: `{p}` is not `text:replacement`"))
             })
             .collect::<Result<_, _>>()?;

@@ -45,7 +45,6 @@ files:
   format-strings/percent ruff:no-useless-expression 8: useless-operator-statement
   format-strings/percent ruff:no-useless-expression 9: useless-operator-statement
   format-strings/percent ruff:no-useless-expression 10: useless-operator-statement
-  format-strings/percent ruff:no-useless-expression 12: useless-operator-statement
   format-strings/percent ruff:no-useless-expression 13: useless-operator-statement
   format-strings/percent ruff:no-useless-expression 14: useless-operator-statement
   format-strings/percent ruff:no-useless-expression 15: useless-operator-statement
@@ -56,8 +55,30 @@ files:
   format-strings/percent ruff:printf-string-formatting 8: printf-invalid-format
   format-strings/percent ruff:printf-string-formatting 9: printf-invalid-format
   format-strings/percent ruff:printf-string-formatting 10: printf-invalid-format
-  format-strings/percent ruff:printf-string-formatting 12: printf-invalid-format
   format-strings/percent ruff:printf-string-formatting 13: printf-invalid-format
+  format-strings/percent ruff:no-useless-expression 11: useless-operator-statement
+  format-strings/percent ruff:no-useless-expression 16: useless-operator-statement
+  format-strings/percent ruff:printf-string-formatting 11: printf-invalid-format
+  format-strings/percent ruff:printf-string-formatting 14: printf-invalid-format
+  format-strings/percent.unsafe ruff:no-useless-expression 5: useless-operator-statement
+  format-strings/percent.unsafe ruff:no-useless-expression 6: useless-operator-statement
+  format-strings/percent.unsafe ruff:no-useless-expression 7: useless-operator-statement
+  format-strings/percent.unsafe ruff:no-useless-expression 8: useless-operator-statement
+  format-strings/percent.unsafe ruff:no-useless-expression 9: useless-operator-statement
+  format-strings/percent.unsafe ruff:no-useless-expression 10: useless-operator-statement
+  format-strings/percent.unsafe ruff:no-useless-expression 11: useless-operator-statement
+  format-strings/percent.unsafe ruff:no-useless-expression 13: useless-operator-statement
+  format-strings/percent.unsafe ruff:no-useless-expression 14: useless-operator-statement
+  format-strings/percent.unsafe ruff:no-useless-expression 15: useless-operator-statement
+  format-strings/percent.unsafe ruff:no-useless-expression 16: useless-operator-statement
+  format-strings/percent.unsafe ruff:printf-string-formatting 4: printf-invalid-format
+  format-strings/percent.unsafe ruff:printf-string-formatting 5: printf-invalid-format
+  format-strings/percent.unsafe ruff:printf-string-formatting 6: printf-invalid-format
+  format-strings/percent.unsafe ruff:printf-string-formatting 9: printf-invalid-format
+  format-strings/percent.unsafe ruff:printf-string-formatting 10: printf-invalid-format
+  format-strings/percent.unsafe ruff:printf-string-formatting 11: printf-invalid-format
+  format-strings/percent.unsafe ruff:printf-string-formatting 13: printf-invalid-format
+  format-strings/percent.unsafe ruff:printf-string-formatting 14: printf-invalid-format
   invalid-syntax/cases sudsy:multiple-statements-on-one-line-colon 11: syntax-error-file
   invalid-syntax/cases.suggested sudsy:multiple-statements-on-one-line-colon 11: syntax-error-file
   not-in-test/cases ruff:no-useless-expression 2: useless-operator-statement

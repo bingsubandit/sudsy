@@ -1,0 +1,4 @@
+web: bundle exec puma
+web-1: sleep 1
+my-app: sleep 1
+ok_name-2: sleep 1

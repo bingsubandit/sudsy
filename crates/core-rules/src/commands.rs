@@ -129,12 +129,6 @@ pub struct CommandCheck {
     cleaned_by: Vec<Vec<String>>,
 }
 
-fn words(p: &mut Params, key: &str) -> Vec<String> {
-    p.optional(key)
-        .map(|v| v.split_whitespace().map(str::to_string).collect())
-        .unwrap_or_default()
-}
-
 fn regex(p: &mut Params, key: &str) -> Result<Option<Re>, String> {
     p.optional(key)
         .map(|v| Re::lazy(&v).map_err(|e| format!("param `{key}`: {e}")))
@@ -148,8 +142,9 @@ impl CommandCheck {
         Ok(CommandCheck {
             program: Re::lazy(&format!("^(?:{program})$"))
                 .map_err(|e| format!("param `program`: {e}"))?,
-            args: words(p, "args"),
-            needs: words(p, "needs")
+            args: p.words("args"),
+            needs: p
+                .words("needs")
                 .iter()
                 .map(|f| {
                     let (name, times) = f.split_once('*').unwrap_or((f, "1"));
@@ -162,8 +157,8 @@ impl CommandCheck {
                 .collect(),
             pinned: regex(p, "pinned")?,
             unpinned: regex(p, "unpinned")?,
-            skip_flag_args: words(p, "skip-flag-args"),
-            unless: words(p, "unless"),
+            skip_flag_args: p.words("skip-flag-args"),
+            unless: p.words("unless"),
             unless_option: p.optional("unless-option"),
             cleaned_by: p
                 .optional("cleaned-by")

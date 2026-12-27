@@ -171,13 +171,20 @@ why: >-
   ]`) the result is not defined and shells disagree. `&&` and `||` between two tests have no such
   ambiguity.
 
-  To fix, write `[ a ] && [ b ]`, or use `[[ ]]`.
+  To fix, write `[ a ] && [ b ]`, or use `[[ ]]`. The unsafe fix splits a test of exactly two
+  simple conditions (`-f a`, `$x = y`) into two tests joined by `&&` or `||`; it changes the
+  meaning when the test is an operand of another `&&` or `||` or is negated.
 example: '[ -f a -o -f b ]'
 severity: warn
 category: suspicious
 rule:
   kind: Test
   regex: '^\[\s+\S.*\s-[ao]\s'
+fix-regex: '^\[\s+(?<L>(?:-[A-Za-z]\s+\S+|\S+\s+(?:=|==|!=|-eq|-ne|-lt|-le|-gt|-ge|-nt|-ot|-ef)\s+\S+))\s+-(?<O>[ao])\s+(?<R>(?:-[A-Za-z]\s+\S+|\S+\s+(?:=|==|!=|-eq|-ne|-lt|-le|-gt|-ge|-nt|-ot|-ef)\s+\S+))\s+\]$'
+fix: '[ $L ] $O [ $R ]'
+fix-map-on: O
+fix-map: 'a:&&|o:\|\|'
+fix-kind: unsafe
 ---
 id: test-negated-empty
 message: use -n instead of ! -z, and -z instead of ! -n

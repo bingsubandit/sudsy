@@ -346,10 +346,11 @@ why: >-
   `new` always returns the new object, and an assignment `a.x = 1` evaluates to `1` whatever the
   setter returns. The value cannot be used by anyone, so it is a sign of a misunderstanding.
 
-  To fix, return nothing: `return` alone is fine.
+  To fix, return nothing: `return` alone is fine (the unsafe fix writes it).
 example: "def initialize\n  return 1\nend"
 severity: warn
 category: suspicious
+fix-kind: unsafe
 ---
 id: no-assignment-in-logical-condition
 message: an assignment is the right operand of a condition (was `==` meant?)

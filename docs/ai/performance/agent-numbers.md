@@ -2,7 +2,7 @@
 
 What each stack prints and needs on fixed scenarios, with no agent in the loop ([design](../design/agent-integration.md#step-1-the-agent-benchmark)). Latest values only; `scripts/agent-bench.sh --static --write` regenerates this file, and a second run on the same versions prints the same numbers.
 
-- Sudsy: sudsy 0.0.4, `crates/` tree d94d372527 (release build).
+- Sudsy: sudsy 0.0.4, `crates/` tree 24709ed518 (release build).
 - Native tools: hadolint-py 2.15.1.3, ruff 0.15.9, shellcheck-py 0.11.0.1, shfmt-py 4.2.0, yamllint 1.38.0, eslint 9.39.5, prettier 3.10.1, typescript-eslint 8.74.0.
 - Tokenizer: `o200k_base` of tiktoken==0.14.0, a stand-in (Claude's own is not public); only ratios and trends are meant.
 - Machine: aarch64 Linux, Python 3.13.18; the counts do not depend on it.

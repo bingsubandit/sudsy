@@ -7,8 +7,10 @@
 //! what: self-alias: An alias that repeats the name it is given to, `a AS a` (sqlfluff AL09)
 
 use crate::generated::kind as k;
-use core_rules::{Rule, RuleContext, rule};
-use core_syntax::{SyntaxElement, SyntaxNode, SyntaxNodeExt};
+use core_rules::remove_node::{from_list, with_blank_before};
+use core_rules::tree::significant_range;
+use core_rules::{Edit, Rule, RuleContext, rule};
+use core_syntax::{Grammar, SyntaxElement, SyntaxNode, SyntaxNodeExt, TextRange};
 
 pub static RULES: &[&dyn Rule] = &[&NullComparison, &DistinctGroupBy, &UnusedCte, &SelfAlias];
 
@@ -76,7 +78,10 @@ rule! {
         id: "null-comparison",
         category: Correctness,
         default: Warn,
-        description: "Reports `= NULL`, `<> NULL` and `!= NULL`.",
+        fix: Unsafe,
+        description: "Reports `= NULL`, `<> NULL` and `!= NULL`. The unsafe fix writes `IS NULL` or \
+                  `IS NOT NULL` for the operator when `NULL` is on its right: the query then finds \
+                  the rows it was meant to, which changes its result.",
         why: "A comparison with `NULL` gives `NULL`, not true or false, so the condition is never \
                   true and the query returns no rows (or, with `<>`, none of the rows that it should).\n\
                   To fix, write `IS NULL` or `IS NOT NULL`.",
@@ -93,10 +98,19 @@ rule! {
             .find(|e| !is_trivia(e.kind()));
         let after = std::iter::successors(node.next_sibling_or_token(), |e| e.next_sibling_or_token())
             .find(|e| !is_trivia(e.kind()));
-        if (before.is_some_and(|e| is_null(&e)) || after.is_some_and(|e| is_null(&e)))
-            && !is_assignment(node)
-        {
-            ctx.report(node.text_range(), "compare with NULL using IS NULL or IS NOT NULL");
+        let null_after = after.as_ref().is_some_and(is_null);
+        if (before.is_some_and(|e| is_null(&e)) || null_after) && !is_assignment(node) {
+            let fix = null_after.then(|| {
+                let word = if text.trim() == "=" { "IS" } else { "IS NOT" };
+                let start = node.text_range().start();
+                let len = core_syntax::TextSize::of(text.trim_end());
+                ("Use IS NULL", vec![Edit::replace(TextRange::at(start, len), word)])
+            });
+            ctx.report_fix(
+                node.text_range(),
+                "compare with NULL using IS NULL or IS NOT NULL",
+                fix,
+            );
         }
     }
 }
@@ -130,12 +144,48 @@ rule! {
     }
 }
 
+/// The edits that delete `cte` of the `WITH` statement `with`: its list item, or the `WITH` itself
+/// when it is the only one; none when the CTE has an effect or a comment is in the way.
+fn remove_cte(
+    with: &SyntaxNode,
+    ctes: &[SyntaxNode],
+    cte: &SyntaxNode,
+    g: &Grammar,
+) -> Option<Vec<Edit>> {
+    let effect = [
+        k::INSERT_STATEMENT,
+        k::UPDATE_STATEMENT,
+        k::DELETE_STATEMENT,
+    ];
+    if cte.descendants().any(|d| effect.contains(&d.kind())) {
+        return None;
+    }
+    if ctes.len() > 1 {
+        let at = ctes.iter().position(|c| c == cte)?;
+        return from_list(ctes, at, g);
+    }
+    let main = cte.next_sibling()?;
+    let start = significant_range(with, g).start();
+    let range = TextRange::new(start, significant_range(&main, g).start());
+    let comment = with
+        .descendants_with_tokens()
+        .filter_map(|e| e.into_token())
+        .any(|t| {
+            matches!(t.kind(), k::LINE_COMMENT | k::BLOCK_COMMENT)
+                && range.contains_range(t.text_range())
+        });
+    (!comment).then(|| vec![Edit::delete(range)])
+}
+
 rule! {
     pub UnusedCte {
         id: "unused-cte",
         category: Suspicious,
         default: Warn,
-        description: "Reports a common table expression that nothing in the `WITH` statement refers to.",
+        fix: Unsafe,
+        description: "Reports a common table expression that nothing in the `WITH` statement refers to. \
+                  The unsafe fix deletes it (the whole `WITH` when it is the only one), unless it \
+                  holds an `INSERT`, `UPDATE` or `DELETE`, which has an effect.",
         why: "The expression is defined and never used, so the reader has to read the whole \
                   statement to find out that it does not matter.\n\
                   To fix, remove it, or use it.",
@@ -160,7 +210,13 @@ rule! {
                     && name(t.text()) == wanted
             });
             if !used {
-                ctx.report(first.text_range(), "this common table expression is never used");
+                let fix = remove_cte(node, &ctes, cte, ctx.file.grammar)
+                    .map(|edits| ("Delete the common table expression", edits));
+                ctx.report_fix(
+                    first.text_range(),
+                    "this common table expression is never used",
+                    fix,
+                );
             }
         }
     }
@@ -171,7 +227,9 @@ rule! {
         id: "self-alias",
         category: Cleanup,
         default: Off,
-        description: "Reports an alias that repeats the name it is given to, as in `a AS a`.",
+        fix: Safe,
+        description: "Reports an alias that repeats the name it is given to, as in `a AS a`. The fix \
+                  deletes the alias (and its `AS`): the name of the column stays.",
         why: "The alias does nothing: the name of the column is already `a`.\n\
                   To fix, remove the alias.",
         example: "select a as a from t",
@@ -194,7 +252,9 @@ rule! {
             .filter(|t| !is_trivia(t.kind()));
         let (first, rest) = (words.next(), words.next());
         if rest.is_none() && first.is_some_and(|t| t.kind() == k::IDENTIFIER && t.text() == alias.text()) {
-            ctx.report(alias.text_range(), "the alias is the same as the name");
+            let fix = (!node.text().to_string().contains("--") && !node.text().to_string().contains("/*"))
+                .then(|| ("Remove the alias", vec![with_blank_before(node, ctx.file.text)]));
+            ctx.report_fix(alias.text_range(), "the alias is the same as the name", fix);
         }
     }
 }

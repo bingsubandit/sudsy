@@ -11,7 +11,7 @@
 use crate::sentinel_default::SentinelFix;
 use crate::text_fix::{InsertFix, TextFix};
 use crate::tree::significant_range;
-use crate::{Diagnostic, FileContext, Params, Rule, RuleContext, RuleMeta};
+use crate::{Diagnostic, Edit, FileContext, Params, Rule, RuleContext, RuleMeta};
 use core_syntax::{SyntaxKind, SyntaxNode, TextRange};
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -97,6 +97,17 @@ impl Rule for NodeCheck {
 }
 
 impl NodeCheck {
+    /// Reports at `range` with the fix `(title, edits)` of the kind the rule's `fix-kind` names.
+    pub fn hit_edits<'a>(
+        &self,
+        ctx: &'a mut RuleContext<'_>,
+        range: TextRange,
+        name: &str,
+        fix: Option<(&str, Vec<Edit>)>,
+    ) -> &'a mut Diagnostic {
+        ctx.report_fix(range, self.message.replace("{name}", name), fix)
+    }
+
     /// Reports at `range`; the message's `{name}` is `name`. A rule with `fix-regex` and `fix`
     /// params carries the fix of [`TextFix`] when the text of `range` matches.
     pub fn hit<'a>(

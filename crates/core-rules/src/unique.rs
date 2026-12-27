@@ -153,7 +153,9 @@ pub const FAMILY: Family = Family {
 /// name. `ignore` is a regular expression of names that are left out (neither compared nor
 /// remembered). `branch` is a regular expression of the text of a child (a stray
 /// line such as a template `{% else %}`): it starts the other branch of a conditional, so the names
-/// of the branch before it are forgotten.
+/// of the branch before it are forgotten. `rename: true` (with a `fix-kind`) gives a report of a
+/// name its fix: the repeat is renamed `name_2` (the first free number, among the names seen so
+/// far); not with `report: item`.
 struct UniqueNames {
     meta: &'static RuleMeta,
     message: String,
@@ -173,6 +175,7 @@ struct UniqueNames {
     lead: Option<String>,
     related: Option<String>,
     consistent: bool,
+    rename: bool,
     ignore: Option<String>,
     ignored: crate::RegexCache,
     branch: Option<String>,
@@ -202,6 +205,7 @@ fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String
         lead: p.optional("lead"),
         related: p.optional("related"),
         consistent: p.flag("consistent")?,
+        rename: p.flag("rename")?,
         ignore: p.optional("ignore"),
         ignored: crate::RegexCache::default(),
         branch: p.optional("branch"),
@@ -209,6 +213,9 @@ fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String
     };
     if rule.consistent && rule.group.is_none() {
         return Err("`consistent` needs a `group`".into());
+    }
+    if rule.rename && (meta.fix.is_none() || rule.report_item) {
+        return Err("`rename` needs a `fix-kind` and goes without `report: item`".into());
     }
     p.done()?;
     Ok(Box::new(rule))
@@ -587,7 +594,17 @@ impl UniqueNames {
             Entry::Occupied(e) => {
                 let message = fill(&self.message, &name, &e.key().0, "");
                 let first = e.get().0;
-                let d = ctx.report(range, message);
+                let group = e.key().0.clone();
+                let fix = self.rename.then(|| {
+                    let mut taken: HashSet<String> = seen
+                        .keys()
+                        .filter(|k| k.0 == group)
+                        .map(|k| k.1.to_string())
+                        .collect();
+                    let new = fresh_name(&name, &mut taken);
+                    ("Rename the repeated name", vec![Edit::replace(range, new)])
+                });
+                let d = ctx.report_fix(range, message, fix);
                 if let Some(related) = &self.related {
                     d.related(first, related);
                 }

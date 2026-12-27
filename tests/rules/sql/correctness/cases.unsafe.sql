@@ -1,0 +1,12 @@
+select a from t where a IS null and b IS NOT null and c IS NOT NULL and null = d;
+select a from t where a is null and b is not null and c = 'null';
+select distinct a from t group by a;
+select distinct a from t;
+select a from t group by a;
+select a, b as c, d.e as e from t;
+select a from t as x join u as x on x.a = x.b;
+select a from t join u on t.a = u.a join t on t.a = t.b;
+select a from t join u on t.a = u.a join v on t.a = v.b;
+with a as (select 1), c as (select * from a) select * from c;
+with recursive r as (select 1 union all select n from r) select 2;
+select 2;
