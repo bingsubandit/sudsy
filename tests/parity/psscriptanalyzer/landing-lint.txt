@@ -1,6 +1,7 @@
 # Corpus files: <hash of Sudsy's sorted (rule, line) findings of the mapped rules> <path below tests/conformance/corpus>. COVERAGE_WRITE=1 scripts/parity.sh coverage <tool> rewrites it.
 a414dc4792291ce5 powershell/PSScriptAnalyzer/Engine/PSScriptAnalyzer.psm1
 e3b0c44298fc1c14 powershell/PSScriptAnalyzer/PSCompatibilityCollector/build.ps1
+27bb7ded0d3a8b56 powershell/PSScriptAnalyzer/Tests/Engine/CommunityAnalyzerRules/CommunityAnalyzerRules.psm1
 40ec943e71c962b1 powershell/PSScriptAnalyzer/Tests/Engine/CustomRuleNREAssets/CLMTest.ps1
 e3b0c44298fc1c14 powershell/PSScriptAnalyzer/Tests/Engine/CustomRuleNREAssets/MyCustom.psm1
 945769691e914b99 powershell/PSScriptAnalyzer/Tests/Engine/CustomizedRule.tests.ps1
@@ -10,11 +11,14 @@ d089d720414e583d powershell/PSScriptAnalyzer/Tests/Engine/GetScriptAnalyzerRule.
 e24bd50cc84cee29 powershell/PSScriptAnalyzer/Tests/Engine/GlobalSuppression.test.ps1
 e3b0c44298fc1c14 powershell/PSScriptAnalyzer/Tests/Engine/Helper.tests.ps1
 e3b0c44298fc1c14 powershell/PSScriptAnalyzer/Tests/Engine/InvokeFormatter.tests.ps1
+6d82cda8dee045b2 powershell/PSScriptAnalyzer/Tests/Engine/InvokeScriptAnalyzer.tests.ps1
+fa7a11ecac944609 powershell/PSScriptAnalyzer/Tests/Engine/ModuleDependencyHandler.tests.ps1
 7a4f62c3e7a3521e powershell/PSScriptAnalyzer/Tests/Engine/NewScriptAnalyzerSettingsFile.tests.ps1
 e3b0c44298fc1c14 powershell/PSScriptAnalyzer/Tests/Engine/Profile.ps1
 e3b0c44298fc1c14 powershell/PSScriptAnalyzer/Tests/Engine/RecursionDirectoryTest/ClearHost.ps1
 5cb92824f17c148f powershell/PSScriptAnalyzer/Tests/Engine/RecursionDirectoryTest/GlobalVars.ps1
 40ec943e71c962b1 powershell/PSScriptAnalyzer/Tests/Engine/RecursionDirectoryTest/WriteHost.ps1
+8104bbd2820e6e71 powershell/PSScriptAnalyzer/Tests/Engine/RuleSuppression.tests.ps1
 87206a1be1c6f369 powershell/PSScriptAnalyzer/Tests/Engine/RuleSuppressionClass.ps1
 c4963025c6e7ed59 powershell/PSScriptAnalyzer/Tests/Engine/RuleSuppressionClass.tests.ps1
 e3b0c44298fc1c14 powershell/PSScriptAnalyzer/Tests/Engine/SettingsTest/Issue828/Issue828.tests.ps1
@@ -55,7 +59,6 @@ e3b0c44298fc1c14 powershell/Pester/src/functions/Pester.SafeCommands.ps1
 a185608a2f533943 powershell/Pester/src/functions/Set-ItResult.ps1
 e3b0c44298fc1c14 powershell/Pester/src/functions/SetupTeardown.ps1
 20b6f62a0ed86b94 powershell/Pester/src/functions/TestDrive.ps1
-16ca2ab86c26ad0d powershell/Pester/src/functions/TestRegistry.ps1
 e3b0c44298fc1c14 powershell/Pester/src/functions/TestResults.JUnit4.ps1
 e3b0c44298fc1c14 powershell/Pester/src/functions/TestResults.NUnit25.ps1
 e3b0c44298fc1c14 powershell/Pester/src/functions/TestResults.NUnit3.ps1
@@ -93,7 +96,6 @@ f7647bd7c975c3ae powershell/Pester/src/functions/assert/Equivalence/Should-BeEqu
 3a46803164b0e292 powershell/Pester/src/functions/assert/General/Should-NotBeSame.ps1
 3a46803164b0e292 powershell/Pester/src/functions/assert/General/Should-NotHaveType.ps1
 3a46803164b0e292 powershell/Pester/src/functions/assert/Hashtable/Should-BeHashtable.ps1
-3a46803164b0e292 powershell/Pester/src/functions/assert/Mock/Should-Invoke.ps1
 3a46803164b0e292 powershell/Pester/src/functions/assert/Mock/Should-NotInvoke.ps1
 3a46803164b0e292 powershell/Pester/src/functions/assert/Parameter/Should-HaveParameter.ps1
 3a46803164b0e292 powershell/Pester/src/functions/assert/Parameter/Should-NotHaveParameter.ps1
@@ -108,7 +110,6 @@ d91b9a933249e00d powershell/Pester/src/functions/assert/String/Should-NotBeLikeS
 e3b0c44298fc1c14 powershell/Pester/src/functions/assert/Time/Get-TimeSpanFromStringWithUnit.ps1
 a41b71f26976493a powershell/Pester/src/functions/assert/Time/Should-BeBefore.ps1
 3a46803164b0e292 powershell/Pester/src/functions/assert/Time/Should-BeFasterThan.ps1
-087d1870fb214882 powershell/Pester/src/functions/assertions/Be.ps1
 010108b7dc8963d9 powershell/Pester/src/functions/assertions/BeGreaterThan.ps1
 010108b7dc8963d9 powershell/Pester/src/functions/assertions/BeLessThan.ps1
 3a46803164b0e292 powershell/Pester/src/functions/assertions/BeLike.ps1
@@ -133,7 +134,6 @@ a29539d1e3d4e489 powershell/PowerShell/test/tools/Modules/HelpersSecurity/Helper
 4023fcba1175c3d7 powershell/PowerShell/test/tools/NamedPipeConnection/build.ps1
 32b9e94768e642f9 powershell/PowerShell/test/tools/NamedPipeConnection/doBuild.ps1
 a419beacbe16f55a powershell/PowerShell/test/tools/OpenCover/OpenCover.psm1
-d91e9c1033bbcbc9 powershell/PowerShell/tools/AttackSurfaceAnalyzer/Summarize-AsaResults.ps1
 419fe9af46aef26f powershell/PowerShell/tools/ComponentGovernance/ComponentGovernance.psm1
 e3b0c44298fc1c14 powershell/PowerShell/tools/ResxGen/ResxGen.ps1
 31d86d52e57274fe powershell/PowerShell/tools/WindowsCI.psm1

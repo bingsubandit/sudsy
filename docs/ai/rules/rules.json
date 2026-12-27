@@ -31538,7 +31538,14 @@
       "languages": [
         "ruby"
       ],
-      "options": [],
+      "options": [
+        {
+          "default": true,
+          "description": "A block (`params do`, `included do`) is the scope of its own modifiers; off: only `class_eval`, `Class.new` and the like are, and the modifiers of any other block carry on into the class",
+          "name": "block-scopes",
+          "type": "bool"
+        }
+      ],
       "presets": [
         "ruby/rubocop"
       ],

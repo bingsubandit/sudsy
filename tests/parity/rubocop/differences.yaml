@@ -1,42 +1,4 @@
 target: 96.2
-measured: {covered: 7717, total: 8022, main: '7514c1f3'}  # of the target; `main`: the origin/main commit the measured tree is based on
-missed:  # rule -> findings that count as missing, layout left after `sudsy format` included; covered + these = total (COVERAGE_WRITE=1 scripts/parity.sh coverage <tool> writes both)
-  Lint/UselessAssignment: 168
-  Lint/AssignmentInCondition: 14
-  Lint/EmptyFile: 7
-  Lint/SelfAssignment: 7
-  Lint/ToJSON: 7
-  Lint/UriRegexp: 7
-  Lint/AmbiguousOperator: 6
-  Lint/AmbiguousRegexpLiteral: 6
-  Lint/DeprecatedOpenSSLConstant: 6
-  Lint/NonLocalExitFromIterator: 6
-  Lint/RedundantSplatExpansion: 6
-  Lint/CopDirectiveSyntax: 5
-  Lint/PercentStringArray: 5
-  Lint/ShadowedException: 5
-  Lint/UnreachableLoop: 5
-  Lint/DisjunctiveAssignmentInConstructor: 4
-  Lint/LiteralAsCondition: 4
-  Lint/RedundantCopEnableDirective: 4
-  Lint/UnreachableCode: 4
-  Lint/RedundantRequireStatement: 3
-  Lint/ScriptPermission: 3
-  Lint/ShadowedArgument: 3
-  Lint/EmptyConditionalBody: 2
-  Lint/EmptyInterpolation: 2
-  Lint/MissingCopEnableDirective: 2
-  Lint/NestedPercentLiteral: 2
-  Lint/SafeNavigationWithEmpty: 2
-  Lint/UselessTimes: 2
-  Lint/DuplicateMethods: 1
-  Lint/InterpolationCheck: 1
-  Lint/NestedMethodDefinition: 1
-  Lint/OrderedMagicComments: 1
-  Lint/OutOfRangeRegexpRef: 1
-  Lint/RedundantWithIndex: 1
-  Lint/SendWithMixinArgument: 1
-  Lint/Void: 1
 ratchet:
   real-world: 16302
 target-files:
@@ -73,3 +35,42 @@ pins:
   corpus/rails/actiontext/lib/action_text/markdown_conversion.rb: 70f9bc3267544e40
   corpus/rails/activerecord/lib/active_record/connection_adapters/abstract_mysql_adapter.rb: 625260be6abaca68
   corpus/rails/railties/test/generators/actions_test.rb: faed9da84867bf9f
+measured: {covered: 7714, total: 8022, main: 'b042a6de'}  # of the target; `main`: the origin/main commit the measured tree is based on
+missed:  # rule -> findings that count as missing, layout left after `sudsy format` included; covered + these = total (COVERAGE_WRITE=1 scripts/parity.sh coverage <tool> writes both)
+  Lint/UselessAssignment: 168
+  Lint/AssignmentInCondition: 14
+  Lint/EmptyFile: 7
+  Lint/SelfAssignment: 7
+  Lint/ToJSON: 7
+  Lint/UriRegexp: 7
+  Lint/AmbiguousOperator: 6
+  Lint/AmbiguousRegexpLiteral: 6
+  Lint/DeprecatedOpenSSLConstant: 6
+  Lint/NonLocalExitFromIterator: 6
+  Lint/RedundantSplatExpansion: 6
+  Lint/CopDirectiveSyntax: 5
+  Lint/PercentStringArray: 5
+  Lint/ShadowedException: 5
+  Lint/UnreachableLoop: 5
+  Lint/DisjunctiveAssignmentInConstructor: 4
+  Lint/LiteralAsCondition: 4
+  Lint/RedundantCopEnableDirective: 4
+  Lint/UnreachableCode: 4
+  Lint/RedundantRequireStatement: 3
+  Lint/ScriptPermission: 3
+  Lint/ShadowedArgument: 3
+  Lint/UselessAccessModifier: 3
+  Lint/EmptyConditionalBody: 2
+  Lint/EmptyInterpolation: 2
+  Lint/MissingCopEnableDirective: 2
+  Lint/NestedPercentLiteral: 2
+  Lint/SafeNavigationWithEmpty: 2
+  Lint/UselessTimes: 2
+  Lint/DuplicateMethods: 1
+  Lint/InterpolationCheck: 1
+  Lint/NestedMethodDefinition: 1
+  Lint/OrderedMagicComments: 1
+  Lint/OutOfRangeRegexpRef: 1
+  Lint/RedundantWithIndex: 1
+  Lint/SendWithMixinArgument: 1
+  Lint/Void: 1

@@ -132,6 +132,8 @@ why: >-
 example: "class A\n  private\nend"
 severity: warn
 category: suspicious
+options:
+  - { name: block-scopes, type: bool, default: true, description: "A block (`params do`, `included do`) is the scope of its own modifiers; off: only `class_eval`, `Class.new` and the like are, and the modifiers of any other block carry on into the class" }
 ---
 id: raise-exception
 family: check

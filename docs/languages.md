@@ -306,7 +306,7 @@ The status and the numbers of every language are in the generated table "Languag
 <!-- generated:measured-powershell -->
 - **Measured:** Ready.
   - Format, Invoke-Formatter: 92% of the files identical (194 of 209 files).
-  - Lint, PSScriptAnalyzer: 87% of its findings also reported (933 of 1,071 findings).
+  - Lint, PSScriptAnalyzer: 88% of its findings also reported (942 of 1,071 findings).
 <!-- /generated -->
 
 - **Formatter:** Invoke-Formatter (PSScriptAnalyzer 1.25.0). Trailing blanks are ignored in the comparison.
@@ -520,7 +520,7 @@ The status and the numbers of every language are in the generated table "Languag
 <!-- generated:measured-ruby -->
 - **Measured:** Ready.
   - Format, RuboCop: 86% of the files identical (16,302 of 18,950 files).
-  - Lint, RuboCop: 96% of its findings also reported (7,717 of 8,022 findings).
+  - Lint, RuboCop: 96% of its findings also reported (7,714 of 8,022 findings).
 <!-- /generated -->
 
 - **Formatter:** RuboCop's Layout cops: blank lines, indentation, spacing; every line break of the source stays.

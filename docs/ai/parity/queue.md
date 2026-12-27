@@ -601,11 +601,11 @@ Format: unclassified 26 of 555 differing files (5%).
 
 ## psscriptanalyzer
 
-Lint: target 87.1% (933 of 1071, 138 missed, measured on 127dd722); rules by missed findings:
+Lint: target 88% (942 of 1071, 129 missed, measured on 43d50e87); rules by missed findings:
 1. `PSUseOutputTypeCorrectly` (59 missed)
-2. `PSUseDeclaredVarsMoreThanAssignments` (17 missed)
-3. `PSProvideCommentHelp` (14 missed)
-4. `PSReviewUnusedParameter` (8 missed)
+2. `PSProvideCommentHelp` (14 missed)
+3. `PSReviewUnusedParameter` (8 missed)
+4. `PSUseDeclaredVarsMoreThanAssignments` (8 missed)
 5. `ExpectedExpression` (7 missed)
 6. `PSAvoidUsingPositionalParameters` (7 missed)
 7. `PSAvoidAssignmentToAutomaticVariable` (3 missed)
@@ -666,7 +666,7 @@ Lint: target 0.4% (40 of 11111, 11071 missed, measured on 66718389); rules by mi
 ## rubocop
 
 Format: unclassified 2640 of 2648 differing files (100%).
-Lint: target 96.2% (7717 of 8022, 305 missed, measured on 7514c1f3); rules by missed findings:
+Lint: target 96.2% (7714 of 8022, 308 missed, measured on b042a6de); rules by missed findings:
 1. `Lint/UselessAssignment` (168 missed)
 2. `Lint/AssignmentInCondition` (14 missed)
 3. `Lint/EmptyFile` (7 missed)
@@ -683,7 +683,7 @@ Lint: target 96.2% (7717 of 8022, 305 missed, measured on 7514c1f3); rules by mi
 14. `Lint/ShadowedException` (5 missed)
 15. `Lint/UnreachableLoop` (5 missed)
 
-21 more rules: 45 missed.
+22 more rules: 48 missed.
 
 ## ruff
 

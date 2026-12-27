@@ -21,7 +21,12 @@ ruby:
       post-condition-loop: warn
       raise-exception: warn
       redundant-string-coercion: warn
-      no-broad-catch: warn
+      # RuboCop reports `rescue Exception` that raises again, and takes a block's modifiers
+      # for the class's
+      no-broad-catch:
+        level: warn
+        options:
+          rethrown: '\b\B'
       return-in-void-context: warn
       no-self-assign: warn
       struct-new-override: warn
@@ -31,6 +36,9 @@ ruby:
       unused-block-argument: warn
       unused-local-variable: warn
       unused-method-argument: warn
-      useless-access-modifier: warn
+      useless-access-modifier:
+        level: warn
+        options:
+          block-scopes: false
       useless-method-definition: warn
       useless-times: warn

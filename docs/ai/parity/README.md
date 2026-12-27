@@ -64,10 +64,10 @@ The clang-format run does not compare line wrapping (the `wrap_compare` `note` o
 | php-cs-fixer | - | - | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
 | phpstan | 36.3% | `062a8f18` | 19 | 0 | 7 | 10 | 0 | 2 | 0 | 10 |
 | prettier | - | - | 59 | 38 | 9 | 2 | 0 | 3 | 7 | 2 |
-| psscriptanalyzer | 87.1% | `127dd722` | 75 | 12 | 14 | 1 | 0 | 0 | 48 | 1 |
+| psscriptanalyzer | 88.0% | `43d50e87` | 75 | 12 | 14 | 1 | 0 | 0 | 48 | 1 |
 | revive | 97.5% | `1d6de91f` | 105 | 12 | 4 | 7 | 0 | 0 | 82 | 7 |
 | roslynator | 0.4% | `66718389` | 340 | 28 | 7 | 286 | 18 | 1 | 0 | 286 |
-| rubocop | 96.2% | `7514c1f3` | 160 | 27 | 5 | 69 | 0 | 0 | 59 | 69 |
+| rubocop | 96.2% | `b042a6de` | 160 | 27 | 5 | 69 | 0 | 0 | 59 | 69 |
 | ruff | 95.2% | `f38daa81` | 981 | 135 | 1 | 687 | 0 | 18 | 140 | 687 |
 | rustfmt | - | - | 15 | 8 | 0 | 0 | 0 | 2 | 5 | 0 |
 | shellcheck | 86.6% | `7514c1f3` | 520 | 19 | 22 | 0 | 0 | 0 | 479 | 0 |

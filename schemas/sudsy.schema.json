@@ -9573,8 +9573,35 @@
               "description": "Reports a `RUN` that calls `cd`, anywhere in its script (also in a subshell such as `(cd sub && make)`)."
             },
             "useless-access-modifier": {
-              "$ref": "#/definitions/rule",
-              "description": "Reports a bare `private`, `protected`, `public` or `module_function` that repeats the visibility already in force, or is followed by no method definition."
+              "description": "Reports a bare `private`, `protected`, `public` or `module_function` that repeats the visibility already in force, or is followed by no method definition.",
+              "oneOf": [
+                {
+                  "$ref": "#/definitions/level"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "level": {
+                      "$ref": "#/definitions/level"
+                    },
+                    "options": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "block-scopes": {
+                          "default": true,
+                          "description": "A block (`params do`, `included do`) is the scope of its own modifiers; off: only `class_eval`, `Class.new` and the like are, and the modifiers of any other block carry on into the class",
+                          "type": "boolean"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "level"
+                  ],
+                  "type": "object"
+                }
+              ]
             },
             "useless-cat": {
               "$ref": "#/definitions/rule",

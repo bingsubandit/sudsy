@@ -210,8 +210,10 @@ type Scan = (Visibility, Option<SyntaxNode>);
 
 /// An access modifier that changes nothing: the same visibility again, or no method after it.
 pub fn useless_access_modifier(check: &NodeCheck, node: &SyntaxNode, ctx: &mut RuleContext<'_>) {
+    let own = ctx.options.bool("block-scopes");
     let body = match node.kind() {
-        k::CALL => node.child(k::BLOCK),
+        k::CALL if own || is_eval_call(node) => node.child(k::BLOCK),
+        k::CALL => None,
         _ => Some(node.clone()),
     };
     let Some(statements) = body.and_then(|b| b.child(k::STATEMENTS)) else {
@@ -233,7 +235,7 @@ pub fn useless_access_modifier(check: &NodeCheck, node: &SyntaxNode, ctx: &mut R
         }
     } else {
         let mut state: Scan = (Visibility::Public, None);
-        scan_scope(check, &statements, &mut state, ctx);
+        scan_scope(check, &statements, &mut state, own, ctx);
         if let (vis, Some(unused)) = state {
             let range = span(ctx, &unused);
             check.hit(ctx, range, vis.name());
@@ -264,6 +266,28 @@ fn is_access(name: &str) -> bool {
     matches!(name, "private" | "protected" | "public" | "module_function")
 }
 
+/// `class_eval`, `Class.new`, `Struct.new` and the like with a block: a scope of its own.
+fn is_eval_call(call: &SyntaxNode) -> bool {
+    if call.kind() != k::CALL || call.child(k::BLOCK).is_none() {
+        return false;
+    }
+    let Some(name) = method_name(call) else {
+        return false;
+    };
+    if matches!(name.text(), "class_eval" | "instance_eval") {
+        return true;
+    }
+    let object = call
+        .children()
+        .next()
+        .filter(|o| o.kind() == k::CONSTANT_READ)
+        .map(|o| o.text().to_string());
+    matches!(
+        (object.as_deref().map(str::trim), name.text()),
+        (Some("Class" | "Module" | "Struct"), "new") | (Some("Data"), "define")
+    )
+}
+
 /// A method the following modifier applies to: `def` (not `def self.x`), `attr_*`, `define_method`
 /// and the `def_node_matcher` family of rubocop-ast.
 fn defines_method(n: &SyntaxNode) -> bool {
@@ -288,7 +312,13 @@ fn defines_method(n: &SyntaxNode) -> bool {
     }
 }
 
-fn scan_scope(check: &NodeCheck, node: &SyntaxNode, state: &mut Scan, ctx: &mut RuleContext<'_>) {
+fn scan_scope(
+    check: &NodeCheck,
+    node: &SyntaxNode,
+    state: &mut Scan,
+    own: bool,
+    ctx: &mut RuleContext<'_>,
+) {
     for c in node.children() {
         let bare = bare_call(&c);
         if let Some(m) = bare.as_ref().filter(|m| is_access(m.text())) {
@@ -316,12 +346,12 @@ fn scan_scope(check: &NodeCheck, node: &SyntaxNode, state: &mut Scan, ctx: &mut 
         } else if matches!(c.kind(), k::CLASS | k::MODULE | k::SINGLETON_CLASS)
             // a block is the scope of whatever runs it (`params do`, `included do`): its modifiers
             // are its own
-            || (c.kind() == k::CALL && c.child(k::BLOCK).is_some())
+            || (c.kind() == k::CALL && c.child(k::BLOCK).is_some() && (own || is_eval_call(&c)))
             || (c.kind() == k::DEF && c.token(k::DOT).is_some())
         {
             continue;
         } else {
-            scan_scope(check, &c, state, ctx);
+            scan_scope(check, &c, state, own, ctx);
         }
     }
 }

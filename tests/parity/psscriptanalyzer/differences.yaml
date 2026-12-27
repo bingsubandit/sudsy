@@ -55,14 +55,14 @@ files:
   declarations-cases.suggested.ps1 sudsy:unused-variable 26: global-read-by-name
   no-cmdlet-aliases-cases.ps1 sudsy:no-cmdlet-aliases 3: platform-native-alias
   no-cmdlet-aliases-cases.ps1 sudsy:no-cmdlet-aliases 8: platform-native-alias
-target: 87.1
+target: 88.0
 
-measured: {covered: 933, total: 1071, main: '127dd722'}  # of the target; `main`: the origin/main commit the measured tree is based on
+measured: {covered: 942, total: 1071, main: '43d50e87'}  # of the target; `main`: the origin/main commit the measured tree is based on
 missed:  # rule -> findings that count as missing, layout left after `sudsy format` included; covered + these = total (COVERAGE_WRITE=1 scripts/parity.sh coverage <tool> writes both)
   PSUseOutputTypeCorrectly: 59
-  PSUseDeclaredVarsMoreThanAssignments: 17
   PSProvideCommentHelp: 14
   PSReviewUnusedParameter: 8
+  PSUseDeclaredVarsMoreThanAssignments: 8
   ExpectedExpression: 7
   PSAvoidUsingPositionalParameters: 7
   PSAvoidAssignmentToAutomaticVariable: 3
