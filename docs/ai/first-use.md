@@ -1,6 +1,6 @@
 # First-use sweep
 
-What a new user sees: Sudsy with default options (no `sudsy.yaml`, the languages that are off by default stay off) on 124 public repositories, each cloned shallow at the commit in the table. Release build of `cli` and the C# worker, Linux agent host; times are wall clock seconds of `lint` (`lint --format json`), `format` and `fix` over the whole repository.
+What a new user sees: Sudsy with default options (no `sudsy.yaml`, the languages that are off by default stay off) on 124 public repositories, each cloned shallow at the commit in the table. `corpus` build of `cli` (optimized, with the before/after safety check; a release build skips it) and the C# worker, Linux agent host; times are wall clock seconds of `lint` (`lint --format json`), `format` and `fix` over the whole repository.
 
 ## Re-run
 
@@ -17,7 +17,7 @@ What a new user sees: Sudsy with default options (no `sudsy.yaml`, the languages
 
 ## Result
 
-Panics: 0. Files refused by the formatter safety check: 0 (such a file is kept as it is and reported). `meaning_bad` and `fix_trees` are 0. The 6 unstable files are Rust files of vercel-next.js; the 32 `fix_unstable` files are 13 Java files of junit5, 3 prettier test inputs and 16 next.js files (6 Rust, the rest `page.js` under the options `init` imports), all in `docs/ai/bugs.md`. `crashes` are parse errors of files that are not valid in the language Sudsy reads them as (Flow, Python 2, template syntax, test inputs that are wrong on purpose, an empty or non-UTF-8 file) plus the open rows below.
+Panics: 0. Files refused by the formatter safety check: 2 of the non-C# repositories (prettier test inputs `no-semi/imports.js` and `comments/method_types.ts`, a row of `docs/ai/bugs.md`; such a file is kept as it is and reported; the C# repositories were not re-run with the check, no worker on the host). `meaning_bad` and `fix_trees` are 0. The 6 unstable files are Rust files of vercel-next.js; the 32 `fix_unstable` files are 13 Java files of junit5, 3 prettier test inputs and 16 next.js files (6 Rust, the rest `page.js` under the options `init` imports), all in `docs/ai/bugs.md`. `crashes` are parse errors of files that are not valid in the language Sudsy reads them as (Flow, Python 2, template syntax, test inputs that are wrong on purpose, an empty or non-UTF-8 file) plus the open rows below.
 
 Open findings, each with its input in `docs/ai/bugs.md`: Rust second format (a call that ends in a call with a closure, hug read from source columns), Java `//` comment lines after nested calls, Markdown and JS second `fix` under imported options, Python files newer than the declared `requires-python`.
 

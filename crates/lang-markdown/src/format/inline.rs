@@ -5,6 +5,9 @@
 use super::*;
 use core_syntax::SyntaxNodeExt;
 
+/// What a paragraph line trims: Markdown's blanks, not every Unicode space.
+const BLANKS: [char; 2] = [' ', '\t'];
+
 impl Render<'_> {
     /// Prose lines: blanks collapsed, indentation dropped, a hard break (two trailing blanks) kept.
     pub(super) fn inline_lines(&self, n: &SyntaxNode) -> Vec<String> {
@@ -14,21 +17,27 @@ impl Render<'_> {
         let count = lines.len();
         let sentinel = |l: &str| l.contains(NEWLINE_IN_TOKEN);
         for (i, l) in lines.iter_mut().enumerate() {
-            let hard = i + 1 < count && l.ends_with("  ") && !l.trim().is_empty();
+            let hard = i + 1 < count && l.ends_with("  ") && !l.trim_matches(BLANKS).is_empty();
             // Blanks inside a token that spans lines (a code span) are content: only the ends trim.
             *l = if sentinel(l) {
-                l.trim_start().to_string()
+                l.trim_start_matches(BLANKS).to_string()
             } else {
-                l.trim().to_string()
+                l.trim_matches(BLANKS).to_string()
             };
             if hard {
                 l.push_str("  ");
             }
         }
-        while lines.last().is_some_and(|l| l.trim().is_empty()) {
+        while lines
+            .last()
+            .is_some_and(|l| l.trim_matches(BLANKS).is_empty())
+        {
             lines.pop();
         }
-        while lines.first().is_some_and(|l| l.trim().is_empty()) {
+        while lines
+            .first()
+            .is_some_and(|l| l.trim_matches(BLANKS).is_empty())
+        {
             lines.remove(0);
         }
         lines
@@ -102,10 +111,12 @@ impl Render<'_> {
         let inner_src = &self.src[end(open)..start(close).max(end(open))];
         let before = self.src[..a].chars().next_back();
         let after = self.src[b..].chars().next();
-        // Only a blank or ASCII punctuation next to `_` is certain to let it open or close:
+        // Only an ASCII blank or ASCII punctuation next to `_` is certain to let it open or close:
         // the parser does not know Unicode punctuation (`、*a*、`).
         let plain = |c: Option<char>| {
-            c.is_none_or(|c| c.is_whitespace() || (c.is_ascii_punctuation() && !"*_".contains(c)))
+            c.is_none_or(|c| {
+                c.is_ascii_whitespace() || (c.is_ascii_punctuation() && !"*_".contains(c))
+            })
         };
         let edge = |c: Option<char>| !matches!(c, Some('*' | '_'));
         // Labels of reference links are matched as written.

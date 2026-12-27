@@ -184,8 +184,15 @@ fn yield_expression(node: &SyntaxNode, cx: &FormatCtx<'_>) -> R {
     let elems = kids(cx, node);
     let mut parts = Vec::new();
     for e in &elems {
-        if node_of(e).is_some() {
-            parts.push(lit(" "));
+        if let Some(arg) = node_of(e) {
+            let printed = elem(cx, e)?;
+            parts.push(
+                match shapes::keyword_argument_after_comment(cx, arg, &printed) {
+                    Some(d) => d,
+                    None => concat(vec![lit(" "), printed]),
+                },
+            );
+            continue;
         }
         parts.push(elem(cx, e)?);
     }
@@ -243,16 +250,8 @@ fn return_or_throw(node: &SyntaxNode, cx: &FormatCtx<'_>) -> R {
     let arg_u = un(arg);
     let asi = super::util::detach_asi(cx, node);
     let printed = cx.format(arg)?;
-    let body = if cx.has_leading_own_line_comment(arg) {
-        concat(vec![
-            lit(" ("),
-            indent(concat(vec![hardline(), printed])),
-            hardline(),
-            lit(")"),
-        ])
-    } else {
-        shapes::keyword_argument(cx, &arg_u, printed)
-    };
+    let body = shapes::keyword_argument_after_comment(cx, arg, &printed)
+        .unwrap_or_else(|| shapes::keyword_argument(cx, &arg_u, printed));
     let end = super::util::reattach_asi(cx, asi);
     Ok(concat(vec![lead, kw, body, semi(cx, node), end]))
 }

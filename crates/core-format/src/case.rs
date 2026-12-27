@@ -98,19 +98,49 @@ struct Memory {
     latest: Option<u8>,
 }
 
+/// One character in the other case; a character whose mapping is not one-to-one (`ß` is `SS`)
+/// stays, so the conversion never changes the letters of a name.
+fn upper(c: char) -> char {
+    let mut it = c.to_uppercase();
+    match (it.next(), it.next()) {
+        (Some(u), None) => u,
+        _ => c,
+    }
+}
+
+fn lower(c: char) -> char {
+    let mut it = c.to_lowercase();
+    match (it.next(), it.next()) {
+        (Some(l), None) => l,
+        _ => c,
+    }
+}
+
+fn to_upper(s: &str) -> String {
+    if s.is_ascii() {
+        return s.to_ascii_uppercase();
+    }
+    s.chars().map(upper).collect()
+}
+
+fn to_lower(s: &str) -> String {
+    if s.is_ascii() {
+        return s.to_ascii_lowercase();
+    }
+    s.chars().map(lower).collect()
+}
+
 fn capitalise(s: &str) -> String {
     let mut chars = s.chars();
     chars.next().map_or_else(String::new, |c| {
-        c.to_uppercase()
-            .chain(chars.flat_map(char::to_lowercase))
-            .collect()
+        std::iter::once(upper(c)).chain(chars.map(lower)).collect()
     })
 }
 
 fn convert(raw: &str, case: u8) -> String {
     match case {
-        UPPER => raw.to_uppercase(),
-        LOWER => raw.to_lowercase(),
+        UPPER => to_upper(raw),
+        LOWER => to_lower(raw),
         _ => capitalise(raw),
     }
 }
@@ -124,12 +154,12 @@ impl Memory {
             .map(|c| c.to_uppercase().ne(std::iter::once(c)));
         if first_lower == Some(true) {
             self.refuted |= UPPER | CAPITALISE;
-            if raw != raw.to_lowercase() {
+            if raw.chars().any(|c| lower(c) != c) {
                 self.refuted |= LOWER;
             }
         } else {
             self.refuted |= LOWER;
-            if raw != raw.to_uppercase() {
+            if raw.chars().any(|c| upper(c) != c) {
                 self.refuted |= UPPER;
             }
             if raw != capitalise(raw) {
@@ -275,5 +305,17 @@ impl Recaser<'_> {
             return None;
         }
         self.memory[i].visit(text, self.policies[i])
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_letter_without_a_one_to_one_mapping_stays() {
+        assert_eq!(convert("Größe", LOWER), "größe");
+        assert_eq!(convert("größe", UPPER), "GRÖßE");
+        assert_eq!(convert("größe", CAPITALISE), "Größe");
     }
 }

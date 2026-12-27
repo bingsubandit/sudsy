@@ -96,14 +96,14 @@ pub use list::{
 };
 pub use maybe_parenthesize::{
     HangPolicy, between, enclosed, hang_operand, hanging_clause, hangs, head_test,
-    keyword_argument, maybe_parenthesize,
+    keyword_argument, keyword_argument_after_comment, maybe_parenthesize,
 };
 pub use omit_parens::{OmitHooks, can_omit, head_fits};
 pub use paren_list::paren_list;
 pub use parens::{
     Need, NoParenHooks, ParenHooks, ParenLayout, ParenPolicy, Unneeded, binary_needs,
-    ends_statement_line, first_char, in_comment_pair, is_dropped_close, pairs_within, paren_group,
-    parenthesized, unwrap, wrap,
+    ends_left_operand, ends_statement_line, first_char, in_comment_pair, is_dropped_close,
+    pairs_within, paren_group, parenthesized, unwrap, wrap,
 };
 pub use section::section;
 pub use signature::{

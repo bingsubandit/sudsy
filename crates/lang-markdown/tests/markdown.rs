@@ -268,6 +268,15 @@ fn the_meaning_check_sees_a_dropped_escape() {
     assert!(check("**\\_a.**\n", "**_a.**\n").is_err());
     assert!(check("a\\*b\n", "a*b\n").is_err());
     assert!(check("a\\_b\n", "a\\_b\n").is_ok());
+    // The fence's own indentation leaves the content, indentation inside it does not.
+    assert!(
+        check(
+            "- a\n\n    ```\n    x\n    ```\n",
+            "- a\n\n  ```\n  x\n  ```\n"
+        )
+        .is_ok()
+    );
+    assert!(check("- a\n\n  ```\n   x\n  ```\n", "- a\n\n  ```\n  x\n  ```\n").is_err());
 }
 
 /// A task marker is paragraph text: later blocks of the item indent to the list marker only,
@@ -305,6 +314,12 @@ fn parses_what_the_first_use_sweep_refused() {
         "see [$types](#\\$types).\n",
         // The item ends before the closing fence line, which is not indented far enough.
         "   -\n     ```\n     }\n    ```\n",
+        // A file of one line break.
+        "\n",
+        // A last line of blanks with no line break.
+        "a\n\n  ",
+        // A fence indented beyond its item loses that indentation from its content.
+        "- a\n\n    - b\n\n    ```js\n    x;\n    ```\n",
     ] {
         fmt(md);
     }
@@ -331,4 +346,25 @@ fn tab_in_a_fence_of_a_block_quote_keeps_the_block_laid_out() {
 #[test]
 fn a_setext_heading_that_ends_a_list_keeps_its_underline() {
     assert_eq!(fmt("- in\n  ===\n"), "- in\n  ===\n");
+}
+
+#[test]
+fn a_list_number_never_passes_nine_digits() {
+    assert_eq!(
+        fmt("999999998. a\n999999999. b\n999999999. c\n"),
+        "999999998. a\n999999998. b\n999999998. c\n"
+    );
+}
+
+#[test]
+fn emphasis_next_to_an_ideographic_space_keeps_its_stars() {
+    assert_eq!(fmt("a\u{3000}*b c* d\n"), "a\u{3000}*b c* d\n");
+}
+
+#[test]
+fn a_no_break_space_at_the_start_of_a_paragraph_line_is_text() {
+    assert_eq!(
+        fmt("- a\n  - b\n\u{a0}   `c` d\n"),
+        "- a\n  - b\n    \u{a0} `c` d\n"
+    );
 }

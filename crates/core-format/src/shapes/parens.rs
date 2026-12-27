@@ -6,13 +6,14 @@
 //! concept: parenthesized-expression
 //! what: Needed and unneeded parentheses and the layout of their content.
 //! tools: Prettier needs-parens, ruff parenthesized, ktlint no-unnecessary-parentheses
-//! reads: tag:parenthesized
+//! reads: tag:parenthesized, tag:binary-chain
 
 use super::binary_chain::flattens;
 use crate::FormatCtx;
 use crate::comments::{self, CommentKind};
 use crate::doc::{self, Doc};
 use crate::error::FormatError;
+use core_syntax::roles::{outer, parent};
 use core_syntax::{Grammar, SyntaxElement, SyntaxNode, SyntaxToken};
 
 /// The pairs (outermost last) that lie inside `within`: a pair outside the parent's range belongs
@@ -344,4 +345,33 @@ pub fn ends_statement_line(cx: &FormatCtx<'_>, paren: &SyntaxNode) -> bool {
                 .find(|a| g.has_tag(a.kind(), "statement"))
                 .is_some_and(|stmt| cx.last_token(&stmt).as_ref() == Some(&t))
         })
+}
+
+/// Is `node` the last thing of the left operand of a binary chain (`#binary-chain`)? It is when
+/// the ends of the expressions around it (a unary, conditional, assignment or yield whose last
+/// element it is) lead up to a chain's first operand: what follows is read as the operator.
+pub fn ends_left_operand(g: &Grammar, node: &SyntaxNode) -> bool {
+    let mut cur = node.clone();
+    loop {
+        let c = SyntaxElement::Node(outer(&cur));
+        let Some(p) = parent(&cur) else {
+            return false;
+        };
+        if g.has_tag(p.kind(), "binary-chain") && p.first_child_or_token().as_ref() == Some(&c) {
+            return true;
+        }
+        let ends = [
+            "binary-chain",
+            "unary",
+            "conditional",
+            "assignment",
+            "yield",
+        ]
+        .iter()
+        .any(|t| g.has_tag(p.kind(), t));
+        if !(ends && p.last_child_or_token().as_ref() == Some(&c)) {
+            return false;
+        }
+        cur = p;
+    }
 }

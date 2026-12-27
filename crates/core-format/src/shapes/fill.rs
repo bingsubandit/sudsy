@@ -49,10 +49,53 @@ pub fn runs(text: &str, space: impl Fn(char) -> bool + Copy) -> Vec<String> {
     out
 }
 
+/// The words of `text`: runs without `space`; text from a `keep` opener to its closer (or the
+/// end) is part of its word whatever it holds.
+fn pieces<'a>(text: &'a str, space: impl Fn(char) -> bool, keep: &[(&str, &str)]) -> Vec<&'a str> {
+    if keep.iter().all(|(o, _)| !text.contains(o)) {
+        return text.split(space).filter(|w| !w.is_empty()).collect();
+    }
+    let (mut out, mut start, mut i) = (Vec::new(), None, 0);
+    for (j, c) in text.char_indices() {
+        if j < i {
+            continue;
+        }
+        i = j + c.len_utf8();
+        if let Some((open, close)) = keep.iter().find(|(o, _)| text[j..].starts_with(o)) {
+            start.get_or_insert(j);
+            let from = j + open.len();
+            i = text[from..]
+                .find(close)
+                .map_or(text.len(), |n| from + n + close.len());
+        } else if space(c) {
+            out.extend(start.take().map(|s| &text[s..j]));
+        } else {
+            start.get_or_insert(j);
+        }
+    }
+    out.extend(start.map(|s| &text[s..]));
+    out
+}
+
+/// A word as a document: one with a line break (a kept section) prints its lines as they are.
+fn word_doc(w: &str) -> Doc {
+    if w.contains('\n') {
+        crate::context::verbatim_text(w)
+    } else {
+        doc::snippet(w)
+    }
+}
+
 /// The words of `text` as a fill, a line between neighbours; `first` and `last` are attached to
-/// the first and the last word.
-pub fn words(text: &str, space: impl Fn(char) -> bool + Copy, first: &str, last: &str) -> Doc {
-    let words: Vec<&str> = text.split(space).filter(|w| !w.is_empty()).collect();
+/// the first and the last word. A `keep` section (`<![CDATA[`, `]]>`) is kept as written.
+pub fn words(
+    text: &str,
+    space: impl Fn(char) -> bool + Copy,
+    first: &str,
+    last: &str,
+    keep: &[(&str, &str)],
+) -> Doc {
+    let words = pieces(text, space, keep);
     let end = words.len().saturating_sub(1);
     let mut parts = Vec::new();
     for (i, w) in words.iter().enumerate() {
@@ -62,13 +105,17 @@ pub fn words(text: &str, space: impl Fn(char) -> bool + Copy, first: &str, last:
         let head = if i == 0 { first } else { "" };
         let tail = if i == end { last } else { "" };
         if head.is_empty() && tail.is_empty() {
-            parts.push(doc::snippet(w));
+            parts.push(word_doc(w));
         } else {
             let mut word = String::with_capacity(head.len() + w.len() + tail.len());
             word.push_str(head);
             word.push_str(w);
             word.push_str(tail);
-            parts.push(doc::text(word));
+            parts.push(if word.contains('\n') {
+                crate::context::verbatim_text(&word)
+            } else {
+                doc::text(word)
+            });
         }
     }
     doc::fill(parts)

@@ -22,7 +22,7 @@
 
 use crate::FormatCtx;
 use crate::comments;
-use core_syntax::roles::{code_text, un};
+use core_syntax::roles::{code_text, outer, un};
 use core_syntax::{Grammar, SyntaxKind, SyntaxNode};
 
 /// What a matching `[call]` row asks for.
@@ -394,8 +394,8 @@ impl CallRules {
                         .all(|(i, a)| self.shape_matches(cx, &p.args[i.min(n - 1)], a))
             })
             .map(|p| p.effect)
-            // (a comment at a separator comma has no place in the one-line hook layout)
-            .filter(|e| *e != Effect::Hook || !comma_commented(cx.grammar, args))
+            // (a comment at a separator comma has no place in a one-line layout)
+            .filter(|_| !comma_commented(cx.grammar, args))
     }
 
     fn shape_matches(&self, cx: &FormatCtx<'_>, s: &Shape, arg: &SyntaxNode) -> bool {
@@ -566,13 +566,17 @@ fn callee_text(cx: &FormatCtx<'_>, callee: &SyntaxNode) -> Option<String> {
         .then(|| code_text(&c))
 }
 
-/// A comment in front of the first token of `n` or after its last.
+/// A comment in front of the first token of `n` or after its last, or next to the parentheses
+/// around it.
 pub fn has_comment(cx: &FormatCtx<'_>, n: &SyntaxNode) -> bool {
-    cx.first_token(n)
-        .is_some_and(|t| !comments::leading_comments(cx.grammar, &t).is_empty())
-        || cx
-            .last_token(n)
-            .is_some_and(|t| comments::has_trailing_comment(cx.grammar, &t))
+    let next_to = |n: &SyntaxNode| {
+        cx.first_token(n)
+            .is_some_and(|t| !comments::leading_comments(cx.grammar, &t).is_empty())
+            || cx
+                .last_token(n)
+                .is_some_and(|t| comments::has_trailing_comment(cx.grammar, &t))
+    };
+    next_to(n) || next_to(&outer(n))
 }
 
 /// A node whose literal `lit` (the node, or its template literal when it is tagged) has a line

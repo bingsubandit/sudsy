@@ -154,6 +154,25 @@ pub fn keyword_argument(cx: &FormatCtx<'_>, arg: &SyntaxNode, printed: Doc) -> D
     ]))
 }
 
+/// The argument of a keyword (`return`, `throw`, `yield`) whose first token has a comment on a line
+/// of its own in front of it: a line break after the keyword would end the expression, so it goes
+/// in parentheses on lines of its own. `None` when no such comment stands in front of `arg` (the
+/// argument with the parentheses around it).
+pub fn keyword_argument_after_comment(
+    cx: &FormatCtx<'_>,
+    arg: &SyntaxNode,
+    printed: &Doc,
+) -> Option<Doc> {
+    cx.has_leading_own_line_comment(arg).then(|| {
+        doc::concat(vec![
+            doc::lit(" ("),
+            doc::indent(doc::concat(vec![doc::hardline(), printed.clone()])),
+            doc::hardline(),
+            doc::lit(")"),
+        ])
+    })
+}
+
 /// The test between the parentheses of a compound head (`if (` `)`): `soft` lets it move onto
 /// lines of its own when it does not fit, except a negated chain (`!(a && b)`), which keeps the
 /// head's line and breaks inside its own parentheses.

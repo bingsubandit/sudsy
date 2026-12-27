@@ -226,6 +226,12 @@ impl Render<'_> {
                 Some(second) if second == first && first <= 1 => 0,
                 _ => 1,
             };
+            // A marker has at most 9 digits: past that the numbers stay the first.
+            let step = if first + step * items.len() as u64 > 999_999_999 {
+                0
+            } else {
+                step
+            };
             format!(
                 "{}{}",
                 first + step * i as u64,
@@ -281,13 +287,21 @@ impl Render<'_> {
         out
     }
 
+    /// The content lines of a fenced block without the indentation of its containers and fence:
+    /// the line's range in the source and its text.
+    pub(super) fn fence_content(&self, n: &SyntaxNode) -> Vec<(usize, usize, &str)> {
+        (self.cs().fence_lines(n, k::FENCE).0.into_iter())
+            .map(|(start, prefix, end)| (start, end, &self.src[start + prefix..end]))
+            .collect()
+    }
+
     pub(super) fn fenced(&self, n: &SyntaxNode) -> Vec<String> {
         let info = n
             .token(k::INFO)
             .map(|t| t.text().trim().to_string())
             .unwrap_or_default();
-        let lines: Vec<String> = (self.cs().fence_lines(n, k::FENCE).0.into_iter())
-            .map(|(start, prefix, end)| self.src[start + prefix..end].to_string())
+        let lines: Vec<String> = (self.fence_content(n).into_iter())
+            .map(|(_, _, line)| line.to_string())
             .collect();
         let tilde = info.contains('`');
         let ch = if tilde { '~' } else { '`' };
