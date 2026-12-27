@@ -274,6 +274,10 @@ struct FileSpec {
     fix_comment: Option<String>,
     #[serde(rename = "fix-in")]
     fix_in: Option<String>,
+    /// An empty `fix` replaces the conditional by the branch that runs; the list options `truthy`
+    /// and `falsy` hold the spellings of a constant test (`core_rules::keep_branch`).
+    #[serde(rename = "fix-keep-branch", default)]
+    fix_keep_branch: bool,
     #[serde(default)]
     options: Vec<OptionSpec>,
     /// Built-in shared rules only: the rule exists in a language only when its grammar has a
@@ -421,6 +425,8 @@ struct FixTemplate {
     statement: bool,
     /// `fix-comment` and `fix-in`.
     comment: Option<(String, Option<String>)>,
+    /// `fix-keep-branch`.
+    keep_branch: bool,
     /// The metavariables the template names: a hit that did not capture one of them (a `regex` group
     /// of an optional part) is reported without the fix.
     names: Vec<String>,
@@ -608,6 +614,9 @@ fn compile_body(
     if spec.fix_statement && spec.fix.as_deref() != Some("") {
         return Err("`fix-statement` goes with `fix: ''`".into());
     }
+    if spec.fix_keep_branch && spec.fix.as_deref() != Some("") {
+        return Err("`fix-keep-branch` goes with `fix: ''`".into());
+    }
     if (spec.fix_comment.is_some() || spec.fix_in.is_some())
         && (spec.fix.as_deref() != Some("") || spec.fix_comment.is_none())
     {
@@ -697,6 +706,7 @@ fn compile_body(
         trim_before: spec.fix_trim_before,
         statement: spec.fix_statement,
         comment: spec.fix_comment.clone().map(|c| (c, spec.fix_in.clone())),
+        keep_branch: spec.fix_keep_branch,
         names: names(template, true)
             .into_iter()
             .map(|m| m.name)
@@ -1759,7 +1769,7 @@ impl PatternRule {
         range: TextRange,
         ctx: &mut RuleContext<'_>,
     ) {
-        let (file, body) = (ctx.file, self.body());
+        let (file, body, options) = (ctx.file, self.body(), ctx.options);
         if let Some(message) = &self.message {
             let at = self.report_range(node, captures, range, file.grammar);
             let diagnostic = ctx.report(at, substitute(message, captures, file.text));
@@ -1797,6 +1807,20 @@ impl PatternRule {
                         file.grammar,
                         file.text,
                     ),
+                    _ if fix.keep_branch => core_rules::keep_branch::replace_by_branch(
+                        node,
+                        file.grammar,
+                        file.text,
+                        &|t| {
+                            if options.list_has("truthy", t, false) {
+                                Some(true)
+                            } else if options.list_has("falsy", t, false) {
+                                Some(false)
+                            } else {
+                                None
+                            }
+                        },
+                    ),
                     _ if fix.comment.is_some() => fix.comment.as_ref().and_then(|(c, field)| {
                         core_rules::fill_block::comment_between_braces(
                             node,
@@ -1806,7 +1830,9 @@ impl PatternRule {
                             c,
                         )
                     }),
-                    Some(t) => t.edits(&file.text[range], range),
+                    Some(t) => {
+                        t.edits_with(&file.text[range], range, &|n| options.string(n).to_string())
+                    }
                     None => Some(vec![Self::fix_edit(
                         fix,
                         captures,

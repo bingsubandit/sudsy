@@ -21,3 +21,10 @@ rule:
     all:
       - { role: loop }
       - fields: { condition: { inner: { regex: '^(?:true|True|TRUE|1)$' } } }
+options:
+  - { name: truthy, type: list, default: [], description: "The spellings of a test that is always true; with `falsy`, they let the fix replace an `if` or a ternary by the branch that runs." }
+  - { name: falsy, type: list, default: [], description: "The spellings of a test that is always false." }
+fix: ''
+fix-keep-branch: true
+fix-title: Keep the branch that runs
+fix-kind: suggestion

@@ -63,6 +63,7 @@ pub mod heading_style;
 pub mod hooks;
 pub mod imports;
 pub mod index_rules;
+pub mod keep_branch;
 pub mod keys;
 pub mod layout;
 pub mod lines;

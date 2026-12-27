@@ -4790,8 +4790,46 @@
               "description": "Reports an equality or a comparison whose two sides are both literals (`1 === 2`, `\"a\" < \"b\"`)."
             },
             "no-constant-condition": {
-              "$ref": "#/definitions/rule",
-              "description": "Reports the condition of an `if`, a ternary or a loop that is a literal (`if (true)`, `if (0)`, `x = true ? 1 : 2`, `while (false)`)."
+              "description": "Reports the condition of an `if`, a ternary or a loop that is a literal (`if (true)`, `if (0)`, `x = true ? 1 : 2`, `while (false)`).",
+              "oneOf": [
+                {
+                  "$ref": "#/definitions/level"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "level": {
+                      "$ref": "#/definitions/level"
+                    },
+                    "options": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "falsy": {
+                          "default": [],
+                          "description": "The spellings of a test that is always false.",
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "truthy": {
+                          "default": [],
+                          "description": "The spellings of a test that is always true; with `falsy`, they let the fix replace an `if` or a ternary by the branch that runs.",
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "level"
+                  ],
+                  "type": "object"
+                }
+              ]
             },
             "no-control-regex": {
               "$ref": "#/definitions/rule",
@@ -5971,8 +6009,40 @@
               "description": "Reports an element that is self-closed with `/>` and is not a void element (`<div />`)."
             },
             "no-self-compare": {
-              "$ref": "#/definitions/rule",
-              "description": "Reports an equality or comparison whose two sides are the same tokens (`x === x`, `x < x`)."
+              "description": "Reports an equality or comparison whose two sides are the same tokens (`x === x`, `x < x`).",
+              "oneOf": [
+                {
+                  "$ref": "#/definitions/level"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "level": {
+                      "$ref": "#/definitions/level"
+                    },
+                    "options": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "false_literal": {
+                          "default": "false",
+                          "description": "How the language writes false; a fix replaces a comparison that is always false by it.",
+                          "type": "string"
+                        },
+                        "true_literal": {
+                          "default": "true",
+                          "description": "How the language writes true; a fix replaces a comparison that is always true by it.",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "level"
+                  ],
+                  "type": "object"
+                }
+              ]
             },
             "no-shadow-restricted-names": {
               "$ref": "#/definitions/rule",

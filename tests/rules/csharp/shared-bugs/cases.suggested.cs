@@ -3,7 +3,7 @@ class A
     int T;
     void F(int a, bool b)
     {
-        if (a == a) { /* intentionally empty */ }
+        if (true) { /* intentionally empty */ }
         if (true) { b = !b; }
         while (b = a > 1) { b = false; }
         switch (a) { case 1: break; case 1: break; }

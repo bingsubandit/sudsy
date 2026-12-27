@@ -6,6 +6,7 @@ language python 20 "Python"
 imports keywords "import" "from" alias-after "as" members "import"
 roles
 rule no-useless-expression level warn
+rule no-self-compare true_literal "True" false_literal "False"
 rule boolean-literal-comparison not_operators "is" "is not"
 rule no-debugger calls "breakpoint" "pdb.set_trace" "ipdb.set_trace" "pudb.set_trace" "wdb.set_trace" "rpdb.set_trace" "bpdb.set_trace" "pdbr.set_trace" imports "^(import|from)[ ]+(pdb|ipdb|pudb|wdb|rpdb|bpdb|pdbr)([ ,.]|$)"
 rule no-print calls "print" "pprint.pprint" "pp" redirect "^file[ ]*=" console "^file[ ]*=[ ]*(None|sys[.]std(out|err))$"

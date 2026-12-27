@@ -128,6 +128,17 @@ impl TextFix {
 
     /// The edit for the report at `range` whose text is `text`.
     pub fn edits(&self, text: &str, range: TextRange) -> Option<Vec<Edit>> {
+        self.edits_with(text, range, &|_| String::new())
+    }
+
+    /// [`TextFix::edits`] where a `fix-map` replacement `@name` is the string option `name`
+    /// (`option`), so a language spells it (`True`) without a rule of its own.
+    pub fn edits_with(
+        &self,
+        text: &str,
+        range: TextRange,
+        option: &dyn Fn(&str) -> String,
+    ) -> Option<Vec<Edit>> {
         let (re, groups) = self
             .built
             .get_or_init(|| {
@@ -157,7 +168,11 @@ impl TextFix {
             let part = &text[a..b];
             match &self.map {
                 Some((on, pairs)) if on.iter().any(|g| g == name) && !part.is_empty() => {
-                    out.push_str(&pairs.iter().find(|(k, _)| k == part)?.1);
+                    let to = &pairs.iter().find(|(k, _)| k == part)?.1;
+                    match to.strip_prefix('@') {
+                        Some(name) => out.push_str(&option(name)),
+                        None => out.push_str(to),
+                    }
                 }
                 _ => out.push_str(part),
             }
@@ -327,6 +342,24 @@ mod tests {
         assert_eq!(apply(&f, "x != N").as_deref(), Some("x is not N"));
         assert_eq!(apply(&f, "N == y").as_deref(), Some("y is N"));
         assert!(fix(&[("fix-regex", "(?<A>a)"), ("fix", "$A"), ("fix-map", "a:b")]).is_err());
+    }
+
+    #[test]
+    fn a_map_value_with_at_reads_an_option() {
+        let f = fix(&[
+            ("fix-regex", r"^a (?<OP>==|!=) a$"),
+            ("fix", "$OP"),
+            ("fix-map-on", "OP"),
+            ("fix-map", "==:@yes|!=:no"),
+        ])
+        .unwrap()
+        .unwrap();
+        let range = TextRange::new(TextSize::from(0), TextSize::of("a == a"));
+        let opt = |n: &str| format!("<{n}>");
+        let edit = f.edits_with("a == a", range, &opt).unwrap().remove(0);
+        assert_eq!(edit.text, "<yes>");
+        let edit = f.edits_with("a != a", range, &opt).unwrap().remove(0);
+        assert_eq!(edit.text, "no");
     }
 
     #[test]

@@ -1,5 +1,5 @@
 <?php
-if ($a == $a) { /* intentionally empty */ }
+if (true) { /* intentionally empty */ }
 if (true) { g(); }
 while ($a = f()) { g(); }
 $d = ['k' => 2];

@@ -8037,7 +8037,7 @@
       "description": "Reports an equality or a comparison whose two sides are both literals (`1 === 2`, `\"a\" < \"b\"`). An operand that is an expression of literals (`1 + 1 === 2`) is not reported.",
       "example": {
         "config": null,
-        "fixed": "if (a === a) { /* intentionally empty */ } if (a.b < a.b) { /* intentionally empty */ } if (f() === f()) { /* intentionally empty */ } if (a === b) { /* intentionally empty */ }\nif (1 === 2) { /* intentionally empty */ } if (a === 1) { /* intentionally empty */ }\nif (true) { /* intentionally empty */ } while (0) { /* intentionally empty */ } while (true) { /* intentionally empty */ }  \n",
+        "fixed": "if (true) {} if (false) {} if (true) {} if (a === b) {}\nif (1 === 2) {} if (a === 1) {}\nif (true) {} while (0) {} while (true) {} for (;;) {} var c = \"x\" ? 1 : 2, d = a ? 1 : 2;\n",
         "input": "if (a === a) {} if (a.b < a.b) {} if (f() === f()) {} if (a === b) {}\nif (1 === 2) {} if (a === 1) {}\nif (true) {} while (0) {} while (true) {} for (;;) {} var c = \"x\" ? 1 : 2, d = a ? 1 : 2;\n",
         "language": "js",
         "other_lines": [
@@ -8087,32 +8087,39 @@
       "description": "Reports the condition of an `if`, a ternary or a loop that is a literal (`if (true)`, `if (0)`, `x = true ? 1 : 2`, `while (false)`). The usual forms of an endless loop (`while (true)`, `while (1)`, `for (;true;)`, `do {} while (true)`) are left alone.",
       "example": {
         "config": null,
-        "fixed": "if (a === a) { /* intentionally empty */ } if (a.b < a.b) { /* intentionally empty */ } if (f() === f()) { /* intentionally empty */ } if (a === b) { /* intentionally empty */ }\nif (1 === 2) { /* intentionally empty */ } if (a === 1) { /* intentionally empty */ }\nif (true) { /* intentionally empty */ } while (0) { /* intentionally empty */ } while (true) { /* intentionally empty */ }  \n",
-        "input": "if (a === a) {} if (a.b < a.b) {} if (f() === f()) {} if (a === b) {}\nif (1 === 2) {} if (a === 1) {}\nif (true) {} while (0) {} while (true) {} for (;;) {} var c = \"x\" ? 1 : 2, d = a ? 1 : 2;\n",
+        "fixed": "{ a(); }\n{ b(); }\nvar x = (y + 1), w = v;\n",
+        "input": "if (true) { a(); } else { b(); }\nif (false) { a(); } else { b(); }\nif (0) { a(); }\nvar x = true ? y + 1 : z, w = false ? 1 : v;\n",
         "language": "js",
-        "other_lines": [
-          1,
-          2
-        ],
+        "other_lines": [],
         "spans": [
           {
             "column": 5,
             "length": 4,
-            "line": 3
+            "line": 1
           },
           {
-            "column": 21,
+            "column": 5,
+            "length": 5,
+            "line": 2
+          },
+          {
+            "column": 5,
             "length": 1,
             "line": 3
           },
           {
-            "column": 63,
-            "length": 3,
-            "line": 3
+            "column": 9,
+            "length": 4,
+            "line": 4
+          },
+          {
+            "column": 31,
+            "length": 5,
+            "line": 4
           }
         ]
       },
-      "fix": null,
+      "fix": "suggestion",
       "id": "no-constant-condition",
       "languages": [
         "c",
@@ -8126,7 +8133,20 @@
         "python",
         "ruby"
       ],
-      "options": [],
+      "options": [
+        {
+          "default": [],
+          "description": "The spellings of a test that is always true; with `falsy`, they let the fix replace an `if` or a ternary by the branch that runs.",
+          "name": "truthy",
+          "type": "list"
+        },
+        {
+          "default": [],
+          "description": "The spellings of a test that is always false.",
+          "name": "falsy",
+          "type": "list"
+        }
+      ],
       "presets": [
         "js/eslint-recommended",
         "js/biome-recommended",
@@ -8539,7 +8559,7 @@
       "description": "Reports an equality or comparison whose two sides are the same tokens (`x === x`, `x < x`). `x != x` used as a test for NaN is reported too. Two calls (`f() === f()`) count as the same tokens and are reported.",
       "example": {
         "config": null,
-        "fixed": "class Cases {\n  void f(int a) {\n    if (a == a) { g(); }\n    try { g(); } catch (Exception e) { /* intentionally ignored */ }\n    if (a > 1) { /* intentionally empty */ } else { g(); }\n  }\n}\n",
+        "fixed": "class Cases {\n  void f(int a) {\n    if (true) { g(); }\n    try { g(); } catch (Exception e) { }\n    if (a > 1) { } else { g(); }\n  }\n}\n",
         "input": "class Cases {\n  void f(int a) {\n    if (a == a) { g(); }\n    try { g(); } catch (Exception e) { }\n    if (a > 1) { } else { g(); }\n  }\n}\n",
         "language": "java",
         "other_lines": [
@@ -8554,7 +8574,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "no-self-compare",
       "languages": [
         "c",
@@ -8567,7 +8587,20 @@
         "python",
         "ruby"
       ],
-      "options": [],
+      "options": [
+        {
+          "default": "true",
+          "description": "How the language writes true; a fix replaces a comparison that is always true by it.",
+          "name": "true_literal",
+          "type": "string"
+        },
+        {
+          "default": "false",
+          "description": "How the language writes false; a fix replaces a comparison that is always false by it.",
+          "name": "false_literal",
+          "type": "string"
+        }
+      ],
       "presets": [
         "js/biome-recommended"
       ],

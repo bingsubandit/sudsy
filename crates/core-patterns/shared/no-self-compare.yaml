@@ -16,3 +16,12 @@ rule:
   role: binary
   operator: [equality, comparison]
   same: [left, right]
+options:
+  - { name: true_literal, type: string, default: "true", description: "How the language writes true; a fix replaces a comparison that is always true by it." }
+  - { name: false_literal, type: string, default: "false", description: "How the language writes false; a fix replaces a comparison that is always false by it." }
+fix-regex: '^.+?\s*(?<OP>===|!==|==|!=|<=|>=|<|>)\s*[^=!<>]*$'
+fix: '$OP'
+fix-map-on: OP
+fix-map: '===:@true_literal|==:@true_literal|<=:@true_literal|>=:@true_literal|!==:@false_literal|!=:@false_literal|<:@false_literal|>:@false_literal'
+fix-title: Replace the comparison by its result
+fix-kind: unsafe

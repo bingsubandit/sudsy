@@ -6,6 +6,7 @@ language js 17 "JavaScript/TypeScript"
 roles
 rule no-useless-expression
 rule no-debugger
+rule no-constant-condition truthy "true" "1" falsy "false" "0" "null" "undefined"
 // Binary operators, loosest first: `precedence <level> <assoc> "op"...` (core_syntax::Assoc).
 hoisted "var"
 precedence 1 left "??"

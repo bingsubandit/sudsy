@@ -1,0 +1,65 @@
+//! The fix of a conditional whose test is a constant: the `if` or the ternary is replaced by the
+//! branch that runs (a statement that never runs is deleted). The test is the grammar slot
+//! `condition`, the branches `then` and `else`; no fix when the grammar has no such slots, when a
+//! comment is inside, or when the test is not one of the spellings the language lists.
+//!
+//! concept: keep-branch-fix
+//! what: Replace a conditional with a constant test by the branch that runs.
+//! tools: eslint no-constant-condition (suggestion), ruff PLW0125
+//! reads: tag:statement
+
+use crate::{Edit, remove_node, tree::significant_range};
+use core_syntax::{Grammar, SyntaxElement, SyntaxNode};
+
+fn slot_node(node: &SyntaxNode, g: &Grammar, name: &str) -> Option<SyntaxNode> {
+    match g.slot(node, name)? {
+        SyntaxElement::Node(n) => Some(n),
+        SyntaxElement::Token(_) => None,
+    }
+}
+
+/// Whether the text of a test is a constant that is true (`Some(true)`), false, or unknown:
+/// `truth` decides from the text without its parentheses.
+pub type Truth<'a> = &'a dyn Fn(&str) -> Option<bool>;
+
+/// The edit that replaces the conditional `node` by its branch that runs.
+pub fn replace_by_branch(
+    node: &SyntaxNode,
+    g: &Grammar,
+    text: &str,
+    truth: Truth<'_>,
+) -> Option<Vec<Edit>> {
+    let cond = slot_node(node, g, "condition")?;
+    let test = text[significant_range(&cond, g)]
+        .trim_matches(|c: char| c == '(' || c == ')' || c.is_whitespace());
+    let keep_then = truth(test)?;
+    let then = slot_node(node, g, "then")?;
+    let whole = significant_range(node, g);
+    let has_comment = node
+        .descendants_with_tokens()
+        .filter_map(|e| e.into_token())
+        .any(|t| g.has_tag(t.kind(), "comment"));
+    if has_comment {
+        return None;
+    }
+    let statement = g.has_tag(node.kind(), "statement");
+    let kept = if keep_then {
+        then
+    } else {
+        match slot_node(node, g, "else") {
+            Some(e) => e,
+            None if statement => return remove_node::statement(node, g, text),
+            None => return None,
+        }
+    };
+    let code = text[significant_range(&kept, g)].trim();
+    let atom = code
+        .chars()
+        .all(|c| c.is_alphanumeric() || matches!(c, '_' | '.' | '"' | '\''));
+    let code = if statement || atom {
+        code.to_string()
+    } else {
+        format!("({code})")
+    };
+    Some(vec![Edit::replace(whole, code)])
+}

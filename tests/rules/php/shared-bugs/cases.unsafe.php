@@ -1,5 +1,5 @@
 <?php
-if ($a == $a) { }
+if (true) { }
 if (true) { g(); }
 while ($a = f()) { g(); }
 $d = ['k' => 2];
