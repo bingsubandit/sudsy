@@ -18,3 +18,10 @@ rule:
   fields:
     left: { role: literal }
     right: { role: literal }
+options:
+  - { name: true_literal, type: string, default: "true", description: "How the language writes true; a fix replaces a comparison that is always true by it." }
+  - { name: false_literal, type: string, default: "false", description: "How the language writes false; a fix replaces a comparison that is always false by it." }
+fix: ''
+fix-compare: true
+fix-title: Replace the comparison by its result
+fix-kind: unsafe

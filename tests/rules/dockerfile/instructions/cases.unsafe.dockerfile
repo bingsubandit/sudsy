@@ -8,9 +8,10 @@ WORKDIR /app
 WORKDIR $HOME
 EXPOSE 8080 70000
 EXPOSE 80/tcp 443
-CMD node server.js
 CMD ["node", "server.js"]
-ENTRYPOINT /run.sh
+CMD ["node", "server.js"]
+ENTRYPOINT ["/run.sh"]
+ENTRYPOINT ["/bin/sh", "-c", "cd /app && ./run.sh \"$X\""]
 ONBUILD CMD echo hi
 ONBUILD ONBUILD RUN x
 ONBUILD MAINTAINER x

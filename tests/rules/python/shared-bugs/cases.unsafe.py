@@ -1,5 +1,5 @@
 if True: pass
-if 1 == 2: pass
+if False: pass
 if True: pass
 while 1: pass
 if (b := f()): pass

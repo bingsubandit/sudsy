@@ -253,6 +253,11 @@ struct FileSpec {
     fix_map: Option<String>,
     #[serde(rename = "fix-map-on")]
     fix_map_on: Option<String>,
+    /// `fix-json-array` and `fix-json-shell` of `fix-regex` (see `core_rules::text_fix`).
+    #[serde(rename = "fix-json-array")]
+    fix_json_array: Option<String>,
+    #[serde(rename = "fix-json-shell")]
+    fix_json_shell: Option<String>,
     #[serde(rename = "fix-title")]
     fix_title: Option<String>,
     #[serde(rename = "fix-kind")]
@@ -278,6 +283,10 @@ struct FileSpec {
     /// and `falsy` hold the spellings of a constant test (`core_rules::keep_branch`).
     #[serde(rename = "fix-keep-branch", default)]
     fix_keep_branch: bool,
+    /// An empty `fix` replaces a comparison of two literals by its result; the string options
+    /// `true_literal` and `false_literal` spell it (`core_rules::literal_compare`).
+    #[serde(rename = "fix-compare", default)]
+    fix_compare: bool,
     #[serde(default)]
     options: Vec<OptionSpec>,
     /// Built-in shared rules only: the rule exists in a language only when its grammar has a
@@ -427,6 +436,8 @@ struct FixTemplate {
     comment: Option<(String, Option<String>)>,
     /// `fix-keep-branch`.
     keep_branch: bool,
+    /// `fix-compare`.
+    compare: bool,
     /// The metavariables the template names: a hit that did not capture one of them (a `regex` group
     /// of an optional part) is reported without the fix.
     names: Vec<String>,
@@ -614,8 +625,8 @@ fn compile_body(
     if spec.fix_statement && spec.fix.as_deref() != Some("") {
         return Err("`fix-statement` goes with `fix: ''`".into());
     }
-    if spec.fix_keep_branch && spec.fix.as_deref() != Some("") {
-        return Err("`fix-keep-branch` goes with `fix: ''`".into());
+    if (spec.fix_keep_branch || spec.fix_compare) && spec.fix.as_deref() != Some("") {
+        return Err("`fix-keep-branch` and `fix-compare` go with `fix: ''`".into());
     }
     if (spec.fix_comment.is_some() || spec.fix_in.is_some())
         && (spec.fix.as_deref() != Some("") || spec.fix_comment.is_none())
@@ -690,7 +701,8 @@ fn compile_body(
     let text = match (&spec.fix_regex, &spec.fix) {
         (Some(re), Some(template)) => Some(
             core_rules::text_fix::TextFix::new(re, template.clone(), spec.fix_on.clone(), None)?
-                .with_map(spec.fix_map_on.clone(), spec.fix_map.clone())?,
+                .with_map(spec.fix_map_on.clone(), spec.fix_map.clone())?
+                .with_json(spec.fix_json_array.clone(), spec.fix_json_shell.clone())?,
         ),
         _ => None,
     };
@@ -707,6 +719,7 @@ fn compile_body(
         statement: spec.fix_statement,
         comment: spec.fix_comment.clone().map(|c| (c, spec.fix_in.clone())),
         keep_branch: spec.fix_keep_branch,
+        compare: spec.fix_compare,
         names: names(template, true)
             .into_iter()
             .map(|m| m.name)
@@ -1820,6 +1833,13 @@ impl PatternRule {
                                 None
                             }
                         },
+                    ),
+                    _ if fix.compare => core_rules::literal_compare::replace_by_result(
+                        node,
+                        file.grammar,
+                        file.text,
+                        options.string("true_literal"),
+                        options.string("false_literal"),
                     ),
                     _ if fix.comment.is_some() => fix.comment.as_ref().and_then(|(c, field)| {
                         core_rules::fill_block::comment_between_braces(

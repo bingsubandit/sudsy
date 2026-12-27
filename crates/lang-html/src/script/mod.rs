@@ -23,7 +23,7 @@ mod region;
 use core_rules::checks::FileCache;
 use core_rules::{Edit, Family, FileContext, Params, Rule, RuleContext, RuleMeta};
 use core_semantics::scopes::{Model, ScopeId};
-use core_syntax::{SyntaxNode, TextRange};
+use core_syntax::{SyntaxNode, TextRange, grammars};
 use std::cell::OnceCell;
 use std::rc::Rc;
 
@@ -43,14 +43,17 @@ struct Hit {
     check: Check,
     range: TextRange,
     name: String,
-    /// The edits of the fix, in the file's offsets.
-    fix: Option<Vec<Edit>>,
+    /// The title and edits of the fix, in the file's offsets.
+    fix: Option<(&'static str, Vec<Edit>)>,
+    /// The value the rule's `fix-key` fix reads, in the script's tree.
+    value: Option<SyntaxNode>,
 }
 
 struct Script {
     meta: &'static RuleMeta,
     check: Check,
     message: String,
+    key_fix: Option<core_rules::object_key::ObjectKeyFix>,
 }
 
 fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String> {
@@ -67,6 +70,7 @@ fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String
         meta,
         check,
         message: p.text("message")?,
+        key_fix: core_rules::object_key::ObjectKeyFix::read_for(&mut p, meta)?,
     };
     p.done()?;
     Ok(Box::new(rule))
@@ -83,7 +87,13 @@ impl Rule for Script {
         }
         for hit in hits(file).iter().filter(|h| h.check == self.check) {
             let message = self.message.replace("{name}", &hit.name);
-            let fix = hit.fix.clone().map(|e| ("Delete the repeated key", e));
+            let keyed = (self.key_fix.as_ref().zip(hit.value.as_ref())).and_then(|(f, v)| {
+                let base = file.embedded.first()?.range.start();
+                let edits = f.edits(v, grammars::JS.get())?;
+                let shift = |e: Edit| Edit::replace(e.range + base, e.text);
+                Some((f.title.clone(), edits.into_iter().map(shift).collect()))
+            });
+            let fix = hit.fix.clone().map(|(t, e)| (t.to_string(), e)).or(keyed);
             ctx.report_fix(hit.range, message, fix);
         }
     }
@@ -154,6 +164,7 @@ fn analyze(file: &FileContext<'_>) -> Vec<Hit> {
                     range: js::span(&p.node) + base,
                     name: p.label.clone(),
                     fix: None,
+                    value: p.fix_value.clone().filter(|_| check == Check::DefaultProp),
                 });
             }
         }
@@ -165,6 +176,7 @@ fn analyze(file: &FileContext<'_>) -> Vec<Hit> {
                 range: js::span(node) + base,
                 name: m.name.clone(),
                 fix: None,
+                value: None,
             });
         }
     }
@@ -176,12 +188,16 @@ fn analyze(file: &FileContext<'_>) -> Vec<Hit> {
         keys::setup(&cx, &scan, &mut dupes);
     }
     hits.extend(dupes.into_iter().map(|(range, name, fix)| Hit {
+        value: None,
         check: Check::DupeKeys,
         range: range + base,
         name,
         fix: fix.map(|edits| {
             let shift = |e: Edit| Edit::replace(e.range + base, e.text);
-            edits.into_iter().map(shift).collect()
+            (
+                "Delete the repeated key",
+                edits.into_iter().map(shift).collect(),
+            )
         }),
     }));
     hits

@@ -8037,22 +8037,42 @@
       "description": "Reports an equality or a comparison whose two sides are both literals (`1 === 2`, `\"a\" < \"b\"`). An operand that is an expression of literals (`1 + 1 === 2`) is not reported.",
       "example": {
         "config": null,
-        "fixed": "if (true) {} if (false) {} if (true) {} if (a === b) {}\nif (1 === 2) {} if (a === 1) {}\nif (true) {} while (0) {} while (true) {} for (;;) {} var c = \"x\" ? 1 : 2, d = a ? 1 : 2;\n",
-        "input": "if (a === a) {} if (a.b < a.b) {} if (f() === f()) {} if (a === b) {}\nif (1 === 2) {} if (a === 1) {}\nif (true) {} while (0) {} while (true) {} for (;;) {} var c = \"x\" ? 1 : 2, d = a ? 1 : 2;\n",
+        "fixed": "if (true) {} if (false) {} if (true) {} if (a === b) {}\nif (false) {} if (a === 1) {}\nx = [true, false, true, 1 == \"1\"];\nif (true) {} while (0) {} while (true) {} for (;;) {} var c = \"x\" ? 1 : 2, d = a ? 1 : 2;\n",
+        "input": "if (a === a) {} if (a.b < a.b) {} if (f() === f()) {} if (a === b) {}\nif (1 === 2) {} if (a === 1) {}\nx = [\"a\" < \"b\", 1 !== 1, 0x10 >= 16, 1 == \"1\"];\nif (true) {} while (0) {} while (true) {} for (;;) {} var c = \"x\" ? 1 : 2, d = a ? 1 : 2;\n",
         "language": "js",
         "other_lines": [
           1,
-          3
+          4
         ],
         "spans": [
           {
             "column": 5,
             "length": 7,
             "line": 2
+          },
+          {
+            "column": 6,
+            "length": 9,
+            "line": 3
+          },
+          {
+            "column": 17,
+            "length": 7,
+            "line": 3
+          },
+          {
+            "column": 26,
+            "length": 10,
+            "line": 3
+          },
+          {
+            "column": 38,
+            "length": 8,
+            "line": 3
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "no-constant-comparison",
       "languages": [
         "c",
@@ -8065,7 +8085,20 @@
         "python",
         "ruby"
       ],
-      "options": [],
+      "options": [
+        {
+          "default": "true",
+          "description": "How the language writes true; a fix replaces a comparison that is always true by it.",
+          "name": "true_literal",
+          "type": "string"
+        },
+        {
+          "default": "false",
+          "description": "How the language writes false; a fix replaces a comparison that is always false by it.",
+          "name": "false_literal",
+          "type": "string"
+        }
+      ],
       "presets": [
         "js/eslint-recommended",
         "js/oxlint"
@@ -10091,8 +10124,8 @@
       "description": "Reports an `ADD` that only copies. That is an `ADD` with no URL (`http://`, `https://`) and no archive (a name ending in `.tar`, `.gz`, `.tgz`, `.xz`, `.bz2` and the like) among its arguments.",
       "example": {
         "config": null,
-        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
-        "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nENTRYPOINT cd /app && ./run.sh \"$X\"\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
           1,
@@ -10104,22 +10137,23 @@
           11,
           12,
           13,
-          15,
+          14,
           16,
           17,
           18,
           19,
-          25,
-          28,
+          20,
+          26,
           29,
           30,
-          33
+          31,
+          34
         ],
         "spans": [
           {
             "column": 1,
             "length": 16,
-            "line": 22
+            "line": 23
           }
         ]
       },
@@ -10396,8 +10430,8 @@
       "description": "Reports an `EXPOSE` with a port number above 65535. Several ports, `/tcp` and `/udp` suffixes and ranges (`8000-70000`) are all checked; a variable is not.",
       "example": {
         "config": null,
-        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
-        "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nENTRYPOINT cd /app && ./run.sh \"$X\"\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
           1,
@@ -10408,17 +10442,18 @@
           11,
           12,
           13,
-          15,
+          14,
           16,
           17,
           18,
           19,
-          22,
-          25,
-          28,
+          20,
+          23,
+          26,
           29,
           30,
-          33
+          31,
+          34
         ],
         "spans": [
           {
@@ -10604,7 +10639,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "json-cmd-entrypoint",
       "languages": [
         "dockerfile"
@@ -10800,8 +10835,8 @@
       "description": "Reports a `COPY --from=stage / /`, which copies the whole file system of a stage to `/`. A copy of `/` into a folder (`/app/`) or of a folder is not reported.",
       "example": {
         "config": null,
-        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
-        "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nENTRYPOINT cd /app && ./run.sh \"$X\"\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
           1,
@@ -10813,22 +10848,23 @@
           11,
           12,
           13,
-          15,
+          14,
           16,
           17,
-          19,
-          22,
-          25,
-          28,
+          18,
+          20,
+          23,
+          26,
           29,
           30,
-          33
+          31,
+          34
         ],
         "spans": [
           {
             "column": 1,
             "length": 17,
-            "line": 18
+            "line": 19
           }
         ]
       },
@@ -10857,8 +10893,8 @@
       "description": "Reports a `FROM` with a fixed `--platform`, such as `--platform=linux/amd64`. A value that contains `$BUILDPLATFORM` or `$TARGETPLATFORM` is not reported; other variables such as `$TARGETARCH` are.",
       "example": {
         "config": null,
-        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
-        "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nENTRYPOINT cd /app && ./run.sh \"$X\"\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
           1,
@@ -10869,17 +10905,18 @@
           11,
           12,
           13,
-          15,
+          14,
           16,
           17,
           18,
           19,
-          22,
-          25,
-          28,
+          20,
+          23,
+          26,
           29,
           30,
-          33
+          31,
+          34
         ],
         "spans": [
           {
@@ -10961,8 +10998,8 @@
       "description": "Reports a `FROM` whose image has the tag `latest` (`alpine:latest`). A `latest` image with a digest (`alpine:latest@sha256:...`) is not reported; an image with no tag at all is the business of `untagged-base-image`.",
       "example": {
         "config": null,
-        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
-        "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nENTRYPOINT cd /app && ./run.sh \"$X\"\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
           2,
@@ -10973,17 +11010,18 @@
           11,
           12,
           13,
-          15,
+          14,
           16,
           17,
           18,
           19,
-          22,
-          25,
-          28,
+          20,
+          23,
+          26,
           29,
           30,
-          33
+          31,
+          34
         ],
         "spans": [
           {
@@ -11018,8 +11056,8 @@
       "description": "Reports a `MAINTAINER` instruction.",
       "example": {
         "config": null,
-        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
-        "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nENTRYPOINT cd /app && ./run.sh \"$X\"\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
           1,
@@ -11031,22 +11069,23 @@
           11,
           12,
           13,
-          15,
+          14,
           16,
-          18,
+          17,
           19,
-          22,
-          25,
-          28,
+          20,
+          23,
+          26,
           29,
           30,
-          33
+          31,
+          34
         ],
         "spans": [
           {
             "column": 1,
             "length": 16,
-            "line": 17
+            "line": 18
           }
         ]
       },
@@ -11075,8 +11114,8 @@
       "description": "Reports an `ONBUILD` whose instruction is `ONBUILD`, `FROM` or `MAINTAINER`.",
       "example": {
         "config": null,
-        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
-        "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nENTRYPOINT cd /app && ./run.sh \"$X\"\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
           1,
@@ -11088,26 +11127,27 @@
           11,
           12,
           13,
-          17,
+          14,
           18,
           19,
-          22,
-          25,
-          28,
+          20,
+          23,
+          26,
           29,
           30,
-          33
+          31,
+          34
         ],
         "spans": [
           {
             "column": 1,
             "length": 21,
-            "line": 15
+            "line": 16
           },
           {
             "column": 1,
             "length": 20,
-            "line": 16
+            "line": 17
           }
         ]
       },
@@ -11136,8 +11176,8 @@
       "description": "Reports a `FROM` with `--platform=$TARGETPLATFORM` (or `${TARGETPLATFORM}`), which is what `FROM` does without the option.",
       "example": {
         "config": null,
-        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
-        "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nENTRYPOINT cd /app && ./run.sh \"$X\"\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
           1,
@@ -11148,17 +11188,18 @@
           11,
           12,
           13,
-          15,
+          14,
           16,
           17,
           18,
           19,
-          22,
-          25,
-          28,
+          20,
+          23,
+          26,
           29,
           30,
-          33
+          31,
+          34
         ],
         "spans": [
           {
@@ -11193,8 +11234,8 @@
       "description": "Reports a stage named `scratch` or `context` (`FROM alpine AS scratch`), compared without regard to case.",
       "example": {
         "config": null,
-        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
-        "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nENTRYPOINT cd /app && ./run.sh \"$X\"\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
           1,
@@ -11205,17 +11246,18 @@
           11,
           12,
           13,
-          15,
+          14,
           16,
           17,
           18,
           19,
-          22,
-          25,
-          28,
+          20,
+          23,
+          26,
           29,
           30,
-          33
+          31,
+          34
         ],
         "spans": [
           {
@@ -11250,8 +11292,8 @@
       "description": "Reports an `ARG` or `ENV` whose name suggests a secret. The name contains `api_key`, `client_key`, `password`, `private`, `secret` or `token` (any case), or is one of a list of well-known credential variables such as `AWS_ACCESS_KEY_ID`. Only the name is read, so `PASSWORD_FILE` and `PRIVATE_NET` are reported too, and the value is not looked at. `GOPRIVATE`, a list of Go module paths, is not reported.",
       "example": {
         "config": null,
-        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
-        "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nENTRYPOINT cd /app && ./run.sh \"$X\"\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
           1,
@@ -11263,34 +11305,35 @@
           11,
           12,
           13,
-          15,
+          14,
           16,
           17,
           18,
           19,
-          22,
-          25
+          20,
+          23,
+          26
         ],
         "spans": [
           {
             "column": 1,
             "length": 17,
-            "line": 28
-          },
-          {
-            "column": 1,
-            "length": 19,
             "line": 29
           },
           {
             "column": 1,
-            "length": 16,
+            "length": 19,
             "line": 30
           },
           {
             "column": 1,
+            "length": 16,
+            "line": 31
+          },
+          {
+            "column": 1,
             "length": 23,
-            "line": 33
+            "line": 34
           }
         ]
       },
@@ -11480,8 +11523,8 @@
       "description": "Reports a `USER` whose user is a name instead of a number (`USER app`, `USER app:1000`). `USER 1000`, `USER 1000:app` and a variable are not reported: only the user part is checked, the group may be a name.",
       "example": {
         "config": null,
-        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
-        "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nENTRYPOINT cd /app && ./run.sh \"$X\"\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
           1,
@@ -11493,22 +11536,23 @@
           11,
           12,
           13,
-          15,
+          14,
           16,
           17,
           18,
           19,
-          22,
-          28,
+          20,
+          23,
           29,
           30,
-          33
+          31,
+          34
         ],
         "spans": [
           {
             "column": 1,
             "length": 8,
-            "line": 25
+            "line": 26
           }
         ]
       },
@@ -11701,8 +11745,8 @@
       "description": "Reports each `CMD` after the first one in the same stage. A `CMD` after `ONBUILD` is not counted, and a new `FROM` starts the count again.",
       "example": {
         "config": null,
-        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
-        "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nENTRYPOINT cd /app && ./run.sh \"$X\"\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
           1,
@@ -11713,17 +11757,18 @@
           9,
           11,
           13,
-          15,
+          14,
           16,
           17,
           18,
           19,
-          22,
-          25,
-          28,
+          20,
+          23,
+          26,
           29,
           30,
-          33
+          31,
+          34
         ],
         "spans": [
           {
@@ -11758,27 +11803,36 @@
       "description": "Reports each `ENTRYPOINT` after the first one in the same stage. An `ENTRYPOINT` after `ONBUILD` is not counted, and a new `FROM` starts the count again.",
       "example": {
         "config": null,
-        "fixed": null,
-        "input": "FROM alpine\nFROM alpine:3 AS build\nFROM build\nFROM scratch\nFROM alpine:3 AS build\nFROM $BASE\nFROM alpine:3 AS Build\nFROM BUILD\nFROM localhost:5000/img\nFROM localhost:5000/img:1\nFROM alpine@sha256:abc\nUSER root\nUSER app\nUSER 0:0\nCOPY --from=build /a /b\nCOPY --from=nope /a /b\nCOPY --from=BUILD /a /b\nCOPY --from=0 /a /b\nCOPY --from=99 /a /b\nCOPY --from=alpine:3 /a /b\nCOPY --from=owner/img /a /b\nCOPY --from=img@sha256:abc /a /b\nCMD [\"a\"]\nCMD [\"b\"]\nENTRYPOINT [\"a\"]\nENTRYPOINT [\"b\"]\nHEALTHCHECK CMD a\nHEALTHCHECK CMD b\nFROM alpine:3 AS last\nCOPY --from=LAST /a /b\nUSER app\nCMD [\"a\"]\nUSER root\n",
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nENTRYPOINT cd /app && ./run.sh \"$X\"\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
           1,
-          5,
-          7,
+          2,
+          3,
+          4,
+          6,
           9,
-          14,
+          11,
+          12,
+          13,
           16,
+          17,
+          18,
           19,
-          24,
-          28,
+          20,
+          23,
+          26,
+          29,
           30,
-          33
+          31,
+          34
         ],
         "spans": [
           {
             "column": 1,
-            "length": 16,
-            "line": 26
+            "length": 35,
+            "line": 14
           }
         ]
       },
@@ -12007,8 +12061,8 @@
       "description": "Reports a `WORKDIR` with a relative path. A path is absolute when it starts with `/`, a drive letter (`C:`) or a variable (`$HOME`, `${DIR}/x`). Quotes around the path make no difference, and a relative path is reported also after an absolute `WORKDIR`.",
       "example": {
         "config": null,
-        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
-        "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nENTRYPOINT cd /app && ./run.sh \"$X\"\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
           1,
@@ -12019,17 +12073,18 @@
           11,
           12,
           13,
-          15,
+          14,
           16,
           17,
           18,
           19,
-          22,
-          25,
-          28,
+          20,
+          23,
+          26,
           29,
           30,
-          33
+          31,
+          34
         ],
         "spans": [
           {
@@ -41892,27 +41947,28 @@
       "description": "Reports a name defined twice in `props`, `computed`, `data`, `methods` and `setup` of a component object, and a prop or `defineModel` of `<script setup>` that a top-level name of the script (a `const`, a function, an import) repeats, unless that name reads from the props object (`const a = props.a`, `toRef(props, 'a')`).",
       "example": {
         "config": null,
-        "fixed": "<script>\nexport default {\n  props: {\n    a: String,\n    b: { type: String, default: '' },\n    c: { required: true, type: Number },\n    d: Boolean,\n    e: [String, Number],\n    f: {},\n    g: Object,\n  },\n  data() {\n    return { h: 2 }\n  },\n  computed: {\n    get k() { return 1 },\n    set k(v) {},\n  },\n  methods: { go() {} },\n}\n</script>\n\n<script setup>\ndefineProps(['x', 'y'])\nconst ok = 1\nconst model = defineModel()\n</script>\n",
-        "input": "<script>\nexport default {\n  props: {\n    a: String,\n    b: { type: String, default: '' },\n    c: { required: true, type: Number },\n    d: Boolean,\n    e: [String, Number],\n    f: {},\n    g: Object,\n  },\n  data() {\n    return { a: 1, h: 2 }\n  },\n  computed: {\n    h() { return 1 },\n    get k() { return 1 },\n    set k(v) {},\n  },\n  methods: { go() {} },\n}\n</script>\n\n<script setup>\ndefineProps(['x', 'y'])\nconst ok = 1\nconst model = defineModel()\n</script>\n",
+        "fixed": "<script>\nexport default {\n  props: {\n    a: String,\n    b: { type: String, default: '' },\n    c: { required: true, type: Number },\n    d: Boolean,\n    e: [String, Number],\n    f: {},\n    i: { type: Number, required: false },\n    g: Object,\n  },\n  data() {\n    return { h: 2 }\n  },\n  computed: {\n    get k() { return 1 },\n    set k(v) {},\n  },\n  methods: { go() {} },\n}\n</script>\n\n<script setup>\ndefineProps(['x', 'y'])\nconst ok = 1\nconst model = defineModel()\n</script>\n",
+        "input": "<script>\nexport default {\n  props: {\n    a: String,\n    b: { type: String, default: '' },\n    c: { required: true, type: Number },\n    d: Boolean,\n    e: [String, Number],\n    f: {},\n    i: { type: Number, required: false },\n    g: Object,\n  },\n  data() {\n    return { a: 1, h: 2 }\n  },\n  computed: {\n    h() { return 1 },\n    get k() { return 1 },\n    set k(v) {},\n  },\n  methods: { go() {} },\n}\n</script>\n\n<script setup>\ndefineProps(['x', 'y'])\nconst ok = 1\nconst model = defineModel()\n</script>\n",
         "language": "vue",
         "other_lines": [
           4,
           8,
           9,
           10,
-          25,
-          27
+          11,
+          26,
+          28
         ],
         "spans": [
           {
             "column": 14,
             "length": 1,
-            "line": 13
+            "line": 14
           },
           {
             "column": 5,
             "length": 1,
-            "line": 16
+            "line": 17
           }
         ]
       },
@@ -44137,14 +44193,14 @@
       "description": "Reports a prop that is not required, has no `default` and is not a `Boolean` (`defineProps({ a: String })`). With a type (`defineProps<{ a?: string }>()`) only a component that sets defaults (`withDefaults`, a props destructure) is checked.",
       "example": {
         "config": null,
-        "fixed": "<script>\nexport default {\n  props: {\n    a: String,\n    b: { type: String, default: '' },\n    c: { required: true, type: Number },\n    d: Boolean,\n    e: [String, Number],\n    f: {},\n    g: Object,\n  },\n  data() {\n    return { h: 2 }\n  },\n  computed: {\n    get k() { return 1 },\n    set k(v) {},\n  },\n  methods: { go() {} },\n}\n</script>\n\n<script setup>\ndefineProps(['x', 'y'])\nconst ok = 1\nconst model = defineModel()\n</script>\n",
-        "input": "<script>\nexport default {\n  props: {\n    a: String,\n    b: { type: String, default: '' },\n    c: { required: true, type: Number },\n    d: Boolean,\n    e: [String, Number],\n    f: {},\n    g: Object,\n  },\n  data() {\n    return { a: 1, h: 2 }\n  },\n  computed: {\n    h() { return 1 },\n    get k() { return 1 },\n    set k(v) {},\n  },\n  methods: { go() {} },\n}\n</script>\n\n<script setup>\ndefineProps(['x', 'y'])\nconst ok = 1\nconst model = defineModel()\n</script>\n",
+        "fixed": "<script>\nexport default {\n  props: {\n    a: String,\n    b: { type: String, default: '' },\n    c: { required: true, type: Number },\n    d: Boolean,\n    e: [String, Number],\n    f: {},\n    i: { type: Number, required: false },\n    g: Object,\n  },\n  data() {\n    return { h: 2 }\n  },\n  computed: {\n    get k() { return 1 },\n    set k(v) {},\n  },\n  methods: { go() {} },\n}\n</script>\n\n<script setup>\ndefineProps(['x', 'y'])\nconst ok = 1\nconst model = defineModel()\n</script>\n",
+        "input": "<script>\nexport default {\n  props: {\n    a: String,\n    b: { type: String, default: '' },\n    c: { required: true, type: Number },\n    d: Boolean,\n    e: [String, Number],\n    f: {},\n    i: { type: Number, required: false },\n    g: Object,\n  },\n  data() {\n    return { a: 1, h: 2 }\n  },\n  computed: {\n    h() { return 1 },\n    get k() { return 1 },\n    set k(v) {},\n  },\n  methods: { go() {} },\n}\n</script>\n\n<script setup>\ndefineProps(['x', 'y'])\nconst ok = 1\nconst model = defineModel()\n</script>\n",
         "language": "vue",
         "other_lines": [
-          13,
-          16,
-          25,
-          27
+          14,
+          17,
+          26,
+          28
         ],
         "spans": [
           {
@@ -44164,12 +44220,17 @@
           },
           {
             "column": 5,
-            "length": 9,
+            "length": 36,
             "line": 10
+          },
+          {
+            "column": 5,
+            "length": 9,
+            "line": 11
           }
         ]
       },
-      "fix": null,
+      "fix": "suggestion",
       "id": "require-default-prop",
       "languages": [
         "angular",
@@ -44324,15 +44385,16 @@
       "description": "Reports a prop in the array form (`defineProps(['a'])`), and an object with no `type` or `validator`.",
       "example": {
         "config": null,
-        "fixed": "<script>\nexport default {\n  props: {\n    a: String,\n    b: { type: String, default: '' },\n    c: { required: true, type: Number },\n    d: Boolean,\n    e: [String, Number],\n    f: {},\n    g: Object,\n  },\n  data() {\n    return { h: 2 }\n  },\n  computed: {\n    get k() { return 1 },\n    set k(v) {},\n  },\n  methods: { go() {} },\n}\n</script>\n\n<script setup>\ndefineProps(['x', 'y'])\nconst ok = 1\nconst model = defineModel()\n</script>\n",
-        "input": "<script>\nexport default {\n  props: {\n    a: String,\n    b: { type: String, default: '' },\n    c: { required: true, type: Number },\n    d: Boolean,\n    e: [String, Number],\n    f: {},\n    g: Object,\n  },\n  data() {\n    return { a: 1, h: 2 }\n  },\n  computed: {\n    h() { return 1 },\n    get k() { return 1 },\n    set k(v) {},\n  },\n  methods: { go() {} },\n}\n</script>\n\n<script setup>\ndefineProps(['x', 'y'])\nconst ok = 1\nconst model = defineModel()\n</script>\n",
+        "fixed": "<script>\nexport default {\n  props: {\n    a: String,\n    b: { type: String, default: '' },\n    c: { required: true, type: Number },\n    d: Boolean,\n    e: [String, Number],\n    f: {},\n    i: { type: Number, required: false },\n    g: Object,\n  },\n  data() {\n    return { h: 2 }\n  },\n  computed: {\n    get k() { return 1 },\n    set k(v) {},\n  },\n  methods: { go() {} },\n}\n</script>\n\n<script setup>\ndefineProps(['x', 'y'])\nconst ok = 1\nconst model = defineModel()\n</script>\n",
+        "input": "<script>\nexport default {\n  props: {\n    a: String,\n    b: { type: String, default: '' },\n    c: { required: true, type: Number },\n    d: Boolean,\n    e: [String, Number],\n    f: {},\n    i: { type: Number, required: false },\n    g: Object,\n  },\n  data() {\n    return { a: 1, h: 2 }\n  },\n  computed: {\n    h() { return 1 },\n    get k() { return 1 },\n    set k(v) {},\n  },\n  methods: { go() {} },\n}\n</script>\n\n<script setup>\ndefineProps(['x', 'y'])\nconst ok = 1\nconst model = defineModel()\n</script>\n",
         "language": "vue",
         "other_lines": [
           4,
           8,
           10,
-          13,
-          16
+          11,
+          14,
+          17
         ],
         "spans": [
           {
@@ -44343,17 +44405,17 @@
           {
             "column": 14,
             "length": 3,
-            "line": 25
+            "line": 26
           },
           {
             "column": 19,
             "length": 3,
-            "line": 25
+            "line": 26
           },
           {
             "column": 15,
             "length": 13,
-            "line": 27
+            "line": 28
           }
         ]
       },

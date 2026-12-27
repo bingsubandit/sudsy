@@ -4845,8 +4845,40 @@
               "description": "Reports a write to a `const` variable after its declaration: an assignment, `++` or `--`, or a destructuring target (`[c] = [1]`)."
             },
             "no-constant-comparison": {
-              "$ref": "#/definitions/rule",
-              "description": "Reports an equality or a comparison whose two sides are both literals (`1 === 2`, `\"a\" < \"b\"`)."
+              "description": "Reports an equality or a comparison whose two sides are both literals (`1 === 2`, `\"a\" < \"b\"`).",
+              "oneOf": [
+                {
+                  "$ref": "#/definitions/level"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "level": {
+                      "$ref": "#/definitions/level"
+                    },
+                    "options": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "false_literal": {
+                          "default": "false",
+                          "description": "How the language writes false; a fix replaces a comparison that is always false by it.",
+                          "type": "string"
+                        },
+                        "true_literal": {
+                          "default": "true",
+                          "description": "How the language writes true; a fix replaces a comparison that is always true by it.",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "level"
+                  ],
+                  "type": "object"
+                }
+              ]
             },
             "no-constant-condition": {
               "description": "Reports the condition of an `if`, a ternary or a loop that is a literal (`if (true)`, `if (0)`, `x = true ? 1 : 2`, `while (false)`).",

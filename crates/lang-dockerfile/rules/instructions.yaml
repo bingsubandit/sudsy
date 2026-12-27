@@ -78,6 +78,12 @@ rule:
       - { parent: { regex: '(?is)^healthcheck(?-u:\b)' }, not: { option: healthcheck } }
 options:
   - { name: healthcheck, type: bool, default: false, description: "Report the shell form of a HEALTHCHECK CMD too, as hadolint does." }
+fix-regex: '(?is)^(?:cmd|entrypoint)\s+(?<ARGS>.*?)\s*$'
+fix: '$ARGS'
+fix-on: ARGS
+fix-json-array: ARGS
+fix-title: Use the JSON form
+fix-kind: unsafe
 ---
 id: no-from-platform
 message: 'do not set --platform on FROM'

@@ -19,6 +19,9 @@ pub struct TextFix {
     /// `fix-map`: the groups whose text is looked up in the pairs and replaced by the value (a
     /// text with no pair gives no fix), before the template reads them.
     map: Option<FixMap>,
+    /// `fix-json-array`: the group whose text, a command line, is replaced by its JSON array
+    /// form, and the words of the shell that runs a line that is not a plain word list.
+    json: Option<(String, Vec<String>)>,
     pub title: String,
     /// Built on the first fix: the regex and its group names.
     built: OnceLock<Option<(Re, Vec<String>)>>,
@@ -37,6 +40,29 @@ impl TextFix {
         let fix = Self::new(&re, template, on, title)?;
         fix.with_map(p.optional("fix-map-on"), p.optional("fix-map"))
             .map(Some)
+    }
+
+    /// Adds the `fix-json-array` of a rule: the group `group` of the regex is written as a JSON
+    /// array (`node server.js` as `["node", "server.js"]`); a line with a shell feature in it
+    /// becomes the array `shell` (`/bin/sh,-c`) and the line, which runs the same way.
+    pub fn with_json(
+        mut self,
+        group: Option<String>,
+        shell: Option<String>,
+    ) -> Result<Self, String> {
+        let Some(group) = group else {
+            return Ok(self);
+        };
+        let group = group.trim().trim_start_matches('$').to_string();
+        if cfg!(debug_assertions) && !group_names(&self.regex).contains(&group) {
+            return Err(format!(
+                "fix-json-array: `{group}` is not a group of `fix-regex`"
+            ));
+        }
+        let shell = shell.unwrap_or_else(|| "/bin/sh,-c".into());
+        let shell = shell.split(',').map(|w| w.trim().to_string()).collect();
+        self.json = Some((group, shell));
+        Ok(self)
     }
 
     /// Adds the `fix-map` of a rule: `groups` names the groups (comma separated) and `pairs` is
@@ -121,6 +147,7 @@ impl TextFix {
             template,
             on,
             map: None,
+            json: None,
             title: title.unwrap_or_else(|| "Fix".into()),
             built: OnceLock::new(),
         })
@@ -167,6 +194,9 @@ impl TextFix {
             let (a, b) = group(name).unwrap_or((0, 0));
             let part = &text[a..b];
             match &self.map {
+                _ if self.json.as_ref().is_some_and(|(g, _)| g == name) => {
+                    out.push_str(&json_array(part, &self.json.as_ref()?.1));
+                }
                 Some((on, pairs)) if on.iter().any(|g| g == name) && !part.is_empty() => {
                     let to = &pairs.iter().find(|(k, _)| k == part)?.1;
                     match to.strip_prefix('@') {
@@ -191,6 +221,42 @@ impl TextFix {
         };
         Some(vec![Edit::replace(target, out)])
     }
+}
+
+fn json_string(s: &str) -> String {
+    let mut out = String::from('"');
+    for c in s.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if c < ' ' => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+/// A command line as a JSON array: its words when it has no shell feature, else the `shell`
+/// words and the line.
+fn json_array(line: &str, shell: &[String]) -> String {
+    const FEATURES: &[char] = &[
+        '$', '|', '&', ';', '<', '>', '(', ')', '`', '\\', '*', '?', '~', '"', '\'', '#', '!', '{',
+        '}', '[', ']', '\n',
+    ];
+    let line = line.trim();
+    let mut words = line.split_whitespace();
+    let plain = !line.contains(FEATURES) && words.next().is_some_and(|w| !w.contains('='));
+    let parts: Vec<String> = if plain {
+        line.split_whitespace().map(json_string).collect()
+    } else {
+        let line = json_string(line);
+        shell.iter().map(|w| json_string(w)).chain([line]).collect()
+    };
+    format!("[{}]", parts.join(", "))
 }
 
 /// The names of the named groups of a regex source, in the order they open.
@@ -360,6 +426,18 @@ mod tests {
         assert_eq!(edit.text, "<yes>");
         let edit = f.edits_with("a != a", range, &opt).unwrap().remove(0);
         assert_eq!(edit.text, "no");
+    }
+
+    #[test]
+    fn writes_a_command_line_as_a_json_array() {
+        let shell = ["/bin/sh".to_string(), "-c".to_string()];
+        let plain = json_array("node server.js --p=1", &shell);
+        assert_eq!(plain, r#"["node", "server.js", "--p=1"]"#);
+        assert_eq!(json_array("a | b", &shell), r#"["/bin/sh", "-c", "a | b"]"#);
+        assert_eq!(
+            json_array("A=1 run", &shell),
+            r#"["/bin/sh", "-c", "A=1 run"]"#
+        );
     }
 
     #[test]

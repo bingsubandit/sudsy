@@ -19,6 +19,8 @@ pub(super) struct Prop {
     pub node: SyntaxNode,
     pub no_default: bool,
     pub no_type: bool,
+    /// The value of a prop that has no default: what the fix gives a default.
+    pub fix_value: Option<SyntaxNode>,
 }
 
 /// A `defineProps` call of `<script setup>`: `outer` is the `withDefaults` call around it, if any,
@@ -395,6 +397,7 @@ fn runtime_props(def: &SyntaxNode, d: &Defaults, out: &mut Vec<Prop>) {
                 node: el,
                 no_default: false,
                 no_type: true,
+                fix_value: None,
             });
         }
         return;
@@ -416,6 +419,7 @@ fn runtime_props(def: &SyntaxNode, d: &Defaults, out: &mut Vec<Prop>) {
             node,
             no_default,
             no_type,
+            fix_value: value.filter(|_| no_default),
         });
     }
 }
@@ -603,6 +607,7 @@ fn type_props(cx: &Cx, body: &SyntaxNode, d: &Defaults, out: &mut Vec<Prop>) {
             name,
             node: m,
             no_type: false,
+            fix_value: None,
         });
     }
 }

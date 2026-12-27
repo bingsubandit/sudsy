@@ -2,7 +2,7 @@
 
 What each stack prints and needs on fixed scenarios, with no agent in the loop ([design](../design/agent-integration.md#step-1-the-agent-benchmark)). Latest values only; `scripts/agent-bench.sh --static --write` regenerates this file, and a second run on the same versions prints the same numbers.
 
-- Sudsy: sudsy 0.0.4, `crates/` tree 67abeb4549 (release build).
+- Sudsy: sudsy 0.0.4, `crates/` tree 3daf7f5cc8 (release build).
 - Native tools: hadolint-py 2.15.1.3, ruff 0.15.9, shellcheck-py 0.11.0.1, shfmt-py 4.2.0, yamllint 1.38.0, eslint 9.39.5, prettier 3.10.1, typescript-eslint 8.74.0.
 - Tokenizer: `o200k_base` of tiktoken==0.14.0, a stand-in (Claude's own is not public); only ratios and trends are meant.
 - Machine: aarch64 Linux, Python 3.13.18; the counts do not depend on it.
@@ -13,33 +13,33 @@ What each stack prints and needs on fixed scenarios, with no agent in the loop (
 - _feedback_: tokens the post-edit hook shows after an edit that adds one finding to a file with old findings (native: every finding of the file; Sudsy: only the new one).
 - Ratios are Sudsy / native; below 1.00 means Sudsy prints less.
 
-| Scenario            | Class          | report tokens (native / Sudsy) | findings  | commands | fixed safe / unsafe    | left    | feedback tokens |
-| ------------------- | -------------- | ------------------------------ | --------- | -------- | ---------------------- | ------- | --------------- |
-| multi-config-change | multi-language | 9 / 9 (1.00)                   | 0 / 0     | 6 / 1    | 0 / 0 vs 0 / 0         | 0 / 0   | 48 / 37 (0.77)  |
-| multi-lint-debt     | multi-language | 264 / 159 (0.60)               | 9 / 7     | 15 / 3   | 2 / 2 vs 4 / 6         | 7 / 1   | 48 / 37 (0.77)  |
-| py-control          | control        | 84 / 68 (0.81)                 | 2 / 2     | 6 / 3    | 1 / 2 vs 1 / 1         | 0 / 1   | 103 / 38 (0.37) |
-| py-format-damage    | format-damage  | 102 / 58 (0.57)                | 9 / 9     | 6 / 3    | 9 / 9 vs 9 / 9         | 0 / 0   | 50 / 39 (0.78)  |
-| py-lint-debt        | lint-debt      | 173 / 182 (1.05)               | 6 / 6     | 6 / 3    | 2 / 6 vs 2 / 3         | 0 / 3   | 74 / 39 (0.53)  |
-| py-long-report      | long-report    | 5208 / 195 (0.04)              | 204 / 204 | 6 / 3    | 60 / 204 vs 60 / 60    | 0 / 144 | 929 / 41 (0.04) |
-| py-new-only         | new-only       | 132 / 122 (0.92)               | 4 / 4     | 6 / 3    | 2 / 4 vs 2 / 2         | 0 / 2   | 152 / 39 (0.26) |
-| py-policy           | policy         | 9 / 9 (1.00)                   | 0 / 0     | 2 / 1    | 0 / 0 vs 0 / 0         | 0 / 0   | 49 / 38 (0.78)  |
-| ts-control          | control        | 101 / 64 (0.63)                | 2 / 2     | 6 / 3    | 1 / 1 vs 1 / 1         | 1 / 1   | 141 / 43 (0.30) |
-| ts-format-damage    | format-damage  | 97 / 54 (0.56)                 | 9 / 9     | 6 / 3    | 9 / 9 vs 9 / 9         | 0 / 0   | 92 / 44 (0.48)  |
-| ts-lint-debt        | lint-debt      | 174 / 149 (0.86)               | 5 / 5     | 6 / 3    | 3 / 3 vs 2 / 3         | 2 / 2   | 116 / 44 (0.38) |
-| ts-long-report      | long-report    | 3837 / 97 (0.03)               | 144 / 144 | 6 / 3    | 144 / 144 vs 144 / 144 | 0 / 0   | 718 / 46 (0.06) |
-| ts-new-only         | new-only       | 137 / 125 (0.91)               | 4 / 4     | 6 / 3    | 2 / 2 vs 1 / 2         | 2 / 2   | 177 / 44 (0.25) |
-| ts-policy           | policy         | 13 / 9 (0.69)                  | 0 / 0     | 2 / 1    | 0 / 0 vs 0 / 0         | 0 / 0   | 91 / 43 (0.47)  |
+| Scenario            | Class          | report tokens (native / Sudsy) | findings  | commands | fixed safe / unsafe    | left   | feedback tokens |
+| ------------------- | -------------- | ------------------------------ | --------- | -------- | ---------------------- | ------ | --------------- |
+| multi-config-change | multi-language | 9 / 9 (1.00)                   | 0 / 0     | 6 / 1    | 0 / 0 vs 0 / 0         | 0 / 0  | 48 / 37 (0.77)  |
+| multi-lint-debt     | multi-language | 264 / 159 (0.60)               | 9 / 7     | 15 / 3   | 2 / 2 vs 4 / 6         | 7 / 1  | 48 / 37 (0.77)  |
+| py-control          | control        | 84 / 75 (0.89)                 | 2 / 2     | 6 / 3    | 1 / 2 vs 1 / 2         | 0 / 0  | 103 / 38 (0.37) |
+| py-format-damage    | format-damage  | 102 / 58 (0.57)                | 9 / 9     | 6 / 3    | 9 / 9 vs 9 / 9         | 0 / 0  | 50 / 39 (0.78)  |
+| py-lint-debt        | lint-debt      | 173 / 189 (1.09)               | 6 / 6     | 6 / 3    | 2 / 6 vs 2 / 4         | 0 / 2  | 74 / 39 (0.53)  |
+| py-long-report      | long-report    | 5208 / 200 (0.04)              | 204 / 204 | 6 / 3    | 60 / 204 vs 60 / 108   | 0 / 96 | 929 / 41 (0.04) |
+| py-new-only         | new-only       | 132 / 131 (0.99)               | 4 / 4     | 6 / 3    | 2 / 4 vs 2 / 3         | 0 / 1  | 152 / 39 (0.26) |
+| py-policy           | policy         | 9 / 9 (1.00)                   | 0 / 0     | 2 / 1    | 0 / 0 vs 0 / 0         | 0 / 0  | 49 / 38 (0.78)  |
+| ts-control          | control        | 101 / 64 (0.63)                | 2 / 2     | 6 / 3    | 1 / 1 vs 1 / 1         | 1 / 1  | 141 / 43 (0.30) |
+| ts-format-damage    | format-damage  | 97 / 54 (0.56)                 | 9 / 9     | 6 / 3    | 9 / 9 vs 9 / 9         | 0 / 0  | 92 / 44 (0.48)  |
+| ts-lint-debt        | lint-debt      | 174 / 159 (0.91)               | 5 / 5     | 6 / 3    | 3 / 3 vs 2 / 3         | 2 / 2  | 116 / 44 (0.38) |
+| ts-long-report      | long-report    | 3837 / 97 (0.03)               | 144 / 144 | 6 / 3    | 144 / 144 vs 144 / 144 | 0 / 0  | 718 / 46 (0.06) |
+| ts-new-only         | new-only       | 137 / 134 (0.98)               | 4 / 4     | 6 / 3    | 2 / 2 vs 1 / 2         | 2 / 2  | 177 / 44 (0.25) |
+| ts-policy           | policy         | 13 / 9 (0.69)                  | 0 / 0     | 2 / 1    | 0 / 0 vs 0 / 0         | 0 / 0  | 91 / 43 (0.47)  |
 
 Per class (sum over the class's scenarios, Sudsy / native):
 
 | Class          | scenarios | report tokens | commands | feedback tokens |
 | -------------- | --------- | ------------- | -------- | --------------- |
 | multi-language | 2         | 0.62          | 0.19     | 0.77            |
-| control        | 2         | 0.71          | 0.50     | 0.33            |
+| control        | 2         | 0.75          | 0.50     | 0.33            |
 | format-damage  | 2         | 0.56          | 0.50     | 0.58            |
-| lint-debt      | 2         | 0.95          | 0.50     | 0.44            |
+| lint-debt      | 2         | 1.00          | 0.50     | 0.44            |
 | long-report    | 2         | 0.03          | 0.50     | 0.05            |
-| new-only       | 2         | 0.92          | 0.50     | 0.25            |
+| new-only       | 2         | 0.99          | 0.50     | 0.25            |
 | policy         | 2         | 0.82          | 0.50     | 0.58            |
 
 Reading the numbers (all printed by the script's own rows, none tuned):

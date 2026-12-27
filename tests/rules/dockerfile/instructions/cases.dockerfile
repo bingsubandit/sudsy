@@ -20,6 +20,9 @@ CMD ["node", "server.js"]
 ^^^^^^^^^^^^^^^^^^^^^^^^^ single-cmd
 ENTRYPOINT /run.sh
 ^^^^^^^^^^^^^^^^^^ json-cmd-entrypoint
+ENTRYPOINT cd /app && ./run.sh "$X"
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ json-cmd-entrypoint
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ single-entrypoint
 ONBUILD CMD echo hi
 ONBUILD ONBUILD RUN x
 ^^^^^^^^^^^^^^^^^^^^^ no-nested-onbuild

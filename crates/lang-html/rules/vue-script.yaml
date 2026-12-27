@@ -1,6 +1,12 @@
 id: require-default-prop
 family: script
-params: { check: default-prop }
+params:
+  check: default-prop
+  fix-key-from: type
+  fix-key: default
+  fix-key-values: "String:''|Number:0|Object:() => ({})|Array:() => []|Function:() => {}"
+  fix-title: Add a default
+fix-kind: suggestion
 message: "prop `{name}` is not required and has no default value"
 description: >-
   Reports a prop that is not required, has no `default` and is not a `Boolean` (`defineProps({ a:

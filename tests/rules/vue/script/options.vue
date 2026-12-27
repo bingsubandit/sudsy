@@ -11,6 +11,8 @@ export default {
     f: {},
 //  ^^^^^ require-default-prop
 //  ^^^^^ require-prop-types
+    i: { type: Number, required: false },
+//  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ require-default-prop
     g: Object,
 //  ^^^^^^^^^ require-default-prop
   },

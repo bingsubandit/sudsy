@@ -7,6 +7,7 @@ export default {
     d: Boolean,
     e: [String, Number],
     f: {},
+    i: { type: Number, required: false },
     g: Object,
   },
   data() {
