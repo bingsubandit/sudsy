@@ -2,7 +2,8 @@
 //! - `target`: what is checked, see [`Target`];
 //! - `mode`: `unknown` (the name is not in the table `data`), `listed` (it is) and `prefixed` (a
 //!   vendor-prefixed name whose unprefixed name is);
-//! - `data`: the table section.
+//! - `data`: the table section;
+//! - `unsafe-in` (optional): the dialect (`less`) whose fix is `unsafe` instead of the rule's kind.
 //!
 //! The message has `{name}`; the option `ignore` lists names or `/regex/` that are left out.
 //! Names are compared in lowercase. SCSS and Less constructs are not unknown: their at-rules are
@@ -15,7 +16,7 @@ use crate::data;
 use crate::generated::kind as k;
 use core_rules::listed::selects;
 use core_rules::tree::lower_ascii as lower;
-use core_rules::{Family, Params, Rule, RuleContext, RuleMeta};
+use core_rules::{Edit, Family, FixKind, Params, Rule, RuleContext, RuleMeta};
 use core_syntax::{SyntaxKind, SyntaxNode, SyntaxNodeExt, TextRange};
 
 pub const FAMILY: Family = Family {
@@ -52,6 +53,7 @@ struct Table {
     target: Target,
     mode: Mode,
     data: String,
+    unsafe_in: String,
     message: String,
     kinds: &'static [SyntaxKind],
 }
@@ -96,6 +98,7 @@ fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String
         target,
         mode,
         data: p.text("data")?,
+        unsafe_in: p.optional("unsafe-in").unwrap_or_default(),
         message: p.text("message")?,
         kinds,
     };
@@ -295,10 +298,16 @@ impl Table {
             let keep = match (self.target, p.part) {
                 (Target::PseudoClass, Part::PseudoClass) => {
                     // Legacy one-colon pseudo-elements and the rules of CSS Modules (ICSS).
-                    let legacy = matches!(
-                        &*name,
-                        "before" | "after" | "first-line" | "first-letter" | "export" | "import"
-                    );
+                    let legacy = unknown
+                        && matches!(
+                            &*name,
+                            "before"
+                                | "after"
+                                | "first-line"
+                                | "first-letter"
+                                | "export"
+                                | "import"
+                        );
                     !name.starts_with('-')
                         && !legacy
                         && !(scrollbar && data::has("scrollbar-pseudo-class", &name))
@@ -399,7 +408,27 @@ impl Rule for Table {
                     .iter()
                     .any(|e| selects(e, &name, true))
             {
-                ctx.report(range, self.message.replace("{name}", &written));
+                let text = ctx.file.text;
+                let extend = self.mode == Mode::Listed
+                    && core_rules::tree::in_call_arguments(
+                        text,
+                        usize::from(range.start()),
+                        ":extend(",
+                    );
+                let kind = match self.meta.fix {
+                    Some(_) if dialect(ctx) == Some(self.unsafe_in.as_str()) => {
+                        Some(FixKind::Unsafe)
+                    }
+                    kind => kind,
+                };
+                let fix = (self.meta.fix.is_some() && !extend).then(|| match self.mode {
+                    Mode::Prefixed => (
+                        "Drop the prefix",
+                        vec![Edit::replace(range, model::unprefixed(&written))],
+                    ),
+                    _ => ("Write two colons", vec![Edit::insert(range.start(), ":")]),
+                });
+                ctx.report_fix_kind(range, self.message.replace("{name}", &written), kind, fix);
             }
         }
     }

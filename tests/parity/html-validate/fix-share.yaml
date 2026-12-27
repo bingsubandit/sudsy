@@ -3,24 +3,9 @@
 tool: html-validate
 version: 11.21.0
 pairs: 2246
-sudsy:
-  {
-    offers-safe: 0,
-    offers-unsafe: 11,
-    suggestion: 5,
-    fixes-safe: 256,
-    fixes-unsafe: 267
-  }
-reference:
-  {
-    offers-safe: 447,
-    offers-unsafe: 447,
-    suggestion: 0,
-    unknown: 0,
-    fixes-safe: 447,
-    fixes-unsafe: 447
-  }
-main: 43d50e87
+sudsy: {offers-safe: 1, offers-unsafe: 12, suggestion: 5, fixes-safe: 257, fixes-unsafe: 268}
+reference: {offers-safe: 447, offers-unsafe: 447, suggestion: 0, unknown: 0, fixes-safe: 447, fixes-unsafe: 447}
+main: af6eae41
 rules:
   "void-style": [865, "no", "no", 0, 0]
   "no-implicit-button-type": [258, "no", "no", 0, 0]
@@ -28,7 +13,7 @@ rules:
   "doctype-style": [87, "no", "safe", 0, 87]
   "prefer-button": [80, "no", "no", 0, 0]
   "element-required-attributes": [72, "no", "no", 0, 0]
-  "no-raw-characters": [69, "no", "safe", 0, 69]
+  "no-raw-characters": [69, "safe", "safe", 1, 69]
   "no-inline-style": [52, "no", "no", 0, 0]
   "element-required-content": [45, "no", "no", 0, 0]
   "wcag/h63": [44, "no", "no", 0, 0]

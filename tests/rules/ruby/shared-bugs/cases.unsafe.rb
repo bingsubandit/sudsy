@@ -28,3 +28,11 @@ def f
   # before the clause
 rescue NameError
 end
+if (m = n)
+  1
+end
+if t = <<~T
+  text
+T
+  d
+end

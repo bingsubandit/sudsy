@@ -78,7 +78,7 @@ Lint: target 99.8% (487 of 488, 1 missed, measured on b314ffb4); rules by missed
 
 ## ansible-lint
 
-Lint: target 86.5% (11681 of 13500, 1819 missed, measured on 81899480); rules by missed findings:
+Lint: target 86.5% (11681 of 13500, 1819 missed, measured on af6eae41); rules by missed findings:
 1. `jinja[spacing]` (290 missed) Fix: jinja-templates
 2. `risky-file-permissions` (243 missed) Fix: crates/lang-yaml/rules, a module table (shared pattern atoms of ansible-no-free-form)
 3. `yaml[brackets]` (243 missed) Fix: yamllint-mirrors
@@ -339,7 +339,7 @@ Lint: target 88.1% (281 of 319, 38 missed, measured on 916059a8); rules by misse
 
 ## html-validate
 
-Lint: target 92.5% (2246 of 2428, 182 missed, measured on 2607e39a); rules by missed findings:
+Lint: target 92.5% (2246 of 2428, 182 missed, measured on af6eae41); rules by missed findings:
 1. `no-implicit-close` (30 missed)
 2. `no-raw-characters` (16 missed)
 3. `no-inline-style` (15 missed)
@@ -469,7 +469,7 @@ Lint: target 96.1% (2707 of 2816, 109 missed, measured on 81899480); rules by mi
 
 ## markdownlint
 
-Lint: target 99% (1965 of 1985, 20 missed, measured on 7514c1f3); rules by missed findings:
+Lint: target 99% (1965 of 1985, 20 missed, measured on af6eae41); rules by missed findings:
 1. `MD037` (6 missed)
 2. `MD029` (4 missed)
 3. `MD041` (4 missed)
@@ -664,7 +664,7 @@ Lint: target 0.4% (40 of 11111, 11071 missed, measured on 66718389); rules by mi
 ## rubocop
 
 Format: unclassified 2640 of 2648 differing files (100%).
-Lint: target 96.2% (7714 of 8022, 308 missed, measured on b042a6de); rules by missed findings:
+Lint: target 96.2% (7714 of 8022, 308 missed, measured on af6eae41); rules by missed findings:
 1. `Lint/UselessAssignment` (168 missed)
 2. `Lint/AssignmentInCondition` (14 missed)
 3. `Lint/EmptyFile` (7 missed)
@@ -695,7 +695,7 @@ Format: unclassified 0 of 224 differing files (0%).
 7. `bracket-split` (16 files): 16 files first differ here: which bracket splits first when a call, subscript or collection ends a line (hugging, nested subscripts, first-line width). fix: best-fit layout of the last bracket in the shared delimited_list shape
 8. `docstring` (13 files): 13 files first differ here: docstring edge cases: the closing quotes of a docstring that fills the line, quotes and escapes at the end, code in docstrings. fix: docstring exact-fit rule and a docstring-code option in the shared string layout
 9. `fstring-quotes` (13 files): 13 files first differ here: quotes of strings inside f-string replacement fields and nested f-strings. fix: f-string replacement field normalisation in the shared string literal code
-Lint: target 95.2% (4025 of 4230, 205 missed, measured on f38daa81); rules by missed findings:
+Lint: target 95.2% (4025 of 4230, 205 missed, measured on af6eae41); rules by missed findings:
 1. `RUF100` (83 missed)
 2. `UP031` (11 missed)
 3. `RUF028` (8 missed)
@@ -853,7 +853,7 @@ Lint: target 87.3% (357012 of 409179, 52167 missed, measured on e98263ba); rules
 
 ## stylelint
 
-Lint: target 94.8% (12023 of 12686, 663 missed, measured on 7514c1f3); rules by missed findings:
+Lint: target 94.8% (12023 of 12686, 663 missed, measured on af6eae41); rules by missed findings:
 1. `media-feature-range-notation` (415 missed)
 2. `value-keyword-case` (127 missed)
 3. `declaration-block-no-redundant-longhand-properties` (57 missed)
@@ -865,28 +865,28 @@ Lint: target 94.8% (12023 of 12686, 663 missed, measured on 7514c1f3); rules by 
 
 ## stylelint-less
 
-Lint: target 85.4% (8494 of 9947, 1453 missed, measured on 127dd722); rules by missed findings:
+Lint: target 87% (8650 of 9947, 1297 missed, measured on af6eae41); rules by missed findings:
 1. `declaration-property-value-no-unknown` (806 missed)
-2. `selector-pseudo-element-colon-notation` (156 missed)
-3. `media-query-no-invalid` (121 missed)
-4. `declaration-block-no-redundant-longhand-properties` (92 missed)
-5. `selector-not-notation` (76 missed)
-6. `at-rule-prelude-no-invalid` (65 missed)
-7. `no-duplicate-selectors` (44 missed)
-8. `no-descending-specificity` (40 missed)
-9. `less/no-duplicate-variables` (22 missed)
-10. `shorthand-property-no-redundant-values` (11 missed)
-11. `selector-class-pattern` (5 missed)
-12. `declaration-property-value-keyword-no-deprecated` (4 missed)
-13. `at-rule-descriptor-no-unknown` (3 missed)
-14. `at-rule-descriptor-value-no-unknown` (3 missed)
-15. `CssSyntaxError` (2 missed)
+2. `media-query-no-invalid` (121 missed)
+3. `declaration-block-no-redundant-longhand-properties` (92 missed)
+4. `selector-not-notation` (76 missed)
+5. `at-rule-prelude-no-invalid` (65 missed)
+6. `no-duplicate-selectors` (44 missed)
+7. `no-descending-specificity` (40 missed)
+8. `less/no-duplicate-variables` (22 missed)
+9. `shorthand-property-no-redundant-values` (11 missed)
+10. `selector-class-pattern` (5 missed)
+11. `declaration-property-value-keyword-no-deprecated` (4 missed)
+12. `at-rule-descriptor-no-unknown` (3 missed)
+13. `at-rule-descriptor-value-no-unknown` (3 missed)
+14. `CssSyntaxError` (2 missed)
+15. `number-max-precision` (2 missed)
 
-2 more rules: 3 missed.
+1 more rules: 1 missed.
 
 ## stylelint-scss
 
-Lint: target 89.9% (1818 of 2022, 204 missed, measured on 127dd722); rules by missed findings:
+Lint: target 89.9% (1818 of 2022, 204 missed, measured on af6eae41); rules by missed findings:
 1. `function-name-case` (54 missed)
 2. `declaration-block-no-redundant-longhand-properties` (44 missed)
 3. `at-rule-empty-line-before` (30 missed)

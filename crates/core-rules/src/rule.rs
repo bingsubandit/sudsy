@@ -353,7 +353,18 @@ impl<'a> RuleContext<'a> {
         message: impl Into<String>,
         fix: impl Into<Option<(T, Vec<Edit>)>>,
     ) -> &mut Diagnostic {
-        let kind = self.meta.fix;
+        self.report_fix_kind(range, message, self.meta.fix, fix)
+    }
+
+    /// [`report_fix`](Self::report_fix) with a kind other than the rule's own (a fix that is safe
+    /// in one dialect and not in another).
+    pub fn report_fix_kind<T: Into<String>>(
+        &mut self,
+        range: TextRange,
+        message: impl Into<String>,
+        kind: Option<FixKind>,
+        fix: impl Into<Option<(T, Vec<Edit>)>>,
+    ) -> &mut Diagnostic {
         let diagnostic = self.report(range, message);
         if let Some((title, edits)) = fix.into() {
             let kind = kind.expect("a rule that fixes declares `fix`");

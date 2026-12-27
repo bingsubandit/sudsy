@@ -13,6 +13,7 @@
 //! tools: ruff F501-F509 F521-F525, pyupgrade UP031 UP032
 //! reads: grammar:format
 
+mod convert;
 mod flavor;
 mod shape;
 
@@ -207,7 +208,7 @@ rules! {
          tuple that is mistaken for the arguments (`\"%s\" % some_tuple`) is a classic bug \
          of `%`.\n\
          To fix, write an f-string, or use `.format`."
-        "x = \"%s\" % y";
+        "x = \"%s\" % y" fix Unsafe;
     BraceToInterpolation "f-string" Style Off
         "use an f-string instead of a `.format` call"
         "Reports a `\"...\".format(...)` call on a string literal whose fields all name an \
@@ -216,7 +217,7 @@ rules! {
          from the field to the argument list and count positions. It is also the faster \
          form.\n\
          To fix, write an f-string."
-        "x = \"{}\".format(y)";
+        "x = \"{}\".format(y)" fix Unsafe;
 }
 
 impl Rule for FormatRule {
@@ -250,7 +251,17 @@ impl Rule for FormatRule {
             };
             let member = ctx.members().iter().find(|m| std::ptr::eq(m.0, rule.meta));
             if let Some(&member) = member {
-                let fix = delete_run(&delete, g).map(|e| ("Delete the unused argument", e));
+                let reader = Reader { g };
+                let text = ctx.file.text;
+                let fix = match kind {
+                    Kind::PrintfToInterpolation => convert::percent_to_brace(&reader, node, text)
+                        .map(|e| ("Write the string with .format", vec![e])),
+                    Kind::BraceToInterpolation => {
+                        convert::brace_to_interpolation(&reader, node, text)
+                            .map(|e| ("Write an f-string", vec![e]))
+                    }
+                    _ => delete_run(&delete, g).map(|e| ("Delete the unused argument", e)),
+                };
                 ctx.report_as_fix(member, range, rule.message.replace("{name}", &name), fix);
             }
         }

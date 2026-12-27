@@ -7,7 +7,10 @@ why: >-
   A lone `&` renders as written, but it turns into a different character the day the text after it
   spells an entity, and some tools reject it.
 
-  To fix, write `&amp;` for the `&` and `&lt;` for the `<`.
+  To fix, write `&amp;` for the `&` and `&lt;` for the `<`. No fix in text that holds template syntax
+  (`{{`, `{%`, `<%`), after a CDATA section or in a custom block of a component file, where the
+  text is not HTML (a `<template lang="pug">` too). The raw-text elements `xmp`, `iframe`, `noembed`,
+  `noframes` and `plaintext` are not reported.
 example: '<p>a & b</p>   <p>a &amp; b</p>'
 severity: off
 category: style
@@ -17,6 +20,29 @@ rule:
     - { kind: Mustache, regex: '^\{\{(?<C><)' }
   not-inside:
     any:
-      - { kind: Element, regex: '(?i)^<(script|style|textarea|title)\b' }
+      - { kind: Element, regex: '(?i)^<(script|style|textarea|title|xmp|iframe|noembed|noframes|plaintext)\b' }
       - kind: Interpolation
 report-on: $C
+fix-regex: '(?<C>&)(?:[^A-Za-z#]|$|#(?:[^0-9xX]|$))'
+fix: '&amp;'
+fix-on: $C
+fix-all: true
+fix-skip:
+  any:
+    # Template syntax and a CDATA section: the text is not HTML text there.
+    - regex: '\{[{%#]|<%|\]\]>'
+    # A custom block of a component file (`<i18n>`): its text is data of another format.
+    - all:
+        - owned-file: true
+        - inside:
+            all:
+              - kind: Element
+              # The template block is HTML text; `<template lang="pug">` is not.
+              - not:
+                  any:
+                    - { regex: '(?i)^<template\b[^>]*\blang\s*=\s*["'']?html\b' }
+                    - all:
+                        - regex: '(?i)^<template\b'
+                        - not: { regex: '(?i)^<template\b[^>]*\blang\s*=' }
+              - parent: { kind: Document }
+fix-kind: safe

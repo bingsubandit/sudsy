@@ -114,6 +114,16 @@ pub(super) fn mutable_class_default(c: &Check, n: &SyntaxNode, ctx: &mut RuleCon
 
 /// PLC0414: `import a as a`, `from m import a as a`.
 pub(super) fn useless_import_alias(c: &Check, n: &SyntaxNode, ctx: &mut RuleContext<'_>) {
+    // `import a as a` in an `__init__.py` or a stub is the explicit re-export.
+    let name = ctx
+        .file
+        .path
+        .file_name()
+        .and_then(|f| f.to_str())
+        .unwrap_or("");
+    if name == "__init__.py" || name.ends_with(".pyi") {
+        return;
+    }
     let names: Vec<String> = n
         .children()
         .filter(|i| i.kind() == k::IDENTIFIER)

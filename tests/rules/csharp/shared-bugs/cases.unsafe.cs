@@ -5,7 +5,7 @@ class A
     {
         if (true) { }
         if (true) { b = !b; }
-        while (b = a > 1) { b = false; }
+        while ((b = a > 1)) { b = false; }
         switch (a) { case 1: break; case 1: break; }
         try { b = true; } catch { }
         var c = false;

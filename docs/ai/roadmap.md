@@ -41,6 +41,7 @@ Not ranked: INI, EditorConfig and `.gitignore` have no reference tool. Measured 
 
 ## Small tasks
 
+- `sudsy fix` applies the fixes before it formats, so a rule whose finding the formatter creates (`rule-empty-line-before` on `a{}` lines the formatter expands, `at-rule-empty-line-before` on `} @if`) is fixed only by the second run (9 of 148 SCSS files of the stylelint-scss corpus): run the fixes again after the format.
 - SQL `null-comparison`, `unused-cte` and `self-alias` (`lang-sql/src/rules.rs`) are Rust checks of the flat, opaque SQL tree, with fixes through shared edit helpers; moving them needs sibling-token atoms (`null-comparison` and `self-alias`, with the T-SQL assignment exclusion) and a CTE declare/use scope (`unused-cte`).
 - Regex builder: a rule regex built without the lazy DFA and one-pass table (`meta::Config::hybrid(false).onepass(false)`) cut lint allocs 5-40% and svelte lint instr 9.5% on the small bench inputs, but CI showed lint instr up (md +298%, bat +515%, dockerfile +28%, sh +37%, yaml +18%) and 1 MB yaml/svelte files 4-8% slower (release, aarch64, taskset one cpu, median of 11): choose per pattern by text size (lean for texts under a few KB, the full build above).
 - Once the pinned release of the repo's own `sudsy check` (`scripts/gate.sh`, `ci.yml` job `self-check`) reads `languages: { x: on }`, add that line to `sudsy.yaml` for the languages the repository has and that are off by default (markdown, js, csharp, powershell today); until then the pinned 0.0.4 would refuse the key.

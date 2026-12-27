@@ -6,9 +6,9 @@ use super::tree::{method_name, span};
 use crate::generated::kind as k;
 use core_rules::RuleContext;
 use core_rules::checks::NodeCheck;
-use core_syntax::SyntaxNode;
 use core_syntax::SyntaxNodeExt;
 use core_syntax::roles::code_tokens;
+use core_syntax::{SyntaxNode, TextRange};
 
 fn text_of<'a>(ctx: &RuleContext<'a>, n: &SyntaxNode) -> &'a str {
     &ctx.file.text[span(ctx, n)]
@@ -103,7 +103,16 @@ pub fn ambiguous_block_association(
     let range = span(ctx, node);
     let name = core_rules::tree::significant_range(&last, ctx.file.grammar);
     let text = &ctx.file.text[name];
-    check.hit(ctx, range, text);
+    match method_name(node) {
+        Some(head) => {
+            // The list ends with the call: a block argument (`, &blk`) is part of it.
+            let args = TextRange::new(span(ctx, &args).start(), range.end());
+            check.hit_parenthesize(ctx, range, text, head.text_range().end(), args);
+        }
+        None => {
+            check.hit_edits(ctx, range, text, None);
+        }
+    }
 }
 
 /// `raise Exception`: it is rescued by nothing but `rescue Exception`.

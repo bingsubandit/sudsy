@@ -364,21 +364,24 @@ fn ellipsis_ok(cx: &Cx, n: &SyntaxNode) -> bool {
 /// PIE790: a `pass` or `...` in a body that has other statements.
 pub(super) fn unnecessary_placeholder(c: &Check, n: &SyntaxNode, ctx: &mut RuleContext<'_>) {
     let Some(cx) = model(ctx.file) else { return };
-    for body in bodies(n).iter().filter(|b| b.len() > 1) {
-        for s in body {
-            match s.kind() {
-                k::STMT_PASS => c.hit(ctx, span(ctx, s), "pass"),
-                k::STMT_EXPR
-                    if s.children()
-                        .next()
-                        .is_some_and(|e| e.kind() == k::EXPR_ELLIPSIS_LITERAL)
-                        && !ellipsis_ok(&cx, n) =>
-                {
-                    c.hit(ctx, span(ctx, s), "...")
-                }
-                _ => continue,
-            };
+    let placeholder = |s: &SyntaxNode| match s.kind() {
+        k::STMT_PASS => Some("pass"),
+        k::STMT_EXPR
+            if s.children()
+                .next()
+                .is_some_and(|e| e.kind() == k::EXPR_ELLIPSIS_LITERAL)
+                && !ellipsis_ok(&cx, n) =>
+        {
+            Some("...")
         }
+        _ => None,
+    };
+    for body in bodies(n).iter().filter(|b| b.len() > 1) {
+        let hits: Vec<_> = body
+            .iter()
+            .filter_map(|s| Some((span(ctx, s), placeholder(s)?)))
+            .collect();
+        c.hit_removals(ctx, &hits, body.len());
     }
 }
 

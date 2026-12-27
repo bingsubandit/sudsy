@@ -118,8 +118,21 @@ pub fn item_at(root: &SyntaxNode, range: TextRange, g: &Grammar, text: &str) -> 
             .any(|t| g.has_tag(n.kind(), t))
     })?;
     let whole = significant_range(&node, g);
-    (whole.start() == range.start() && !comment_in(&node, whole, g))
-        .then(|| vec![with_blank_before(&node, text)])
+    (whole.start() == range.start() && !comment_in(&node, whole, g)).then(|| {
+        vec![before_semicolon(whole, text).unwrap_or_else(|| with_blank_before(&node, text))]
+    })
+}
+
+/// For a statement followed by `;` and another statement on its line (`pass; x = 1`): the
+/// statement, the `;` and the blanks after it.
+fn before_semicolon(whole: TextRange, text: &str) -> Option<Edit> {
+    let after = &text[usize::from(whole.end())..];
+    let rest = after.trim_start_matches([' ', '\t']).strip_prefix(';')?;
+    let rest = rest.trim_start_matches([' ', '\t']);
+    (!rest.starts_with(['\n', '\r']) && !rest.is_empty()).then(|| {
+        let end = text.len() - rest.len();
+        Edit::delete(TextRange::new(whole.start(), TextSize::from(end as u32)))
+    })
 }
 
 /// Deletes the statement `node` with its lines, when it stands alone on them and its body has

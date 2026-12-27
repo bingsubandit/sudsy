@@ -18,7 +18,6 @@ e3b0c44298fc1c14 ansible/ansible-collections__ansible.posix/tests/integration/ta
 e3b0c44298fc1c14 ansible/ansible-collections__ansible.posix/tests/integration/targets/sysctl/tasks/main.yml
 e3b0c44298fc1c14 ansible/ansible-collections__ansible.utils/tests/integration/targets/utils_fact_diff/tasks/main.yaml
 e3b0c44298fc1c14 ansible/ansible-collections__ansible.utils/tests/integration/targets/utils_get_path/tasks/examples_filter.yaml
-e3b0c44298fc1c14 ansible/ansible-collections__ansible.utils/tests/integration/targets/utils_index_of/tasks/simple.yaml
 e3b0c44298fc1c14 ansible/ansible-collections__ansible.windows/tests/integration/targets/dsc3/tasks/main.yml
 e3b0c44298fc1c14 ansible/ansible-collections__ansible.windows/tests/integration/targets/win_acl_inheritance/defaults/main.yml
 52cf66a1eb3cc686 ansible/ansible-collections__ansible.windows/tests/integration/targets/win_audit_policy_system/defaults/main.yml
@@ -43,7 +42,6 @@ cab59a92840f25dd ansible/ansible-collections__community.hashi_vault/tests/integr
 e3b0c44298fc1c14 ansible/ansible-collections__community.hashi_vault/tests/integration/targets/auth_gcp/meta/main.yml
 9f4c7d6811667cd0 ansible/ansible-collections__community.hashi_vault/tests/integration/targets/auth_gcp/tasks/gcp_test_controller.yml
 28c27cb5868d4fb4 ansible/ansible-collections__community.hashi_vault/tests/integration/targets/auth_jwt/tasks/main.yml
-e3b0c44298fc1c14 ansible/ansible-collections__community.hashi_vault/tests/integration/targets/auth_ldap/meta/main.yml
 3ccda4da0347f185 ansible/ansible-collections__community.hashi_vault/tests/integration/targets/auth_none/tasks/main.yml
 6fd742148c46dd62 ansible/ansible-collections__community.mongodb/roles/mongodb_linux/vars/Debian-12.yml
 6fd742148c46dd62 ansible/ansible-collections__community.mongodb/roles/mongodb_linux/vars/RedHat.yml
@@ -62,7 +60,6 @@ fc5acfad77d5c333 ansible/ansible-collections__community.zabbix/molecule/zabbix_a
 ca7303720ba6fdf9 ansible/ansible-collections__community.zabbix/roles/zabbix_agent/defaults/main.yml
 8ddfda6afad7181f ansible/ansible-collections__community.zabbix/roles/zabbix_agent/tasks/install-Windows.yml
 478c03606244df53 ansible/ansible-collections__community.zabbix/roles/zabbix_agent/vars/Debian.yml
-e3b0c44298fc1c14 ansible/ansible-collections__kubernetes.core/tests/integration/targets/helm/tasks/main.yml
 e3b0c44298fc1c14 ansible/ansible-community__molecule/tests/fixtures/integration/test_command/scenarios/host_group_vars/molecule/default/group_vars/example/all.yml
 ba6324dab5c1c155 ansible/ansible-community__molecule/tests/fixtures/integration/test_workers/extensions/molecule/default/destroy.yml
 c3f630edb3215ec4 ansible/ansible-lockdown__RHEL9-CIS/tasks/post_remediation_audit.yml
@@ -125,6 +122,9 @@ e3b0c44298fc1c14 ansible/oVirt__ovirt-ansible-collection/roles/engine_setup/task
 e3b0c44298fc1c14 ansible/openstack__kolla-ansible/ansible/group_vars/all/aodh.yml
 ea72b945565f8a87 ansible/prometheus-community__ansible/roles/_common/tasks/install.yml
 e3b0c44298fc1c14 ansible/prometheus-community__ansible/roles/alertmanager/tasks/main.yml
+e3b0c44298fc1c14 ansible/prometheus-community__ansible/roles/blackbox_exporter/meta/argument_specs.yml
+e3b0c44298fc1c14 ansible/prometheus-community__ansible/roles/cadvisor/meta/argument_specs.yml
+e3b0c44298fc1c14 ansible/prometheus-community__ansible/roles/chrony_exporter/meta/argument_specs.yml
 e3b0c44298fc1c14 ansible/redhat-cop__infra.aap_configuration/roles/ansible_config/meta/main.yml
 e3b0c44298fc1c14 ansible/redhat-cop__infra.aap_configuration/roles/controller_ad_hoc_command/meta/main.yml
 79b13c75e787be00 ansible/redhat-cop__infra.aap_configuration/roles/controller_ad_hoc_command/tasks/main.yml

@@ -1,4 +1,4 @@
-puts [1].map { |x| x }
+puts([1].map { |x| x })
 raise Exception, "m"
 raise StandardError
 foo (1)
@@ -14,3 +14,9 @@ puts x.to_s, y
 true
 a && a
 a == b
+puts <<~X, [1].map { |i| i }
+  text
+X
+expect { a }.not_to(change { b })
+@t.concat(s.scan(/x/).map { |x| x })
+foo(bar { 1 }, &blk)

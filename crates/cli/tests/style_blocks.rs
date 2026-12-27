@@ -44,3 +44,34 @@ fn style_blocks_are_linted_with_pattern_rules_by_host_path_and_new() {
     assert!(report.starts_with("a.svelte:6:"), "{report}");
     assert!(report.contains("color-no-hex"), "{report}");
 }
+
+#[test]
+fn a_less_style_block_gets_no_color_alias_fix() {
+    let t = tempfile::tempdir().unwrap();
+    write(
+        t.path(),
+        "sudsy.yaml",
+        "css:\n  lint:\n    rules:\n      color-function-alias-notation: warn\n",
+    );
+    let a = ".a { color: rgba(0,0,0,.5) }";
+    write(
+        t.path(),
+        "a.vue",
+        &format!("<style lang=\"less\">\n{a}\n</style>\n<style>\n{a}\n</style>\n"),
+    );
+    let o = sudsy(t.path(), &["lint", "--format", "json"]);
+    let json: serde_json::Value = serde_json::from_str(&out(&o)).unwrap();
+    let fixes: Vec<(u64, usize)> = json["diagnostics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|d| {
+            (
+                d["range"]["start"]["line"].as_u64().unwrap(),
+                d["fixes"].as_array().map_or(0, Vec::len),
+            )
+        })
+        .collect();
+    // The `lang="less"` block is reported without a fix (Less drops the alpha), the CSS block has one.
+    assert_eq!(fixes, [(2, 0), (5, 1)], "{json}");
+}

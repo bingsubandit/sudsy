@@ -1,12 +1,22 @@
 <!doctype html>
 <title>t</title>
 <p><strong>></strong></p>
-           ^ no-raw-gt
+//         ^ no-raw-gt
 <p>a &gt; b &amp; &#38;</p>
 <p>Ham & Shroom</p>
-       ^ no-ambiguous-ampersand
+//     ^ no-ambiguous-ampersand
 <p>one
 two > three</p>
-    ^ no-raw-gt
+//  ^ no-raw-gt
 <script>if (a > b) {}</script>
 <style>a > b {}</style>
+<p>{{ a && b }} {% if a & b %}</p>
+//      ^ no-ambiguous-ampersand
+<svg><![CDATA[a & b]]></svg>
+//              ^ no-ambiguous-ampersand
+//                   ^ no-raw-gt
+<p>a & b & c & d & e & f & g & h & i & j & k & l</p>
+//   ^ no-ambiguous-ampersand
+<xmp>a & b</xmp><iframe>a & b</iframe><noembed>a & b</noembed>
+ ^^^ deprecated
+//                                     ^^^^^^^ deprecated

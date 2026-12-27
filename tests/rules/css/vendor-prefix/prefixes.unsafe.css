@@ -1,0 +1,5 @@
+@-webkit-keyframes k { from { color: red } }
+@media (-webkit-min-device-pixel-ratio: 2) {}
+a { transition: none; -webkit-foo: 1; display: -webkit-flex; background: -webkit-linear-gradient(red, blue) }
+a::-moz-selection {}
+a:-moz-placeholder, a::-webkit-scrollbar {}

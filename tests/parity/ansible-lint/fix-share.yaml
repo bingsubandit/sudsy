@@ -3,34 +3,19 @@
 tool: ansible-lint
 version: 26.11.1
 pairs: 11681
-sudsy:
-  {
-    offers-safe: 40,
-    offers-unsafe: 644,
-    suggestion: 112,
-    fixes-safe: 651,
-    fixes-unsafe: 1255
-  }
-reference:
-  {
-    offers-safe: 0,
-    offers-unsafe: 0,
-    suggestion: 0,
-    unknown: 11681,
-    fixes-safe: 7182,
-    fixes-unsafe: 7182
-  }
-main: 43d50e87
+sudsy: {offers-safe: 40, offers-unsafe: 6208, suggestion: 112, fixes-safe: 651, fixes-unsafe: 6786}
+reference: {offers-safe: 0, offers-unsafe: 0, suggestion: 0, unknown: 11681, fixes-safe: 7161, fixes-unsafe: 7161}
+main: af6eae41
 rules:
-  "fqcn[action-core]": [3375, "no", "unknown", 0, 3305]
-  "name[casing]": [2263, "no", "unknown", 0, 2161]
+  "fqcn[action-core]": [3375, "unsafe", "unknown", 3338, 3282]
+  "name[casing]": [2263, "no", "unknown", 2193, 2151]
   "name[missing]": [2170, "no", "unknown", 0, 18]
   "var-naming[no-role-prefix]": [1217, "no", "unknown", 0, 0]
   "yaml[truthy]": [604, "unsafe", "unknown", 604, 604]
   "yaml[indentation]": [584, "no", "unknown", 584, 574]
-  "yaml[line-length]": [509, "no", "unknown", 16, 103]
+  "yaml[line-length]": [509, "no", "unknown", 16, 114]
   "no-changed-when": [479, "no", "unknown", 0, 0]
-  "no-free-form": [314, "no", "unknown", 0, 280]
+  "no-free-form": [314, "no", "unknown", 0, 281]
   "yaml[octal-values]": [112, "suggestion", "unknown", 0, 112]
   "yaml[comments]": [40, "safe", "unknown", 40, 11]
   "yaml[trailing-spaces]": [14, "no", "unknown", 11, 14]

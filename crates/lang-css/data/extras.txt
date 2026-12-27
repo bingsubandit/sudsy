@@ -149,6 +149,8 @@ min-vertical-viewport-segments min-width monochrome nav-controls orientation ove
 overflow-inline pointer prefers-color-scheme prefers-contrast prefers-reduced-data
 prefers-reduced-motion prefers-reduced-transparency resolution scan scripting update
 vertical-viewport-segments video-color-gamut video-dynamic-range width
+[legacy-pseudo-element]
+before after first-line first-letter
 [prefixed-property]
 align-content align-items align-self animation animation-delay animation-direction
 animation-duration animation-fill-mode animation-iteration-count animation-name animation-play-state

@@ -12,7 +12,7 @@ fixes:
   "risky-file-permissions": "crates/lang-yaml/rules, a module table (shared pattern atoms of ansible-no-free-form)"
   "ignore-errors": "crates/lang-yaml/rules, taste rule of the tool's advice"
   "key-order[task]": "crates/lang-yaml/rules, name first and block last"
-measured: {covered: 11681, total: 13500, main: '81899480'}  # of the target; `main`: the origin/main commit the measured tree is based on
+measured: {covered: 11681, total: 13500, main: 'af6eae41'}  # of the target; `main`: the origin/main commit the measured tree is based on
 missed:  # rule -> findings that count as missing, layout left after `sudsy format` included; covered + these = total (COVERAGE_WRITE=1 scripts/parity.sh coverage <tool> writes both)
   jinja[spacing]: 290
   risky-file-permissions: 243

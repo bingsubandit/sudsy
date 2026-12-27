@@ -11,6 +11,7 @@ why: >-
 example: "a {\n  top: 0;\n}\nb {\n  top: 0;\n}   # b is reported"
 severity: off
 category: style
+fix-kind: safe
 ---
 id: at-rule-empty-line-before
 family: blank-line-before
@@ -26,6 +27,7 @@ why: >-
 example: "a {}\n@media (a) {}   # reported"
 severity: off
 category: style
+fix-kind: safe
 ---
 id: declaration-empty-line-before
 family: blank-line-before
@@ -40,6 +42,7 @@ why: >-
 example: "a {\n  top: 0;\n\n  left: 0;\n}   # reported"
 severity: off
 category: style
+fix-kind: safe
 ---
 id: custom-property-empty-line-before
 family: blank-line-before
@@ -54,6 +57,7 @@ why: >-
 example: "a {\n  top: 0;\n  --x: 1;\n}   # reported"
 severity: off
 category: style
+fix-kind: safe
 ---
 id: dollar-variable-empty-line-before
 family: blank-line-before
@@ -67,6 +71,7 @@ why: >-
 example: "a {\n  top: 0;\n  $x: 1;\n}   # reported"
 severity: off
 category: style
+fix-kind: safe
 ---
 id: double-slash-comment-empty-line-before
 family: blank-line-before
@@ -80,6 +85,7 @@ why: >-
 example: "$a: 1;\n// note   # reported"
 severity: off
 category: style
+fix-kind: safe
 ---
 id: comment-empty-line-before
 family: blank-line-before
@@ -94,3 +100,4 @@ why: >-
 example: "a {}\n/* note */   # reported"
 severity: off
 category: style
+fix-kind: safe

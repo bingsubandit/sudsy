@@ -8,6 +8,7 @@ methods Def
 blocks Block Lambda
 interpolated HeredocBody
 unused-prefix _
+eval-names eval instance_eval class_eval module_eval local_variables binding
 
 Program var-scope
 Def var-scope closed

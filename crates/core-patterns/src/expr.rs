@@ -67,6 +67,8 @@ pub struct Spec {
     /// The file is (`true`) or is not (`false`) one of the language's `owned_files` (framework templates).
     #[serde(rename = "owned-file")]
     pub owned_file: Option<bool>,
+    /// The language of the code (a dialect's own name: `less`, also in a `<style lang>` of a host file).
+    pub language: Option<String>,
     /// The key path of the node (`a.b[0].c`: [`core_rules::paths`]) matches this regex.
     #[serde(rename = "key-path")]
     pub key_path: Option<String>,
@@ -194,6 +196,7 @@ fn text_without(node: &SyntaxNode, kinds: &[SyntaxKind], range: TextRange) -> St
 pub struct Ctx<'a> {
     pub grammar: &'a Grammar,
     pub path: &'a Path,
+    pub language: &'a str,
     pub text: &'a str,
     pub hooks: &'a dyn RuleHooks,
     pub options: &'a RuleOptions,
@@ -236,6 +239,7 @@ pub enum Expr {
     Path(Re, Vec<String>),
     /// The file is (`true`) or is not (`false`) an owned file of the language.
     OwnedFile(bool),
+    Language(String),
     /// The key path of the node.
     KeyPath(Re),
     /// The entries of the top-level mapping, with the capture groups of each regex.
@@ -572,6 +576,9 @@ impl Expr {
             let groups = re.groups();
             all.push(Expr::Path(re, groups));
         }
+        if let Some(name) = &spec.language {
+            all.push(Expr::Language(name.clone()));
+        }
         if let Some(owned) = spec.owned_file {
             all.push(Expr::OwnedFile(owned));
         }
@@ -750,7 +757,7 @@ impl Expr {
         }
         match all.len() {
             0 => Err(
-                "a rule needs at least one of pattern, kind, regex, words, path, owned-file, nth, inside, not-inside, \
+                "a rule needs at least one of pattern, kind, regex, words, path, owned-file, language, nth, inside, not-inside, \
                       has, not-has, parent, child, key-path, top-level, top-level-in-option, option, in-option, parent-kind-not-in-option, kind-in-option, all, any, not, role, operator, fields, \
                       items, single, same, empty, bare, commented, cell-output, inner, only-token, regex-option, rethrows"
                     .into(),
@@ -812,6 +819,7 @@ impl Expr {
                 });
                 Some(named.collect())
             }
+            Expr::Language(name) => (cx.language == name).then(Captures::new),
             Expr::OwnedFile(want) => {
                 (core_rules::hooks::is_owned_file(cx.hooks, cx.path) == *want).then(Captures::new)
             }
@@ -1046,6 +1054,7 @@ impl Expr {
             | Expr::Doc(_)
             | Expr::Path(..)
             | Expr::OwnedFile(_)
+            | Expr::Language(_)
             | Expr::KeyPath(_)
             | Expr::TopLevel(_)
             | Expr::TopLevelInOption(_)
@@ -1116,6 +1125,7 @@ impl Expr {
             | Expr::RegexSkip(..)
             | Expr::Doc(_)
             | Expr::OwnedFile(_)
+            | Expr::Language(_)
             | Expr::KeyPath(_)
             | Expr::TopLevelInOption(_)
             | Expr::Words(..)

@@ -15,6 +15,20 @@ pub fn significant_range(node: &SyntaxNode, grammar: &Grammar) -> TextRange {
 }
 
 /// `name` in ASCII lowercase; no copy when it already is.
+/// Whether `at` stands in the parenthesized arguments of a call that starts with `opener`
+/// (`:extend(`), found by counting parentheses back to its last occurrence.
+pub fn in_call_arguments(text: &str, at: usize, opener: &str) -> bool {
+    let before = &text[..at];
+    before.rfind(opener).is_some_and(|i| {
+        let depth = before[i + opener.len()..].chars().fold(1, |d, c| match c {
+            '(' => d + 1,
+            ')' => d - 1,
+            _ => d,
+        });
+        depth > 0
+    })
+}
+
 pub fn lower_ascii(name: &str) -> std::borrow::Cow<'_, str> {
     if name.bytes().any(|b| b.is_ascii_uppercase()) {
         name.to_ascii_lowercase().into()

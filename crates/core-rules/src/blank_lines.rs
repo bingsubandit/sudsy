@@ -22,9 +22,10 @@
 //! tools: stylelint rule-empty-line-before, at-rule-empty-line-before, declaration-empty-line-before
 //! reads: family:blank-line-before, tag:comment, tag:newline
 
+use crate::diagnostic::Edit;
 use crate::tree::significant_range;
 use crate::{Family, Params, Rule, RuleContext, RuleMeta};
-use core_syntax::{Grammar, SyntaxNode, SyntaxToken};
+use core_syntax::{Grammar, SyntaxNode, SyntaxToken, TextRange, TextSize};
 
 pub const FAMILY: Family = Family {
     name: "blank-line-before",
@@ -129,6 +130,27 @@ fn first_word(node: &SyntaxNode, g: &Grammar) -> Option<SyntaxToken> {
     None
 }
 
+/// Does the comment `t` stand before a statement of a block (or of the file), not inside one (a
+/// comment in a value)? A blank line goes only before the first kind.
+fn leads_statement(t: &SyntaxToken, g: &Grammar, block: &str) -> bool {
+    let mut cur = t.parent();
+    while let Some(node) = cur {
+        let up = node.parent();
+        let top = up
+            .as_ref()
+            .is_none_or(|p| p.parent().is_none() || g.has_tag(p.kind(), block));
+        if g.has_tag(node.kind(), block) || up.is_none() {
+            return true;
+        }
+        if top {
+            return first_word(&node, g)
+                .is_none_or(|w| w.text_range().start() >= t.text_range().end());
+        }
+        cur = up;
+    }
+    true
+}
+
 impl BlankLineBefore {
     fn skipped(&self, word: &str) -> bool {
         let listed = |l: &[String]| {
@@ -186,7 +208,7 @@ impl Rule for BlankLineBefore {
             return;
         }
         let parent_block = node.parent().filter(|p| g.has_tag(p.kind(), &self.block));
-        self.check_at(&first, Some(node), block.is_some(), parent_block, ctx);
+        self.check_at(&first, Some(node), block.is_some(), parent_block, true, ctx);
     }
 
     fn check_file(&self, file: &crate::rule::FileContext<'_>, ctx: &mut RuleContext<'_>) {
@@ -213,7 +235,8 @@ impl Rule for BlankLineBefore {
             let parent_block = t
                 .parent_ancestors()
                 .find(|p| g.has_tag(p.kind(), &self.block));
-            self.check_at(&t, None, false, parent_block, ctx);
+            let leads = leads_statement(&t, g, &self.block);
+            self.check_at(&t, None, false, parent_block, leads, ctx);
         }
     }
 }
@@ -227,6 +250,7 @@ impl BlankLineBefore {
         node: Option<&SyntaxNode>,
         has_block: bool,
         parent_block: Option<SyntaxNode>,
+        fixable: bool,
         ctx: &mut RuleContext<'_>,
     ) {
         let g = ctx.file.grammar;
@@ -288,7 +312,55 @@ impl BlankLineBefore {
             } else {
                 "no empty line"
             };
-            ctx.report(first.text_range(), self.message.replace("{blank}", blank));
+            let fix = if self.meta.fix.is_some() && fixable && newlines >= 1 {
+                blank_line_edit(ctx.file.text, first.text_range(), wants_blank)
+            } else {
+                None
+            };
+            ctx.report_fix(
+                first.text_range(),
+                self.message.replace("{blank}", blank),
+                fix.map(|e| {
+                    (
+                        if wants_blank {
+                            "Insert an empty line"
+                        } else {
+                            "Delete the empty lines"
+                        },
+                        vec![e],
+                    )
+                }),
+            );
         }
     }
+}
+
+/// The edit that gives the line of `at` an empty line before it (`insert`), or takes the empty
+/// lines before it away. `None` when the line starts after other code.
+fn blank_line_edit(text: &str, at: TextRange, insert: bool) -> Option<Edit> {
+    let start = usize::from(at.start());
+    let line = text[..start].rfind('\n').map_or(0, |i| i + 1);
+    if !text[line..start].trim().is_empty() || line == 0 {
+        return None;
+    }
+    let crlf = text[..line].ends_with("\r\n");
+    if insert {
+        let nl = if crlf { "\r\n" } else { "\n" };
+        return Some(Edit::insert(TextSize::try_from(line).ok()?, nl));
+    }
+    // Move back over the empty lines; the line break that ends the code line stays.
+    let mut from = line;
+    while from > 0 {
+        let prev = text[..from - 1].trim_end_matches('\r');
+        let begin = prev.rfind('\n').map_or(0, |i| i + 1);
+        if !prev[begin..].trim().is_empty() || begin == 0 {
+            break;
+        }
+        from = begin;
+    }
+    let range = TextRange::new(
+        TextSize::try_from(from).ok()?,
+        TextSize::try_from(line).ok()?,
+    );
+    (from < line).then(|| Edit::delete(range))
 }

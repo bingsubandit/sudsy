@@ -3,6 +3,7 @@ differences:
   aria-hidden: "gap  html-validate skips what is inside an `aria-hidden` element; `input-missing-label` does not"
   template-placeholders: "gap  a template action (`{{ a }}`, `{{ if x }}`) in an id, a class or between attributes is skipped by Sudsy; html-validate compares the raw text, so a repeated `id=\"{{ a }}\"`, class or the `{{` `if` `}}` words read as attribute names are repeats"
   blank-id-repeat: "gap  a repeated empty id is reported by Sudsy (valid-id covers it in html-validate, which skips it); a repeated id of blanks only is skipped by Sudsy (a template expression blanked out stands for an unknown name), html-validate reports it"
+  raw-text-elements: "gap  html-validate reads `&` in `<xmp>`, `<iframe>` and `<noembed>` as text and reports `no-raw-characters`; Sudsy treats their content as raw text (no finding, no fix)"
 files:
   no-duplicate-class/templates html-validate:no-duplicate-class 1: template-placeholders
   no-duplicate-keys/templates html-validate:no-duplicate-keys 1: template-placeholders
@@ -14,12 +15,14 @@ files:
   structure/document sudsy:no-duplicate-id 12: blank-id-repeat
   structure/document.suggested html-validate:no-duplicate-id 14: blank-id-repeat
   structure/document.suggested sudsy:no-duplicate-id 12: blank-id-repeat
+  raw-text/text html-validate:syntax-error 13: raw-text-elements
+  raw-text/text.fixed html-validate:syntax-error 13: raw-text-elements
   syntax-error/script-self-closed html-validate:no-self-closing 3: script-self-closed
   syntax-error/script-self-closed html-validate:require-sri 3: script-self-closed
   accessibility/elements sudsy:input-missing-label 14: aria-hidden
   accessibility/elements sudsy:input-missing-label 15: aria-hidden
 target: 92.5
-measured: {covered: 2246, total: 2428, main: '2607e39a'}  # of the target; `main`: the origin/main commit the measured tree is based on
+measured: {covered: 2246, total: 2428, main: 'af6eae41'}  # of the target; `main`: the origin/main commit the measured tree is based on
 missed:  # rule -> findings that count as missing, layout left after `sudsy format` included; covered + these = total (COVERAGE_WRITE=1 scripts/parity.sh coverage <tool> writes both)
   no-implicit-close: 30
   no-raw-characters: 16

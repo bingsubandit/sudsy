@@ -157,6 +157,7 @@ why: >-
 example: "a { -webkit-transition: none }   # reported"
 severity: off
 category: style
+fix-kind: unsafe
 options:
   - { name: ignore, type: list, default: [], description: "Names left out: names, or `/regex/`." }
 ---

@@ -13,5 +13,10 @@ b {
   /* has one */
   top: 0; /* same line */
 }
+d {
+  content: var(--x, "/")
+    /* in a value */;
+//  ^^^^^^^^^^^^^^^^ comment-empty-line-before
+}
 /* stylelint-disable */
 c { top: 0; }

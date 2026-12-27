@@ -1,0 +1,21 @@
+/* first */
+a { color: red; }
+
+/* needs a line */
+
+/* has one */
+b {
+  /* first in the block */
+  color: red;
+
+  /* needs a line */
+
+  /* has one */
+  top: 0; /* same line */
+}
+d {
+  content: var(--x, "/")
+    /* in a value */;
+}
+/* stylelint-disable */
+c { top: 0; }

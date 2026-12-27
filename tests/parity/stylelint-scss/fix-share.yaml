@@ -3,38 +3,23 @@
 tool: stylelint-scss
 version: 7.4.0
 pairs: 1818
-sudsy:
-  {
-    offers-safe: 0,
-    offers-unsafe: 68,
-    suggestion: 0,
-    fixes-safe: 3,
-    fixes-unsafe: 42
-  }
-reference:
-  {
-    offers-safe: 1135,
-    offers-unsafe: 1135,
-    suggestion: 0,
-    unknown: 0,
-    fixes-safe: 1132,
-    fixes-unsafe: 1132
-  }
-main: 43d50e87
+sudsy: {offers-safe: 862, offers-unsafe: 994, suggestion: 0, fixes-safe: 863, fixes-unsafe: 995}
+reference: {offers-safe: 1135, offers-unsafe: 1135, suggestion: 0, unknown: 0, fixes-safe: 1132, fixes-unsafe: 1132}
+main: af6eae41
 rules:
   "scss/no-global-function-names": [282, "no", "no", 0, 1]
-  "scss/dollar-variable-empty-line-before": [271, "no", "safe", 0, 271]
+  "scss/dollar-variable-empty-line-before": [271, "safe", "safe", 271, 271]
   "scss/comment-no-empty": [223, "no", "no", 0, 0]
-  "at-rule-empty-line-before": [221, "no", "safe", 5, 221]
-  "scss/double-slash-comment-empty-line-before": [198, "no", "safe", 1, 198]
-  "declaration-empty-line-before": [106, "no", "safe", 0, 106]
-  "no-invalid-position-at-import-rule": [69, "unsafe", "no", 36, 0]
+  "at-rule-empty-line-before": [221, "safe", "safe", 221, 221]
+  "scss/double-slash-comment-empty-line-before": [198, "safe", "safe", 198, 198]
+  "declaration-empty-line-before": [106, "safe", "safe", 106, 106]
+  "no-invalid-position-at-import-rule": [69, "unsafe", "no", 68, 0]
   "color-function-notation": [58, "no", "safe", 0, 58]
-  "color-function-alias-notation": [57, "no", "safe", 0, 56]
+  "color-function-alias-notation": [57, "unsafe", "safe", 57, 56]
   "scss/at-mixin-argumentless-call-parentheses": [51, "no", "safe", 0, 51]
   "custom-property-pattern": [37, "no", "no", 0, 0]
-  "rule-empty-line-before": [37, "no", "safe", 0, 37]
-  "custom-property-empty-line-before": [30, "no", "safe", 0, 30]
+  "rule-empty-line-before": [37, "safe", "safe", 37, 37]
+  "custom-property-empty-line-before": [30, "safe", "safe", 30, 30]
   "function-name-case": [27, "no", "safe", 0, 27]
   "scss/at-rule-conditional-no-parentheses": [27, "no", "safe", 0, 27]
   "hue-degree-notation": [23, "no", "safe", 0, 23]
@@ -45,9 +30,9 @@ rules:
   "scss/at-mixin-pattern": [6, "no", "no", 0, 0]
   "scss/dollar-variable-pattern": [6, "no", "no", 0, 0]
   "alpha-value-notation": [5, "no", "safe", 0, 5]
-  "length-zero-no-unit": [4, "no", "safe", 0, 4]
+  "length-zero-no-unit": [4, "unsafe", "safe", 4, 4]
   "color-hex-length": [3, "no", "safe", 0, 3]
-  "property-no-vendor-prefix": [3, "no", "safe", 0, 3]
+  "property-no-vendor-prefix": [3, "unsafe", "safe", 3, 3]
   "scss/load-no-partial-leading-underscore": [3, "no", "no", 0, 0]
   "keyframes-name-pattern": [2, "no", "no", 0, 0]
   "selector-no-vendor-prefix": [2, "no", "safe", 0, 2]

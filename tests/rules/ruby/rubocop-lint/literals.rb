@@ -3,6 +3,9 @@ x = :true
 y = :ok
 z = 'a #{b}'
 #   ^^^^^^^^ interpolation-check
+w = 'say "#{b}"'
+^ unused-local-variable
+#   ^^^^^^^^^^^^ interpolation-check
 "a #{1} #{x} #{[:a]}"
 #    ^ literal-in-interpolation
 #              ^^^^ literal-in-interpolation
@@ -43,3 +46,11 @@ end
 h = { true: 1 }
 ^ unused-local-variable
 #     ^^^^^ boolean-symbol
+v = 'a #{h["k"]}'
+^ unused-local-variable
+#   ^^^^^^^^^^^^^ interpolation-check
+u = 'a ##{b}'
+^ unused-local-variable
+#   ^^^^^^^^^ interpolation-check
+w = 'a #{b} #@c'
+#   ^^^^^^^^^^^^ interpolation-check

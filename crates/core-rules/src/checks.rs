@@ -12,7 +12,7 @@ use crate::sentinel_default::SentinelFix;
 use crate::text_fix::{InsertFix, TextFix};
 use crate::tree::significant_range;
 use crate::{Diagnostic, Edit, FileContext, Params, Rule, RuleContext, RuleMeta};
-use core_syntax::{SyntaxKind, SyntaxNode, TextRange};
+use core_syntax::{SyntaxKind, SyntaxNode, TextRange, TextSize};
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -96,6 +96,15 @@ impl Rule for NodeCheck {
     }
 }
 
+/// Whether the text holds a heredoc opener (`<<~TEXT`, `<<-'EOS'`, `<<ID`): its body lies after
+/// the end of the line, so an edit that moves the line end across it changes the code.
+fn has_heredoc_opener(text: &str) -> bool {
+    text.match_indices("<<").any(|(i, _)| {
+        let rest = text[i + 2..].trim_start_matches(['~', '-']);
+        rest.starts_with(|c: char| c == '\'' || c == '"' || c == '_' || c.is_alphabetic())
+    })
+}
+
 impl NodeCheck {
     /// Reports at `range` with the fix `(title, edits)` of the kind the rule's `fix-kind` names.
     pub fn hit_edits<'a>(
@@ -106,6 +115,34 @@ impl NodeCheck {
         fix: Option<(&str, Vec<Edit>)>,
     ) -> &'a mut Diagnostic {
         ctx.report_fix(range, self.message.replace("{name}", name), fix)
+    }
+
+    /// Reports at `range` with the fix that puts parentheses around the arguments of a command
+    /// call: the blanks between `head_end` (the end of the method name) and `args` become `(` and
+    /// `)` follows the arguments. No fix when something but blanks lies between them.
+    pub fn hit_parenthesize<'a>(
+        &self,
+        ctx: &'a mut RuleContext<'_>,
+        range: TextRange,
+        name: &str,
+        head_end: TextSize,
+        args: TextRange,
+    ) -> &'a mut Diagnostic {
+        let gap = (head_end <= args.start()).then(|| TextRange::new(head_end, args.start()));
+        let fix = gap
+            .filter(|g| {
+                let blanks = &ctx.file.text[*g];
+                !blanks.is_empty()
+                    && blanks.chars().all(|c| c == ' ' || c == '\t')
+                    && !has_heredoc_opener(&ctx.file.text[range])
+            })
+            .map(|g| {
+                (
+                    "Add parentheses",
+                    vec![Edit::replace(g, "("), Edit::insert(args.end(), ")")],
+                )
+            });
+        self.hit_edits(ctx, range, name, fix)
     }
 
     /// Reports at `range`; the message's `{name}` is `name`. A rule with `fix-regex` and `fix`
@@ -133,6 +170,24 @@ impl NodeCheck {
             );
         }
         TextFix::report(self.fix.as_ref(), ctx, range, message)
+    }
+
+    /// Reports each statement of `hits` (range, name) of a body of `body_len` statements; when
+    /// they are all of the body, the last one has no fix, so the fixes that delete them leave a
+    /// statement.
+    pub fn hit_removals(
+        &self,
+        ctx: &mut RuleContext<'_>,
+        hits: &[(TextRange, &str)],
+        body_len: usize,
+    ) {
+        for (i, (range, name)) in hits.iter().enumerate() {
+            if hits.len() == body_len && i + 1 == hits.len() {
+                self.hit_edits(ctx, *range, name, None);
+            } else {
+                self.hit(ctx, *range, name);
+            }
+        }
     }
 
     /// Reports the statement `node` when an earlier sibling `blocks(index, sibling)` it, and a rule

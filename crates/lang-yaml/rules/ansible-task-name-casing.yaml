@@ -8,6 +8,9 @@ description: >-
 why: >-
   Task names are what a run prints and what `--start-at-task` takes, so a uniform style makes the
   output easy to scan: each name is a sentence that starts with a capital.
+
+  To fix, write the first letter in uppercase. The fix is unsafe: a task that notifies by name may
+  be elsewhere. A handler gets no fix, since `notify:` names it.
 example: "- name: install nginx   # write Install nginx"
 severity: off
 category: style
@@ -19,3 +22,12 @@ rule:
     value: { regex: '^["'']?\p{Ll}' }
   parent: { kind: BlockMapping, key-path: '(^|\.(tasks|pre_tasks|post_tasks|handlers|block|rescue|always))\[\d+\]$' }
 report-on: field key
+fix-regex: '^name\s*:\s*["'']?(?<C>\p{Ll})'
+fix: '${C:upper}'
+fix-on: $C
+fix-title: Start the name with an uppercase letter
+fix-skip:
+  any:
+    - { path: '(^|/)handlers/' }
+    - parent: { key-path: '(^|\.)handlers\[\d+\](\.(block|rescue|always)\[\d+\])*$' }
+fix-kind: unsafe

@@ -20,6 +20,7 @@ markdown:
         level: warn
         options:
           ignore_kinds: [FrontMatter]
+          fix_kinds: [Text, CodeText, IndentedCode]
       no-inline-html: warn
       no-missing-space-atx: warn
       no-reversed-links: warn

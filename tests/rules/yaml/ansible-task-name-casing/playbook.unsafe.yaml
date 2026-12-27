@@ -1,0 +1,14 @@
+- name: Configure hosts
+  hosts: all
+  tasks:
+    - name: Install nginx
+      ansible.builtin.package: {name: nginx}
+    - name: "Quoted lower"
+      ansible.builtin.ping:
+    - name: Fine
+      ansible.builtin.ping:
+    - name: "{{ item }}"
+      ansible.builtin.ping:
+  handlers:
+    - name: restart nginx
+      ansible.builtin.ping:

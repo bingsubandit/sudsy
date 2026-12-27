@@ -3,27 +3,12 @@
 tool: markdownlint
 version: 0.24.0
 pairs: 1965
-sudsy:
-  {
-    offers-safe: 35,
-    offers-unsafe: 35,
-    suggestion: 0,
-    fixes-safe: 56,
-    fixes-unsafe: 56
-  }
-reference:
-  {
-    offers-safe: 324,
-    offers-unsafe: 324,
-    suggestion: 0,
-    unknown: 0,
-    fixes-safe: 305,
-    fixes-unsafe: 305
-  }
-main: 43d50e87
+sudsy: {offers-safe: 35, offers-unsafe: 344, suggestion: 0, fixes-safe: 56, fixes-unsafe: 346}
+reference: {offers-safe: 324, offers-unsafe: 324, suggestion: 0, unknown: 0, fixes-safe: 305, fixes-unsafe: 305}
+main: af6eae41
 rules:
   "MD013": [1222, "no", "no", 2, 0]
-  "MD010": [309, "no", "safe", 19, 290]
+  "MD010": [309, "unsafe", "safe", 309, 290]
   "MD033": [209, "no", "no", 0, 0]
   "MD003": [118, "safe", "no", 35, 0]
   "MD025": [36, "no", "no", 0, 0]

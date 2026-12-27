@@ -251,6 +251,12 @@ struct FileSpec {
     /// `fix-map` and `fix-map-on` of `fix-regex` (see `core_rules::text_fix`).
     #[serde(rename = "fix-map")]
     fix_map: Option<String>,
+    /// `fix-all`: the `fix-regex` edit is made at every match in the text of the hit.
+    #[serde(rename = "fix-all", default)]
+    fix_all: bool,
+    /// A rule that, when it matches the hit's node, withholds the fix: the finding stays.
+    #[serde(rename = "fix-skip")]
+    fix_skip: Option<Spec>,
     #[serde(rename = "fix-map-on")]
     fix_map_on: Option<String>,
     /// `fix-json-array` and `fix-json-shell` of `fix-regex` (see `core_rules::text_fix`).
@@ -474,6 +480,7 @@ struct Body {
     templated: bool,
     constraints: BTreeMap<String, CompiledConstraint>,
     fix: Option<FixTemplate>,
+    fix_skip: Option<Expr>,
     layout: Vec<LayoutEntry>,
     report_on: Option<ReportOn>,
     token: Option<TokenMatch>,
@@ -710,6 +717,7 @@ fn compile_body(
     let text = match (&spec.fix_regex, &spec.fix) {
         (Some(re), Some(template)) => Some(
             core_rules::text_fix::TextFix::new(re, template.clone(), spec.fix_on.clone(), None)?
+                .with_all(spec.fix_all)
                 .with_map(spec.fix_map_on.clone(), spec.fix_map.clone())?
                 .with_json(spec.fix_json_array.clone(), spec.fix_json_shell.clone())?,
         ),
@@ -744,6 +752,11 @@ fn compile_body(
         expr,
         constraints,
         fix,
+        fix_skip: spec
+            .fix_skip
+            .as_ref()
+            .map(|s| Expr::compile(s, parser, options, builtin))
+            .transpose()?,
         layout,
         report_on,
         token,
@@ -1699,6 +1712,7 @@ impl Rule for PatternRule {
         let cx = Ctx {
             grammar: file.grammar,
             path: file.path,
+            language: file.language,
             text: file.text,
             hooks: file.hooks,
             options: ctx.options,
@@ -1743,7 +1757,11 @@ impl Rule for PatternRule {
         if ctx.laying_out() {
             self.attach_layout(node, &captures, ctx);
         } else {
-            self.report_hit(node, &captures, range, ctx);
+            let nofix = body
+                .fix_skip
+                .as_ref()
+                .is_some_and(|e| e.matches(node, &cx).is_some());
+            self.report_hit(node, &captures, range, nofix, ctx);
         }
     }
 }
@@ -1803,13 +1821,13 @@ impl PatternRule {
             return;
         }
         if !t.hit_captures {
-            return self.report_hit(node, captures, range, ctx);
+            return self.report_hit(node, captures, range, false, ctx);
         }
         // `$0` is the child, `$1`... the groups of `regex`.
         let mut hit = captures.clone();
         hit.insert("0".into(), Capture::span(range));
         hit.extend(Capture::groups(&t.groups, spans, range.start()));
-        self.report_hit(node, &hit, range, ctx);
+        self.report_hit(node, &hit, range, false, ctx);
     }
 
     /// Reports one match, at `range` unless `report-on` says otherwise, with the fix of the rule.
@@ -1818,6 +1836,7 @@ impl PatternRule {
         node: &SyntaxNode,
         captures: &Captures,
         range: TextRange,
+        nofix: bool,
         ctx: &mut RuleContext<'_>,
     ) {
         let (file, body, options) = (ctx.file, self.body(), ctx.options);
@@ -1848,6 +1867,7 @@ impl PatternRule {
             if let Some(fix) = body
                 .fix
                 .as_ref()
+                .filter(|_| !nofix)
                 .filter(|f| f.on_field.is_none() || target.is_some())
                 .filter(|f| {
                     f.versions.is_empty()

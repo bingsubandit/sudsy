@@ -11,7 +11,8 @@ why: >-
   collection can take over a name like `copy` or `file`, and the task then runs a different module
   without any error. The full name `ansible.builtin.copy` names one module.
 
-  To fix, write the full name.
+  To fix, write the full name. The fix is unsafe: a play that lists `collections` may have meant
+  the module of another collection.
 example: "- copy: src=a dest=b   # write ansible.builtin.copy"
 severity: off
 category: suspicious
@@ -40,3 +41,8 @@ rule:
     key-path: '(^|\.(tasks|pre_tasks|post_tasks|handlers|block|rescue|always))\[\d+\]$'
     not: { child: { kind: BlockMappingEntry, fields: { key: { regex: '^(hosts|import_playbook)$' } } } }
 report-on: field key
+fix-regex: '^(?<K>[a-z_0-9]+):'
+fix: 'ansible.builtin.${K}'
+fix-on: $K
+fix-title: Write the full name
+fix-kind: unsafe

@@ -2,6 +2,7 @@
 // order-reading scope rules ask for. Format: core_semantics::scopes::rows. Globals: globals/python.txt.
 names Name Star
 dynamic locals
+eval-names eval exec vars
 globals-if init __path__
 flavor init __init__.py
 scope-name StmtClassDef __module__ __qualname__ __class__

@@ -1,0 +1,50 @@
+@import "a.css";
+@import "b.css";
+@import "c.css";
+a { color: red; }
+b { color: red; }
+
+c { color: red;
+  top: 0; }
+
+d { color: red;
+  top: 0; }
+/* comment */
+e { color: red; }
+
+/* comment */
+
+f {
+  color: red;
+  top: 0;
+  left: 0;
+  /* c */
+  right: 0;
+  g { x: y }
+
+  h { x: y;
+    z: w }
+
+  @media (a) { top: 0; }
+
+  bottom: 0;
+}
+
+@media (a) { top: 0; }
+
+@media (b) { top: 0; }
+
+@font-face { font-family: x; }
+
+x { --a: 1;
+  --b: 2;
+
+  --c: 3;
+
+  color: red; }
+
+y {
+  @media (a) { top: 0; }
+
+  @media (b) { top: 0; }
+}

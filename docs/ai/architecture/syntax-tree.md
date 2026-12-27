@@ -1,6 +1,7 @@
 # Syntax tree, grammars, wire encoding
 
 ## Tree
+
 - `rowan` green/red tree (vendored in `third_party/rowan` with a 32-bit `SyntaxKind`; upstream is 16-bit); kinds are `u32`: 8 bits language (0 core, 1 JSON, 2 C#, 3 YAML, ...), 1 token bit, 23 bits index.
 - Lossless: printing the tree reproduces the source byte for byte; every conformance test checks it.
 - Trivia (whitespace, newlines, comments) are tokens. C# doc comments and directives are structured trivia nodes (tag `#trivia`); disabled `#if` text is one verbatim token.
@@ -9,11 +10,13 @@
 - A zero-width EOF token takes the leading trivia of the file's tail.
 
 ## Trivia attachment (every language)
+
 Trailing trivia: after a token up to and including the end of its line. Leading: everything else before a token. A run between two tokens is split after the first trivia token ending in a line break (`\n`, `\r`, NEL, LS, PS); a run without one is all trailing. `trivia::check_attachment` verifies it (also inside structured trivia).
 
 ## Grammars (`grammars/<lang>.grammar`)
+
 - Line-based, ungrammar-like: tokens, nodes with named child fields (`name:Type`, `?`, `*`), comment syntax, `suppress` markers.
-- Field types are a kind name or a `#tag`. Tags (`#block`, `#delimited-list`, `#key-value`, `#separator`, `#string`, `#comment`, `#binary-chain`, `#member-chain`, `#restyle`, ...) drive shared shapes, rules and patterns; they double as union types in generated wrappers.
+- Field types are a kind name or a `#tag`. Tags (`#block`, `#delimited-list`, `#key-value`, `#separator`, `#string`, `#comment`, `#binary-chain`, `#member-chain`, `#restyle`, `#tab-data` (a tab in it is content: Makefile recipe line, shell heredoc body; `no-hard-tabs` replaces no tab there), ...) drive shared shapes, rules and patterns; they double as union types in generated wrappers.
 - Bodies match children in order (`core_syntax::ast::assign`); `ShapeChecker` verifies every child lands in a slot (`#opaque` nodes declare no shape and are skipped; `violations` lists every failing node, `provider_api::format_testing::check_corpus_shapes` runs it over a corpus). Generated accessors use the same routine, and so does `Grammar::slot(node, label)`, the generic accessor for a labelled item (shared rules read an entry's `key` and `value` with it; bodies are resolved to ranges of one kind pool when the grammar loads; the hash is computed on first use).
 - Tags for shared rules: `#mapping` marks a container of key/value entries (the entries are `#key-value` nodes whose key is the item labelled `key`: JSON `Object`; YAML `BlockMapping`, `FlowMapping`), `#sequence` a list of values (JSON `Array`; YAML `BlockSequence`, `FlowSequence`), `#sections` a file container of sections whose first child, a `#section` header node, has the name token in its `name` slot (INI, EditorConfig `Document`, `Section`). A rule subscribes by tag (`Rule::tags`) and runs for every kind carrying it, in every language that tags its grammar. `Grammar::nodes_with_tag` answers from a table built at load.
 - Tags for list items (`shapes::delimited_list`): `#hole` on a node kind or on a separator token kind makes an item that is only its separator (JS `[a, , b]`: the `Elision` node, and a bare `Comma` in a pattern), `#final` on an item kind says that no separator may follow it (a rest element: no trailing comma).
@@ -33,17 +36,17 @@ Trailing trivia: after a token up to and including the end of its line. Leading:
 - Precedence: `precedence <level> <assoc> "op"...` lines (higher level binds tighter; `assoc`: `left`, `right`, `same` (only repeats of one operator flatten: `a * b * c`), `none` (never)) give `Grammar::precedence(text)`; the operator chain kit (`core_format::shapes::binary_chain`) flattens through them, and parentheses decisions read the same table. JS, C# and Java declare them; a chain kind is tagged `#binary-chain` besides `#binary`.
 - Operator kinds: the `operator` field of `#binary`, `#unary` and `#assignment` is the operator's token (or, in Kotlin, its `OperationReference` node); `Grammar::operator_kind(text)` says what the text does, from the table below, so a rule asks "is this an equality" in any grammar. A grammar adds or overrides texts with `operators <kind> "text"...` lines (Python `is` is an equality, `//` and `@` arithmetic; PHP `<>`; Kotlin `?:`). The kind is looked up by text and not tagged on token kinds because mago's `Operator` is one token kind for every operator. Where a node holds several operator tokens (Python `not in`, `is not`) the field is the first.
 
-
 | Grammar | Node kinds | With a role | `#opaque` |
-|---|---|---|---|
-| C# | 321 | 126 | 195 |
-| Python | 92 | 48 | 44 |
-| Kotlin | 120 | 42 | 78 |
-| PHP | 169 | 50 | 119 |
-| SQL | 44 | 8 | 36 |
-| Ruby | 150 | 75 | 75 |
-| JS | 191 | 52 | 139 |
-| Java | 149 | 43 | 106 |
+| ------- | ---------- | ----------- | --------- |
+| C#      | 321        | 126         | 195       |
+| Python  | 92         | 48          | 44        |
+| Kotlin  | 120        | 42          | 78        |
+| PHP     | 169        | 50          | 119       |
+| SQL     | 44         | 8           | 36        |
+| Ruby    | 150        | 75          | 75        |
+| JS      | 191        | 52          | 139       |
+| Java    | 149        | 43          | 106       |
+
 - Decisions every grammar follows:
   - A kind has a role when its body can declare every required field as items of its own; otherwise it is `#opaque`. So `#conditional` is the ternary only and an `if` statement (optional `else`) is `#opaque`; `new` is `#call` (`callee` is the constructed type or expression: JS `NewExpression`, Java `ObjectCreationExpression`; C#'s `ObjectCreationExpression` stays opaque); a statement or expression with no field to read (`return`, `throw`, JSX, TypeScript types) is `#opaque`. A kind with a role needs its whole body, as the shape check reads it; an `#opaque` kind needs none.
   - One field can be several items (`label=field`; labels are unique, fields are not). `Grammar::slot` returns the first child assigned to any of them, in the order of the body. This is the union: a postfix `operator` after the operand and a prefix one before it (`prefix=operator:... operand suffix=operator:...`), and a Java operand that is a node (`left:#expression?`) or a bare token (`left_token=left:#operand?`; tags are uniform, so one item cannot take both). When a required token of the same kind follows, the token item goes first: Java `#type-token? #type? name:Identifier` (a node return type must not leave `name` to a token item).
@@ -111,7 +114,9 @@ Trailing trivia: after a token up to and including the end of its line. Leading:
 - `language <name> <id> ["Display"]`: the display name (`C#`) is what generated language lists print; it defaults to the name.
 
 ## Wire encoding (`core-syntax/src/wire.rs`)
+
 Per file, never per node; token text is not sent (the receiver has the source).
+
 - `version: u32`, `kinds`: `bin` of little-endian u32 (version 2), `values`: `bin` of LEB128 varints (token: UTF-8 width; node: child count), inside the MessagePack message.
 - Node widths are derived from children. Whether an element is a token is a bit of its kind.
 - Why flat arrays in `bin`: smallest encode+decode overhead (4.8% of Roslyn parse on CoreLib) and no second container format.

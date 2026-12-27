@@ -1,0 +1,15 @@
+a { color: rgb(0, 0, 0, 0.5); }
+b { color: rgb(0, 0, 0); }
+c { color: rgb(0 0 0 / 50%); }
+d { color: rgb(0 0 0 / 0.5); }
+e { color: hsl(120deg 50% 50%); }
+f { color: hsl(120, 50%, 50%); }
+g { color: hsl(120 50% 50% / 50%); }
+h { color: rgb(0 0 0 / 50%); }
+i { color: hsl(120 50% 50% / 0.5); }
+j { color: rgb(var(--x), 0.5); }
+k { color: rgb(var(--x) / 0.5); }
+l { color: oklch(50% 0.2 120); }
+m { color: oklch(50% 0.2 120deg / 50%); }
+n { color: rgb(0 0 0); }
+o { color: hsl(var(--h), var(--s), var(--l), 1); }

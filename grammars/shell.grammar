@@ -66,7 +66,7 @@ node Case #el = parts:#el*
 node CaseItem #el = parts:#el*
 node Function #el = parts:#el*
 // `<<EOF`, and what stands on its line after it, then the body and the delimiter line.
-node HeredocRedirect #el = parts:#el*
+node HeredocRedirect #el #tab-data = parts:#el*
 // `name=value` (also in a declaration): the value's words, strings and substitutions are children.
 node Assign #el = parts:#el*
 // `[ ... ]` and `[[ ... ]]`, printed as written.

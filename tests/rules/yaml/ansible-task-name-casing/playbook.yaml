@@ -12,3 +12,7 @@
       ansible.builtin.ping:
     - name: "{{ item }}"
       ansible.builtin.ping:
+  handlers:
+    - name: restart nginx
+#     ^^^^ ansible-task-name-casing
+      ansible.builtin.ping:

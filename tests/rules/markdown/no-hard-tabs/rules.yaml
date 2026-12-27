@@ -2,3 +2,4 @@ no-hard-tabs:
   level: warn
   options:
     ignore_kinds: [FrontMatter]
+    fix_kinds: [Text, CodeText, IndentedCode]

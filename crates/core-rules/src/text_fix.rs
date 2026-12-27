@@ -22,7 +22,12 @@ pub struct TextFix {
     /// `fix-json-array`: the group whose text, a command line, is replaced by its JSON array
     /// form, and the words of the shell that runs a line that is not a plain word list.
     json: Option<(String, Vec<String>)>,
+    /// `fix-escape-on`, `fix-escape`: the group whose text gets a backslash before each of the
+    /// characters (`\"` for a text that moves into a double-quoted string).
+    escape: Option<(String, Vec<char>)>,
     pub title: String,
+    /// `fix-all`: the edit is made at every match of the regex in the text (needs `fix-on`).
+    all: bool,
     /// `fix-trim-before`, `fix-trim-after`: the edit also takes the spaces and tabs before and
     /// after its range (a template that writes the blanks itself does not double them).
     trim: (bool, bool),
@@ -43,6 +48,16 @@ impl TextFix {
         let mut fix = Self::new(&re, template, on, title)?;
         let flag = |p: &mut Params, name: &str| p.optional(name).is_some_and(|v| v == "true");
         fix.trim = (flag(p, "fix-trim-before"), flag(p, "fix-trim-after"));
+        if let (Some(group), Some(chars)) = (p.optional("fix-escape-on"), p.optional("fix-escape"))
+        {
+            let group = group.trim().trim_start_matches('$').to_string();
+            if cfg!(debug_assertions) && !group_names(&re).contains(&group) {
+                return Err(format!(
+                    "fix-escape-on: `{group}` is not a group of `fix-regex`"
+                ));
+            }
+            fix.escape = Some((group, chars.chars().collect()));
+        }
         fix.with_map(p.optional("fix-map-on"), p.optional("fix-map"))
             .map(Some)
     }
@@ -155,11 +170,19 @@ impl TextFix {
             template,
             on,
             map: None,
+            escape: None,
+            all: false,
             json: None,
             title: title.unwrap_or_else(|| "Fix".into()),
             trim: (false, false),
             built: OnceLock::new(),
         })
+    }
+
+    /// Makes the edit at every match of the regex, not only the first (`fix-all`).
+    pub fn with_all(mut self, all: bool) -> Self {
+        self.all = all && self.on.is_some();
+        self
     }
 
     /// Widens each edit over the blanks around it as `fix-trim-before` and `fix-trim-after` ask.
@@ -222,6 +245,33 @@ impl TextFix {
         range: TextRange,
         option: &dyn Fn(&str) -> String,
     ) -> Option<Vec<Edit>> {
+        if self.all {
+            let mut edits: Vec<Edit> = Vec::new();
+            let mut from = 0;
+            while from <= text.len() {
+                let at = TextRange::new(range.start() + TextSize::from(from as u32), range.end());
+                let Some(one) = self.one(&text[from..], at, option) else {
+                    break;
+                };
+                let Some(edit) = one.into_iter().next() else {
+                    break;
+                };
+                let end = usize::from(edit.range.end() - range.start()).max(from + 1);
+                edits.push(edit);
+                from = end;
+            }
+            return (!edits.is_empty()).then_some(edits);
+        }
+        self.one(text, range, option)
+    }
+
+    /// The edit for the first match.
+    fn one(
+        &self,
+        text: &str,
+        range: TextRange,
+        option: &dyn Fn(&str) -> String,
+    ) -> Option<Vec<Edit>> {
         let (re, groups) = self
             .built
             .get_or_init(|| {
@@ -241,7 +291,8 @@ impl TextFix {
         while let Some(at) = rest.find('$') {
             out.push_str(&rest[..at]);
             rest = &rest[at + 1..];
-            let (name, len) = name_at(rest);
+            let (written, len) = name_at(rest);
+            let (name, case) = written.split_once(':').unwrap_or((written, ""));
             if name.is_empty() {
                 out.push('$');
                 continue;
@@ -260,7 +311,19 @@ impl TextFix {
                         None => out.push_str(to),
                     }
                 }
-                _ => out.push_str(part),
+                _ if self.escape.as_ref().is_some_and(|(g, _)| g == name) => {
+                    for c in part.chars() {
+                        if self.escape.as_ref().is_some_and(|(_, e)| e.contains(&c)) {
+                            out.push('\\');
+                        }
+                        out.push(c);
+                    }
+                }
+                _ => match case {
+                    "upper" => out.push_str(&part.to_uppercase()),
+                    "lower" => out.push_str(&part.to_lowercase()),
+                    _ => out.push_str(part),
+                },
             }
             rest = &rest[len..];
         }
@@ -384,7 +447,7 @@ impl InsertFix {
     }
 }
 
-/// The group name at the start of `s` (`NAME` or `{NAME}`) and the bytes it takes.
+/// The group name at the start of `s` (`NAME`, `{NAME}` or `{NAME:upper}` / `{NAME:lower}`) and the bytes it takes.
 fn name_at(s: &str) -> (&str, usize) {
     if let Some(inner) = s.strip_prefix('{') {
         return match inner.find('}') {
@@ -401,6 +464,7 @@ fn name_at(s: &str) -> (&str, usize) {
 fn template_names(t: &str) -> impl Iterator<Item = &str> {
     t.split('$').skip(1).filter_map(|rest| {
         let (name, _) = name_at(rest);
+        let name = name.split_once(':').map_or(name, |(n, _)| n);
         (!name.is_empty()).then_some(name)
     })
 }
@@ -426,6 +490,30 @@ mod tests {
             usize::from(edit.range.end()),
         );
         Some(format!("{}{}{}", &text[..a], edit.text, &text[b..]))
+    }
+
+    #[test]
+    fn a_group_can_change_case() {
+        let f = fix(&[
+            ("fix-regex", r"^(?<A>\w)(?<B>\w)$"),
+            ("fix", "${A:upper}${B:lower}"),
+        ])
+        .unwrap()
+        .unwrap();
+        assert_eq!(apply(&f, "aB").as_deref(), Some("Ab"));
+    }
+
+    #[test]
+    fn a_group_can_escape_characters() {
+        let f = fix(&[
+            ("fix-regex", r"^'(?<B>.*)'$"),
+            ("fix", "\"$B\""),
+            ("fix-escape-on", "B"),
+            ("fix-escape", "\""),
+        ])
+        .unwrap()
+        .unwrap();
+        assert_eq!(apply(&f, "'a\"b'").as_deref(), Some("\"a\\\"b\""));
     }
 
     #[test]

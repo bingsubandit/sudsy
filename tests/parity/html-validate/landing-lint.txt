@@ -11,9 +11,13 @@
 7adb5fd0a6a9c51c html/bootstrap/js/tests/visual/input.html
 dde1f57d663018df html/bootstrap/js/tests/visual/tab.html
 e3b0c44298fc1c14 html/bootstrap/site/content/docs/5.3/_index.html
+31563eb4186b85c0 html/bootstrap/site/content/docs/5.3/examples/badges/index.html
+d394aaf5c6080f6d html/bootstrap/site/content/docs/5.3/examples/breadcrumbs/index.html
+e3b0c44298fc1c14 html/bootstrap/site/content/docs/5.3/examples/buttons/index.html
 1d3dc2616d593654 html/bootstrap/site/content/docs/5.3/examples/carousel-rtl/index.html
 f945d6126b39c50d html/bootstrap/site/content/docs/5.3/examples/checkout-rtl/index.html
 e3b0c44298fc1c14 html/bootstrap/site/content/docs/5.3/examples/cover/index.html
+118411159c92b6e4 html/bootstrap/site/content/docs/5.3/examples/jumbotrons/index.html
 61f6ecb80654c5d3 html/bootstrap/site/content/docs/5.3/examples/masonry/index.html
 e3b0c44298fc1c14 html/bootstrap/site/layouts/_default/redirect.html
 e3b0c44298fc1c14 html/bootstrap/site/layouts/_default/single.html
@@ -44,7 +48,6 @@ fc0958f93d863a45 html/dom-examples/geolocation-element/basic-example/index.html
 5d6ec8e5a41e58a6 html/dom-examples/geolocation-element/exploring-invalid-reasons/index.html
 ad6ed8d8e3a669cc html/dom-examples/geolocation-element/initial-permission-status/index.html
 d74a647867020446 html/dom-examples/html-in-canvas/webgl-example/index.html
-440dbe3c2b6e4928 html/dom-examples/indexeddb-examples/idbcursor/index.html
 2f711c4e1b8499b5 html/dom-examples/indexeddb-examples/idbindex/index.html
 be7ea241a2696c96 html/dom-examples/launch-handler/index.html
 e3b0c44298fc1c14 html/dom-examples/matchmedia/index.html
@@ -54,7 +57,6 @@ c27db19e22784f32 html/dom-examples/media-source-extensions/managed-media-source/
 90129f2f5b62fa00 html/dom-examples/popover-api/nested-popovers/index.html
 240d73ae28e029cf html/dom-examples/popover-api/popover-hint/index.html
 025e66410b1b5a22 html/dom-examples/popover-api/toggle-help-ui/index.html
-e3b0c44298fc1c14 html/dom-examples/resize-observer/resize-observer-border-radius.html
 38511bf1d6ca58bd html/dom-examples/screen-capture-api/basic-screen-capture/index.html
 38511bf1d6ca58bd html/dom-examples/screen-capture-api/element-capture/index.html
 38511bf1d6ca58bd html/dom-examples/screen-capture-api/region-capture/index.html
@@ -85,10 +87,8 @@ af17e5a2747409fc html/learning-area/accessibility/assessment-finished/index.html
 ff47d44f6d3710fa html/learning-area/accessibility/assessment-start/assessment-files/index.html
 ff47d44f6d3710fa html/learning-area/accessibility/assessment-start/index.html
 dd7fbaa126a383ab html/learning-area/accessibility/css/form-validation.html
-7d1512fd314c0aca html/learning-area/accessibility/html/bad-semantics.html
 e3b0c44298fc1c14 html/learning-area/accessibility/html/dino-info.html
 e3b0c44298fc1c14 html/learning-area/accessibility/html/good-links.html
-306639711a93bf93 html/learning-area/accessibility/multimedia/audio-transcript-ui/index.html
 e3b0c44298fc1c14 html/learning-area/accessibility/multimedia/custom-controls-OOJS/index.html
 06ccffa8cbe406c2 html/learning-area/accessibility/multimedia/custom-controls-start.html
 c27db19e22784f32 html/learning-area/css/css-layout/practical-positioning-examples/tabbed-info-box-start.html

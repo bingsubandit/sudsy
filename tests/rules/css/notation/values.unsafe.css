@@ -1,0 +1,17 @@
+@import "a.css";
+@import "b.css";
+@import url(partial);
+a {
+  margin: 0 0.0 0;
+  transition: 0s;
+  width: calc(0px + 1px);
+  --x: 0;
+  background: url(a.png), url("b.png");
+  color: #aabbcc;
+  color: #abc;
+  border-color: #ab #abcde #abcdef;
+  padding: 1px 1px;
+  padding: 1px 2px 1px 2px;
+  padding: 1px 2px 3px 2px;
+  font-family: "Arial", 'Lucida Grande', "Font 2", sans-serif;
+}

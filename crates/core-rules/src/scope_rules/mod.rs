@@ -14,12 +14,13 @@ mod expansions;
 mod import_fix;
 mod ordered;
 mod ordering;
+mod prefix_fix;
 mod shadowed;
 mod undefined;
 mod unused;
 
 use crate::checks::FileCache;
-use crate::diagnostic::Category;
+use crate::diagnostic::{Category, FixKind};
 use crate::remove_node;
 use crate::rule::{Level, Rule, RuleContext, RuleMeta};
 use crate::tree::significant_range;
@@ -542,7 +543,10 @@ pub fn build(
 }
 
 macro_rules! meta {
-    ($id:expr, $category:ident, $level:ident, $description:expr, $why:expr, $example:expr) => {{
+    ($id:expr, $category:ident, $level:ident, $description:expr, $why:expr, $example:expr) => {
+        meta!($id, $category, $level, $description, $why, $example, None)
+    };
+    ($id:expr, $category:ident, $level:ident, $description:expr, $why:expr, $example:expr, $fix:expr) => {{
         static META: RuleMeta = RuleMeta {
             id: $id,
             category: Category::$category,
@@ -551,7 +555,7 @@ macro_rules! meta {
             description: $description,
             example: $example,
             default_level: Level::$level,
-            fix: None,
+            fix: $fix,
             requires: &[],
             uses: &[],
             options: &[],
@@ -745,24 +749,28 @@ impl Rule for ScopeRule {
                 Off,
                 "Reports a method parameter that the method never reads. Names that start with `_`, \
                  empty methods and methods that only raise `NotImplementedError` are left alone. \
-                 No fix.",
+                 The fix (unsafe: reflection and dynamic code see the name) writes the `_` prefix; \
+                 a keyword parameter, a name that is also assigned and a scope that calls `eval` \
+                 have none.",
                 "An argument that is never read is either dead (callers pass a value for nothing) \
                  or a mistake (the method was meant to use it). Naming it with a leading `_` says \
                  that it is left out on purpose, as in an override that must keep the signature.\n\
                  To fix, remove the parameter, or prefix its name with `_`.",
-                "def f(a, b)\n  a\nend   # b is not used"
+                "def f(a, b)\n  a\nend   # b is not used",
+                Some(FixKind::Unsafe)
             ),
             Check::UnusedBlockArgument => meta!(
                 "unused-block-argument",
                 Cleanup,
                 Off,
                 "Reports a block parameter that the block never reads. Names that start with `_` \
-                 and empty blocks are left alone. No fix.",
+                 and empty blocks are left alone. The fix (unsafe) writes the `_` prefix.",
                 "A block parameter that is never read is a value that the block was given for \
                  nothing, or a mistake in the block. A leading `_` says that it is skipped on \
                  purpose, as when a hash is walked for its values only.\n\
                  To fix, remove the parameter, or prefix its name with `_`.",
-                "items.each { |a, b| puts a }   # b is not used"
+                "items.each { |a, b| puts a }   # b is not used",
+                Some(FixKind::Unsafe)
             ),
             Check::UnderscorePrefixed => meta!(
                 "underscore-prefixed-variable-used",
@@ -940,9 +948,23 @@ impl Rule for ScopeRule {
                             continue;
                         }
                         let template = self.template("the parameter `{name}` is never read");
-                        ctx.report(
+                        // The name is written as it is read (not a keyword parameter `b:`).
+                        let fix = if ctx.meta.fix.is_some() {
+                            prefix_fix::prefix_edit(
+                                &Cx::new(&m, file, lang),
+                                scope,
+                                s,
+                                d,
+                                m.refs_of(id).any(|r| r.is_write()),
+                            )
+                            .map(|e| ("Prefix the name as unused", e))
+                        } else {
+                            None
+                        };
+                        ctx.report_fix(
                             d.name,
                             template.replace("{name}", &written(lang, file, d.name, &s.name)),
+                            fix,
                         );
                     }
                 }

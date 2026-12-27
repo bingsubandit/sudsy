@@ -1,6 +1,7 @@
 id: ambiguous-block-association
 family: check
 params: { check: ambiguous-block-association }
+fix-kind: safe
 message: "the braces block binds to `{name}`, not to the outer call: add parentheses"
 description: >-
   Reports a call without parentheses whose last argument is a call with a braces block (`expect { x
@@ -51,7 +52,7 @@ category: suspicious
 ---
 id: interpolation-check
 family: check
-params: { check: interpolation-check, fix-regex: '^''(?<B>[^\"\\'']*)''$', fix: '"$B"' }
+params: { check: interpolation-check, fix-regex: '^''(?<B>(?:[^\\''#]|#+[^\\''#{@$]|#+\{[^}"]*\})*#*)''$', fix: '"$B"', fix-escape-on: B, fix-escape: '"', fix-title: Use double quotes }
 fix-kind: unsafe
 message: "a single-quoted string does not interpolate `#{...}`: use double quotes"
 description: >-

@@ -70,3 +70,29 @@ import re
 ^^^^^^^^^ unsorted-imports
 x = re.compile("a", re.I)
 #                   ^^^^ regex-flag-alias
+
+x = "%s: %5.2f %-4d%% {" % (y, y, 3)
+#   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ printf-string-formatting
+#                           ^ undefined-variable
+#                              ^ undefined-variable
+x = "%*d" % (y, y)
+#   ^^^^^^^^^^^^^^ printf-string-formatting
+#            ^ undefined-variable
+#               ^ undefined-variable
+x = "{} {name}".format(y, name=y)
+#   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ f-string
+#                      ^ undefined-variable
+#                              ^ undefined-variable
+x = "{!r:>5} {{}}".format(y.z)
+#   ^^^^^^^^^^^^^^^^^^^^^^^^^^ f-string
+#                         ^ undefined-variable
+x = "{:>5}".format(y["k"])
+#                  ^ undefined-variable
+x = "{}".format(y if y else 0)
+#   ^^^^^^^^^^^^^^^^^^^^^^^^^^ f-string
+#               ^ undefined-variable
+#                    ^ undefined-variable
+
+import os as os
+#      ^^^^^^^^ useless-import-alias
+#            ^^ redeclared-variable

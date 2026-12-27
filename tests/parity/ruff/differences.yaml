@@ -156,7 +156,7 @@ refused:
 flags:
   skip_with: "a fixture that has an `.options.json` is skipped: its options are not mapped to Sudsy's yet"
 target: 95.2
-measured: {covered: 4025, total: 4230, main: 'f38daa81'}  # of the target; `main`: the origin/main commit the measured tree is based on
+measured: {covered: 4025, total: 4230, main: 'af6eae41'}  # of the target; `main`: the origin/main commit the measured tree is based on
 missed:  # rule -> findings that count as missing, layout left after `sudsy format` included; covered + these = total (COVERAGE_WRITE=1 scripts/parity.sh coverage <tool> writes both)
   RUF100: 83
   UP031: 11

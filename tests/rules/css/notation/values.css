@@ -30,3 +30,7 @@ a {
 //             ^^^^^^^ font-family-name-quotes
 //                      ^^^^^^^^^^^^^^^ font-family-name-quotes
 }
+@import url(partial);
+^^^^^^^^^^^^^^^^^^^^^ import-notation
+^^^^^^^^^^^^^^^^^^^^^ no-invalid-position-at-import-rule
+//      ^^^^^^^^^^^^ function-url-quotes

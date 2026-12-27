@@ -29,7 +29,7 @@
 //! the set), `callee-is.text` (the node's parent's first child ends with that name).
 //! Text with punctuation is quoted (`after.":"`).
 //!
-//! Fact lines: `names`, `hosts`, `dynamic`, `conventions`, `labels`, `methods`, `blocks`,
+//! Fact lines: `names`, `hosts`, `dynamic`, `eval-names` (calls that read variables by name: no fix renames a parameter near them), `conventions`, `labels`, `methods`, `blocks`,
 //! `redeclared-in`, `parameter-properties`, `globals` (words), `bare`, `top-unchecked`, `docs`,
 //! `markup`, `unused-prefix` (one word), `interpolated Kind [open]` (a token whose `#{...}`, or `open`, words are reads), `flavor NAME suffix...`,
 //! `scope-name Kind name...`, `globals-if FLAVOR name...`, `set NAME word...`, and
@@ -71,6 +71,7 @@ pub struct Spec {
     pub hosts: Words,
     pub bare: bool,
     pub dynamic: Words,
+    pub eval_names: Words,
     pub docs: &'static str,
     pub conventions: Words,
     pub globals: Words,
@@ -431,6 +432,7 @@ impl Spec {
                 "names" => spec.name_tokens = list(),
                 "hosts" => spec.hosts = list(),
                 "dynamic" => spec.dynamic = list(),
+                "eval-names" => spec.eval_names = list(),
                 "conventions" => spec.conventions = list(),
                 "labels" => spec.labels = list(),
                 "methods" => spec.methods = list(),

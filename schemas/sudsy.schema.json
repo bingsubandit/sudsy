@@ -5750,6 +5750,14 @@
                     "options": {
                       "additionalProperties": false,
                       "properties": {
+                        "fix_kinds": {
+                          "default": [],
+                          "description": "Kinds of tokens whose tabs the fix may replace besides white space and comments (the text of a Markdown paragraph).",
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
                         "ignore_kinds": {
                           "default": [],
                           "description": "Kinds of tokens whose tabs are not reported (for example the code of a fence).",
@@ -5762,6 +5770,11 @@
                           "default": false,
                           "description": "Report only the tabs in the whitespace that starts a line.",
                           "type": "boolean"
+                        },
+                        "tab_size": {
+                          "default": 4,
+                          "description": "The distance between tab stops, for the spaces that the fix writes.",
+                          "type": "integer"
                         }
                       },
                       "type": "object"
@@ -9613,7 +9626,7 @@
             },
             "useless-import-alias": {
               "$ref": "#/definitions/rule",
-              "description": "Reports `import a as a` and `from m import a as a`."
+              "description": "Reports `import a as a` and `from m import a as a`; not in an `__init__.py` or a stub (`.pyi`), where the form re-exports the name."
             },
             "useless-method-definition": {
               "$ref": "#/definitions/rule",

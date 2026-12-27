@@ -3,35 +3,20 @@
 tool: rubocop
 version: 1.92.3
 pairs: 7714
-sudsy:
-  {
-    offers-safe: 22,
-    offers-unsafe: 690,
-    suggestion: 0,
-    fixes-safe: 22,
-    fixes-unsafe: 681
-  }
-reference:
-  {
-    offers-safe: 4962,
-    offers-unsafe: 6397,
-    suggestion: 0,
-    unknown: 0,
-    fixes-safe: 4695,
-    fixes-unsafe: 6120
-  }
-main: 7803f77a
+sudsy: {offers-safe: 1857, offers-unsafe: 5706, suggestion: 0, fixes-safe: 1857, fixes-unsafe: 5672}
+reference: {offers-safe: 4962, offers-unsafe: 6397, suggestion: 0, unknown: 0, fixes-safe: 4695, fixes-unsafe: 6120}
+main: af6eae41
 rules:
-  "Lint/AmbiguousBlockAssociation": [1838, "no", "safe", 0, 1836]
-  "Lint/UnusedMethodArgument": [1253, "no", "safe", 0, 1024]
-  "Lint/AssignmentInCondition": [1138, "no", "unsafe", 53, 1138]
-  "Lint/UnusedBlockArgument": [1114, "no", "safe", 0, 1039]
+  "Lint/AmbiguousBlockAssociation": [1838, "safe", "safe", 1835, 1836]
+  "Lint/UnusedMethodArgument": [1253, "unsafe", "safe", 958, 1024]
+  "Lint/AssignmentInCondition": [1138, "unsafe", "unsafe", 1128, 1138]
+  "Lint/UnusedBlockArgument": [1114, "unsafe", "safe", 991, 1039]
   "Lint/UselessAssignment": [405, "no", "safe", 0, 405]
   "Lint/IneffectiveAccessModifier": [330, "unsafe", "no", 330, 232]
   "Lint/ConstantDefinitionInBlock": [280, "no", "no", 0, 0]
   "Lint/CopDirectiveSyntax": [206, "no", "safe", 0, 3]
   "Lint/MissingSuper": [195, "no", "no", 0, 0]
-  "Lint/InterpolationCheck": [193, "unsafe", "unsafe", 42, 193]
+  "Lint/InterpolationCheck": [193, "unsafe", "unsafe", 174, 193]
   "Lint/SuppressedException": [144, "no", "no", 0, 0]
   "Lint/FloatComparison": [115, "no", "no", 112, 0]
   "Lint/UselessAccessModifier": [100, "unsafe", "safe", 100, 100]

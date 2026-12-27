@@ -772,7 +772,8 @@ category: style
 ---
 id: unnecessary-placeholder
 family: check
-params: { check: unnecessary-placeholder }
+params: { check: unnecessary-placeholder, fix-statement: true }
+fix-kind: unsafe
 message: "unnecessary `{name}`: the body has other statements"
 description: >-
   Reports a `pass` or `...` statement in a body that has two statements or more.
@@ -852,10 +853,11 @@ category: suspicious
 ---
 id: useless-import-alias
 family: check
-params: { check: useless-import-alias }
+params: { check: useless-import-alias, fix-regex: '^(?<A>\w+)[ \t]+as[ \t]+\w+$', fix: '$A', fix-title: Remove the alias }
+fix-kind: unsafe
 message: "import alias `{name}` does not rename the original"
 description: >-
-  Reports `import a as a` and `from m import a as a`.
+  Reports `import a as a` and `from m import a as a`; not in an `__init__.py` or a stub (`.pyi`), where the form re-exports the name.
 why: >-
   The alias repeats the name, so it adds nothing in an ordinary import. Type checkers read the form
   as an explicit re-export, but the rule still reports it.

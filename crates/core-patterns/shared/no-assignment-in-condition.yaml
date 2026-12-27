@@ -15,6 +15,12 @@ example: 'if (a = b) {}'
 severity: off
 category: suspicious
 report-on: field condition
+fix: '($0)'
+fix-on: field condition
+fix-title: Put the assignment in parentheses
+fix-kind: unsafe
+# A heredoc in the condition: its body follows the line, so the closing parenthesis has no safe place.
+fix-skip: { regex: '<<[~-]?[''"A-Za-z_]' }
 rule:
   role: [conditional, loop]
   fields:

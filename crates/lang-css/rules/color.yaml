@@ -6,7 +6,8 @@ why: >-
   Since Color Level 4 `rgb()` and `hsl()` take an optional alpha value, so the `a` names are aliases
   that exist only for old code. Two names for one function make a stylesheet read as two styles.
 
-  To fix, write `rgb(0 0 0 / 50%)` instead of `rgba(0 0 0 / 50%)`.
+  To fix, write `rgb(0 0 0 / 50%)` instead of `rgba(0 0 0 / 50%)`. A Less file gets no fix: Less
+  drops the alpha of `rgb()` with commas.
 example: "a { color: rgba(0 0 0 / 50%) }   # reported"
 severity: off
 category: style
@@ -14,6 +15,12 @@ rule:
   kind: Function
   regex: '^(?i:rgba|hsla)\('
 report-on: first-token
+fix-regex: '^(?i:rgb|hsl)(?<A>[aA])\('
+fix: ""
+fix-on: $A
+# Less drops the alpha of `rgb(0, 0, 0, .5)` (it writes `#000000`), so its `rgba` stays.
+fix-skip: { language: less }
+fix-kind: unsafe
 ---
 id: color-function-notation
 message: "write the color function with spaces and `/` before the alpha value, not commas"

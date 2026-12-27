@@ -36,3 +36,13 @@ def f
 rescue NameError
 ^^^^^^^^^^^^^^^^ no-empty-catch
 end
+if m = n
+#  ^^^^^ no-assignment-in-condition
+  1
+end
+if t = <<~T
+#  ^ no-assignment-in-condition
+  text
+T
+  d
+end

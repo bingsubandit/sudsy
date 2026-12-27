@@ -16,6 +16,9 @@ rule: { kind: Value }
 token:
   kind: [Dimension]
   regex: '^[+-]?(?:0+\.?0*|\.0+)(?i:em|ex|ch|rem|lh|rlh|vw|vh|vi|vb|vmin|vmax|cm|mm|q|in|pt|pc|px|cap|ic|cqw|cqh|cqi|cqb|cqmin|cqmax|svw|svh|lvw|lvh|dvw|dvh)$'
+fix-regex: '^(?<N>[+-]?(?:0+\.?0*|\.0+))'
+fix: '${N}'
+fix-kind: unsafe
 ---
 id: function-url-quotes
 message: "quote the url"
@@ -52,6 +55,12 @@ rule:
   any:
     - { not: { option: url }, regex: '^@(?i:import)\s*(?i:url)\(' }
     - { option: url, not: { regex: '^@(?i:import)\s*(?i:url)\(' } }
+fix-regex: '(?i)^@import\s*(?:\([^()]*\)\s*)?(?<W>url\(\s*["'']?(?<U>(?:[a-z][a-z0-9+.-]*:|//)[^()''"\s\\]+|[^()''"\s\\]+\.css)["'']?\s*\))'
+fix: '"${U}"'
+fix-on: $W
+# Interpolation (`#{$base}/a.css`) is not a plain url.
+fix-skip: { regex: '#\{' }
+fix-kind: unsafe
 ---
 id: no-invalid-double-slash-comments
 message: "`//` does not start a comment in CSS"
@@ -72,6 +81,8 @@ rule:
     - { kind: Declaration, regex: '^//' }
 ---
 id: selector-pseudo-element-colon-notation
+family: table
+params: { target: pseudo-class, mode: listed, data: legacy-pseudo-element, unsafe-in: less }
 message: "write the pseudo-element with two colons"
 description: >-
   Reports `:before`, `:after`, `:first-line` or `:first-letter` written with one colon.
@@ -83,10 +94,7 @@ why: >-
 example: "a:before {}   # reported"
 severity: off
 category: style
-rule:
-  kind: Prelude
-  parent: { kind: Rule }
-  regex: '(?:^|[^:]):(?i:before|after|first-line|first-letter)\b'
+fix-kind: safe
 ---
 id: selector-attribute-quotes
 message: "quote the attribute value"

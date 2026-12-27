@@ -2,36 +2,21 @@
 # rules: upstream rule -> [findings both report, Sudsy offers, tool offers, Sudsy fixed (with unsafe), tool fixed (with unsafe)]
 tool: stylelint-less
 version: 4.2.2
-pairs: 8494
-sudsy:
-  {
-    offers-safe: 1246,
-    offers-unsafe: 1364,
-    suggestion: 0,
-    fixes-safe: 1260,
-    fixes-unsafe: 1378
-  }
-reference:
-  {
-    offers-safe: 6399,
-    offers-unsafe: 6399,
-    suggestion: 0,
-    unknown: 0,
-    fixes-safe: 6402,
-    fixes-unsafe: 6402
-  }
-main: 43d50e87
+pairs: 8650
+sudsy: {offers-safe: 3859, offers-unsafe: 6112, suggestion: 0, fixes-safe: 3868, fixes-unsafe: 6191}
+reference: {offers-safe: 6555, offers-unsafe: 6555, suggestion: 0, unknown: 0, fixes-safe: 6558, fixes-unsafe: 6558}
+main: af6eae41
 rules:
-  "rule-empty-line-before": [2130, "no", "safe", 5, 2130]
-  "no-descending-specificity": [1836, "no", "no", 0, 3]
-  "length-zero-no-unit": [1629, "no", "safe", 0, 1629]
+  "rule-empty-line-before": [2130, "safe", "safe", 2130, 2130]
+  "no-descending-specificity": [1836, "no", "no", 71, 3]
+  "length-zero-no-unit": [1629, "unsafe", "safe", 1629, 1629]
   "comment-whitespace-inside": [1246, "safe", "safe", 1246, 1246]
+  "selector-pseudo-element-colon-notation": [492, "unsafe", "safe", 492, 492]
   "import-notation": [424, "no", "safe", 0, 424]
-  "selector-pseudo-element-colon-notation": [336, "no", "safe", 0, 336]
-  "declaration-empty-line-before": [281, "no", "safe", 0, 281]
+  "declaration-empty-line-before": [281, "safe", "safe", 281, 281]
   "no-invalid-position-at-import-rule": [118, "unsafe", "no", 118, 0]
-  "comment-empty-line-before": [116, "no", "safe", 1, 116]
-  "at-rule-empty-line-before": [86, "no", "safe", 0, 86]
+  "comment-empty-line-before": [116, "safe", "safe", 116, 116]
+  "at-rule-empty-line-before": [86, "safe", "safe", 86, 86]
   "no-duplicate-selectors": [74, "no", "no", 0, 0]
   "keyframes-name-pattern": [58, "no", "no", 0, 0]
   "selector-no-vendor-prefix": [33, "no", "safe", 0, 33]
@@ -39,7 +24,7 @@ rules:
   "color-function-alias-notation": [19, "no", "safe", 0, 19]
   "color-function-notation": [19, "no", "safe", 0, 19]
   "declaration-block-no-duplicate-properties": [18, "no", "safe", 0, 18]
-  "property-no-vendor-prefix": [14, "no", "safe", 0, 14]
+  "property-no-vendor-prefix": [14, "unsafe", "safe", 14, 14]
   "property-no-deprecated": [12, "no", "safe", 0, 12]
   "selector-attribute-quotes": [8, "no", "safe", 8, 8]
   "shorthand-property-no-redundant-values": [6, "no", "safe", 0, 6]
