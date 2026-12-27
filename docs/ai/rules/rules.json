@@ -31892,7 +31892,7 @@
     },
     {
       "category": "correctness",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a command prefix `var= cmd`, at the start of the command.",
       "example": {
         "config": null,
@@ -32780,7 +32780,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports an unquoted `$var` or `${var}` among the elements of an array assignment, as in `arr=($x y)`.",
       "example": {
         "config": null,
@@ -33190,7 +33190,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports an unquoted `$(...)` among the elements of an array assignment, as in `arr=($(cmd))`.",
       "example": {
         "config": null,
@@ -33618,7 +33618,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports `unset name[i]` with an unquoted subscript.",
       "example": {
         "config": null,

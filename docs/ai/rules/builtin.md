@@ -620,7 +620,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `array-in-string` | shell | correctness | off | none | Reports a double-quoted argument that holds `$@` or `${array[@]}` among other text, as in `"files: $@"`. Equivalent: shellcheck SC2145 (partial). |
 | `array-without-index` | shell | correctness | off | none | Reports `$BASH_SOURCE`, `$FUNCNAME` and the other bash arrays used without a subscript. Equivalent: shellcheck SC2128 (partial). |
 | `assignment-not-seen` | shell | correctness | off | none | Reports `var=value cmd "$var"`, where `$var` is used in the arguments of the command that the assignment is a prefix of. Equivalent: shellcheck SC2097, shellcheck SC2098 (partial). |
-| `assignment-space` | shell | correctness | off | none | Reports a command prefix `var= cmd`, at the start of the command. Equivalent: shellcheck SC1007 (partial). |
+| `assignment-space` | shell | correctness | warn | none | Reports a command prefix `var= cmd`, at the start of the command. Equivalent: shellcheck SC1007 (partial). |
 | `cd-without-exit` | shell | suspicious | warn | unsafe | Reports `cd`, `pushd` or `popd` whose failure is not handled, as in `cd dir \|\| exit`. Equivalent: shellcheck SC2164. |
 | `declare-and-assign-separately` | shell | suspicious | off | none | Reports `export`, `local`, `declare`, `readonly` or `typeset` with a command substitution as the value, as in `local x=$(cmd)`. Equivalent: shellcheck SC2155. |
 | `echo-in-substitution` | shell | suspicious | off | none | Reports a command substitution that only runs `echo` on words, as in `$(echo $a $b)` or `$(echo "$a")`; an option of `echo` (`-n`) is not reported. Equivalent: shellcheck SC2116 (partial). |
@@ -636,14 +636,14 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `no-ps-grep` | shell | style | off | none | Reports a pipeline from `ps` into `grep`. Equivalent: shellcheck SC2009. |
 | `no-which` | shell | style | off | none | Reports a call of `which`. Equivalent: shellcheck SC2230. |
 | `printf-variable-format` | shell | suspicious | off | none | Reports a `printf` whose format string contains an expansion and no `%`. Equivalent: shellcheck SC2059 (partial). |
-| `quote-array-element` | shell | suspicious | off | none | Reports an unquoted `$var` or `${var}` among the elements of an array assignment, as in `arr=($x y)`. Equivalent: shellcheck SC2206 (partial). |
+| `quote-array-element` | shell | suspicious | warn | none | Reports an unquoted `$var` or `${var}` among the elements of an array assignment, as in `arr=($x y)`. Equivalent: shellcheck SC2206 (partial). |
 | `quote-at-expansion` | shell | correctness | error | unsafe | Reports an unquoted `$@` or `${array[@]}` in the arguments of a command. Equivalent: shellcheck SC2068 (partial). |
 | `quote-command-substitution` | shell | suspicious | warn | unsafe | Reports an unquoted `$(...)` or backtick substitution in the arguments of a command. Equivalent: shellcheck SC2046. |
 | `quote-in-quotes` | shell | suspicious | off | none | Reports a word made of two double-quoted strings with unquoted text between them, where a quoted part has a blank, as in `"say "hi" now"`. Equivalent: shellcheck SC2140 (partial). |
 | `quote-star-expansion` | shell | suspicious | warn | none | Reports an unquoted `$*` or `${array[*]}` in the arguments of a command. Equivalent: shellcheck SC2048 (partial). |
 | `quote-variable` | shell | suspicious | warn | unsafe | Reports an unquoted `$var` or `${var}` in the arguments of a command. Equivalent: shellcheck SC2086 (partial). |
 | `read-without-raw` | shell | suspicious | off | none | Reports a `read` without `-r`. Equivalent: shellcheck SC2162. |
-| `split-command-output` | shell | suspicious | off | none | Reports an unquoted `$(...)` among the elements of an array assignment, as in `arr=($(cmd))`. Equivalent: shellcheck SC2207. |
+| `split-command-output` | shell | suspicious | warn | none | Reports an unquoted `$(...)` among the elements of an array assignment, as in `arr=($(cmd))`. Equivalent: shellcheck SC2207. |
 | `test-and-or` | shell | suspicious | warn | unsafe | Reports a `[ ]` test that joins conditions with `-a` or `-o`. Equivalent: shellcheck SC2166. |
 | `test-exit-status` | shell | style | off | none | Reports a test that compares `$?` with a number, as in `[ $? -eq 0 ]`. Equivalent: shellcheck SC2181 (partial). |
 | `test-grep-output` | shell | suspicious | off | none | Reports a `[[ ]]` or `[ -n ]` / `[ -z ]` test of the output of a pipeline or command that ends in `grep`. Equivalent: shellcheck SC2143 (partial). |
@@ -651,7 +651,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `trap-expands-now` | shell | suspicious | warn | none | Reports a `trap` whose command is double-quoted and contains an expansion, as in `trap "rm $tmp" EXIT`. Equivalent: shellcheck SC2064. |
 | `unassigned-variable` | shell | correctness | off | none | Reports a lower case variable that the file reads and never assigns, reads with `read`, `getopts`, `local` or a `for` loop, or guards with a default (`${name:-x}`). Equivalent: shellcheck SC2154 (partial). |
 | `unquoted-pattern` | shell | suspicious | off | none | Reports a `==`, `!=` or `=` in `[[ ]]` whose right side is an unquoted expansion. Equivalent: shellcheck SC2053 (partial). |
-| `unset-glob` | shell | suspicious | off | none | Reports `unset name[i]` with an unquoted subscript. Equivalent: shellcheck SC2184 (partial). |
+| `unset-glob` | shell | suspicious | warn | none | Reports `unset name[i]` with an unquoted subscript. Equivalent: shellcheck SC2184 (partial). |
 | `useless-cat` | shell | style | off | none | Reports a pipeline that starts with `cat file`. Equivalent: shellcheck SC2002. |
 | `useless-echo` | shell | style | off | none | Reports an `echo` whose only argument is a command substitution, as in `echo $(cmd)`. Equivalent: shellcheck SC2005. |
 | `count-star` | sql | style | off | none | Reports a `COUNT` of the constant 1 or 0, as in `COUNT(1)`. Equivalent: sqlfluff CV04. |

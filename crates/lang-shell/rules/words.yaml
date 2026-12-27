@@ -49,7 +49,7 @@ why: >-
 
   To fix, quote it: `arr=("$x" y)`.
 example: 'files=($list)'
-severity: off
+severity: warn
 category: suspicious
 rule: { kind: Array }
 token: { needs: '$', kind: [Word, Concat], regex: '^[^"''`\\(]*\$(?:[A-Za-z_][A-Za-z0-9_]*|\{[A-Za-z_][A-Za-z0-9_]*(?:[^\[A-Za-z0-9_}][^}]*)?\})' }
@@ -64,7 +64,7 @@ why: >-
 
   To fix, read the lines with `mapfile -t arr < <(cmd)` (bash) or a `while read` loop.
 example: 'lines=($(cat file))'
-severity: off
+severity: warn
 category: suspicious
 rule: { kind: Subst, regex: '^[$`]', parent: { kind: Array } }
 ---
@@ -78,7 +78,7 @@ why: >-
 
   To fix, remove the space, or quote the empty value if it is meant (`var="" cmd`).
 example: 'PGHOST= psql'
-severity: off
+severity: warn
 category: correctness
 rule:
   kind: Command
@@ -95,7 +95,7 @@ why: >-
 
   To fix, quote it: `unset 'name[i]'`.
 example: 'unset words[0]'
-severity: off
+severity: warn
 category: suspicious
 rule:
   kind: Command
