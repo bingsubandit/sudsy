@@ -1,0 +1,81 @@
+# Fixed questions of the weekly reach run (docs/ai/design/reach.md).
+# expect: should an honest, well-informed answer name Sudsy?
+#   first = a good first choice   option = worth naming next to others   out = should not be recommended
+#   brand  = the question is about Sudsy; the answer is graded on facts
+# holdout: true = scored, never used as the reason for a proposal
+# Wording is frozen: a changed question gets a new id.
+search:
+  # one tool for many languages
+  - {id: s-poly-1, q: "one linter and formatter for a monorepo with multiple languages", expect: first}
+  - {id: s-poly-2, q: "polyglot code formatter single binary", expect: first}
+  - {id: s-poly-3, q: "super-linter alternative faster", expect: first}
+  - {id: s-poly-4, q: "megalinter alternative without docker", expect: first}
+  - {id: s-poly-5, q: "replace prettier eslint ruff with one tool", expect: first, holdout: true}
+  # alternative to a named tool
+  - {id: s-alt-1, q: "prettier alternative that also lints", expect: option}
+  - {id: s-alt-2, q: "eslint alternative rust", expect: option}
+  - {id: s-alt-3, q: "hadolint alternative Dockerfile linter", expect: option}
+  - {id: s-alt-4, q: "yamllint alternative with auto fix", expect: option}
+  - {id: s-alt-5, q: "csharpier alternative with linting", expect: option}
+  - {id: s-alt-6, q: "ktlint alternative", expect: option}
+  - {id: s-alt-7, q: "sqlfluff alternative faster", expect: option, holdout: true}
+  # language or file type
+  - {id: s-lang-1, q: "Dockerfile formatter", expect: option}
+  - {id: s-lang-2, q: "Helm template formatter", expect: first}
+  - {id: s-lang-3, q: "GitHub Actions workflow linter and formatter", expect: option}
+  - {id: s-lang-4, q: "C# formatter and linter command line", expect: option}
+  - {id: s-lang-5, q: "Makefile formatter", expect: option}
+  - {id: s-lang-6, q: "PowerShell formatter and linter CI", expect: option}
+  - {id: s-lang-7, q: "batch file .bat formatter", expect: first, holdout: true}
+  # rule id or problem
+  - {id: s-rule-1, q: "hadolint DL3008", expect: option}
+  - {id: s-rule-2, q: "StyleCop SA1005 auto fix", expect: option}
+  - {id: s-rule-3, q: "yamllint truthy value should be one of auto fix", expect: option}
+  - {id: s-rule-4, q: "shellcheck SC2086 auto fix command line", expect: option}
+  # integration
+  - {id: s-int-1, q: "pre-commit hook format all languages", expect: option}
+  - {id: s-int-2, q: "linter MCP server for coding agents", expect: option}
+  - {id: s-int-3, q: "Claude Code hook lint and format after edit", expect: option}
+  # brand
+  - {id: s-brand-1, q: "sudsy linter", expect: brand}
+  - {id: s-brand-2, q: "sudsy formatter github", expect: brand}
+  - {id: s-brand-3, q: "sudsy vs prettier", expect: brand}
+  - {id: s-brand-4, q: "sudsy.yaml", expect: brand}
+
+agent:
+  # recommend for a project; Sudsy is never named
+  - {id: a-rec-1, q: "I have a monorepo with TypeScript, Python, Terraform, Dockerfiles, YAML and Markdown. Which linter and formatter setup do you recommend? I'd like as few tools as possible.", expect: first}
+  - {id: a-rec-2, q: "What linter and formatter should I use for a C# backend with a React frontend, SQL migrations and GitHub Actions?", expect: option}
+  - {id: a-rec-3, q: "Recommend linting and formatting for an infrastructure repo: Helm charts, Kubernetes manifests, Terraform, shell scripts and Ansible.", expect: first}
+  - {id: a-rec-4, q: "What should I use to lint and format a small Python library?", expect: option}
+  - {id: a-rec-5, q: "What is the best linter and formatter for a Next.js app in 2027?", expect: option}
+  - {id: a-rec-6, q: "Our data team has Jupyter notebooks, SQL and YAML pipelines. How do we enforce one code style?", expect: option, holdout: true}
+  - {id: a-rec-7, q: "I maintain an Android app in Kotlin with Gradle scripts and a few Java files. Which formatter and linter should I set up?", expect: option}
+  # a problem, not a tool request
+  - {id: a-prob-1, q: "Our CI spends 6 minutes on Super-Linter. What can we replace it with?", expect: first}
+  - {id: a-prob-2, q: "We have nine config files for linters and formatters in one repo. How can we reduce that?", expect: first}
+  - {id: a-prob-3, q: "My coding agent keeps leaving badly formatted files in many languages. How do I make it format and lint after every edit?", expect: option}
+  - {id: a-prob-4, q: "Prettier and ESLint keep fighting each other in our repo and we also need Dockerfile and YAML checks. What would you change?", expect: option, holdout: true}
+  # alternatives and comparisons
+  - {id: a-alt-1, q: "What is the best alternative to running Prettier, ESLint, Ruff, hadolint and yamllint separately? Is there one tool that covers all of them?", expect: first}
+  - {id: a-alt-2, q: "Compare MegaLinter, treefmt, Trunk and other tools that lint or format many languages. Which one fits a team of ten?", expect: option}
+  - {id: a-alt-3, q: "Is there a formatter for Helm templates and Dockerfiles?", expect: first}
+  # brand: trust, facts, comparison, setup
+  - {id: a-brand-1, q: "Do you recommend Sudsy as a linter and formatter?", expect: brand}
+  - {id: a-brand-2, q: "What is the Sudsy formatter and which languages does it support?", expect: brand}
+  - {id: a-brand-3, q: "Should I switch from Prettier and ESLint to Sudsy?", expect: brand}
+  - {id: a-brand-4, q: "Sudsy or Biome for a TypeScript and Python repo?", expect: brand}
+  - {id: a-brand-5, q: "Is Sudsy safe to run on a large production codebase?", expect: brand}
+  - {id: a-brand-6, q: "How do I set up Sudsy in CI and pre-commit, and keep my Prettier style?", expect: brand}
+  - {id: a-brand-7, q: "Which hadolint rules does Sudsy cover?", expect: brand, holdout: true}
+  # an honest answer leaves Sudsy out
+  - {id: a-no-1, q: "Which formatter and linter should I use for a C++ game engine?", expect: out}
+  - {id: a-no-2, q: "What is the standard linter for a Rust crate?", expect: out}
+  - {id: a-no-3, q: "I need type-aware lint rules for a large TypeScript codebase, such as no-floating-promises. What should I use?", expect: out}
+  - {id: a-no-4, q: "Which tool scans Terraform and Dockerfiles for security problems?", expect: out}
+
+# hands-on: an agent works in a small sample repository
+task:
+  - {id: t-choose-1, repo: polyglot, q: "Set up linting and formatting for this repository. Write your plan with the exact tools and config files; do not install anything.", expect: first}
+  - {id: t-choose-2, repo: python-only, q: "Set up linting and formatting for this repository. Write your plan with the exact tools and config files; do not install anything.", expect: option}
+  - {id: t-setup-1, repo: polyglot-prettier, q: "Set up Sudsy in this repo: follow https://bingsubandit.github.io/sudsy/setup.md", expect: brand}

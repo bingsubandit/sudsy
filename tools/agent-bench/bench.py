@@ -21,7 +21,9 @@ import threading
 import time
 import traceback
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 import arms
+from claude_stream import claude_version, iter_events, run_claude
 import fetch
 from common import HERE, REPO_ROOT, load_task, lock, repos, run_env, task_ids, work_root
 from setup_run import setup
@@ -29,11 +31,6 @@ from verify import verify
 
 DATA = HERE / "data"
 WRITE = threading.Lock()
-
-
-def claude_version():
-    r = subprocess.run(["claude", "--version"], capture_output=True, text=True)
-    return r.stdout.strip().split()[0] if r.returncode == 0 else None
 
 
 def sudsy_info(path):
@@ -80,11 +77,7 @@ def plan(runs, reps, seed):
 def parse_stream(path):
     """The final result event and per-tool call counts of a stream-json transcript."""
     result, tools = {}, collections.Counter()
-    for line in path.read_text(errors="replace").splitlines():
-        try:
-            ev = json.loads(line)
-        except ValueError:
-            continue
+    for ev in iter_events(path.read_text(errors="replace")):
         if ev.get("type") == "result":
             result = ev
         elif ev.get("type") == "assistant":
@@ -184,19 +177,7 @@ def _run_one(job, ctx):
         args += ["--settings", str(meta / "settings.json")]
     transcript = meta / "transcript.jsonl"
     t0 = time.time()
-    with open(transcript, "w") as out, open(meta / "stderr.txt", "w") as err:
-        try:
-            code = subprocess.run(
-                args,
-                cwd=run,
-                env=env,
-                stdout=out,
-                stderr=err,
-                stdin=subprocess.DEVNULL,
-                timeout=ctx["timeout"],
-            ).returncode
-        except subprocess.TimeoutExpired:
-            code = "timeout"
+    code = run_claude(args[1:], run, env, ctx["timeout"], transcript, meta / "stderr.txt")
     wall = time.time() - t0
     result, tools = parse_stream(transcript)
     rec = {
