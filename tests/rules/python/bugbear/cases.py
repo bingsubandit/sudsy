@@ -42,6 +42,16 @@ except (ValueError,):
     pass
 except (ValueError, TypeError):
     pass
+except(KeyError,):
+#     ^^^^^^^^^^^ redundant-tuple-in-exception-handler
+    pass
+except (OSError,)as e:
+#      ^^^^^^^^^^ redundant-tuple-in-exception-handler
+    pass
+except (EOFError  # why
+#      ^ redundant-tuple-in-exception-handler
+    ,):
+    pass
 assert False
 ^^^^^^^^^^^^ assert-false
 assert False, "message"

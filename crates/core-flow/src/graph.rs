@@ -195,3 +195,13 @@ pub struct BodyGraph {
     pub locals: Vec<Local>,
     pub blocks: Vec<Block>,
 }
+
+impl BodyGraph {
+    /// Does every write to the local `index` start in `start..=end` (its declaration, when those
+    /// are the bounds of the declaration's text)?
+    pub fn writes_within(&self, index: usize, start: u32, end: u32) -> bool {
+        (self.blocks.iter().flat_map(|b| &b.ops))
+            .filter(|op| op.local() == Some(index) && op.kind() == OpKind::Write)
+            .all(|op| (start..=end).contains(&op.start))
+    }
+}

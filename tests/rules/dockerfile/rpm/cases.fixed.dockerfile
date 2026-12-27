@@ -13,3 +13,4 @@ RUN zypper install -y curl=7.0 && zypper clean
 RUN zypper install -y curl
 RUN zypper dist-upgrade
 RUN zypper -n in curl=1 && zypper cc
+RUN zypper si curl

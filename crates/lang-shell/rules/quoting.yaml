@@ -83,12 +83,15 @@ why: >-
   Backticks cannot be nested without escaping, treat backslashes inside in their own way, and are
   easy to mistake for a quote. `$(...)` nests, and the quoting inside it is the same as outside.
 
-  To fix, write `$(...)`.
+  To fix, write `$(...)`; a body that starts with `(` gets a space (`$( (a))`, as `$((a))` is arithmetic), and a body with a `#` or a backslash is left alone.
 example: 'now=`date`   # now=$(date)'
 severity: off
 category: style
-rule: { kind: Subst, regex: '^`(?:(?<BODY>[^`\\]*)`$)?' }
-fix: '$($BODY)'
+rule: { kind: Subst, regex: '^`' }
+fix-regex: '^`(?<LEAD>\(?)(?<BODY>[^`\\#]*)`$'
+fix: '$($LEAD$BODY)'
+fix-map-on: LEAD
+fix-map: ':|(: ('
 fix-kind: safe
 ---
 id: declare-and-assign-separately

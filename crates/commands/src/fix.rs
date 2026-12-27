@@ -161,7 +161,7 @@ fn fix_file(db: &Database, project: &Project, path: &Path, mode: &Mode) -> Resul
     let file = load(db, project, path).map_err(Failed::File)?;
     let (before, had_bom) = (file.text(db).clone(), file.had_bom(db));
     let shown = project.show(path);
-    let (mut text, broke, named) = match mode {
+    let (mut text, mut broke, named) = match mode {
         Mode::Kinds { allow_unsafe } => {
             let outcome = fix_text(db, file, |fix| fix.kind.applies(*allow_unsafe))?;
             (outcome.text, outcome.broke, Named::default())
@@ -174,10 +174,16 @@ fn fix_file(db: &Database, project: &Project, path: &Path, mode: &Mode) -> Resul
         text = format_parsed(db, file, &text)?;
         if let Mode::Kinds { allow_unsafe } = mode {
             for _ in 0..FIX_ROUNDS {
-                let again = fix_text(db, transient(db, file, &text), |fix| {
+                let outcome = fix_text(db, transient(db, file, &text), |fix| {
                     fix.kind.applies(*allow_unsafe)
-                })?
-                .text;
+                })?;
+                if let Some(rules) = outcome.broke {
+                    let all = broke.get_or_insert_with(Vec::new);
+                    all.extend(rules);
+                    all.sort_unstable();
+                    all.dedup();
+                }
+                let again = outcome.text;
                 if again == text {
                     break;
                 }

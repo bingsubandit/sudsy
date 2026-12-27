@@ -4,7 +4,7 @@
 //! concept: comment-space, no-empty-comment, no-single-line-block-comment, block-comment-after-open
 //! what: Rules on comment tokens: text after the marker, no empty comments, no block comment on one line, none after an opening brace.
 //! rules: comment-space, no-empty-comment, no-single-line-block-comment, block-comment-after-open
-//! reads: rule:comment-space
+//! reads: rule:comment-space, rule:no-single-line-block-comment
 
 use crate::diagnostic::Edit;
 use crate::options::{Check, Opt, OptionDecl};
@@ -104,6 +104,12 @@ rule! {
             .map(|f| f.options.strings(core_config::opt::COMMENT_SPACE_EXEMPT).collect())
             .unwrap_or_default();
         let strict = !exempt_prefixes.is_empty();
+        // (the language's tool directives, written without a space: its `comment-space` row)
+        let directives = row_words(file.grammar, "comment-space", "exempt");
+        let patterns: Vec<crate::Re> = row_words(file.grammar, "comment-space", "exempt_regex")
+            .iter()
+            .filter_map(|p| crate::Re::new(p).ok())
+            .collect();
         // (only the comments that start at a marker with text right after it)
         let tab = ctx.options.bool("tab");
         for at in tight_markers(file.text, marker, strict, tab) {
@@ -133,6 +139,8 @@ rule! {
             }
             let exempt = rest.trim().is_empty()
                 || (usize::from(start) == 0 && rest.starts_with('!'))
+                || directives.iter().any(|d| starts_with_nocase(token.text(), d))
+                || patterns.iter().any(|re| re.is_match(token.text()))
                 || if strict {
                     exempt_prefixes.iter().any(|p| token.text().starts_with(p))
                 } else {
@@ -295,7 +303,7 @@ rule! {
         description: "Reports a block comment that fits on one line and ends its line (`/* text */`): it \
               is written as a line comment. Documentation comments (`/**`), empty comments, \
               comments with code after them on the same line and languages without a line \
-              comment marker are not reported. The fix turns it into a line comment.",
+              comment marker are not reported. The fix turns it into a line comment, except for `/*!`, `/*+`, a comment ending in a backslash or holding `?>`, and in CSS, SCSS and Less.",
         why: "A line comment is the plain form for a short note. A block comment on one line is \
               usually left over from a longer comment, and the next edit adds a second line \
               inside it.\n\
@@ -309,6 +317,8 @@ rule! {
             return;
         };
         let doc = open.chars().last().unwrap_or(' ');
+        let keep_block = !row_words(file.grammar, "no-single-line-block-comment", "keep_block").is_empty();
+        let tool_words = row_words(file.grammar, "no-single-line-block-comment", "directive");
         for token in comments(file) {
             let text = token.text();
             let single = text.len() >= open.len() + close.len()
@@ -323,17 +333,37 @@ rule! {
                 .next()
                 .is_some_and(|r| r.trim_matches([' ', '\t']).is_empty());
             if single && ends_line && !inner.trim().is_empty() {
-                ctx.report_fix(
-                    token.text_range(),
-                    "a block comment on one line is a line comment",
-                    (
-                        "Write a line comment",
-                        vec![Edit::replace(token.text_range(), format!("{line} {}", inner.trim()))],
-                    ),
-                );
+                let range = token.text_range();
+                let message = "a block comment on one line is a line comment";
+                // Not a plain note: a kept comment (`/*! license */`, a hint `/*+ ... */`), one
+                // that a line comment would continue on the next line (`\`) or end the code
+                // (`?>`), and a language whose block comments reach its output.
+                if keep_block
+                    || inner.starts_with(['!', '+'])
+                    || inner.trim_end().ends_with('\\')
+                    || inner.contains("?>")
+                    || tool_words.iter().any(|w| starts_with_nocase(inner.trim_start(), w))
+                {
+                    ctx.report(range, message);
+                } else {
+                    let edit = Edit::replace(range, format!("{line} {}", inner.trim()));
+                    ctx.report_fix(range, message, ("Write a line comment", vec![edit]));
+                }
             }
         }
     }
+}
+
+/// The words of the key `key` of the grammar row `rule <id>` (none without the row or the key).
+fn row_words<'a>(g: &'a Grammar, rule: &str, key: &str) -> &'a [String] {
+    g.rule_row(rule)
+        .and_then(|r| r.options.iter().find(|(name, _)| name == key))
+        .map_or(&[], |(_, words)| words)
+}
+
+fn starts_with_nocase(text: &str, prefix: &str) -> bool {
+    text.get(..prefix.len())
+        .is_some_and(|t| t.eq_ignore_ascii_case(prefix))
 }
 
 rule! {

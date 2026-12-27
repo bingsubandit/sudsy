@@ -2,5 +2,7 @@ a {
   width: calc(-#{$x} + 10px);
   width: calc(10px + -#{$x});
   width: calc(10px - -$x);
-  width: calc(10px - #{$x});
+  width: calc(10px -#{$x});
+  width: calc(100% - var(--#{$p}-1));
+  width: calc(1px + 2px);
 }

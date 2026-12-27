@@ -29,11 +29,12 @@ why: >-
   Most databases ignore the case of an unquoted name, so `Orders` and `orders` are one table, but a
   reader sees two. One case makes names easy to search for and to compare.
 
-  To fix, write the name in the case that the policy gives.
+  To fix, write the name in the case that the policy gives. The fix is unsafe: a name can be case
+  sensitive (a table of a MySQL server on Linux, a collation that compares with case).
 example: "select A, b from t   # the later word is reported"
 severity: off
 category: style
-fix-kind: safe
+fix-kind: unsafe
 options:
   - { name: policy, type: string, default: consistent, choices: [consistent, upper, lower, capitalise], description: "The case the words must be in: `consistent` follows the first one written." }
 ---

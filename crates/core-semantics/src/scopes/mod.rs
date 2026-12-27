@@ -415,6 +415,14 @@ impl Model {
         self.refs.iter().filter(|r| r.symbol.is_none())
     }
 
+    /// Is a name of `names` read, unresolved, in the scope of the symbol or below it (a call of
+    /// `eval` there can assign any name of the scope)?
+    pub fn reached_by(&self, id: SymbolId, names: &[&str]) -> bool {
+        let home = self.symbol(id).scope;
+        self.unresolved()
+            .any(|r| names.contains(&&*r.name) && self.ancestors(r.scope).any(|s| s == home))
+    }
+
     /// The resolved references of a symbol.
     pub fn refs_of(&self, id: SymbolId) -> impl Iterator<Item = &Reference> {
         self.symbol(id).refs.iter().map(|r| self.reference(*r))

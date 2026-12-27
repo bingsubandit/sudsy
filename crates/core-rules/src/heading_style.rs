@@ -94,7 +94,7 @@ rule! {
             if h.style == expected {
                 continue;
             }
-            let fix = rewrite(&h, expected);
+            let fix = rewrite(file.text, &h, expected);
             ctx.report_fix(
                 head.text_range(),
                 format!("heading style is {}; expected {}", h.style.name(), expected.name()),
@@ -169,10 +169,13 @@ fn closing_removed(text: &str) -> &str {
 }
 
 /// The edit that writes a heading in `style`, for level 1 and 2 only.
-fn rewrite(h: &Heading, style: Style) -> Option<Vec<Edit>> {
+fn rewrite(text: &str, h: &Heading, style: Style) -> Option<Vec<Edit>> {
     let span = h
         .span
         .filter(|_| h.level <= 2 && !h.text.is_empty() && !h.text.ends_with('#'))?;
+    if style == Style::Setext && (starts_block(&h.text) || !after_blank_line(text, span)) {
+        return None;
+    }
     let new = match style {
         Style::Atx => format!("{} {}", "#".repeat(h.level), h.text),
         Style::Setext => {
@@ -182,4 +185,50 @@ fn rewrite(h: &Heading, style: Style) -> Option<Vec<Edit>> {
         }
     };
     Some(vec![Edit::replace(span, new)])
+}
+
+/// Is the line before the one at `span` blank, or is there none? Else the setext text would
+/// continue the paragraph or list item above.
+fn after_blank_line(text: &str, span: TextRange) -> bool {
+    let before = &text[..usize::from(span.start())];
+    let line = before.rfind('\n').map_or(0, |i| i + 1);
+    let above = &before[..line];
+    above.is_empty()
+        || above
+            .strip_suffix('\n')
+            .is_some_and(|a| a.rsplit('\n').next().is_some_and(|l| l.trim().is_empty()))
+}
+
+/// Would `text`, on a line of its own, start a block of another kind (a list item, a quote, a
+/// fence, a thematic break, an HTML block, an ATX heading)? Then it cannot be a setext heading's
+/// text.
+fn starts_block(text: &str) -> bool {
+    let t = text.trim_start();
+    let first = t.chars().next().unwrap_or(' ');
+    let blank_after = |n: usize| t[n..].chars().next().is_none_or(|c| c == ' ' || c == '\t');
+    let digits = t.chars().take_while(char::is_ascii_digit).count();
+    let thematic = matches!(first, '*' | '-' | '_')
+        && t.chars().filter(|c| *c == first).count() >= 3
+        && t.chars().all(|c| c == first || c == ' ' || c == '\t');
+    match first {
+        '>' | '|' => true,
+        '[' => t.contains("]:"),
+        '#' => t
+            .trim_start_matches('#')
+            .chars()
+            .next()
+            .is_none_or(|c| c == ' ' || c == '\t'),
+        '*' | '-' | '+' => thematic || blank_after(1),
+        '_' => thematic,
+        '`' | '~' => t.starts_with("```") || t.starts_with("~~~"),
+        '<' => {
+            t[1..].starts_with(|c: char| c.is_ascii_alphabetic() || matches!(c, '/' | '!' | '?'))
+        }
+        '0'..='9' => {
+            (1..=9).contains(&digits)
+                && t[digits..].starts_with(['.', ')'])
+                && blank_after(digits + 1)
+        }
+        _ => false,
+    }
 }

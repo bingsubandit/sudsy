@@ -256,6 +256,23 @@ fn is_operand(e: &SyntaxElement) -> bool {
     }
 }
 
+/// Whether an element is an interpolation (`#{ }`, `@{ }`).
+fn is_interpolation(e: &SyntaxElement) -> bool {
+    matches!(e, SyntaxElement::Node(n) if n.kind() == k::GROUP
+        && matches!(n.children_with_tokens().next(), Some(SyntaxElement::Token(t)) if t.kind() == k::INTERP_OPEN))
+}
+
+/// Whether the item `i` touches an interpolation on either side with no space between.
+fn touches_interpolation(items: &[SyntaxElement], i: usize) -> bool {
+    let at = items[i].text_range();
+    let before =
+        i > 0 && is_interpolation(&items[i - 1]) && items[i - 1].text_range().end() == at.start();
+    let after = items
+        .get(i + 1)
+        .is_some_and(|n| is_interpolation(n) && n.text_range().start() == at.end());
+    before || after
+}
+
 fn check_calc_group(c: &Check, group: &SyntaxNode, ctx: &mut RuleContext<'_>) {
     let items = spaced_items(group);
     // Whitespace after a function or group belongs to that node, so spacing is read from the text.
@@ -279,6 +296,7 @@ fn check_calc_group(c: &Check, group: &SyntaxNode, ctx: &mut RuleContext<'_>) {
                 let unary = i == 0
                     || matches!(&items[i - 1], SyntaxElement::Token(p) if p.kind() == k::DELIM);
                 if !unary
+                    && !touches_interpolation(&items, i)
                     && ((i > 0 && !spaced(start, true))
                         || (i + 1 < items.len() && !spaced(end, false)))
                 {
@@ -289,13 +307,18 @@ fn check_calc_group(c: &Check, group: &SyntaxNode, ctx: &mut RuleContext<'_>) {
                 if matches!(t.kind(), k::NUMBER | k::DIMENSION | k::PERCENTAGE)
                     && t.text().starts_with(['+', '-'])
                     && i > 0
-                    && is_operand(&items[i - 1]) =>
+                    && is_operand(&items[i - 1])
+                    && !touches_interpolation(&items, i) =>
             {
                 c.hit(ctx, t.text_range(), &t.text()[..1]);
             }
             SyntaxElement::Node(n) if n.kind() == k::GROUP => check_calc_group(c, n, ctx),
+            // The arguments of `var()` and `env()` are names, not operands.
             SyntaxElement::Node(n) if n.kind() == k::FUNCTION => {
-                if let Some(g) = n.child(k::GROUP) {
+                let name_only = model::function_name(n).is_some_and(|t| {
+                    matches!(t.text().to_ascii_lowercase().as_str(), "var" | "env")
+                });
+                if let (false, Some(g)) = (name_only, n.child(k::GROUP)) {
                     check_calc_group(c, &g, ctx);
                 }
             }

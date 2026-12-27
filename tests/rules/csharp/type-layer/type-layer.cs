@@ -8,7 +8,8 @@ namespace A.B {
 //               ^^^ tuple-element-names-in-signatures
 //                    ^^^ tuple-element-names-in-signatures
   class P { public virtual void Run() { } }
-  class Q : P, I {
+  class R : P { public void Go() { base.Run(); } }
+  sealed class Q : P, I {
     public (int, int) Pair() => (1, 2);
     public (int, int) Other() => (1, 2);
 //          ^^^ tuple-element-names-in-signatures

@@ -288,6 +288,9 @@ impl Rule for Simplify {
                     negation(g, node)
                         .and_then(|o| negation(g, &un(&o)))
                         .and_then(|raw| negation_edits(ctx.file.text, node, &raw, None))
+                } else if node_callee_declared(ctx.file.root, g, node) {
+                    // The name is a binding of the file: the call is not the cast.
+                    None
                 } else {
                     unwrap_call_edits(g, node)
                 };
@@ -339,7 +342,9 @@ impl Rule for Simplify {
                     )]
                 })
             } else {
-                self.fix.as_ref().and_then(|f| f.edits(&file.text[r], r))
+                self.fix
+                    .as_ref()
+                    .and_then(|f| f.edits_in(file.text, r, &|_| String::new()))
             };
             self.report(ctx, r, &name, edits);
         }
@@ -977,6 +982,31 @@ fn in_boolean_context(g: &Grammar, n: &SyntaxNode, calls: &[String]) -> bool {
 fn is_named(g: &Grammar, call: &SyntaxNode, names: &[String]) -> bool {
     node(g, call, "callee")
         .is_some_and(|c| u32::from(c.text_range().len()) <= 24 && names.contains(&code_text(&c)))
+}
+
+/// Is the callee of the call `call` a name that a declaration of the file binds?
+fn node_callee_declared(root: &SyntaxNode, g: &Grammar, call: &SyntaxNode) -> bool {
+    let Some(callee) = node(g, call, "callee").map(|c| code_text(&c)) else {
+        return false;
+    };
+    let declared = root.descendants().any(|d| {
+        g.has_tag(d.kind(), "declaration")
+            && usize::from(d.text_range().len()) == callee.len()
+            && d.to_string() == callee
+    });
+    // An import or a destructuring binds the name without a declaration node: any token that
+    // spells the name and is not the callee of a call is taken as a binding.
+    declared
+        || root
+            .descendants_with_tokens()
+            .filter_map(|e| e.into_token())
+            .filter(|t| t.text() == callee)
+            .any(|t| {
+                !t.parent_ancestors().any(|a| {
+                    a.parent()
+                        .is_some_and(|p| node(g, &p, "callee").is_some_and(|c| c == a))
+                })
+            })
 }
 
 fn redundant_cast(g: &Grammar, n: &SyntaxNode, calls: &[String]) -> Option<String> {

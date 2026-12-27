@@ -191,7 +191,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `stderr-redirect-last` | batch | suspicious | off | none | Reports a command that has more words or redirections after `2>&1` or `>&2`. Equivalent: blinter W066. |
 | `apk-no-cache` | dockerfile | performance | off | safe | Reports an `apk add` without the `--no-cache` flag. Equivalent: hadolint DL3019. |
 | `apk-pin-versions` | dockerfile | suspicious | off | none | Reports an `apk add` that names a package without a version. Equivalent: hadolint DL3018. |
-| `apt-get-no-recommends` | dockerfile | performance | off | safe | Reports an `apt-get install` that also installs recommended packages. Equivalent: hadolint DL3015. |
+| `apt-get-no-recommends` | dockerfile | performance | off | unsafe | Reports an `apt-get install` that also installs recommended packages. Equivalent: hadolint DL3015. |
 | `apt-get-pin-versions` | dockerfile | suspicious | off | none | Reports an `apt-get install` of a package without a version. Equivalent: hadolint DL3008. |
 | `apt-get-yes` | dockerfile | correctness | warn | safe | Reports an `apt-get install` that does not answer apt's prompts. Options: `dry-runs` (default `false`): Report an install that is a dry run too, as hadolint does. Equivalent: hadolint DL3014. |
 | `copy-from-own-stage` | dockerfile | correctness | error | none | Reports a `COPY --from` that names its own stage. Equivalent: hadolint DL3023. |
@@ -452,7 +452,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `singular-nouns` | powershell | style | off | none | Reports a function named `Verb-Nouns` whose noun ends in `s`. Equivalent: psscriptanalyzer PSUseSingularNouns (partial). |
 | `supports-should-process` | powershell | suspicious | off | none | Reports a function whose name has the verb `New`, `Set`, `Remove`, `Start`, `Stop`, `Restart`, `Reset` or `Update` and whose text has no `SupportsShouldProcess`, or has `SupportsShouldProcess = $false`. Equivalent: psscriptanalyzer PSUseShouldProcessForStateChangingFunctions (partial). |
 | `empty-command` | procfile | correctness | warn | none | Reports a `name:` line with nothing after the colon. |
-| `indented-process` | procfile | correctness | warn | safe | Reports a process line that starts with blanks. |
+| `indented-process` | procfile | correctness | warn | unsafe | Reports a process line that starts with blanks. |
 | `invalid-process-name` | procfile | correctness | warn | unsafe | Reports a process name with a character outside `A-Z`, `a-z`, `0-9`, `_` and `-` (`web.1:`, `my app:`). |
 | `missing-space-after-colon` | procfile | correctness | warn | safe | Reports `name:command` with no blank after the colon. |
 | `no-duplicate-process-name` | procfile | correctness | warn | unsafe | Reports a process name that appears twice, on the second line. |
@@ -592,7 +592,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `zip-without-explicit-strict` | python | suspicious | off | none | Reports a call of `zip` with several arguments (or a starred one) and no `strict` keyword, for a `target_version` of 3.10 and later. Equivalent: ruff B905. |
 | `ambiguous-block-association` | ruby | suspicious | warn | none | Reports a call without parentheses whose last argument is a call with a braces block (`expect { x }.to change { y }`); also a `do` block that binds to the outer call while a block method is an argument. Equivalent: rubocop Lint/AmbiguousBlockAssociation. |
 | `binary-operator-with-identical-operands` | ruby | suspicious | warn | unsafe | Reports a comparison, logical or bitwise operator (`== != === <=> =~ > >= < <= \| ^ && \|\|`) whose two sides are the same code (`x == x`). Equivalent: rubocop Lint/BinaryOperatorWithIdenticalOperands. |
-| `boolean-symbol` | ruby | suspicious | warn | safe | Reports the symbol `:true` or `:false`. Equivalent: rubocop Lint/BooleanSymbol (partial). |
+| `boolean-symbol` | ruby | suspicious | warn | unsafe | Reports the symbol `:true` or `:false`. Equivalent: rubocop Lint/BooleanSymbol (partial). |
 | `constant-definition-in-block` | ruby | suspicious | warn | none | Reports a constant, class or module defined directly in a block. Equivalent: rubocop Lint/ConstantDefinitionInBlock. |
 | `empty-when` | ruby | suspicious | off | none | Reports a `when` with no statements and no comment. Equivalent: rubocop Lint/EmptyWhen. |
 | `float-comparison` | ruby | suspicious | warn | unsafe | Reports `==`, `!=`, `eql?` or `equal?` with a float on one side (a literal, `to_f`, arithmetic on a float), and a float in a `when`. Equivalent: rubocop Lint/FloatComparison. |
@@ -663,7 +663,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `expression-alias` | sql | style | off | none | Reports a column of a `SELECT` list that is an expression (a function call, a literal, an operator, a `CASE`) with no alias. Equivalent: sqlfluff AL03. |
 | `function-case` | sql | style | off | safe | Reports a function name not in the case that the `policy` option sets. Options: `policy` (default `"consistent"`; one of `consistent`, `upper`, `lower`, `capitalise`): The case the words must be in: `consistent` follows the first one written. Equivalent: sqlfluff CP03. |
 | `group-order-style` | sql | style | off | none | Reports a `GROUP BY` or `ORDER BY` clause that lists both column names or expressions and column positions (`1`, `2`), or that lists them in the other way than the first such clause of the file. Equivalent: sqlfluff AM06. |
-| `identifier-case` | sql | style | off | safe | Reports an unquoted identifier not in the case that the `policy` option sets. Options: `policy` (default `"consistent"`; one of `consistent`, `upper`, `lower`, `capitalise`): The case the words must be in: `consistent` follows the first one written. Equivalent: sqlfluff CP02. |
+| `identifier-case` | sql | style | off | unsafe | Reports an unquoted identifier not in the case that the `policy` option sets. Options: `policy` (default `"consistent"`; one of `consistent`, `upper`, `lower`, `capitalise`): The case the words must be in: `consistent` follows the first one written. Equivalent: sqlfluff CP02. |
 | `implicit-alias` | sql | style | off | none | Reports a table or column alias written without the `AS` keyword. Equivalent: sqlfluff AL01, sqlfluff AL02. |
 | `inconsistent-reference` | sql | style | off | none | Reports a select over one table in which some column references are qualified (`t.a`) and others are not. Equivalent: sqlfluff RF03. |
 | `inner-join` | sql | style | off | none | Reports a `JOIN` with no join type, which is an inner join. Equivalent: sqlfluff AM05. |

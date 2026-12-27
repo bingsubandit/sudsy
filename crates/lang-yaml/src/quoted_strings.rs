@@ -230,7 +230,7 @@ rule! {
                     if one_line {
                         report.fix(Fix::new(
                             "Quote the string",
-                            FixKind::Safe,
+                            FixKind::Unsafe,
                             vec![Edit::replace(range, quote(&value, wanted))],
                         ));
                     }
@@ -263,7 +263,7 @@ rule! {
             if let Some(new) = target.and_then(|q| restyle(text, token.kind(), q)) {
                 report_.fix(Fix::new(
                     "Change the quote type",
-                    FixKind::Safe,
+                    FixKind::Unsafe,
                     vec![Edit::replace(range, new)],
                 ));
             }

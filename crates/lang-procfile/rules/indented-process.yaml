@@ -15,4 +15,4 @@ rule: { kind: Stray, regex: '^[ \t]+[A-Za-z0-9_-]+:' }
 fix-regex: '^(?<B>[ \t]+)'
 fix: ''
 fix-on: $B
-fix-kind: safe
+fix-kind: unsafe

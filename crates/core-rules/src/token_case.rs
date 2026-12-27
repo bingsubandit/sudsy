@@ -79,6 +79,9 @@ impl Rule for TokenCase {
         let listed = |text: &str| {
             self.only.is_empty() || self.only.iter().any(|w| w.eq_ignore_ascii_case(text))
         };
+        // A quoted name (`"Count"`, `` `Count` ``) is case sensitive: its case is not a style, so
+        // it is never reported, but it still counts for the policies that follow the file.
+        let quoted = |text: &str| text.starts_with(['"', '`']);
         if ctx.options.string("policy") == "majority" {
             let words: Vec<(&str, TextRange)> = (tokens.iter())
                 .filter(|(k, _)| kinds.contains(k))
@@ -98,7 +101,7 @@ impl Rule for TokenCase {
                 let list = &spellings[&text.to_lowercase()];
                 let top = list.iter().map(|e| e.1).max().unwrap_or(0);
                 let winner = list.iter().find(|e| e.1 == top).map_or(text, |e| e.0);
-                if winner != text {
+                if winner != text && !quoted(text) {
                     let message = (self.message.replace("{name}", text)).replace("{fixed}", winner);
                     let edit = Edit::replace(range, winner.to_string());
                     ctx.report_fix(
@@ -116,7 +119,7 @@ impl Rule for TokenCase {
             if !listed(text) {
                 continue;
             }
-            if let Some(fixed) = recase.word(kind, text) {
+            if let Some(fixed) = recase.word(kind, text).filter(|_| !quoted(text)) {
                 let message = (self.message.replace("{name}", text)).replace("{fixed}", &fixed);
                 ctx.report_fix(
                     range,

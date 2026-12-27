@@ -5,7 +5,8 @@ namespace A.B {
   struct S { }
   interface I { (int, int) Pair(); }
   class P { public virtual void Run() { } }
-  class Q : P, I {
+  class R : P { public void Go() { base.Run(); } }
+  sealed class Q : P, I {
     public (int, int) Pair() => (1, 2);
     public (int, int) Other() => (1, 2);
     public void Go((int, int) t) {

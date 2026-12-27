@@ -75,7 +75,7 @@ pub(super) fn attr_fix(
             };
             unique::delete_repeat(node, text, &mine, key).map(|e| ("Delete the repeat", e))
         }
-        Check::Hyphenation { on } => {
+        Check::Hyphenation { on, .. } => {
             let target = if *on || a.directive {
                 a.parts().0?
             } else {

@@ -28,6 +28,13 @@ except ValueError:
     pass
 except (ValueError, TypeError):
     pass
+except KeyError:
+    pass
+except OSError as e:
+    pass
+except (EOFError  # why
+    ,):
+    pass
 assert False
 assert False, "message"
 assert 0

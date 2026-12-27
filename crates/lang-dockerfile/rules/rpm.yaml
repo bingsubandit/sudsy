@@ -84,7 +84,7 @@ category: suspicious
 id: zypper-yes
 family: run-command
 fix-kind: safe
-params: { program: 'zypper', args: 'install in remove rm source-install si patch', needs: '-n --non-interactive --no-confirm -y', fix-insert: ' -y', fix-title: 'Add -y' }
+params: { program: 'zypper', args: 'install in remove rm source-install si patch', needs: '-n --non-interactive --no-confirm -y', fix-args: 'install in remove rm', fix-insert: ' -y', fix-title: 'Add -y' }
 message: 'use zypper install -y to avoid a prompt'
 description: >-
   Reports a `zypper` command that asks for confirmation. That is `install` (`in`), `remove` (`rm`),

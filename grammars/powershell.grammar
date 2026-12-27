@@ -6,6 +6,7 @@ language powershell 10 "PowerShell"
 comments line "#" block "<#" "#>"
 roles
 case-insensitive
+rule comment-space exempt "#Requires"
 rule no-eval calls "Invoke-Expression" "iex"
 rule no-print calls "Write-Host"
 suppress disable-next-line "sudsy-disable-next-line"

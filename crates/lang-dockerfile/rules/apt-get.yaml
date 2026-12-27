@@ -20,7 +20,7 @@ options:
 ---
 id: apt-get-no-recommends
 family: run-command
-fix-kind: safe
+fix-kind: unsafe
 params: { program: 'apt-get', args: 'install', needs: '--no-install-recommends APT::Install-Recommends=false', fix-insert: ' --no-install-recommends', fix-title: 'Add --no-install-recommends' }
 message: 'use apt-get install --no-install-recommends'
 description: >-

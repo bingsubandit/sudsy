@@ -57,6 +57,11 @@ pub fn apply(text: &str, fixes: &[&Fix]) -> String {
     out
 }
 
+/// Is `fix` (by identity, not by value: two findings can carry equal fixes) one of `chosen`?
+fn picked(chosen: &[&Fix], fix: &Fix) -> bool {
+    chosen.iter().any(|c| std::ptr::eq(*c, fix))
+}
+
 /// What one run of the rules found.
 pub struct Analysis {
     pub diagnostics: Vec<Diagnostic>,
@@ -69,13 +74,15 @@ pub struct FixOutcome {
     pub text: String,
     pub applied: usize,
     pub iterations: usize,
-    /// Set when a round's result did not parse: that round is undone and the loop stops. Holds the
-    /// rules whose fixes were in it.
+    /// Set when a round's result did not parse: the rules whose fixes broke the parse are dropped
+    /// and named here; when the kept rules break it together, the round is undone, the loop stops
+    /// and all rules of the round are named.
     pub broke: Option<Vec<String>>,
 }
 
 /// Applies fixes of the kinds `applies` accepts until none are left. `analyze` runs the rules on
-/// a text.
+/// a text. A round whose result does not parse is retried rule by rule: the rules whose fixes
+/// break the parse are dropped (and named in `broke`), the others still apply.
 pub fn fix_loop<E>(
     text: String,
     applies: impl Fn(&Fix) -> bool,
@@ -87,32 +94,69 @@ pub fn fix_loop<E>(
         iterations: 0,
         broke: None,
     };
+    let mut dropped: Vec<String> = Vec::new();
     let mut analysis = analyze(&out.text)?;
     for _ in 0..MAX_ITERATIONS {
         if !analysis.parses {
             break;
         }
-        let chosen = select(&analysis.diagnostics, &applies);
+        let kept: Vec<Diagnostic>;
+        let diagnostics = if dropped.is_empty() {
+            &analysis.diagnostics
+        } else {
+            kept = (analysis.diagnostics.iter())
+                .filter(|d| !dropped.contains(&d.rule))
+                .cloned()
+                .collect();
+            &kept
+        };
+        let mut chosen = select(diagnostics, &applies);
         if chosen.is_empty() {
             break;
         }
-        let next = apply(&out.text, &chosen);
+        let mut next = apply(&out.text, &chosen);
         if next == out.text {
             break;
         }
-        out.iterations += 1;
-        let after = analyze(&next)?;
+        let mut after = analyze(&next)?;
         if !after.parses {
-            let mut rules: Vec<String> = analysis
-                .diagnostics
-                .iter()
-                .filter(|d| d.fixes.iter().any(|f| chosen.contains(&f)))
-                .map(|d| d.rule.clone())
+            let mut rules: Vec<&str> = (diagnostics.iter())
+                .filter(|d| d.fixes.iter().any(|f| picked(&chosen, f)))
+                .map(|d| d.rule.as_str())
                 .collect();
+            rules.sort_unstable();
             rules.dedup();
-            out.broke = Some(rules);
-            break;
+            let mut good: Vec<&Fix> = Vec::new();
+            let mut kept_rules: Vec<String> = Vec::new();
+            for rule in rules {
+                let group: Vec<&Fix> = (diagnostics.iter())
+                    .filter(|d| d.rule == rule)
+                    .flat_map(|d| d.fixes.iter())
+                    .filter(|f| picked(&chosen, f))
+                    .collect();
+                if analyze(&apply(&out.text, &group))?.parses {
+                    good.extend(group);
+                    kept_rules.push(rule.to_string());
+                } else {
+                    dropped.push(rule.to_string());
+                }
+            }
+            chosen = good;
+            out.broke = Some(dropped.clone());
+            if chosen.is_empty() {
+                return Ok(out);
+            }
+            next = apply(&out.text, &chosen);
+            // The kept rules together parse unless they interact; then the round is undone.
+            after = analyze(&next)?;
+            if !after.parses {
+                // Each rule parses alone, together they do not: all of them are named.
+                dropped.extend(kept_rules);
+                out.broke = Some(dropped);
+                return Ok(out);
+            }
         }
+        out.iterations += 1;
         out.applied += chosen.len();
         out.text = next;
         analysis = after;

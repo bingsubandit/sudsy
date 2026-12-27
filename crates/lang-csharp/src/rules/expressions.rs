@@ -265,7 +265,12 @@ rule! {
         };
         let bare = literal.trim_end_matches(letters);
         let range = significant_range(node, ctx.file.grammar);
-        let fix = (!has_comment_in(node, range, ctx)).then(|| {
+        // A literal with a suffix of its own (`0.1f`, `1UL`) has a value of that type: `(double)0.1f`
+        // is not `0.1D`.
+        // A real literal cast to `decimal` goes through `double` (`(decimal)1.10` is not `1.10M`).
+        let has_suffix = bare.len() != literal.len()
+            || (target == "decimal" && matches!(literal_kind, "float" | "double"));
+        let fix = (!has_comment_in(node, range, ctx) && !has_suffix).then(|| {
             let edit = Edit::replace(range, format!("{sign}{bare}{suffix}"));
             ("Use a literal suffix", vec![edit])
         });

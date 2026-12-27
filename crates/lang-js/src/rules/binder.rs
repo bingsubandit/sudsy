@@ -140,6 +140,7 @@ const CONST_FACTS: Facts = Facts {
     keyword: "let",
     declared: Flags::LET,
     replacement: "const",
+    dynamic: &["eval"],
 };
 
 /// `prefer-const`: a `let` that is written once, where it could be declared. The report is
@@ -149,7 +150,7 @@ pub(super) fn prefer_const(c: &Check, _n: &SyntaxNode, ctx: &mut RuleContext<'_>
         cx.s.symbol_ids()
             .filter_map(|id| {
                 let at = const_site(cx, id)?;
-                let fix = fix_at(cx.g, &cx.root, cx.s.symbol(id), at, &CONST_FACTS);
+                let fix = fix_at(cx.g, &cx.root, &cx.s, id, at, &CONST_FACTS);
                 Some((
                     (at, c.message.replace("{name}", &cx.s.symbol(id).name)),
                     fix,

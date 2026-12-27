@@ -46,12 +46,17 @@ fix-kind: safe
 ---
 id: attribute-hyphenation
 family: template
-params: { check: hyphenation, only: vue }
+params:
+  {
+    check: hyphenation,
+    only: vue,
+    keep: 'viewBox preserveAspectRatio attributeName attributeType baseFrequency calcMode clipPathUnits diffuseConstant edgeMode filterUnits gradientTransform gradientUnits kernelMatrix kernelUnitLength keyPoints keySplines keyTimes lengthAdjust limitingConeAngle markerHeight markerUnits markerWidth maskContentUnits maskUnits numOctaves pathLength patternContentUnits patternTransform patternUnits pointsAtX pointsAtY pointsAtZ preserveAlpha primitiveUnits refX refY repeatCount repeatDur requiredExtensions requiredFeatures specularConstant specularExponent spreadMethod startOffset stdDeviation stitchTiles surfaceScale systemLanguage tableValues targetX targetY textLength viewTarget xChannelSelector yChannelSelector zoomAndPan',
+  }
 fix-kind: safe
 message: "write the prop of a component in kebab-case (my-prop, not myProp)"
 description: >-
   Reports a prop of a component that is written in camelCase (`:cardTitle`). A component is a tag in
-  PascalCase or with a hyphen; HTML and SVG elements are not checked. Only in `.vue` files.
+  PascalCase or with a hyphen; HTML and SVG elements are not checked, nor are the camelCase attributes of SVG (`viewBox`). Only in `.vue` files.
 why: >-
   In a template the HTML parser lowercases attribute names, so only kebab-case reads the same in
   every kind of template, and one style keeps the props easy to search for.

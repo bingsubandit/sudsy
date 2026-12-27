@@ -382,6 +382,25 @@ pub fn expect(
         actual, expected,
         "diagnostics (line, column, length, rule) differ from the annotations in:\n{text}"
     );
+    // A fix is never trusted more than the rule's registry entry says (docs/ai/rules/fixes.md).
+    for d in lint_with(provider, extensions, path, &text, rules) {
+        let Some(declared) = provider
+            .rules()
+            .iter()
+            .find(|r| r.meta().id == d.rule)
+            .and_then(|r| r.meta().fix)
+        else {
+            continue;
+        };
+        for f in &d.fixes {
+            assert!(
+                f.kind <= declared,
+                "rule `{}` offers a {:?} fix but its registry entry says {declared:?}",
+                d.rule,
+                f.kind
+            );
+        }
+    }
     text
 }
 

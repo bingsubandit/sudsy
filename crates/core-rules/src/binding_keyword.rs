@@ -10,7 +10,7 @@
 //! reads: rule:prefer-const
 
 use crate::Edit;
-use core_semantics::scopes::{Flags, Symbol};
+use core_semantics::scopes::{Flags, Model, SymbolId};
 use core_syntax::{Grammar, SyntaxKind, SyntaxNode, SyntaxNodeExt, TextRange};
 
 /// What a language says about its declarations.
@@ -29,6 +29,9 @@ pub struct Facts<'a> {
     /// The flag of a declaration made with the mutable keyword.
     pub declared: Flags,
     pub replacement: &'a str,
+    /// Names of functions that can assign any name of the scope they are called in (`eval`): no
+    /// fix for a name such a call can reach.
+    pub dynamic: &'a [&'a str],
 }
 
 /// The edit that makes the declaration of `declarator` immutable, when it can be done.
@@ -59,11 +62,13 @@ pub fn immutable_keyword(g: &Grammar, declarator: &SyntaxNode, facts: &Facts) ->
 pub fn fix_at(
     g: &Grammar,
     root: &SyntaxNode,
-    sym: &Symbol,
+    scopes: &Model,
+    id: SymbolId,
     at: TextRange,
     facts: &Facts,
 ) -> Option<Vec<Edit>> {
-    if !sym.decls.iter().any(|d| d.name == at) {
+    let sym = scopes.symbol(id);
+    if !sym.decls.iter().any(|d| d.name == at) || scopes.reached_by(id, facts.dynamic) {
         return None;
     }
     let decl = sym

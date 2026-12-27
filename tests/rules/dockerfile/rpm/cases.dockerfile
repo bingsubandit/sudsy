@@ -28,3 +28,5 @@ RUN zypper install -y curl
 RUN zypper dist-upgrade
 ^^^^^^^^^^^^^^^^^^^^^^^ zypper-no-dist-upgrade
 RUN zypper -n in curl=1 && zypper cc
+RUN zypper si curl
+^^^^^^^^^^^^^^^^^^ zypper-yes

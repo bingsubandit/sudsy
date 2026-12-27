@@ -1379,24 +1379,18 @@
     {
       "category": "style",
       "default_level": "off",
-      "description": "Reports a block comment that fits on one line and ends its line (`/* text */`): it is written as a line comment. Documentation comments (`/**`), empty comments, comments with code after them on the same line and languages without a line comment marker are not reported. The fix turns it into a line comment.",
+      "description": "Reports a block comment that fits on one line and ends its line (`/* text */`): it is written as a line comment. Documentation comments (`/**`), empty comments, comments with code after them on the same line and languages without a line comment marker are not reported. The fix turns it into a line comment, except for `/*!`, `/*+`, a comment ending in a backslash or holding `?>`, and in CSS, SCSS and Less.",
       "example": {
         "config": null,
-        "fixed": "import b.B\nimport a.A\n\nfun f(x: Int) = when (x) {\n    1 -> {\n        foo()\n    }\n\n    2 -> bar()\n    else -> baz()\n}\n\n// one line\nval a = 1\n",
-        "input": "import b.B\nimport a.A\n\nfun f(x: Int) = when (x) {\n    1 -> {\n        foo()\n    }\n\n    2 -> bar()\n    else -> baz()\n}\n\n/* one line */\nval a = 1\n",
-        "language": "kotlin",
-        "other_lines": [
-          1,
-          2,
-          4,
-          9,
-          10
-        ],
+        "fixed": null,
+        "input": "/* plain */\na { color: red; }\n",
+        "language": "css",
+        "other_lines": [],
         "spans": [
           {
             "column": 1,
-            "length": 14,
-            "line": 13
+            "length": 11,
+            "line": 1
           }
         ]
       },
@@ -1993,7 +1987,7 @@
       "description": "Reports a comment that disables rules of another tool (`# rubocop:disable Foo/Bar`) by a `Group/Name` whose group the tool does not have, for example the group of an extension that is not installed. A name inside a known group is not checked (the groups are listed in the grammar's `suppress directive-group` rows).",
       "example": {
         "config": null,
-        "fixed": "x = true\ny = :ok\nz = 'a #{b}'\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\na = a\n@b ||= @b\nc = d\nf == 0.1\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
+        "fixed": "x = true\ny = :ok\nz = \"a #{b}\"\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\nc = d\n((f) - (0.1)).abs < Float::EPSILON\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
         "input": "x = :true\ny = :ok\nz = 'a #{b}'\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\na = a\n@b ||= @b\nc = d\nf == 0.1\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
         "language": "ruby",
         "other_lines": [
@@ -4142,15 +4136,15 @@
       "description": "Reports `+` and `-` inside `calc()` that lack whitespace on one or both sides (`calc(1px+2px)`), on the operator.",
       "example": {
         "config": null,
-        "fixed": "a {\n  width: calc(-#{$x} + 10px);\n  width: calc(10px + -#{$x});\n  width: calc(10px - -$x);\n  width: calc(10px - #{$x});\n}\n",
-        "input": "a {\n  width: calc(-#{$x} + 10px);\n  width: calc(10px + -#{$x});\n  width: calc(10px - -$x);\n  width: calc(10px -#{$x});\n}\n",
+        "fixed": "a {\n  width: calc(-#{$x} + 10px);\n  width: calc(10px + -#{$x});\n  width: calc(10px - -$x);\n  width: calc(10px -#{$x});\n  width: calc(100% - var(--#{$p}-1));\n  width: calc(1px + 2px);\n}\n",
+        "input": "a {\n  width: calc(-#{$x} + 10px);\n  width: calc(10px + -#{$x});\n  width: calc(10px - -$x);\n  width: calc(10px -#{$x});\n  width: calc(100% - var(--#{$p}-1));\n  width: calc(1px+2px);\n}\n",
         "language": "css",
         "other_lines": [],
         "spans": [
           {
-            "column": 20,
+            "column": 18,
             "length": 1,
-            "line": 5
+            "line": 7
           }
         ]
       },
@@ -9866,11 +9860,14 @@
       "description": "Reports an `apt-get install` that also installs recommended packages. `--no-install-recommends` (or `-o APT::Install-Recommends=false`) stops that. Other `apt-get` commands are not checked.",
       "example": {
         "config": null,
-        "fixed": "FROM debian:12\nRUN apt-get update && apt-get install --no-install-recommends -y curl\nRUN apt-get install --no-install-recommends -y curl=7.88 wget=1.21\nRUN apt-get install -y --no-install-recommends curl\nRUN apt-get install --no-install-recommends -qq -y -t stable curl=7.88\nRUN apt-get -y install --no-install-recommends foo/stable\nRUN apt-get install --no-install-recommends -yq ./a.deb\nRUN apt-get install --no-install-recommends --yes \\\n    curl \\\n    git\nRUN apt-get update\n\n# a blank line or a comment before an instruction does not hide it\nRUN apt-get install --no-install-recommends -y curl=7.88\n",
-        "input": "FROM debian:12\nRUN apt-get update && apt-get install curl\nRUN apt-get install -y curl=7.88 wget=1.21\nRUN apt-get install -y --no-install-recommends curl\nRUN apt-get install -qq -y -t stable curl=7.88\nRUN apt-get -y install foo/stable\nRUN apt-get install -yq ./a.deb\nRUN apt-get install --yes \\\n    curl \\\n    git\nRUN apt-get update\n\n# a blank line or a comment before an instruction does not hide it\nRUN apt-get install -y curl=7.88\n",
+        "fixed": "FROM debian:12\nRUN apt-get update && apt-get install -y curl\nRUN apt-get install -y curl=7.88 wget=1.21\nRUN apt-get install -y --no-install-recommends curl\nRUN apt-get install -qq -y -t stable curl=7.88\nRUN apt-get -y install foo/stable\nRUN apt-get install -yq ./a.deb\nRUN apt-get install --yes \\\n    curl \\\n    git\nRUN apt-get update\n\n# a blank line or a comment before an instruction does not hide it\nRUN apt-get install -y curl=7.88\n\nRUN echo \"apt-get install\" && apt-get install -y --no-install-recommends curl=1\nRUN apt-get install -y --no-install-recommends curl=1 && apt-get install -y --no-install-recommends git=1\nRUN true && \\\n    # apt-get install\n    apt-get install -y --no-install-recommends curl=1\n",
+        "input": "FROM debian:12\nRUN apt-get update && apt-get install curl\nRUN apt-get install -y curl=7.88 wget=1.21\nRUN apt-get install -y --no-install-recommends curl\nRUN apt-get install -qq -y -t stable curl=7.88\nRUN apt-get -y install foo/stable\nRUN apt-get install -yq ./a.deb\nRUN apt-get install --yes \\\n    curl \\\n    git\nRUN apt-get update\n\n# a blank line or a comment before an instruction does not hide it\nRUN apt-get install -y curl=7.88\n\nRUN echo \"apt-get install\" && apt-get install --no-install-recommends curl=1\nRUN apt-get install -y --no-install-recommends curl=1 && apt-get install --no-install-recommends git=1\nRUN true && \\\n    # apt-get install\n    apt-get install --no-install-recommends curl=1\n",
         "language": "dockerfile",
         "other_lines": [
-          4
+          4,
+          16,
+          17,
+          18
         ],
         "spans": [
           {
@@ -9910,7 +9907,7 @@
           }
         ]
       },
-      "fix": "safe",
+      "fix": "unsafe",
       "id": "apt-get-no-recommends",
       "languages": [
         "dockerfile"
@@ -9935,15 +9932,18 @@
       "description": "Reports an `apt-get install` of a package without a version. A package is pinned when its name has `=` (`curl=7.88.1-10`) or `/` (`curl/stable`, a release), or when it is a `.deb` file. The value of `-t` or `--target-release` is not taken for a package. A variable such as `$PKGS` counts as unpinned.",
       "example": {
         "config": null,
-        "fixed": "FROM debian:12\nRUN apt-get update && apt-get install --no-install-recommends -y curl\nRUN apt-get install --no-install-recommends -y curl=7.88 wget=1.21\nRUN apt-get install -y --no-install-recommends curl\nRUN apt-get install --no-install-recommends -qq -y -t stable curl=7.88\nRUN apt-get -y install --no-install-recommends foo/stable\nRUN apt-get install --no-install-recommends -yq ./a.deb\nRUN apt-get install --no-install-recommends --yes \\\n    curl \\\n    git\nRUN apt-get update\n\n# a blank line or a comment before an instruction does not hide it\nRUN apt-get install --no-install-recommends -y curl=7.88\n",
-        "input": "FROM debian:12\nRUN apt-get update && apt-get install curl\nRUN apt-get install -y curl=7.88 wget=1.21\nRUN apt-get install -y --no-install-recommends curl\nRUN apt-get install -qq -y -t stable curl=7.88\nRUN apt-get -y install foo/stable\nRUN apt-get install -yq ./a.deb\nRUN apt-get install --yes \\\n    curl \\\n    git\nRUN apt-get update\n\n# a blank line or a comment before an instruction does not hide it\nRUN apt-get install -y curl=7.88\n",
+        "fixed": "FROM debian:12\nRUN apt-get update && apt-get install -y curl\nRUN apt-get install -y curl=7.88 wget=1.21\nRUN apt-get install -y --no-install-recommends curl\nRUN apt-get install -qq -y -t stable curl=7.88\nRUN apt-get -y install foo/stable\nRUN apt-get install -yq ./a.deb\nRUN apt-get install --yes \\\n    curl \\\n    git\nRUN apt-get update\n\n# a blank line or a comment before an instruction does not hide it\nRUN apt-get install -y curl=7.88\n\nRUN echo \"apt-get install\" && apt-get install -y --no-install-recommends curl=1\nRUN apt-get install -y --no-install-recommends curl=1 && apt-get install -y --no-install-recommends git=1\nRUN true && \\\n    # apt-get install\n    apt-get install -y --no-install-recommends curl=1\n",
+        "input": "FROM debian:12\nRUN apt-get update && apt-get install curl\nRUN apt-get install -y curl=7.88 wget=1.21\nRUN apt-get install -y --no-install-recommends curl\nRUN apt-get install -qq -y -t stable curl=7.88\nRUN apt-get -y install foo/stable\nRUN apt-get install -yq ./a.deb\nRUN apt-get install --yes \\\n    curl \\\n    git\nRUN apt-get update\n\n# a blank line or a comment before an instruction does not hide it\nRUN apt-get install -y curl=7.88\n\nRUN echo \"apt-get install\" && apt-get install --no-install-recommends curl=1\nRUN apt-get install -y --no-install-recommends curl=1 && apt-get install --no-install-recommends git=1\nRUN true && \\\n    # apt-get install\n    apt-get install --no-install-recommends curl=1\n",
         "language": "dockerfile",
         "other_lines": [
           3,
           5,
           6,
           7,
-          14
+          14,
+          16,
+          17,
+          18
         ],
         "spans": [
           {
@@ -9988,8 +9988,8 @@
       "description": "Reports an `apt-get install` that does not answer apt's prompts. The flags that do are `-y`, `--yes`, `--assume-yes` and `-qq` (also `-q=2` and `--quiet` twice), which implies yes; they may stand anywhere in the command (`apt-get -y install` is fine). Other `apt-get` commands are not checked, and neither is a dry run (`-s`, `--simulate`, `--dry-run`).",
       "example": {
         "config": null,
-        "fixed": "FROM debian:12\nRUN apt-get update && apt-get install --no-install-recommends -y curl\nRUN apt-get install --no-install-recommends -y curl=7.88 wget=1.21\nRUN apt-get install -y --no-install-recommends curl\nRUN apt-get install --no-install-recommends -qq -y -t stable curl=7.88\nRUN apt-get -y install --no-install-recommends foo/stable\nRUN apt-get install --no-install-recommends -yq ./a.deb\nRUN apt-get install --no-install-recommends --yes \\\n    curl \\\n    git\nRUN apt-get update\n\n# a blank line or a comment before an instruction does not hide it\nRUN apt-get install --no-install-recommends -y curl=7.88\n",
-        "input": "FROM debian:12\nRUN apt-get update && apt-get install curl\nRUN apt-get install -y curl=7.88 wget=1.21\nRUN apt-get install -y --no-install-recommends curl\nRUN apt-get install -qq -y -t stable curl=7.88\nRUN apt-get -y install foo/stable\nRUN apt-get install -yq ./a.deb\nRUN apt-get install --yes \\\n    curl \\\n    git\nRUN apt-get update\n\n# a blank line or a comment before an instruction does not hide it\nRUN apt-get install -y curl=7.88\n",
+        "fixed": "FROM debian:12\nRUN apt-get update && apt-get install -y curl\nRUN apt-get install -y curl=7.88 wget=1.21\nRUN apt-get install -y --no-install-recommends curl\nRUN apt-get install -qq -y -t stable curl=7.88\nRUN apt-get -y install foo/stable\nRUN apt-get install -yq ./a.deb\nRUN apt-get install --yes \\\n    curl \\\n    git\nRUN apt-get update\n\n# a blank line or a comment before an instruction does not hide it\nRUN apt-get install -y curl=7.88\n\nRUN echo \"apt-get install\" && apt-get install -y --no-install-recommends curl=1\nRUN apt-get install -y --no-install-recommends curl=1 && apt-get install -y --no-install-recommends git=1\nRUN true && \\\n    # apt-get install\n    apt-get install -y --no-install-recommends curl=1\n",
+        "input": "FROM debian:12\nRUN apt-get update && apt-get install curl\nRUN apt-get install -y curl=7.88 wget=1.21\nRUN apt-get install -y --no-install-recommends curl\nRUN apt-get install -qq -y -t stable curl=7.88\nRUN apt-get -y install foo/stable\nRUN apt-get install -yq ./a.deb\nRUN apt-get install --yes \\\n    curl \\\n    git\nRUN apt-get update\n\n# a blank line or a comment before an instruction does not hide it\nRUN apt-get install -y curl=7.88\n\nRUN echo \"apt-get install\" && apt-get install --no-install-recommends curl=1\nRUN apt-get install -y --no-install-recommends curl=1 && apt-get install --no-install-recommends git=1\nRUN true && \\\n    # apt-get install\n    apt-get install --no-install-recommends curl=1\n",
         "language": "dockerfile",
         "other_lines": [
           3,
@@ -10005,6 +10005,21 @@
             "column": 1,
             "length": 42,
             "line": 2
+          },
+          {
+            "column": 1,
+            "length": 76,
+            "line": 16
+          },
+          {
+            "column": 1,
+            "length": 102,
+            "line": 17
+          },
+          {
+            "column": 1,
+            "length": 1,
+            "line": 18
           }
         ]
       },
@@ -10297,15 +10312,16 @@
       "description": "Reports a `RUN` that installs with dnf and does not clean the cache. It runs `dnf install`, `upgrade` or `reinstall` (also `microdnf`, and the short forms `in`, `up`, `rei`) and has no `dnf clean all` or `microdnf clean all` after it in the same `RUN`. An `rm -rf /var/cache/libdnf5*` written exactly so is accepted as well.",
       "example": {
         "config": null,
-        "fixed": "FROM fedora:40\nRUN yum install -y curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install -y curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install -y curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
-        "input": "FROM fedora:40\nRUN yum install curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
+        "fixed": "FROM fedora:40\nRUN yum install -y curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install -y curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install -y curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\nRUN zypper si curl\n",
+        "input": "FROM fedora:40\nRUN yum install curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\nRUN zypper si curl\n",
         "language": "dockerfile",
         "other_lines": [
           2,
           10,
           11,
           13,
-          14
+          14,
+          16
         ],
         "spans": [
           {
@@ -10350,8 +10366,8 @@
       "description": "Reports a `dnf install`, `dnf groupinstall` or `dnf localinstall` (also with `microdnf`) without `-y` or `--assumeyes`.",
       "example": {
         "config": null,
-        "fixed": "FROM fedora:40\nRUN yum install -y curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install -y curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install -y curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
-        "input": "FROM fedora:40\nRUN yum install curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
+        "fixed": "FROM fedora:40\nRUN yum install -y curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install -y curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install -y curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\nRUN zypper si curl\n",
+        "input": "FROM fedora:40\nRUN yum install curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\nRUN zypper si curl\n",
         "language": "dockerfile",
         "other_lines": [
           2,
@@ -10360,7 +10376,8 @@
           10,
           11,
           13,
-          14
+          14,
+          16
         ],
         "spans": [
           {
@@ -11702,15 +11719,16 @@
       "description": "Reports a `yum install`, `dnf install` or `microdnf install` of a package without a version. A package is pinned when it is written `name-version` (`curl-7.88.1`: a digit after a dash), is a `.rpm` file or contains a variable. Commands with `module` or `group` are not checked.",
       "example": {
         "config": null,
-        "fixed": "FROM fedora:40\nRUN yum install -y curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install -y curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install -y curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
-        "input": "FROM fedora:40\nRUN yum install curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
+        "fixed": "FROM fedora:40\nRUN yum install -y curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install -y curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install -y curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\nRUN zypper si curl\n",
+        "input": "FROM fedora:40\nRUN yum install curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\nRUN zypper si curl\n",
         "language": "dockerfile",
         "other_lines": [
           7,
           9,
           11,
           13,
-          14
+          14,
+          16
         ],
         "spans": [
           {
@@ -12137,8 +12155,8 @@
       "description": "Reports a `RUN` that installs with yum and does not clean the cache. It runs `yum install` and has no `yum clean all` after it in the same `RUN`. An `rm -rf /var/cache/yum/*` written exactly so is accepted as well.",
       "example": {
         "config": null,
-        "fixed": "FROM fedora:40\nRUN yum install -y curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install -y curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install -y curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
-        "input": "FROM fedora:40\nRUN yum install curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
+        "fixed": "FROM fedora:40\nRUN yum install -y curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install -y curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install -y curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\nRUN zypper si curl\n",
+        "input": "FROM fedora:40\nRUN yum install curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\nRUN zypper si curl\n",
         "language": "dockerfile",
         "other_lines": [
           6,
@@ -12147,7 +12165,8 @@
           10,
           11,
           13,
-          14
+          14,
+          16
         ],
         "spans": [
           {
@@ -12182,8 +12201,8 @@
       "description": "Reports a `yum install`, `yum groupinstall` or `yum localinstall` without `-y` or `--assumeyes`.",
       "example": {
         "config": null,
-        "fixed": "FROM fedora:40\nRUN yum install -y curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install -y curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install -y curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
-        "input": "FROM fedora:40\nRUN yum install curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
+        "fixed": "FROM fedora:40\nRUN yum install -y curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install -y curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install -y curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\nRUN zypper si curl\n",
+        "input": "FROM fedora:40\nRUN yum install curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\nRUN zypper si curl\n",
         "language": "dockerfile",
         "other_lines": [
           6,
@@ -12192,7 +12211,8 @@
           10,
           11,
           13,
-          14
+          14,
+          16
         ],
         "spans": [
           {
@@ -12227,8 +12247,8 @@
       "description": "Reports a `RUN` that installs with zypper and does not clean the cache. It runs `zypper install` (`in`) and has no `zypper clean` or `zypper cc` after it in the same `RUN`. A `RUN` with a `--mount` of type `cache` or `tmpfs` on `/var/cache/zypp` is not reported.",
       "example": {
         "config": null,
-        "fixed": "FROM fedora:40\nRUN yum install -y curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install -y curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install -y curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
-        "input": "FROM fedora:40\nRUN yum install curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
+        "fixed": "FROM fedora:40\nRUN yum install -y curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install -y curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install -y curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\nRUN zypper si curl\n",
+        "input": "FROM fedora:40\nRUN yum install curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\nRUN zypper si curl\n",
         "language": "dockerfile",
         "other_lines": [
           2,
@@ -12236,7 +12256,8 @@
           7,
           9,
           10,
-          14
+          14,
+          16
         ],
         "spans": [
           {
@@ -12276,8 +12297,8 @@
       "description": "Reports a `zypper dist-upgrade` (or `dup`).",
       "example": {
         "config": null,
-        "fixed": "FROM fedora:40\nRUN yum install -y curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install -y curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install -y curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
-        "input": "FROM fedora:40\nRUN yum install curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
+        "fixed": "FROM fedora:40\nRUN yum install -y curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install -y curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install -y curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\nRUN zypper si curl\n",
+        "input": "FROM fedora:40\nRUN yum install curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\nRUN zypper si curl\n",
         "language": "dockerfile",
         "other_lines": [
           2,
@@ -12286,7 +12307,8 @@
           9,
           10,
           11,
-          13
+          13,
+          16
         ],
         "spans": [
           {
@@ -12321,8 +12343,8 @@
       "description": "Reports a `zypper install` (`in`) of a package without a version. A package is pinned when its name has `=`, `<` or `>` (`curl=7.88.1`) or when it is a `.rpm` file.",
       "example": {
         "config": null,
-        "fixed": "FROM fedora:40\nRUN yum install -y curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install -y curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install -y curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
-        "input": "FROM fedora:40\nRUN yum install curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
+        "fixed": "FROM fedora:40\nRUN yum install -y curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install -y curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install -y curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\nRUN zypper si curl\n",
+        "input": "FROM fedora:40\nRUN yum install curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\nRUN zypper si curl\n",
         "language": "dockerfile",
         "other_lines": [
           2,
@@ -12330,7 +12352,8 @@
           7,
           9,
           10,
-          14
+          14,
+          16
         ],
         "spans": [
           {
@@ -12370,8 +12393,8 @@
       "description": "Reports a `zypper` command that asks for confirmation. That is `install` (`in`), `remove` (`rm`), `source-install` (`si`) or `patch` without `-n`, `--non-interactive`, `--no-confirm` or `-y`.",
       "example": {
         "config": null,
-        "fixed": "FROM fedora:40\nRUN yum install -y curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install -y curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install -y curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
-        "input": "FROM fedora:40\nRUN yum install curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\n",
+        "fixed": "FROM fedora:40\nRUN yum install -y curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install -y curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install -y curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\nRUN zypper si curl\n",
+        "input": "FROM fedora:40\nRUN yum install curl\nRUN yum install -y curl-7.0 && yum clean all\nRUN yum install -y curl-7.0 && rm -rf /var/cache/yum/*\nRUN yum install -y nginx-1.2 && yum clean all\nRUN dnf install curl\nRUN dnf install -y curl-7.0\nRUN dnf install -y curl-7.0 && dnf clean all\nRUN microdnf install -y curl-7.0\nRUN dnf install -y ./a.rpm && dnf clean all\nRUN zypper install curl\nRUN zypper install -y curl=7.0 && zypper clean\nRUN zypper install -y curl\nRUN zypper dist-upgrade\nRUN zypper -n in curl=1 && zypper cc\nRUN zypper si curl\n",
         "language": "dockerfile",
         "other_lines": [
           2,
@@ -12387,6 +12410,11 @@
             "column": 1,
             "length": 23,
             "line": 11
+          },
+          {
+            "column": 1,
+            "length": 18,
+            "line": 16
           }
         ]
       },
@@ -14982,18 +15010,19 @@
     {
       "category": "style",
       "default_level": "off",
-      "description": "Reports a list item read with the legacy dot syntax, `a.0`. The fix writes `a[0]`.",
+      "description": "Reports a list item read with the legacy dot syntax, `a.0`. The fix writes `a[0]`, except after an attribute splat (`a.*.b.0`), where `[0]` is another value.",
       "example": {
         "config": null,
-        "fixed": "resource \"a\" \"b\" {\n  name = var.name\n  tags = [var.a, \"x-${var.b}\", \"${var.c}${var.d}\"]\n  id   = var.e\n  raw  = \"${~ var.f ~}\"\n  id2  = aws_instance.web[0].id\n  all  = aws_instance.web[0].id\n  ids  = aws_instance.web.*.id\n  num  = local.versions[1][2]\n  key  = { (var.k) = 1 }\n  sum  = 1 + \"${var.n}\"\n}\n",
-        "input": "resource \"a\" \"b\" {\n  name = \"${var.name}\"\n  tags = [\"${var.a}\", \"x-${var.b}\", \"${var.c}${var.d}\"]\n  id   = \"${ var.e }\"\n  raw  = \"${~ var.f ~}\"\n  id2  = aws_instance.web.0.id\n  all  = aws_instance.web[0].id\n  ids  = aws_instance.web.*.id\n  num  = local.versions.1.2\n  key  = { \"${var.k}\" = 1 }\n  sum  = 1 + \"${var.n}\"\n}\n",
+        "fixed": "resource \"a\" \"b\" {\n  name = var.name\n  tags = [var.a, \"x-${var.b}\", \"${var.c}${var.d}\"]\n  id   = var.e\n  raw  = \"${~ var.f ~}\"\n  id2  = aws_instance.web[0].id\n  all  = aws_instance.web[0].id\n  ids  = aws_instance.web.*.id\n  one  = aws_instance.web.*.id.0\n  num  = local.versions[1][2]\n  key  = { (var.k) = 1 }\n  multi = \"${\n    var.c ?\n    1 : 2\n  }\"\n  sum  = 1 + \"${var.n}\"\n}\n",
+        "input": "resource \"a\" \"b\" {\n  name = \"${var.name}\"\n  tags = [\"${var.a}\", \"x-${var.b}\", \"${var.c}${var.d}\"]\n  id   = \"${ var.e }\"\n  raw  = \"${~ var.f ~}\"\n  id2  = aws_instance.web.0.id\n  all  = aws_instance.web[0].id\n  ids  = aws_instance.web.*.id\n  one  = aws_instance.web.*.id.0\n  num  = local.versions.1.2\n  key  = { \"${var.k}\" = 1 }\n  multi = \"${\n    var.c ?\n    1 : 2\n  }\"\n  sum  = 1 + \"${var.n}\"\n}\n",
         "language": "hcl",
         "other_lines": [
           2,
           3,
           4,
-          10,
-          11
+          11,
+          12,
+          16
         ],
         "spans": [
           {
@@ -15002,14 +15031,19 @@
             "line": 6
           },
           {
-            "column": 24,
+            "column": 31,
             "length": 2,
             "line": 9
           },
           {
+            "column": 24,
+            "length": 2,
+            "line": 10
+          },
+          {
             "column": 26,
             "length": 2,
-            "line": 9
+            "line": 10
           }
         ]
       },
@@ -15038,12 +15072,13 @@
       "description": "Reports a string that is one interpolation, `\"${var.a}\"`, where the expression alone does. The fix writes the expression. It is not reported in Nomad job files (`.nomad`, `.nomad.hcl`), whose agent fills those in at run time.",
       "example": {
         "config": null,
-        "fixed": "resource \"a\" \"b\" {\n  name = var.name\n  tags = [var.a, \"x-${var.b}\", \"${var.c}${var.d}\"]\n  id   = var.e\n  raw  = \"${~ var.f ~}\"\n  id2  = aws_instance.web[0].id\n  all  = aws_instance.web[0].id\n  ids  = aws_instance.web.*.id\n  num  = local.versions[1][2]\n  key  = { (var.k) = 1 }\n  sum  = 1 + \"${var.n}\"\n}\n",
-        "input": "resource \"a\" \"b\" {\n  name = \"${var.name}\"\n  tags = [\"${var.a}\", \"x-${var.b}\", \"${var.c}${var.d}\"]\n  id   = \"${ var.e }\"\n  raw  = \"${~ var.f ~}\"\n  id2  = aws_instance.web.0.id\n  all  = aws_instance.web[0].id\n  ids  = aws_instance.web.*.id\n  num  = local.versions.1.2\n  key  = { \"${var.k}\" = 1 }\n  sum  = 1 + \"${var.n}\"\n}\n",
+        "fixed": "resource \"a\" \"b\" {\n  name = var.name\n  tags = [var.a, \"x-${var.b}\", \"${var.c}${var.d}\"]\n  id   = var.e\n  raw  = \"${~ var.f ~}\"\n  id2  = aws_instance.web[0].id\n  all  = aws_instance.web[0].id\n  ids  = aws_instance.web.*.id\n  one  = aws_instance.web.*.id.0\n  num  = local.versions[1][2]\n  key  = { (var.k) = 1 }\n  multi = \"${\n    var.c ?\n    1 : 2\n  }\"\n  sum  = 1 + \"${var.n}\"\n}\n",
+        "input": "resource \"a\" \"b\" {\n  name = \"${var.name}\"\n  tags = [\"${var.a}\", \"x-${var.b}\", \"${var.c}${var.d}\"]\n  id   = \"${ var.e }\"\n  raw  = \"${~ var.f ~}\"\n  id2  = aws_instance.web.0.id\n  all  = aws_instance.web[0].id\n  ids  = aws_instance.web.*.id\n  one  = aws_instance.web.*.id.0\n  num  = local.versions.1.2\n  key  = { \"${var.k}\" = 1 }\n  multi = \"${\n    var.c ?\n    1 : 2\n  }\"\n  sum  = 1 + \"${var.n}\"\n}\n",
         "language": "hcl",
         "other_lines": [
           6,
-          9
+          9,
+          10
         ],
         "spans": [
           {
@@ -15064,12 +15099,17 @@
           {
             "column": 12,
             "length": 10,
-            "line": 10
+            "line": 11
+          },
+          {
+            "column": 11,
+            "length": 1,
+            "line": 12
           },
           {
             "column": 14,
             "length": 10,
-            "line": 11
+            "line": 16
           }
         ]
       },
@@ -16573,30 +16613,24 @@
       "description": "Reports a `@ts-ignore` comment, a `@ts-nocheck` comment before the first statement, and a `@ts-expect-error` comment whose description is shorter than three characters (`// @ts-expect-error: the API types are wrong` is fine). Line and block comments are read. `@ts-check` is not reported.",
       "example": {
         "config": null,
-        "fixed": null,
-        "input": "let a = 1;\n// @ts-ignore\na = \"\";\n// @ts-expect-error\na = \"\";\n// @ts-expect-error: not a number\na = \"\";\n/* @ts-ignore */\n/**\n * @ts-expect-error\n */\n// @ts-check\n// @ts-nocheck\n/// @ts-ignore\n",
+        "fixed": "// note\nlet a = 1;\n/*! license */\n/*+ hint */\n/* a \\ */\n/* ?> */\n/* eslint-disable no-console */\n/*global foo*/\n/* @ts-ignore */\n/* prettier-ignore */\n",
+        "input": "/* note */\nlet a = 1;\n/*! license */\n/*+ hint */\n/* a \\ */\n/* ?> */\n/* eslint-disable no-console */\n/*global foo*/\n/* @ts-ignore */\n/* prettier-ignore */\n",
         "language": "js",
-        "other_lines": [],
+        "other_lines": [
+          1,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          10
+        ],
         "spans": [
           {
             "column": 1,
-            "length": 13,
-            "line": 2
-          },
-          {
-            "column": 1,
-            "length": 19,
-            "line": 4
-          },
-          {
-            "column": 1,
             "length": 16,
-            "line": 8
-          },
-          {
-            "column": 1,
-            "length": 14,
-            "line": 14
+            "line": 9
           }
         ]
       },
@@ -23524,7 +23558,7 @@
           }
         ]
       },
-      "fix": "safe",
+      "fix": "unsafe",
       "id": "indented-process",
       "languages": [
         "procfile"
@@ -24875,8 +24909,8 @@
       "description": "Reports an `assert` whose test is the literal `False`, with or without a message.",
       "example": {
         "config": null,
-        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
-        "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
+        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\nexcept KeyError:\n    pass\nexcept OSError as e:\n    pass\nexcept (EOFError  # why\n    ,):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
+        "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\nexcept(KeyError,):\n    pass\nexcept (OSError,)as e:\n    pass\nexcept (EOFError  # why\n    ,):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
         "language": "python",
         "other_lines": [
           7,
@@ -24884,18 +24918,21 @@
           15,
           19,
           22,
-          27
+          27,
+          31,
+          33,
+          35
         ],
         "spans": [
           {
             "column": 1,
             "length": 12,
-            "line": 31
+            "line": 38
           },
           {
             "column": 1,
             "length": 23,
-            "line": 32
+            "line": 39
           }
         ]
       },
@@ -25837,8 +25874,8 @@
       "description": "Reports a call in the default value of a parameter. Calls in a lambda, and calls of immutable builtins such as `tuple`, are not reported.",
       "example": {
         "config": null,
-        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
-        "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
+        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\nexcept KeyError:\n    pass\nexcept OSError as e:\n    pass\nexcept (EOFError  # why\n    ,):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
+        "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\nexcept(KeyError,):\n    pass\nexcept (OSError,)as e:\n    pass\nexcept (EOFError  # why\n    ,):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
         "language": "python",
         "other_lines": [
           15,
@@ -25846,7 +25883,10 @@
           22,
           27,
           31,
-          32
+          33,
+          35,
+          38,
+          39
         ],
         "spans": [
           {
@@ -26061,8 +26101,8 @@
       "description": "Reports `getattr(x, \"name\")` with a literal name that is a valid identifier and two arguments.",
       "example": {
         "config": null,
-        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
-        "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
+        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\nexcept KeyError:\n    pass\nexcept OSError as e:\n    pass\nexcept (EOFError  # why\n    ,):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
+        "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\nexcept(KeyError,):\n    pass\nexcept (OSError,)as e:\n    pass\nexcept (EOFError  # why\n    ,):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
         "language": "python",
         "other_lines": [
           7,
@@ -26071,7 +26111,10 @@
           22,
           27,
           31,
-          32
+          33,
+          35,
+          38,
+          39
         ],
         "spans": [
           {
@@ -27141,8 +27184,8 @@
       "description": "Reports a parameter whose default is a list, dict or set: a literal, a comprehension, or a call of `list()`, `dict()`, `set()`, `collections.deque()` and the like. A parameter annotated with an immutable type is left alone.",
       "example": {
         "config": null,
-        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
-        "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
+        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\nexcept KeyError:\n    pass\nexcept OSError as e:\n    pass\nexcept (EOFError  # why\n    ,):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
+        "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\nexcept(KeyError,):\n    pass\nexcept (OSError,)as e:\n    pass\nexcept (EOFError  # why\n    ,):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
         "language": "python",
         "other_lines": [
           11,
@@ -27151,7 +27194,10 @@
           22,
           27,
           31,
-          32
+          33,
+          35,
+          38,
+          39
         ],
         "spans": [
           {
@@ -28617,8 +28663,8 @@
       "description": "Reports an `except` clause that names a tuple of one exception, `except (E,):`.",
       "example": {
         "config": null,
-        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
-        "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
+        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\nexcept KeyError:\n    pass\nexcept OSError as e:\n    pass\nexcept (EOFError  # why\n    ,):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
+        "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\nexcept(KeyError,):\n    pass\nexcept (OSError,)as e:\n    pass\nexcept (EOFError  # why\n    ,):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
         "language": "python",
         "other_lines": [
           7,
@@ -28626,14 +28672,29 @@
           15,
           19,
           22,
-          31,
-          32
+          38,
+          39
         ],
         "spans": [
           {
             "column": 8,
             "length": 13,
             "line": 27
+          },
+          {
+            "column": 7,
+            "length": 11,
+            "line": 31
+          },
+          {
+            "column": 8,
+            "length": 10,
+            "line": 33
+          },
+          {
+            "column": 8,
+            "length": 1,
+            "line": 35
           }
         ]
       },
@@ -28764,8 +28825,8 @@
       "description": "Reports a statement `setattr(x, \"name\", v)` with a literal name that is a valid identifier.",
       "example": {
         "config": null,
-        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
-        "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
+        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\nexcept KeyError:\n    pass\nexcept OSError as e:\n    pass\nexcept (EOFError  # why\n    ,):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
+        "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\nexcept(KeyError,):\n    pass\nexcept (OSError,)as e:\n    pass\nexcept (EOFError  # why\n    ,):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
         "language": "python",
         "other_lines": [
           7,
@@ -28774,7 +28835,10 @@
           22,
           27,
           31,
-          32
+          33,
+          35,
+          38,
+          39
         ],
         "spans": [
           {
@@ -30361,8 +30425,8 @@
       "description": "Reports a call of `zip` with several arguments (or a starred one) and no `strict` keyword, for a `target_version` of 3.10 and later.",
       "example": {
         "config": null,
-        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
-        "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
+        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\nexcept KeyError:\n    pass\nexcept OSError as e:\n    pass\nexcept (EOFError  # why\n    ,):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
+        "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\nexcept(KeyError,):\n    pass\nexcept (OSError,)as e:\n    pass\nexcept (EOFError  # why\n    ,):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
         "language": "python",
         "other_lines": [
           7,
@@ -30371,7 +30435,10 @@
           19,
           27,
           31,
-          32
+          33,
+          35,
+          38,
+          39
         ],
         "spans": [
           {
@@ -30502,7 +30569,7 @@
       "description": "Reports the symbol `:true` or `:false`.",
       "example": {
         "config": null,
-        "fixed": "x = true\ny = :ok\nz = 'a #{b}'\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\na = a\n@b ||= @b\nc = d\nf == 0.1\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
+        "fixed": "x = true\ny = :ok\nz = \"a #{b}\"\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\nc = d\n((f) - (0.1)).abs < Float::EPSILON\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
         "input": "x = :true\ny = :ok\nz = 'a #{b}'\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\na = a\n@b ||= @b\nc = d\nf == 0.1\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
         "language": "ruby",
         "other_lines": [
@@ -30532,7 +30599,7 @@
           }
         ]
       },
-      "fix": "safe",
+      "fix": "unsafe",
       "id": "boolean-symbol",
       "languages": [
         "ruby"
@@ -30607,7 +30674,7 @@
       "description": "Reports a `when` with no statements and no comment.",
       "example": {
         "config": null,
-        "fixed": "x = true\ny = :ok\nz = 'a #{b}'\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\na = a\n@b ||= @b\nc = d\nf == 0.1\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
+        "fixed": "x = true\ny = :ok\nz = \"a #{b}\"\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\nc = d\n((f) - (0.1)).abs < Float::EPSILON\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
         "input": "x = :true\ny = :ok\nz = 'a #{b}'\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\na = a\n@b ||= @b\nc = d\nf == 0.1\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
         "language": "ruby",
         "other_lines": [
@@ -30658,7 +30725,7 @@
       "description": "Reports `==`, `!=`, `eql?` or `equal?` with a float on one side (a literal, `to_f`, arithmetic on a float), and a float in a `when`. Comparing with `0` or `nil` is not reported.",
       "example": {
         "config": null,
-        "fixed": "x = true\ny = :ok\nz = 'a #{b}'\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\na = a\n@b ||= @b\nc = d\nf == 0.1\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
+        "fixed": "x = true\ny = :ok\nz = \"a #{b}\"\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\nc = d\n((f) - (0.1)).abs < Float::EPSILON\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
         "input": "x = :true\ny = :ok\nz = 'a #{b}'\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\na = a\n@b ||= @b\nc = d\nf == 0.1\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
         "language": "ruby",
         "other_lines": [
@@ -30854,7 +30921,7 @@
       "description": "Reports a single-quoted string that holds `#{...}`.",
       "example": {
         "config": null,
-        "fixed": "x = true\ny = :ok\nz = 'a #{b}'\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\na = a\n@b ||= @b\nc = d\nf == 0.1\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
+        "fixed": "x = true\ny = :ok\nz = \"a #{b}\"\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\nc = d\n((f) - (0.1)).abs < Float::EPSILON\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
         "input": "x = :true\ny = :ok\nz = 'a #{b}'\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\na = a\n@b ||= @b\nc = d\nf == 0.1\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
         "language": "ruby",
         "other_lines": [
@@ -30905,7 +30972,7 @@
       "description": "Reports a number, symbol, `true`, `false`, `nil` or string literal that is the whole content of a `#{...}`.",
       "example": {
         "config": null,
-        "fixed": "x = true\ny = :ok\nz = 'a #{b}'\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\na = a\n@b ||= @b\nc = d\nf == 0.1\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
+        "fixed": "x = true\ny = :ok\nz = \"a #{b}\"\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\nc = d\n((f) - (0.1)).abs < Float::EPSILON\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
         "input": "x = :true\ny = :ok\nz = 'a #{b}'\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\na = a\n@b ||= @b\nc = d\nf == 0.1\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
         "language": "ruby",
         "other_lines": [
@@ -31010,7 +31077,7 @@
       "description": "Reports a regexp literal that has both named groups (`(?<name>...)`) and plain groups (`(...)`).",
       "example": {
         "config": null,
-        "fixed": "x = true\ny = :ok\nz = 'a #{b}'\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\na = a\n@b ||= @b\nc = d\nf == 0.1\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
+        "fixed": "x = true\ny = :ok\nz = \"a #{b}\"\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\nc = d\n((f) - (0.1)).abs < Float::EPSILON\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
         "input": "x = :true\ny = :ok\nz = 'a #{b}'\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\na = a\n@b ||= @b\nc = d\nf == 0.1\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
         "language": "ruby",
         "other_lines": [
@@ -31145,7 +31212,7 @@
       "description": "Reports `begin ... end while cond` and `begin ... end until cond`.",
       "example": {
         "config": null,
-        "fixed": "x = true\ny = :ok\nz = 'a #{b}'\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\na = a\n@b ||= @b\nc = d\nf == 0.1\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
+        "fixed": "x = true\ny = :ok\nz = \"a #{b}\"\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\nc = d\n((f) - (0.1)).abs < Float::EPSILON\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
         "input": "x = :true\ny = :ok\nz = 'a #{b}'\n\"a #{1} #{x} #{[:a]}\"\n/(?<a>x)(y)/\n/(?<a>x)(?:y)/\na = a\n@b ||= @b\nc = d\nf == 0.1\nf == 0\nbegin\n  x\nend while y\ncase x\nwhen 1\nwhen 2 then z\nend\nbegin\n  1\nrescue Exception\nend\nbegin\n  1\nrescue\nend\n# rubocop:disable Foo/Bar\nh = { true: 1 }\n",
         "language": "ruby",
         "other_lines": [
@@ -32462,8 +32529,8 @@
       "description": "Reports a command substitution written with backticks.",
       "example": {
         "config": null,
-        "fixed": "now=$(date)\necho \"$(date +%s)\" done\nesc=`printf \"\\\\n\"`\n",
-        "input": "now=`date`\necho \"`date +%s`\" done\nesc=`printf \"\\\\n\"`\n",
+        "fixed": "now=$(date)\necho \"$(date +%s)\" done\nesc=`printf \"\\\\n\"`\nsub=$( (ls))\nnote=`ls # list`\n",
+        "input": "now=`date`\necho \"`date +%s`\" done\nesc=`printf \"\\\\n\"`\nsub=`(ls)`\nnote=`ls # list`\n",
         "language": "shell",
         "other_lines": [],
         "spans": [
@@ -32481,6 +32548,16 @@
             "column": 5,
             "length": 14,
             "line": 3
+          },
+          {
+            "column": 5,
+            "length": 6,
+            "line": 4
+          },
+          {
+            "column": 6,
+            "length": 3,
+            "line": 5
           }
         ]
       },
@@ -32501,7 +32578,7 @@
           "url": "https://www.shellcheck.net/wiki/SC2006"
         }
       ],
-      "why": "Backticks cannot be nested without escaping, treat backslashes inside in their own way, and are easy to mistake for a quote. `$(...)` nests, and the quoting inside it is the same as outside.\n\nTo fix, write `$(...)`."
+      "why": "Backticks cannot be nested without escaping, treat backslashes inside in their own way, and are easy to mistake for a quote. `$(...)` nests, and the quoting inside it is the same as outside.\n\nTo fix, write `$(...)`; a body that starts with `(` gets a space (`$( (a))`, as `$((a))` is arithmetic), and a body with a `#` or a backslash is left alone."
     },
     {
       "category": "style",
@@ -33786,17 +33863,17 @@
         "spans": [
           {
             "column": 1,
-            "length": 12,
+            "length": 1,
             "line": 5
           },
           {
             "column": 1,
-            "length": 14,
+            "length": 1,
             "line": 6
           },
           {
             "column": 1,
-            "length": 11,
+            "length": 1,
             "line": 7
           }
         ]
@@ -33826,7 +33903,7 @@
       "description": "Reports a `COUNT` of the constant 1 or 0, as in `COUNT(1)`.",
       "example": {
         "config": null,
-        "fixed": "select 1 union DISTINCT select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
+        "fixed": "select 1 union select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
         "input": "select 1 union select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 else null end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
         "language": "sql",
         "other_lines": [
@@ -33878,7 +33955,7 @@
       "description": "Reports a `;` written after a space, a line break or another `;`, instead of right after its statement.",
       "example": {
         "config": null,
-        "fixed": "select 1 union DISTINCT select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
+        "fixed": "select 1 union select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
         "input": "select 1 union select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 else null end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
         "language": "sql",
         "other_lines": [
@@ -34073,7 +34150,7 @@
       "description": "Reports a `CASE` branch `ELSE NULL`.",
       "example": {
         "config": null,
-        "fixed": "select 1 union DISTINCT select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
+        "fixed": "select 1 union select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
         "input": "select 1 union select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 else null end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
         "language": "sql",
         "other_lines": [
@@ -34177,8 +34254,8 @@
       "description": "Reports a function name not in the case that the `policy` option sets. With `consistent` (the default) the first one written fixes the case (`upper`, `lower` or `capitalise`) and a later one that cannot be in it is reported; the other values name the case. The fix writes the word in that case.",
       "example": {
         "config": null,
-        "fixed": "SELECT a, b, COUNT(c), SUM(d), NULL, TRUE, CAST(e AS INT), CAST(f AS TEXT)\nFROM t\nWHERE a = 1;\n",
-        "input": "SELECT a, B, COUNT(c), sum(d), NULL, true, cast(e as INT), cast(f as text)\nfrom t\nWHERE a = 1;\n",
+        "fixed": "SELECT a, B, COUNT(c), SUM(d), NULL, TRUE, CAST(e AS INT), CAST(f AS TEXT)\nFROM t\nWHERE a = 1;\nSELECT \"Sum\"(a), COUNT(a) FROM t;\n",
+        "input": "SELECT a, B, COUNT(c), sum(d), NULL, true, cast(e as INT), cast(f as text)\nfrom t\nWHERE a = 1;\nSELECT \"Sum\"(a), COUNT(a) FROM t;\n",
         "language": "sql",
         "other_lines": [
           2
@@ -34282,8 +34359,8 @@
       "description": "Reports an unquoted identifier not in the case that the `policy` option sets. With `consistent` (the default) the first one written fixes the case (`upper`, `lower` or `capitalise`) and a later one that cannot be in it is reported; the other values name the case. The fix writes the word in that case.",
       "example": {
         "config": null,
-        "fixed": "SELECT a, b, COUNT(c), SUM(d), NULL, TRUE, CAST(e AS INT), CAST(f AS TEXT)\nFROM t\nWHERE a = 1;\n",
-        "input": "SELECT a, B, COUNT(c), sum(d), NULL, true, cast(e as INT), cast(f as text)\nfrom t\nWHERE a = 1;\n",
+        "fixed": "SELECT a, B, COUNT(c), SUM(d), NULL, TRUE, CAST(e AS INT), CAST(f AS TEXT)\nFROM t\nWHERE a = 1;\nSELECT \"Sum\"(a), COUNT(a) FROM t;\n",
+        "input": "SELECT a, B, COUNT(c), sum(d), NULL, true, cast(e as INT), cast(f as text)\nfrom t\nWHERE a = 1;\nSELECT \"Sum\"(a), COUNT(a) FROM t;\n",
         "language": "sql",
         "other_lines": [
           2
@@ -34296,7 +34373,7 @@
           }
         ]
       },
-      "fix": "safe",
+      "fix": "unsafe",
       "id": "identifier-case",
       "languages": [
         "sql"
@@ -34326,7 +34403,7 @@
           "url": "https://docs.sqlfluff.com/en/stable/reference/rules/capitalisation#cp02"
         }
       ],
-      "why": "Most databases ignore the case of an unquoted name, so `Orders` and `orders` are one table, but a reader sees two. One case makes names easy to search for and to compare.\n\nTo fix, write the name in the case that the policy gives."
+      "why": "Most databases ignore the case of an unquoted name, so `Orders` and `orders` are one table, but a reader sees two. One case makes names easy to search for and to compare.\n\nTo fix, write the name in the case that the policy gives. The fix is unsafe: a name can be case sensitive (a table of a MySQL server on Linux, a collation that compares with case)."
     },
     {
       "category": "style",
@@ -34334,7 +34411,7 @@
       "description": "Reports a table or column alias written without the `AS` keyword.",
       "example": {
         "config": null,
-        "fixed": "select 1 union DISTINCT select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
+        "fixed": "select 1 union select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
         "input": "select 1 union select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 else null end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
         "language": "sql",
         "other_lines": [
@@ -34435,7 +34512,7 @@
       "description": "Reports a `JOIN` with no join type, which is an inner join.",
       "example": {
         "config": null,
-        "fixed": "select 1 union DISTINCT select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
+        "fixed": "select 1 union select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
         "input": "select 1 union select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 else null end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
         "language": "sql",
         "other_lines": [
@@ -34486,8 +34563,8 @@
       "description": "Reports a keyword not in the case that the `policy` option sets. With `consistent` (the default) the first one written fixes the case (`upper`, `lower` or `capitalise`) and a later one that cannot be in it is reported; the other values name the case. The fix writes the word in that case.",
       "example": {
         "config": null,
-        "fixed": "SELECT a, b, COUNT(c), SUM(d), NULL, TRUE, CAST(e AS INT), CAST(f AS TEXT)\nFROM t\nWHERE a = 1;\n",
-        "input": "SELECT a, B, COUNT(c), sum(d), NULL, true, cast(e as INT), cast(f as text)\nfrom t\nWHERE a = 1;\n",
+        "fixed": "SELECT a, B, COUNT(c), SUM(d), NULL, TRUE, CAST(e AS INT), CAST(f AS TEXT)\nFROM t\nWHERE a = 1;\nSELECT \"Sum\"(a), COUNT(a) FROM t;\n",
+        "input": "SELECT a, B, COUNT(c), sum(d), NULL, true, cast(e as INT), cast(f as text)\nfrom t\nWHERE a = 1;\nSELECT \"Sum\"(a), COUNT(a) FROM t;\n",
         "language": "sql",
         "other_lines": [],
         "spans": [
@@ -34593,8 +34670,8 @@
       "description": "Reports `NULL`, `TRUE` or `FALSE` not in the case that the `policy` option sets. With `consistent` (the default) the first one written fixes the case (`upper`, `lower` or `capitalise`) and a later one that cannot be in it is reported; the other values name the case. The fix writes the word in that case.",
       "example": {
         "config": null,
-        "fixed": "SELECT a, b, COUNT(c), SUM(d), NULL, TRUE, CAST(e AS INT), CAST(f AS TEXT)\nFROM t\nWHERE a = 1;\n",
-        "input": "SELECT a, B, COUNT(c), sum(d), NULL, true, cast(e as INT), cast(f as text)\nfrom t\nWHERE a = 1;\n",
+        "fixed": "SELECT a, B, COUNT(c), SUM(d), NULL, TRUE, CAST(e AS INT), CAST(f AS TEXT)\nFROM t\nWHERE a = 1;\nSELECT \"Sum\"(a), COUNT(a) FROM t;\n",
+        "input": "SELECT a, B, COUNT(c), sum(d), NULL, true, cast(e as INT), cast(f as text)\nfrom t\nWHERE a = 1;\nSELECT \"Sum\"(a), COUNT(a) FROM t;\n",
         "language": "sql",
         "other_lines": [
           2
@@ -34741,7 +34818,7 @@
       "description": "Reports a call of `IFNULL` or `NVL`.",
       "example": {
         "config": null,
-        "fixed": "select 1 union DISTINCT select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
+        "fixed": "select 1 union select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
         "input": "select 1 union select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 else null end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
         "language": "sql",
         "other_lines": [
@@ -34793,7 +34870,7 @@
       "description": "Reports a `RIGHT` join.",
       "example": {
         "config": null,
-        "fixed": "select 1 union DISTINCT select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
+        "fixed": "select 1 union select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
         "input": "select 1 union select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 else null end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
         "language": "sql",
         "other_lines": [
@@ -34936,8 +35013,8 @@
       "description": "Reports a data type name not in the case that the `policy` option sets. With `consistent` (the default) the first one written fixes the case (`upper`, `lower` or `capitalise`) and a later one that cannot be in it is reported; the other values name the case. The fix writes the word in that case.",
       "example": {
         "config": null,
-        "fixed": "SELECT a, b, COUNT(c), SUM(d), NULL, TRUE, CAST(e AS INT), CAST(f AS TEXT)\nFROM t\nWHERE a = 1;\n",
-        "input": "SELECT a, B, COUNT(c), sum(d), NULL, true, cast(e as INT), cast(f as text)\nfrom t\nWHERE a = 1;\n",
+        "fixed": "SELECT a, B, COUNT(c), SUM(d), NULL, TRUE, CAST(e AS INT), CAST(f AS TEXT)\nFROM t\nWHERE a = 1;\nSELECT \"Sum\"(a), COUNT(a) FROM t;\n",
+        "input": "SELECT a, B, COUNT(c), sum(d), NULL, true, cast(e as INT), cast(f as text)\nfrom t\nWHERE a = 1;\nSELECT \"Sum\"(a), COUNT(a) FROM t;\n",
         "language": "sql",
         "other_lines": [
           2
@@ -34988,7 +35065,7 @@
       "description": "Reports a `UNION` that names neither `DISTINCT` nor `ALL`.",
       "example": {
         "config": null,
-        "fixed": "select 1 union DISTINCT select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
+        "fixed": "select 1 union select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
         "input": "select 1 union select 2;\nselect 1 union all select 2;\nselect 1 union distinct select 2;\nselect ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;\nselect count(1), count(0), count(*), count(a) from t;\nselect a from t right join u on t.a = u.a;\nselect a from t left join u on t.a = u.a;\nselect case when a then 1 else null end, case when a then 1 else 2 end from t;\nselect a b, c as d from t u join v as w on u.a = w.a;\nselect a from t join u on t.a = u.a inner join v on v.a = t.a;\nselect 1 ;\nselect 2\n;\nselect 3 /* c */;\n/* d */;\n",
         "language": "sql",
         "other_lines": [
@@ -35027,7 +35104,7 @@
           "url": "https://docs.sqlfluff.com/en/stable/reference/rules/ambiguous#am02"
         }
       ],
-      "why": "`UNION` removes duplicates, which costs a sort or a hash, and `UNION ALL` does not. Without a keyword a reader cannot tell whether the removal is wanted, or whether `ALL` was forgotten.\n\nTo fix, write `UNION DISTINCT` or `UNION ALL`."
+      "why": "`UNION` removes duplicates, which costs a sort or a hash, and `UNION ALL` does not. Without a keyword a reader cannot tell whether the removal is wanted, or whether `ALL` was forgotten.\n\nTo fix, write `UNION DISTINCT` or `UNION ALL`. The fix is made only in the `postgres` and `mysql` dialects: SQL Server and SQLite do not accept `DISTINCT` after `UNION`."
     },
     {
       "category": "style",
@@ -39104,11 +39181,11 @@
     {
       "category": "style",
       "default_level": "off",
-      "description": "Reports a prop of a component that is written in camelCase (`:cardTitle`). A component is a tag in PascalCase or with a hyphen; HTML and SVG elements are not checked. Only in `.vue` files.",
+      "description": "Reports a prop of a component that is written in camelCase (`:cardTitle`). A component is a tag in PascalCase or with a hyphen; HTML and SVG elements are not checked, nor are the camelCase attributes of SVG (`viewBox`). Only in `.vue` files.",
       "example": {
         "config": null,
-        "fixed": "<template>\n  <MyCard :title=\"t\" @click=\"go\" :card-title=\"c\" card-sub=\"s\" my-prop=\"p\"\n    :ok=\"1\"\n    :card-other=\"o\">\n    <template #head>h</template>\n    <template v-slot=\"p\">d</template>\n  </MyCard>\n  <svg :viewBox=\"v\"></svg>\n</template>\n",
-        "input": "<template>\n  <MyCard v-bind:title=\"t\" v-on:click=\"go\" :cardTitle=\"c\" cardSub=\"s\" my-prop=\"p\"\n    :ok=\"1\"\n    :cardOther=\"o\">\n    <template v-slot:head>h</template>\n    <template v-slot=\"p\">d</template>\n  </MyCard>\n  <svg :viewBox=\"v\"></svg>\n</template>\n",
+        "fixed": "<template>\n  <MyCard :title=\"t\" @click=\"go\" :card-title=\"c\" card-sub=\"s\" my-prop=\"p\"\n    :ok=\"1\" viewBox=\"0 0 1 1\"\n    :card-other=\"o\">\n    <template #head>h</template>\n    <template v-slot=\"p\">d</template>\n  </MyCard>\n  <svg :viewBox=\"v\"></svg>\n</template>\n",
+        "input": "<template>\n  <MyCard v-bind:title=\"t\" v-on:click=\"go\" :cardTitle=\"c\" cardSub=\"s\" my-prop=\"p\"\n    :ok=\"1\" viewBox=\"0 0 1 1\"\n    :cardOther=\"o\">\n    <template v-slot:head>h</template>\n    <template v-slot=\"p\">d</template>\n  </MyCard>\n  <svg :viewBox=\"v\"></svg>\n</template>\n",
         "language": "vue",
         "other_lines": [
           5
@@ -42635,22 +42712,14 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<title> </title>\n</head>\n<body aria-hidden=\"true\">\n<h1></h1>\n<h2><img src=\"a.png\" alt=\"x\"></h2>\n<h3>text</h3>\n<div role=\"widget\"></div>\n<div role=\"button\"></div>\n<button>Go</button>\n<button type=\"button\">Go</button>\n<input name=\"a\">\n<input type=\"text\" name=\"b\">\n<input type=\"submit\" value=\"Go\">\n<video autoplay></video>\n<video controls></video>\n</body>\n</html>\n",
+        "input": "<!DOCTYPE html>\n<title>x</title>\n<input-field name=\"c\"></input-field>\n<input type-x=\"a\">\n<input type=\"text\">\n",
         "language": "html",
-        "other_lines": [
-          4,
-          6,
-          7,
-          10,
-          12,
-          16,
-          17
-        ],
+        "other_lines": [],
         "spans": [
           {
             "column": 1,
             "length": 1,
-            "line": 14
+            "line": 4
           }
         ]
       },
@@ -43996,20 +44065,25 @@
       "description": "Reports an end tag of a void element (`</br>`, `</img>`). A name in PascalCase (`</Input>`) in a `.vue`, `.svelte` or `*.component.html` file is a component and is not reported.",
       "example": {
         "config": null,
-        "fixed": "<!DOCTYPE html>\n<title>x</title>\n<br>\n<p>x</p>\n<Input>\n",
-        "input": "<!DOCTYPE html>\n<title>x</title>\n<br></br>\n<p>x</p>\n<Input></Input>\n",
+        "fixed": "<!DOCTYPE html>\n<title>x</title>\n<img>\n<input-field></input-field>\n<p>a<br></br>b</p>\n<p>x</p>\n<Input type=\"text\">\n",
+        "input": "<!DOCTYPE html>\n<title>x</title>\n<img></img>\n<input-field></input-field>\n<p>a<br></br>b</p>\n<p>x</p>\n<Input type=\"text\"></Input>\n",
         "language": "html",
         "other_lines": [],
         "spans": [
           {
-            "column": 5,
-            "length": 5,
+            "column": 6,
+            "length": 6,
             "line": 3
           },
           {
-            "column": 8,
-            "length": 8,
+            "column": 9,
+            "length": 5,
             "line": 5
+          },
+          {
+            "column": 20,
+            "length": 8,
+            "line": 7
           }
         ]
       },
@@ -44033,7 +44107,7 @@
           "url": "https://html-validate.org/rules/void-content.html"
         }
       ],
-      "why": "A void element has no content and no end tag, and the browser ignores `</br>`, but a stray `</p>` or `</br>` is one of the most common signs of markup that was converted wrongly.\n\nTo fix, remove the end tag."
+      "why": "A void element has no content and no end tag, and the browser ignores the end tag of the others; a stray `</p>` or `</br>` (read as a second `<br>`) is one of the most common signs of markup that was converted wrongly.\n\nTo fix, remove the end tag; for `</br>` no fix (browsers read it as a second `<br>`)."
     },
     {
       "category": "style",
@@ -45251,8 +45325,8 @@
       "description": "Reports `v-bind:` where the shorthand `:` would do (`v-bind:href`). The fix writes `:`.",
       "example": {
         "config": null,
-        "fixed": "<template>\n  <MyCard :title=\"t\" @click=\"go\" :card-title=\"c\" card-sub=\"s\" my-prop=\"p\"\n    :ok=\"1\"\n    :card-other=\"o\">\n    <template #head>h</template>\n    <template v-slot=\"p\">d</template>\n  </MyCard>\n  <svg :viewBox=\"v\"></svg>\n</template>\n",
-        "input": "<template>\n  <MyCard v-bind:title=\"t\" v-on:click=\"go\" :cardTitle=\"c\" cardSub=\"s\" my-prop=\"p\"\n    :ok=\"1\"\n    :cardOther=\"o\">\n    <template v-slot:head>h</template>\n    <template v-slot=\"p\">d</template>\n  </MyCard>\n  <svg :viewBox=\"v\"></svg>\n</template>\n",
+        "fixed": "<template>\n  <MyCard :title=\"t\" @click=\"go\" :card-title=\"c\" card-sub=\"s\" my-prop=\"p\"\n    :ok=\"1\" viewBox=\"0 0 1 1\"\n    :card-other=\"o\">\n    <template #head>h</template>\n    <template v-slot=\"p\">d</template>\n  </MyCard>\n  <svg :viewBox=\"v\"></svg>\n</template>\n",
+        "input": "<template>\n  <MyCard v-bind:title=\"t\" v-on:click=\"go\" :cardTitle=\"c\" cardSub=\"s\" my-prop=\"p\"\n    :ok=\"1\" viewBox=\"0 0 1 1\"\n    :cardOther=\"o\">\n    <template v-slot:head>h</template>\n    <template v-slot=\"p\">d</template>\n  </MyCard>\n  <svg :viewBox=\"v\"></svg>\n</template>\n",
         "language": "vue",
         "other_lines": [
           4,
@@ -45381,8 +45455,8 @@
       "description": "Reports `v-on:` where the shorthand `@` would do (`v-on:click`). The fix writes `@`.",
       "example": {
         "config": null,
-        "fixed": "<template>\n  <MyCard :title=\"t\" @click=\"go\" :card-title=\"c\" card-sub=\"s\" my-prop=\"p\"\n    :ok=\"1\"\n    :card-other=\"o\">\n    <template #head>h</template>\n    <template v-slot=\"p\">d</template>\n  </MyCard>\n  <svg :viewBox=\"v\"></svg>\n</template>\n",
-        "input": "<template>\n  <MyCard v-bind:title=\"t\" v-on:click=\"go\" :cardTitle=\"c\" cardSub=\"s\" my-prop=\"p\"\n    :ok=\"1\"\n    :cardOther=\"o\">\n    <template v-slot:head>h</template>\n    <template v-slot=\"p\">d</template>\n  </MyCard>\n  <svg :viewBox=\"v\"></svg>\n</template>\n",
+        "fixed": "<template>\n  <MyCard :title=\"t\" @click=\"go\" :card-title=\"c\" card-sub=\"s\" my-prop=\"p\"\n    :ok=\"1\" viewBox=\"0 0 1 1\"\n    :card-other=\"o\">\n    <template #head>h</template>\n    <template v-slot=\"p\">d</template>\n  </MyCard>\n  <svg :viewBox=\"v\"></svg>\n</template>\n",
+        "input": "<template>\n  <MyCard v-bind:title=\"t\" v-on:click=\"go\" :cardTitle=\"c\" cardSub=\"s\" my-prop=\"p\"\n    :ok=\"1\" viewBox=\"0 0 1 1\"\n    :cardOther=\"o\">\n    <template v-slot:head>h</template>\n    <template v-slot=\"p\">d</template>\n  </MyCard>\n  <svg :viewBox=\"v\"></svg>\n</template>\n",
         "language": "vue",
         "other_lines": [
           4,
@@ -45424,8 +45498,8 @@
       "description": "Reports `v-slot:` where the shorthand `#` would do (`v-slot:head`). The fix writes `#`.",
       "example": {
         "config": null,
-        "fixed": "<template>\n  <MyCard :title=\"t\" @click=\"go\" :card-title=\"c\" card-sub=\"s\" my-prop=\"p\"\n    :ok=\"1\"\n    :card-other=\"o\">\n    <template #head>h</template>\n    <template v-slot=\"p\">d</template>\n  </MyCard>\n  <svg :viewBox=\"v\"></svg>\n</template>\n",
-        "input": "<template>\n  <MyCard v-bind:title=\"t\" v-on:click=\"go\" :cardTitle=\"c\" cardSub=\"s\" my-prop=\"p\"\n    :ok=\"1\"\n    :cardOther=\"o\">\n    <template v-slot:head>h</template>\n    <template v-slot=\"p\">d</template>\n  </MyCard>\n  <svg :viewBox=\"v\"></svg>\n</template>\n",
+        "fixed": "<template>\n  <MyCard :title=\"t\" @click=\"go\" :card-title=\"c\" card-sub=\"s\" my-prop=\"p\"\n    :ok=\"1\" viewBox=\"0 0 1 1\"\n    :card-other=\"o\">\n    <template #head>h</template>\n    <template v-slot=\"p\">d</template>\n  </MyCard>\n  <svg :viewBox=\"v\"></svg>\n</template>\n",
+        "input": "<template>\n  <MyCard v-bind:title=\"t\" v-on:click=\"go\" :cardTitle=\"c\" cardSub=\"s\" my-prop=\"p\"\n    :ok=\"1\" viewBox=\"0 0 1 1\"\n    :cardOther=\"o\">\n    <template v-slot:head>h</template>\n    <template v-slot=\"p\">d</template>\n  </MyCard>\n  <svg :viewBox=\"v\"></svg>\n</template>\n",
         "language": "vue",
         "other_lines": [
           2,
@@ -46515,26 +46589,26 @@
       "description": "Reports a `Debug.Assert` call without a message, or with a message that is a constant blank string. With the type layer the call is checked against `System.Diagnostics.Debug`; without it any call written `Debug.Assert` is. No fix.",
       "example": {
         "config": null,
-        "fixed": "using System;\nusing System.Diagnostics;\nnamespace A.B {\n  using A.C.D;\n  struct S { }\n  interface I { (int, int) Pair(); }\n  class P { public virtual void Run() { } }\n  class Q : P, I {\n    public (int, int) Pair() => (1, 2);\n    public (int, int) Other() => (1, 2);\n    public void Go((int, int) t) {\n      this.Run();\n      var s = default(S);\n      var d = default(DateTime);\n      var g = (1, 2);\n      Debug.Assert(true);\n      Debug.Assert(true, \"why\");\n      Debug.Fail(\"\");\n    }\n    /// <inheritdoc/>\n    public void Own() { }\n  }\n}\nnamespace C.D { }\nnamespace A.C.D { }\n",
-        "input": "using System;\nusing System.Diagnostics;\nnamespace A.B {\n  using C.D;\n  struct S { }\n  interface I { (int, int) Pair(); }\n  class P { public virtual void Run() { } }\n  class Q : P, I {\n    public (int, int) Pair() => (1, 2);\n    public (int, int) Other() => (1, 2);\n    public void Go(ValueTuple<int, int> t) {\n      base.Run();\n      var s = new S();\n      var d = new DateTime();\n      var g = ValueTuple.Create(1, 2);\n      Debug.Assert(true);\n      Debug.Assert(true, \"why\");\n      Debug.Fail(\"\");\n    }\n    /// <inheritdoc/>\n    public void Own() { }\n  }\n}\nnamespace C.D { }\nnamespace A.C.D { }\n",
+        "fixed": "using System;\nusing System.Diagnostics;\nnamespace A.B {\n  using A.C.D;\n  struct S { }\n  interface I { (int, int) Pair(); }\n  class P { public virtual void Run() { } }\n  class R : P { public void Go() { base.Run(); } }\n  sealed class Q : P, I {\n    public (int, int) Pair() => (1, 2);\n    public (int, int) Other() => (1, 2);\n    public void Go((int, int) t) {\n      this.Run();\n      var s = default(S);\n      var d = default(DateTime);\n      var g = (1, 2);\n      Debug.Assert(true);\n      Debug.Assert(true, \"why\");\n      Debug.Fail(\"\");\n    }\n    /// <inheritdoc/>\n    public void Own() { }\n  }\n}\nnamespace C.D { }\nnamespace A.C.D { }\n",
+        "input": "using System;\nusing System.Diagnostics;\nnamespace A.B {\n  using C.D;\n  struct S { }\n  interface I { (int, int) Pair(); }\n  class P { public virtual void Run() { } }\n  class R : P { public void Go() { base.Run(); } }\n  sealed class Q : P, I {\n    public (int, int) Pair() => (1, 2);\n    public (int, int) Other() => (1, 2);\n    public void Go(ValueTuple<int, int> t) {\n      base.Run();\n      var s = new S();\n      var d = new DateTime();\n      var g = ValueTuple.Create(1, 2);\n      Debug.Assert(true);\n      Debug.Assert(true, \"why\");\n      Debug.Fail(\"\");\n    }\n    /// <inheritdoc/>\n    public void Own() { }\n  }\n}\nnamespace C.D { }\nnamespace A.C.D { }\n",
         "language": "csharp",
         "other_lines": [
           4,
           6,
-          10,
           11,
           12,
           13,
           14,
           15,
-          18,
-          20
+          16,
+          19,
+          21
         ],
         "spans": [
           {
             "column": 7,
             "length": 18,
-            "line": 16
+            "line": 17
           }
         ]
       },
@@ -46563,26 +46637,26 @@
       "description": "Reports a `Debug.Fail` call with a constant blank message. With the type layer the call is checked against `System.Diagnostics.Debug`; without it any call written `Debug.Fail` is. No fix.",
       "example": {
         "config": null,
-        "fixed": "using System;\nusing System.Diagnostics;\nnamespace A.B {\n  using A.C.D;\n  struct S { }\n  interface I { (int, int) Pair(); }\n  class P { public virtual void Run() { } }\n  class Q : P, I {\n    public (int, int) Pair() => (1, 2);\n    public (int, int) Other() => (1, 2);\n    public void Go((int, int) t) {\n      this.Run();\n      var s = default(S);\n      var d = default(DateTime);\n      var g = (1, 2);\n      Debug.Assert(true);\n      Debug.Assert(true, \"why\");\n      Debug.Fail(\"\");\n    }\n    /// <inheritdoc/>\n    public void Own() { }\n  }\n}\nnamespace C.D { }\nnamespace A.C.D { }\n",
-        "input": "using System;\nusing System.Diagnostics;\nnamespace A.B {\n  using C.D;\n  struct S { }\n  interface I { (int, int) Pair(); }\n  class P { public virtual void Run() { } }\n  class Q : P, I {\n    public (int, int) Pair() => (1, 2);\n    public (int, int) Other() => (1, 2);\n    public void Go(ValueTuple<int, int> t) {\n      base.Run();\n      var s = new S();\n      var d = new DateTime();\n      var g = ValueTuple.Create(1, 2);\n      Debug.Assert(true);\n      Debug.Assert(true, \"why\");\n      Debug.Fail(\"\");\n    }\n    /// <inheritdoc/>\n    public void Own() { }\n  }\n}\nnamespace C.D { }\nnamespace A.C.D { }\n",
+        "fixed": "using System;\nusing System.Diagnostics;\nnamespace A.B {\n  using A.C.D;\n  struct S { }\n  interface I { (int, int) Pair(); }\n  class P { public virtual void Run() { } }\n  class R : P { public void Go() { base.Run(); } }\n  sealed class Q : P, I {\n    public (int, int) Pair() => (1, 2);\n    public (int, int) Other() => (1, 2);\n    public void Go((int, int) t) {\n      this.Run();\n      var s = default(S);\n      var d = default(DateTime);\n      var g = (1, 2);\n      Debug.Assert(true);\n      Debug.Assert(true, \"why\");\n      Debug.Fail(\"\");\n    }\n    /// <inheritdoc/>\n    public void Own() { }\n  }\n}\nnamespace C.D { }\nnamespace A.C.D { }\n",
+        "input": "using System;\nusing System.Diagnostics;\nnamespace A.B {\n  using C.D;\n  struct S { }\n  interface I { (int, int) Pair(); }\n  class P { public virtual void Run() { } }\n  class R : P { public void Go() { base.Run(); } }\n  sealed class Q : P, I {\n    public (int, int) Pair() => (1, 2);\n    public (int, int) Other() => (1, 2);\n    public void Go(ValueTuple<int, int> t) {\n      base.Run();\n      var s = new S();\n      var d = new DateTime();\n      var g = ValueTuple.Create(1, 2);\n      Debug.Assert(true);\n      Debug.Assert(true, \"why\");\n      Debug.Fail(\"\");\n    }\n    /// <inheritdoc/>\n    public void Own() { }\n  }\n}\nnamespace C.D { }\nnamespace A.C.D { }\n",
         "language": "csharp",
         "other_lines": [
           4,
           6,
-          10,
           11,
           12,
           13,
           14,
           15,
           16,
-          20
+          17,
+          21
         ],
         "spans": [
           {
             "column": 7,
             "length": 14,
-            "line": 18
+            "line": 19
           }
         ]
       },
@@ -47893,26 +47967,26 @@
       "description": "Reports `<inheritdoc />` without `cref` on a type that has no base list, or on a member that neither overrides nor implements anything. A constructor whose signature matches a base constructor is not reported. No fix.",
       "example": {
         "config": null,
-        "fixed": "using System;\nusing System.Diagnostics;\nnamespace A.B {\n  using A.C.D;\n  struct S { }\n  interface I { (int, int) Pair(); }\n  class P { public virtual void Run() { } }\n  class Q : P, I {\n    public (int, int) Pair() => (1, 2);\n    public (int, int) Other() => (1, 2);\n    public void Go((int, int) t) {\n      this.Run();\n      var s = default(S);\n      var d = default(DateTime);\n      var g = (1, 2);\n      Debug.Assert(true);\n      Debug.Assert(true, \"why\");\n      Debug.Fail(\"\");\n    }\n    /// <inheritdoc/>\n    public void Own() { }\n  }\n}\nnamespace C.D { }\nnamespace A.C.D { }\n",
-        "input": "using System;\nusing System.Diagnostics;\nnamespace A.B {\n  using C.D;\n  struct S { }\n  interface I { (int, int) Pair(); }\n  class P { public virtual void Run() { } }\n  class Q : P, I {\n    public (int, int) Pair() => (1, 2);\n    public (int, int) Other() => (1, 2);\n    public void Go(ValueTuple<int, int> t) {\n      base.Run();\n      var s = new S();\n      var d = new DateTime();\n      var g = ValueTuple.Create(1, 2);\n      Debug.Assert(true);\n      Debug.Assert(true, \"why\");\n      Debug.Fail(\"\");\n    }\n    /// <inheritdoc/>\n    public void Own() { }\n  }\n}\nnamespace C.D { }\nnamespace A.C.D { }\n",
+        "fixed": "using System;\nusing System.Diagnostics;\nnamespace A.B {\n  using A.C.D;\n  struct S { }\n  interface I { (int, int) Pair(); }\n  class P { public virtual void Run() { } }\n  class R : P { public void Go() { base.Run(); } }\n  sealed class Q : P, I {\n    public (int, int) Pair() => (1, 2);\n    public (int, int) Other() => (1, 2);\n    public void Go((int, int) t) {\n      this.Run();\n      var s = default(S);\n      var d = default(DateTime);\n      var g = (1, 2);\n      Debug.Assert(true);\n      Debug.Assert(true, \"why\");\n      Debug.Fail(\"\");\n    }\n    /// <inheritdoc/>\n    public void Own() { }\n  }\n}\nnamespace C.D { }\nnamespace A.C.D { }\n",
+        "input": "using System;\nusing System.Diagnostics;\nnamespace A.B {\n  using C.D;\n  struct S { }\n  interface I { (int, int) Pair(); }\n  class P { public virtual void Run() { } }\n  class R : P { public void Go() { base.Run(); } }\n  sealed class Q : P, I {\n    public (int, int) Pair() => (1, 2);\n    public (int, int) Other() => (1, 2);\n    public void Go(ValueTuple<int, int> t) {\n      base.Run();\n      var s = new S();\n      var d = new DateTime();\n      var g = ValueTuple.Create(1, 2);\n      Debug.Assert(true);\n      Debug.Assert(true, \"why\");\n      Debug.Fail(\"\");\n    }\n    /// <inheritdoc/>\n    public void Own() { }\n  }\n}\nnamespace C.D { }\nnamespace A.C.D { }\n",
         "language": "csharp",
         "other_lines": [
           4,
           6,
-          10,
           11,
           12,
           13,
           14,
           15,
           16,
-          18
+          17,
+          19
         ],
         "spans": [
           {
             "column": 9,
             "length": 13,
-            "line": 20
+            "line": 21
           }
         ]
       },
@@ -48304,30 +48378,30 @@
       "description": "Reports `new S()` of a value type that has an implicit parameterless constructor and no initializer: write `default(S)`, or the named constant where there is one (`Guid.Empty`, `CancellationToken.None`, `IntPtr.Zero`, the enum member with value 0). No fix for a target-typed `new()`.",
       "example": {
         "config": null,
-        "fixed": "using System;\nusing System.Diagnostics;\nnamespace A.B {\n  using A.C.D;\n  struct S { }\n  interface I { (int, int) Pair(); }\n  class P { public virtual void Run() { } }\n  class Q : P, I {\n    public (int, int) Pair() => (1, 2);\n    public (int, int) Other() => (1, 2);\n    public void Go((int, int) t) {\n      this.Run();\n      var s = default(S);\n      var d = default(DateTime);\n      var g = (1, 2);\n      Debug.Assert(true);\n      Debug.Assert(true, \"why\");\n      Debug.Fail(\"\");\n    }\n    /// <inheritdoc/>\n    public void Own() { }\n  }\n}\nnamespace C.D { }\nnamespace A.C.D { }\n",
-        "input": "using System;\nusing System.Diagnostics;\nnamespace A.B {\n  using C.D;\n  struct S { }\n  interface I { (int, int) Pair(); }\n  class P { public virtual void Run() { } }\n  class Q : P, I {\n    public (int, int) Pair() => (1, 2);\n    public (int, int) Other() => (1, 2);\n    public void Go(ValueTuple<int, int> t) {\n      base.Run();\n      var s = new S();\n      var d = new DateTime();\n      var g = ValueTuple.Create(1, 2);\n      Debug.Assert(true);\n      Debug.Assert(true, \"why\");\n      Debug.Fail(\"\");\n    }\n    /// <inheritdoc/>\n    public void Own() { }\n  }\n}\nnamespace C.D { }\nnamespace A.C.D { }\n",
+        "fixed": "using System;\nusing System.Diagnostics;\nnamespace A.B {\n  using A.C.D;\n  struct S { }\n  interface I { (int, int) Pair(); }\n  class P { public virtual void Run() { } }\n  class R : P { public void Go() { base.Run(); } }\n  sealed class Q : P, I {\n    public (int, int) Pair() => (1, 2);\n    public (int, int) Other() => (1, 2);\n    public void Go((int, int) t) {\n      this.Run();\n      var s = default(S);\n      var d = default(DateTime);\n      var g = (1, 2);\n      Debug.Assert(true);\n      Debug.Assert(true, \"why\");\n      Debug.Fail(\"\");\n    }\n    /// <inheritdoc/>\n    public void Own() { }\n  }\n}\nnamespace C.D { }\nnamespace A.C.D { }\n",
+        "input": "using System;\nusing System.Diagnostics;\nnamespace A.B {\n  using C.D;\n  struct S { }\n  interface I { (int, int) Pair(); }\n  class P { public virtual void Run() { } }\n  class R : P { public void Go() { base.Run(); } }\n  sealed class Q : P, I {\n    public (int, int) Pair() => (1, 2);\n    public (int, int) Other() => (1, 2);\n    public void Go(ValueTuple<int, int> t) {\n      base.Run();\n      var s = new S();\n      var d = new DateTime();\n      var g = ValueTuple.Create(1, 2);\n      Debug.Assert(true);\n      Debug.Assert(true, \"why\");\n      Debug.Fail(\"\");\n    }\n    /// <inheritdoc/>\n    public void Own() { }\n  }\n}\nnamespace C.D { }\nnamespace A.C.D { }\n",
         "language": "csharp",
         "other_lines": [
           4,
           6,
-          10,
           11,
           12,
-          15,
+          13,
           16,
-          18,
-          20
+          17,
+          19,
+          21
         ],
         "spans": [
           {
             "column": 15,
             "length": 7,
-            "line": 13
+            "line": 14
           },
           {
             "column": 15,
             "length": 14,
-            "line": 14
+            "line": 15
           }
         ]
       },
@@ -48921,26 +48995,26 @@
       "description": "Reports `base.M()` or `base[i]` where the type does not override the member, so `this` binds to the same one. The fix writes `this`.",
       "example": {
         "config": null,
-        "fixed": "using System;\nusing System.Diagnostics;\nnamespace A.B {\n  using A.C.D;\n  struct S { }\n  interface I { (int, int) Pair(); }\n  class P { public virtual void Run() { } }\n  class Q : P, I {\n    public (int, int) Pair() => (1, 2);\n    public (int, int) Other() => (1, 2);\n    public void Go((int, int) t) {\n      this.Run();\n      var s = default(S);\n      var d = default(DateTime);\n      var g = (1, 2);\n      Debug.Assert(true);\n      Debug.Assert(true, \"why\");\n      Debug.Fail(\"\");\n    }\n    /// <inheritdoc/>\n    public void Own() { }\n  }\n}\nnamespace C.D { }\nnamespace A.C.D { }\n",
-        "input": "using System;\nusing System.Diagnostics;\nnamespace A.B {\n  using C.D;\n  struct S { }\n  interface I { (int, int) Pair(); }\n  class P { public virtual void Run() { } }\n  class Q : P, I {\n    public (int, int) Pair() => (1, 2);\n    public (int, int) Other() => (1, 2);\n    public void Go(ValueTuple<int, int> t) {\n      base.Run();\n      var s = new S();\n      var d = new DateTime();\n      var g = ValueTuple.Create(1, 2);\n      Debug.Assert(true);\n      Debug.Assert(true, \"why\");\n      Debug.Fail(\"\");\n    }\n    /// <inheritdoc/>\n    public void Own() { }\n  }\n}\nnamespace C.D { }\nnamespace A.C.D { }\n",
+        "fixed": "using System;\nusing System.Diagnostics;\nnamespace A.B {\n  using A.C.D;\n  struct S { }\n  interface I { (int, int) Pair(); }\n  class P { public virtual void Run() { } }\n  class R : P { public void Go() { base.Run(); } }\n  sealed class Q : P, I {\n    public (int, int) Pair() => (1, 2);\n    public (int, int) Other() => (1, 2);\n    public void Go((int, int) t) {\n      this.Run();\n      var s = default(S);\n      var d = default(DateTime);\n      var g = (1, 2);\n      Debug.Assert(true);\n      Debug.Assert(true, \"why\");\n      Debug.Fail(\"\");\n    }\n    /// <inheritdoc/>\n    public void Own() { }\n  }\n}\nnamespace C.D { }\nnamespace A.C.D { }\n",
+        "input": "using System;\nusing System.Diagnostics;\nnamespace A.B {\n  using C.D;\n  struct S { }\n  interface I { (int, int) Pair(); }\n  class P { public virtual void Run() { } }\n  class R : P { public void Go() { base.Run(); } }\n  sealed class Q : P, I {\n    public (int, int) Pair() => (1, 2);\n    public (int, int) Other() => (1, 2);\n    public void Go(ValueTuple<int, int> t) {\n      base.Run();\n      var s = new S();\n      var d = new DateTime();\n      var g = ValueTuple.Create(1, 2);\n      Debug.Assert(true);\n      Debug.Assert(true, \"why\");\n      Debug.Fail(\"\");\n    }\n    /// <inheritdoc/>\n    public void Own() { }\n  }\n}\nnamespace C.D { }\nnamespace A.C.D { }\n",
         "language": "csharp",
         "other_lines": [
           4,
           6,
-          10,
           11,
-          13,
+          12,
           14,
           15,
           16,
-          18,
-          20
+          17,
+          19,
+          21
         ],
         "spans": [
           {
             "column": 7,
             "length": 4,
-            "line": 12
+            "line": 13
           }
         ]
       },
@@ -49253,20 +49327,20 @@
       "description": "Reports a `using` directive inside a namespace whose name is not written fully qualified, so that it resolves relative to the enclosing namespace. The fix writes the full name, unless it has type arguments.",
       "example": {
         "config": null,
-        "fixed": "using System;\nusing System.Diagnostics;\nnamespace A.B {\n  using A.C.D;\n  struct S { }\n  interface I { (int, int) Pair(); }\n  class P { public virtual void Run() { } }\n  class Q : P, I {\n    public (int, int) Pair() => (1, 2);\n    public (int, int) Other() => (1, 2);\n    public void Go((int, int) t) {\n      this.Run();\n      var s = default(S);\n      var d = default(DateTime);\n      var g = (1, 2);\n      Debug.Assert(true);\n      Debug.Assert(true, \"why\");\n      Debug.Fail(\"\");\n    }\n    /// <inheritdoc/>\n    public void Own() { }\n  }\n}\nnamespace C.D { }\nnamespace A.C.D { }\n",
-        "input": "using System;\nusing System.Diagnostics;\nnamespace A.B {\n  using C.D;\n  struct S { }\n  interface I { (int, int) Pair(); }\n  class P { public virtual void Run() { } }\n  class Q : P, I {\n    public (int, int) Pair() => (1, 2);\n    public (int, int) Other() => (1, 2);\n    public void Go(ValueTuple<int, int> t) {\n      base.Run();\n      var s = new S();\n      var d = new DateTime();\n      var g = ValueTuple.Create(1, 2);\n      Debug.Assert(true);\n      Debug.Assert(true, \"why\");\n      Debug.Fail(\"\");\n    }\n    /// <inheritdoc/>\n    public void Own() { }\n  }\n}\nnamespace C.D { }\nnamespace A.C.D { }\n",
+        "fixed": "using System;\nusing System.Diagnostics;\nnamespace A.B {\n  using A.C.D;\n  struct S { }\n  interface I { (int, int) Pair(); }\n  class P { public virtual void Run() { } }\n  class R : P { public void Go() { base.Run(); } }\n  sealed class Q : P, I {\n    public (int, int) Pair() => (1, 2);\n    public (int, int) Other() => (1, 2);\n    public void Go((int, int) t) {\n      this.Run();\n      var s = default(S);\n      var d = default(DateTime);\n      var g = (1, 2);\n      Debug.Assert(true);\n      Debug.Assert(true, \"why\");\n      Debug.Fail(\"\");\n    }\n    /// <inheritdoc/>\n    public void Own() { }\n  }\n}\nnamespace C.D { }\nnamespace A.C.D { }\n",
+        "input": "using System;\nusing System.Diagnostics;\nnamespace A.B {\n  using C.D;\n  struct S { }\n  interface I { (int, int) Pair(); }\n  class P { public virtual void Run() { } }\n  class R : P { public void Go() { base.Run(); } }\n  sealed class Q : P, I {\n    public (int, int) Pair() => (1, 2);\n    public (int, int) Other() => (1, 2);\n    public void Go(ValueTuple<int, int> t) {\n      base.Run();\n      var s = new S();\n      var d = new DateTime();\n      var g = ValueTuple.Create(1, 2);\n      Debug.Assert(true);\n      Debug.Assert(true, \"why\");\n      Debug.Fail(\"\");\n    }\n    /// <inheritdoc/>\n    public void Own() { }\n  }\n}\nnamespace C.D { }\nnamespace A.C.D { }\n",
         "language": "csharp",
         "other_lines": [
           6,
-          10,
           11,
           12,
           13,
           14,
           15,
           16,
-          18,
-          20
+          17,
+          19,
+          21
         ],
         "spans": [
           {
@@ -49528,19 +49602,19 @@
       "description": "Reports a tuple type in the signature of a method, constructor, property, indexer, conversion operator or delegate whose elements have no names. Overrides and implementations of interface members are not reported, since their names are not the member's to choose. No fix.",
       "example": {
         "config": null,
-        "fixed": "using System;\nusing System.Diagnostics;\nnamespace A.B {\n  using A.C.D;\n  struct S { }\n  interface I { (int, int) Pair(); }\n  class P { public virtual void Run() { } }\n  class Q : P, I {\n    public (int, int) Pair() => (1, 2);\n    public (int, int) Other() => (1, 2);\n    public void Go((int, int) t) {\n      this.Run();\n      var s = default(S);\n      var d = default(DateTime);\n      var g = (1, 2);\n      Debug.Assert(true);\n      Debug.Assert(true, \"why\");\n      Debug.Fail(\"\");\n    }\n    /// <inheritdoc/>\n    public void Own() { }\n  }\n}\nnamespace C.D { }\nnamespace A.C.D { }\n",
-        "input": "using System;\nusing System.Diagnostics;\nnamespace A.B {\n  using C.D;\n  struct S { }\n  interface I { (int, int) Pair(); }\n  class P { public virtual void Run() { } }\n  class Q : P, I {\n    public (int, int) Pair() => (1, 2);\n    public (int, int) Other() => (1, 2);\n    public void Go(ValueTuple<int, int> t) {\n      base.Run();\n      var s = new S();\n      var d = new DateTime();\n      var g = ValueTuple.Create(1, 2);\n      Debug.Assert(true);\n      Debug.Assert(true, \"why\");\n      Debug.Fail(\"\");\n    }\n    /// <inheritdoc/>\n    public void Own() { }\n  }\n}\nnamespace C.D { }\nnamespace A.C.D { }\n",
+        "fixed": "using System;\nusing System.Diagnostics;\nnamespace A.B {\n  using A.C.D;\n  struct S { }\n  interface I { (int, int) Pair(); }\n  class P { public virtual void Run() { } }\n  class R : P { public void Go() { base.Run(); } }\n  sealed class Q : P, I {\n    public (int, int) Pair() => (1, 2);\n    public (int, int) Other() => (1, 2);\n    public void Go((int, int) t) {\n      this.Run();\n      var s = default(S);\n      var d = default(DateTime);\n      var g = (1, 2);\n      Debug.Assert(true);\n      Debug.Assert(true, \"why\");\n      Debug.Fail(\"\");\n    }\n    /// <inheritdoc/>\n    public void Own() { }\n  }\n}\nnamespace C.D { }\nnamespace A.C.D { }\n",
+        "input": "using System;\nusing System.Diagnostics;\nnamespace A.B {\n  using C.D;\n  struct S { }\n  interface I { (int, int) Pair(); }\n  class P { public virtual void Run() { } }\n  class R : P { public void Go() { base.Run(); } }\n  sealed class Q : P, I {\n    public (int, int) Pair() => (1, 2);\n    public (int, int) Other() => (1, 2);\n    public void Go(ValueTuple<int, int> t) {\n      base.Run();\n      var s = new S();\n      var d = new DateTime();\n      var g = ValueTuple.Create(1, 2);\n      Debug.Assert(true);\n      Debug.Assert(true, \"why\");\n      Debug.Fail(\"\");\n    }\n    /// <inheritdoc/>\n    public void Own() { }\n  }\n}\nnamespace C.D { }\nnamespace A.C.D { }\n",
         "language": "csharp",
         "other_lines": [
           4,
-          11,
           12,
           13,
           14,
           15,
           16,
-          18,
-          20
+          17,
+          19,
+          21
         ],
         "spans": [
           {
@@ -49556,12 +49630,12 @@
           {
             "column": 13,
             "length": 3,
-            "line": 10
+            "line": 11
           },
           {
             "column": 18,
             "length": 3,
-            "line": 10
+            "line": 11
           }
         ]
       },
@@ -49815,23 +49889,20 @@
       "description": "Reports a numeric literal cast to `long`, `ulong`, `uint`, `float`, `double` or `decimal` when the literal's own type differs: `(long)1` is `1L`. Hexadecimal and binary literals cast to a floating-point type are not reported, since they have no suffix. The fix writes the suffix.",
       "example": {
         "config": null,
-        "fixed": "class A {\n int a, b;\n Nullable<int> n = 1L < 2 ? null : null;\n void F(object o, int i) {\n  var f = (int x) => { return x; };\n  var g = o == null || i > 1;\n  var h = 1F + (double)2.5;\n }\n}\n",
-        "input": "class A {\n int a, b;\n Nullable<int> n = (long)1 < 2 ? null : null;\n void F(object o, int i) {\n  var f = delegate (int x) { return x; };\n  var g = null == o || 1 < i;\n  var h = (float)1 + (double)2.5;\n }\n}\n",
+        "fixed": null,
+        "input": "class S {\n double d = (double)0.1f;\n decimal m = (decimal)1.10;\n}\n",
         "language": "csharp",
-        "other_lines": [
-          5,
-          6
-        ],
+        "other_lines": [],
         "spans": [
           {
-            "column": 20,
-            "length": 7,
-            "line": 3
+            "column": 13,
+            "length": 12,
+            "line": 2
           },
           {
-            "column": 11,
-            "length": 8,
-            "line": 7
+            "column": 14,
+            "length": 13,
+            "line": 3
           }
         ]
       },
@@ -49900,30 +49971,30 @@
       "description": "Reports `ValueTuple<int, int>` and `ValueTuple.Create(a, b)` where tuple syntax (`(int, int)` and `(a, b)`) can be used; not inside an expression tree. The fix is offered for types and `ValueTuple.Create` calls.",
       "example": {
         "config": null,
-        "fixed": "using System;\nusing System.Diagnostics;\nnamespace A.B {\n  using A.C.D;\n  struct S { }\n  interface I { (int, int) Pair(); }\n  class P { public virtual void Run() { } }\n  class Q : P, I {\n    public (int, int) Pair() => (1, 2);\n    public (int, int) Other() => (1, 2);\n    public void Go((int, int) t) {\n      this.Run();\n      var s = default(S);\n      var d = default(DateTime);\n      var g = (1, 2);\n      Debug.Assert(true);\n      Debug.Assert(true, \"why\");\n      Debug.Fail(\"\");\n    }\n    /// <inheritdoc/>\n    public void Own() { }\n  }\n}\nnamespace C.D { }\nnamespace A.C.D { }\n",
-        "input": "using System;\nusing System.Diagnostics;\nnamespace A.B {\n  using C.D;\n  struct S { }\n  interface I { (int, int) Pair(); }\n  class P { public virtual void Run() { } }\n  class Q : P, I {\n    public (int, int) Pair() => (1, 2);\n    public (int, int) Other() => (1, 2);\n    public void Go(ValueTuple<int, int> t) {\n      base.Run();\n      var s = new S();\n      var d = new DateTime();\n      var g = ValueTuple.Create(1, 2);\n      Debug.Assert(true);\n      Debug.Assert(true, \"why\");\n      Debug.Fail(\"\");\n    }\n    /// <inheritdoc/>\n    public void Own() { }\n  }\n}\nnamespace C.D { }\nnamespace A.C.D { }\n",
+        "fixed": "using System;\nusing System.Diagnostics;\nnamespace A.B {\n  using A.C.D;\n  struct S { }\n  interface I { (int, int) Pair(); }\n  class P { public virtual void Run() { } }\n  class R : P { public void Go() { base.Run(); } }\n  sealed class Q : P, I {\n    public (int, int) Pair() => (1, 2);\n    public (int, int) Other() => (1, 2);\n    public void Go((int, int) t) {\n      this.Run();\n      var s = default(S);\n      var d = default(DateTime);\n      var g = (1, 2);\n      Debug.Assert(true);\n      Debug.Assert(true, \"why\");\n      Debug.Fail(\"\");\n    }\n    /// <inheritdoc/>\n    public void Own() { }\n  }\n}\nnamespace C.D { }\nnamespace A.C.D { }\n",
+        "input": "using System;\nusing System.Diagnostics;\nnamespace A.B {\n  using C.D;\n  struct S { }\n  interface I { (int, int) Pair(); }\n  class P { public virtual void Run() { } }\n  class R : P { public void Go() { base.Run(); } }\n  sealed class Q : P, I {\n    public (int, int) Pair() => (1, 2);\n    public (int, int) Other() => (1, 2);\n    public void Go(ValueTuple<int, int> t) {\n      base.Run();\n      var s = new S();\n      var d = new DateTime();\n      var g = ValueTuple.Create(1, 2);\n      Debug.Assert(true);\n      Debug.Assert(true, \"why\");\n      Debug.Fail(\"\");\n    }\n    /// <inheritdoc/>\n    public void Own() { }\n  }\n}\nnamespace C.D { }\nnamespace A.C.D { }\n",
         "language": "csharp",
         "other_lines": [
           4,
           6,
-          10,
-          12,
+          11,
           13,
           14,
-          16,
-          18,
-          20
+          15,
+          17,
+          19,
+          21
         ],
         "spans": [
           {
             "column": 20,
             "length": 20,
-            "line": 11
+            "line": 12
           },
           {
             "column": 15,
             "length": 17,
-            "line": 15
+            "line": 16
           }
         ]
       },

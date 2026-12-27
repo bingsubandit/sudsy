@@ -163,6 +163,7 @@ pub fn run_file_rules<'a>(
         ctx.format = Some(format);
         a.rule.check_file(file, &mut ctx);
     }
+    check_fix_kinds(active.iter().map(|a| a.rule.meta()), &diagnostics);
     diagnostics.sort_by(|a, b| {
         (a.range.start(), a.range.end(), &a.rule).cmp(&(b.range.start(), b.range.end(), &b.rule))
     });
@@ -201,6 +202,31 @@ impl Subscribed {
     fn iter(&self) -> impl Iterator<Item = usize> + '_ {
         let inline = self.len.min(self.inline.len());
         self.inline[..inline].iter().chain(&self.more).copied()
+    }
+}
+
+/// Debug builds: a fix is never more trusted than its rule's registry entry (`fix:` in the
+/// metadata, listed in docs/ai/rules/fixes.md), whatever a rule does at run time.
+fn check_fix_kinds<'a>(
+    metas: impl Iterator<Item = &'a crate::RuleMeta>,
+    diagnostics: &[Diagnostic],
+) {
+    if !cfg!(debug_assertions) {
+        return;
+    }
+    let metas: Vec<_> = metas.collect();
+    for d in diagnostics {
+        let Some(declared) = (metas.iter().find(|m| m.id == d.rule)).and_then(|m| m.fix) else {
+            continue;
+        };
+        for f in &d.fixes {
+            assert!(
+                f.kind <= declared,
+                "rule `{}` offers a {:?} fix but its registry entry says {declared:?}",
+                d.rule,
+                f.kind
+            );
+        }
     }
 }
 
@@ -319,6 +345,7 @@ pub(crate) fn traverse(
     for i in 0..active.len() {
         run(i, &mut |rule, ctx| rule.check_file(file, ctx));
     }
+    check_fix_kinds(active.iter().map(|a| a.rule.meta()), &diagnostics);
     diagnostics.sort_by(|a, b| {
         (a.range.start(), a.range.end(), &a.rule).cmp(&(b.range.start(), b.range.end(), &b.rule))
     });

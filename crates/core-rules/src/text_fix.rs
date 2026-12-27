@@ -124,7 +124,7 @@ impl TextFix {
         message: impl Into<String>,
     ) -> &'a mut Diagnostic {
         let fix = fix.and_then(|f| {
-            let mut edits = f.edits(&ctx.file.text[range], range)?;
+            let mut edits = f.edits_in(ctx.file.text, range, &|_| String::new())?;
             f.trim_blanks(&mut edits, ctx.file.text);
             Some((f.title.clone(), edits))
         });
@@ -179,6 +179,39 @@ impl TextFix {
     /// The edit for the report at `range` whose text is `text`.
     pub fn edits(&self, text: &str, range: TextRange) -> Option<Vec<Edit>> {
         self.edits_with(text, range, &|_| String::new())
+    }
+
+    /// [`TextFix::edits_with`] for the report at `range` of the file `file`: a replacement that
+    /// would join a word of its own to a word next to the range gets a space (`except(E,):`
+    /// written as `except E:`).
+    pub fn edits_in(
+        &self,
+        file: &str,
+        range: TextRange,
+        option: &dyn Fn(&str) -> String,
+    ) -> Option<Vec<Edit>> {
+        let mut edits = self.edits_with(&file[range], range, option)?;
+        for e in &mut edits {
+            let (start, end) = (usize::from(e.range.start()), usize::from(e.range.end()));
+            let word = |c: char| c.is_alphanumeric() || c == '_';
+            let (old_first, old_last) = (
+                file[start..end].chars().next(),
+                file[start..end].chars().next_back(),
+            );
+            if file[..start].ends_with(word)
+                && e.text.starts_with(word)
+                && old_first.is_none_or(|c| !word(c))
+            {
+                e.text.insert(0, ' ');
+            }
+            if file[end..].starts_with(word)
+                && e.text.ends_with(word)
+                && old_last.is_none_or(|c| !word(c))
+            {
+                e.text.push(' ');
+            }
+        }
+        Some(edits)
     }
 
     /// [`TextFix::edits`] where a `fix-map` replacement `@name` is the string option `name`

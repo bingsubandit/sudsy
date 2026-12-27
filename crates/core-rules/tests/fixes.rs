@@ -195,3 +195,62 @@ fn a_file_that_does_not_parse_is_left_alone() {
     assert_eq!(out.text, "");
     assert_eq!(out.iterations, 0);
 }
+
+#[test]
+fn a_rule_that_breaks_the_parse_is_dropped_and_the_others_still_apply() {
+    // `good` turns "a" into "x"; `breaker` turns "b" into "(", which does not parse.
+    let analyze = |text: &str| -> Result<Analysis, ()> {
+        let mut diagnostics = Vec::new();
+        if let Some(i) = text.find('a') {
+            diagnostics.push(diagnostic(
+                "good",
+                Category::Style,
+                replace("a to x", FixKind::Safe, i as u32, i as u32 + 1, "x"),
+            ));
+        }
+        if let Some(i) = text.find('b') {
+            diagnostics.push(diagnostic(
+                "breaker",
+                Category::Style,
+                replace("b to (", FixKind::Safe, i as u32, i as u32 + 1, "("),
+            ));
+        }
+        Ok(Analysis {
+            diagnostics,
+            parses: !text.contains('('),
+        })
+    };
+    let out = fix_loop("ab".into(), |_| true, analyze).unwrap();
+    assert_eq!(out.text, "xb");
+    assert_eq!(out.broke, Some(vec!["breaker".to_string()]));
+}
+
+#[test]
+fn two_findings_with_an_equal_fix_apply_it_once_when_a_round_is_retried() {
+    let analyze = |text: &str| -> Result<Analysis, ()> {
+        let mut diagnostics = Vec::new();
+        for rule in ["one", "two"] {
+            if let Some(i) = text.find('a') {
+                diagnostics.push(diagnostic(
+                    rule,
+                    Category::Style,
+                    replace("a to x", FixKind::Safe, i as u32, i as u32 + 1, "x"),
+                ));
+            }
+        }
+        if let Some(i) = text.find('b') {
+            diagnostics.push(diagnostic(
+                "breaker",
+                Category::Style,
+                replace("b to (", FixKind::Safe, i as u32, i as u32 + 1, "("),
+            ));
+        }
+        Ok(Analysis {
+            diagnostics,
+            parses: !text.contains('('),
+        })
+    };
+    let out = fix_loop("ab".into(), |_| true, analyze).unwrap();
+    assert_eq!(out.text, "xb");
+    assert_eq!(out.broke, Some(vec!["breaker".to_string()]));
+}

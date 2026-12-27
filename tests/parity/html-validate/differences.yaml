@@ -12,6 +12,8 @@ files:
   placeholders/ids html-validate:no-duplicate-id 4: template-placeholders
   structure/document html-validate:no-duplicate-id 14: blank-id-repeat
   structure/document sudsy:no-duplicate-id 12: blank-id-repeat
+  structure/document.suggested html-validate:no-duplicate-id 14: blank-id-repeat
+  structure/document.suggested sudsy:no-duplicate-id 12: blank-id-repeat
   syntax-error/script-self-closed html-validate:no-self-closing 3: script-self-closed
   syntax-error/script-self-closed html-validate:require-sri 3: script-self-closed
   accessibility/elements sudsy:input-missing-label 14: aria-hidden

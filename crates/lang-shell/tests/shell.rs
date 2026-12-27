@@ -226,3 +226,9 @@ fn shfmt_options() {
         "case $x in\na) b ;;\n*)\n\tc\n\t;;\nesac\n"
     );
 }
+
+#[test]
+fn a_subshell_right_after_a_substitution_opener_keeps_its_blank() {
+    assert_eq!(fmt("sub=$( (ls))\n"), "sub=$( (ls))\n");
+    assert_eq!(fmt("x=$( (cd a; ls) )\n"), "x=$( (\n\tcd a\n\tls\n))\n");
+}

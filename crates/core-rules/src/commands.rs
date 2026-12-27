@@ -3,6 +3,8 @@
 //! when one of them fails it; with no check param, the selected command itself breaks. Params:
 //! - `program`: regex the whole command name matches; `args`: words of which one must be among the
 //!   command's arguments (the subcommand, `install`). Both select the commands.
+//! - `fix-args`: with a fix, the subcommands it is made for (default: all of `args`); the others are
+//!   reported without it.
 //! - `needs`: flags, one of which the command must have (`-y --yes -q*2`: `q` twice).
 //! - `pinned` / `unpinned`: every package (the arguments after the subcommand that are not flags)
 //!   must match `pinned` and must not match `unpinned`; `skip-flag-args`: flags whose value is
@@ -17,14 +19,17 @@
 //! what: Code of another language inside a file, reported by the host provider and parsed by that language.
 
 use crate::{Params, Re};
-use core_syntax::SyntaxNode;
 use core_syntax::grammars::SHELL;
 use core_syntax::strings;
+use core_syntax::{SyntaxNode, TextSize};
 
 /// A simple command of a script: its name and arguments, unquoted.
 pub struct Cmd {
     pub name: String,
     pub args: Vec<String>,
+    /// The `Command` node and where its region starts in the file (none for the exec form): where
+    /// the words are, for a fix.
+    pub node: Option<(SyntaxNode, TextSize)>,
 }
 
 impl Cmd {
@@ -69,26 +74,33 @@ fn flag_names(arg: &str) -> Vec<String> {
     }
 }
 
+/// The words of a `Command` node: tokens, strings, concatenations and substitutions.
+fn words_of(node: &SyntaxNode) -> impl Iterator<Item = core_syntax::SyntaxElement> + use<> {
+    let shell = SHELL.get();
+    let kinds = ["Word", "String", "Concat", "Subst"].map(|n| shell.kind_by_name(n));
+    node.children_with_tokens()
+        .filter(move |e| kinds.contains(&Some(e.kind())))
+}
+
 /// The commands of a shell tree, in order: the words of each `Command` node (a word is a token,
 /// a string, a concatenation or a substitution; assignments and redirections are not words). A
-/// command inside `$(...)` is a `Command` node of its own, found like the others.
-pub fn shell_commands(root: &SyntaxNode) -> Vec<Cmd> {
+/// command inside `$(...)` is a `Command` node of its own, found like the others. `base` is where
+/// the region starts in the file.
+pub fn shell_commands(root: &SyntaxNode, base: TextSize) -> Vec<Cmd> {
     let shell = SHELL.get();
     let kind = |n| shell.kind_by_name(n);
     let command = kind("Command");
-    let words = ["Word", "String", "Concat", "Subst"].map(kind);
     let rows: Vec<_> = shell
         .string_rows(shell.kind_by_name("Word").expect("Word"))
         .collect();
     let mut out = Vec::new();
     for node in root.descendants().filter(|n| Some(n.kind()) == command) {
-        let mut words = (node.children_with_tokens())
-            .filter(|e| words.contains(&Some(e.kind())))
-            .map(|e| strings::concat_value(&rows, &e.to_string()));
-        if let Some(name) = words.next() {
+        let mut values = words_of(&node).map(|e| strings::concat_value(&rows, &e.to_string()));
+        if let Some(name) = values.next() {
             out.push(Cmd {
                 name,
-                args: words.collect(),
+                args: values.collect(),
+                node: Some((node.clone(), base)),
             });
         }
     }
@@ -127,6 +139,7 @@ pub struct CommandCheck {
     unless: Vec<String>,
     unless_option: Option<String>,
     cleaned_by: Vec<Vec<String>>,
+    fix_args: Vec<String>,
 }
 
 fn regex(p: &mut Params, key: &str) -> Result<Option<Re>, String> {
@@ -158,6 +171,7 @@ impl CommandCheck {
             pinned: regex(p, "pinned")?,
             unpinned: regex(p, "unpinned")?,
             skip_flag_args: p.words("skip-flag-args"),
+            fix_args: p.words("fix-args"),
             unless: p.words("unless"),
             unless_option: p.optional("unless-option"),
             cleaned_by: p
@@ -171,44 +185,35 @@ impl CommandCheck {
         })
     }
 
-    /// The offset in `text` (the instruction's text) just after the subcommand word of the first
-    /// selected command (`install` in `apt-get -q install curl`), where a flag can be inserted. A
-    /// separator word (`&&`, `||`, `;`, `|`) ends the search in the command before it.
-    pub fn after_subcommand(&self, text: &str) -> Option<usize> {
-        let mut named = false;
-        let mut at = 0;
-        while let Some(start) = text[at..].find(|c: char| !c.is_whitespace()) {
-            let start = at + start;
-            let end = text[start..]
-                .find(char::is_whitespace)
-                .map_or(text.len(), |i| start + i);
-            let word = &text[start..end];
-            at = end;
-            if matches!(word, "&&" | "||" | "|" | ";") || word.ends_with(';') {
-                named = false;
-            } else if !named {
-                named = self.program.is_match(word);
-                if named && self.args.is_empty() {
-                    return Some(end);
-                }
-            } else if self.args.iter().any(|a| a == word) {
-                return Some(end);
+    /// The offset in the file just after the subcommand word of `cmd` (`install` in
+    /// `apt-get -q install curl`), where a flag can be inserted; none when the exec form has no
+    /// words or `fix-args` leaves the subcommand out.
+    pub fn insert_at(&self, cmd: &Cmd) -> Option<TextSize> {
+        let (node, base) = cmd.node.as_ref()?;
+        let word = if self.args.is_empty() {
+            0
+        } else {
+            let at = cmd.args.iter().position(|a| self.args.contains(a))?;
+            if !self.fix_args.is_empty() && !self.fix_args.contains(&cmd.args[at]) {
+                return None;
             }
-        }
-        None
+            at + 1
+        };
+        Some(words_of(node).nth(word)?.text_range().end() + *base)
     }
 
-    /// Whether a command of `cmds` is selected and breaks the check; the `unless` words exempt a
-    /// command unless the rule's `unless-option` is on in `options`.
-    pub fn hit(&self, cmds: &[Cmd], options: &crate::RuleOptions) -> bool {
+    /// The first command of `cmds` that is selected and breaks the check; the `unless` words
+    /// exempt a command unless the rule's `unless-option` is on in `options`.
+    pub fn first_hit<'a>(&self, cmds: &'a [Cmd], options: &crate::RuleOptions) -> Option<&'a Cmd> {
         let exempt = !self
             .unless_option
             .as_deref()
             .is_some_and(|o| options.bool(o));
-        cmds.iter().enumerate().any(|(i, c)| {
-            self.selected(c)
+        cmds.iter().enumerate().find_map(|(i, c)| {
+            (self.selected(c)
                 && (self.broken(c, exempt)
-                    || (!self.cleaned_by.is_empty() && !self.cleaned(cmds, i + 1)))
+                    || (!self.cleaned_by.is_empty() && !self.cleaned(cmds, i + 1))))
+            .then_some(c)
         })
     }
 

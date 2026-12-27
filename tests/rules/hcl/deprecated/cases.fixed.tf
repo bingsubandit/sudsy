@@ -6,7 +6,12 @@ resource "a" "b" {
   id2  = aws_instance.web[0].id
   all  = aws_instance.web[0].id
   ids  = aws_instance.web.*.id
+  one  = aws_instance.web.*.id.0
   num  = local.versions[1][2]
   key  = { (var.k) = 1 }
+  multi = "${
+    var.c ?
+    1 : 2
+  }"
   sum  = 1 + "${var.n}"
 }

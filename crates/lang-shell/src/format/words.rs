@@ -269,6 +269,13 @@ fn subst(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Result<Doc, FormatError> {
         parts.push(doc::indent(doc::concat(inner)));
         parts.extend([doc::hardline(), kw_lead(cx, close)]);
     } else {
+        // `$( (a))`: without the blank it would read as `$((a))`, an arithmetic expansion.
+        if body
+            .first()
+            .is_some_and(|e| e.el.to_string().starts_with('('))
+        {
+            parts.push(doc::lit(" "));
+        }
         parts.extend([inline_list(cx, body, false)?, cx.token_text(close)]);
     }
     Ok(doc::concat(parts))

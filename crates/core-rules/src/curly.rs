@@ -5,7 +5,9 @@
 //! the body of a loop that stands on a line of its own. The nodes are found by the grammar tags
 //! (`#conditional` with the slots `then` and `else`, `#loop` with `body`, `#switch` over `#case`
 //! nodes with `body`); a `#statements` node around a branch is looked through. When the formatter runs the rule (`format_rules` lists it) the
-//! style is the language's `curly_style` option, else the rule's `style` option.
+//! style is the language's `curly_style` option, else the rule's `style` option. Only a node whose
+//! body slot takes a block node (a `#block`, also inside a `#statements` node) is checked: a
+//! ternary takes expressions, Python and Ruby bodies have no braces.
 //!
 //! concept: curly-braces
 //! what: Single-statement bodies of if, else, loops and when entries put in braces.
@@ -70,12 +72,18 @@ rule! {
         for n in ctx.nodes(&kinds) {
             let mut edits = Vec::new();
             if g.has_tag(n.kind(), "conditional") {
-                if g.slot(&n, "then").is_none() || (chain && in_chain(g, &n)) {
+                if g.slot(&n, "then").is_none()
+                    || !takes_block(g, n.kind(), "then")
+                    || (chain && in_chain(g, &n))
+                    || is_value(g, &n, file.text)
+                {
                     continue;
                 }
                 conditional(g, &n, file.text, chain, width, &mut edits);
             } else if g.has_tag(n.kind(), "loop") {
-                loop_body(g, &n, file.text, chain, &mut edits);
+                if takes_block(g, n.kind(), "body") {
+                    loop_body(g, &n, file.text, chain, &mut edits);
+                }
             } else if chain {
                 switch(g, &n, file.text, width, &mut edits);
             }
@@ -92,6 +100,35 @@ rule! {
             }
         }
     }
+}
+
+/// Is the conditional an expression that is not a statement of its own (`val q = if (a) 1 else 2`)?
+/// Its parent is then no statement list, block or file. A value on several lines still takes braces.
+fn is_value(g: &Grammar, n: &SyntaxNode, text: &str) -> bool {
+    g.has_tag(n.kind(), "expression")
+        && !text[usize::from(n.text_range().start())..usize::from(n.text_range().end())]
+            .trim()
+            .contains('\n')
+        && n.parent().is_some_and(|p| {
+            p.parent().is_some()
+                && !g.has_tag(p.kind(), "statements")
+                && !g.has_tag(p.kind(), "block")
+        })
+}
+
+/// Does the slot `label` of `kind` take a block node (looking into a `#statements` node)?
+fn takes_block(g: &Grammar, kind: core_syntax::SyntaxKind, label: &str) -> bool {
+    fn accepts(g: &Grammar, kind: core_syntax::SyntaxKind, label: &str, depth: u8) -> bool {
+        g.field_at(kind, label).is_some_and(|at| {
+            g.accepted(kind, at).iter().any(|&k| {
+                g.has_tag(k, "block")
+                    || (depth > 0
+                        && g.has_tag(k, "statements")
+                        && accepts(g, k, "items", depth - 1))
+            })
+        })
+    }
+    accepts(g, kind, label, 2)
 }
 
 fn trivia(g: &Grammar, t: &SyntaxToken) -> bool {

@@ -10,3 +10,4 @@ SELECT a, B, COUNT(c), sum(d), NULL, true, cast(e as INT), cast(f as text)
 from t
 ^^^^ keyword-case
 WHERE a = 1;
+SELECT "Sum"(a), COUNT(a) FROM t;

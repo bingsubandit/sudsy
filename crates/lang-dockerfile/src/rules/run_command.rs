@@ -2,7 +2,7 @@
 //! (see the `embed` rows of `grammars/dockerfile.grammar`). The selection and the check are
 //! `core_rules::commands`; params: those, `cache-dir` (a `--mount` of type cache or tmpfs on that
 //! directory exempts the instruction) and `message`. With the exec form (`RUN ["a", "b"]`) the
-//! command is the JSON strings. `fix-insert` (a flag, put after the subcommand word) gives the fix.
+//! command is the JSON strings. `fix-insert` (a flag, put after the subcommand word of the command that breaks the check) gives the fix.
 //!
 //! concept: embedded-code
 
@@ -11,8 +11,8 @@ use core_rules::commands::{Cmd, CommandCheck, shell_commands};
 use core_rules::text_fix::InsertFix;
 use core_rules::tree::significant_range;
 use core_rules::{EmbeddedTree, Family, Params, Rule, RuleContext, RuleMeta};
+use core_syntax::SyntaxNode;
 use core_syntax::SyntaxNodeExt;
-use core_syntax::{SyntaxNode, TextSize};
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -76,7 +76,7 @@ fn read_commands(node: &SyntaxNode, embedded: &[EmbeddedTree]) -> Vec<Cmd> {
                     .iter()
                     .filter(|e| e.language == "shell" && t.text_range().contains_range(e.range))
                 {
-                    cmds.extend(shell_commands(&e.root));
+                    cmds.extend(shell_commands(&e.root, e.range.start()));
                 }
             }
             k::JSON_STRING => json.push(t.text().trim_matches('"').to_string()),
@@ -87,6 +87,7 @@ fn read_commands(node: &SyntaxNode, embedded: &[EmbeddedTree]) -> Vec<Cmd> {
         cmds = vec![Cmd {
             name: json.remove(0),
             args: json,
+            node: None,
         }];
     }
     cmds
@@ -117,15 +118,11 @@ impl Rule for RunCommand {
         let Some(cmds) = run_commands(node, ctx.file.embedded) else {
             return;
         };
-        if self.check.hit(&cmds, ctx.options)
+        if let Some(cmd) = self.check.first_hit(&cmds, ctx.options)
             && !self.cache_dir.as_deref().is_some_and(|d| mounted(node, d))
         {
             let range = significant_range(node, ctx.file.grammar);
-            let at = self.fix.as_ref().and_then(|_| {
-                let text = &ctx.file.text[range];
-                let end = self.check.after_subcommand(text)?;
-                Some(range.start() + TextSize::from(end as u32))
-            });
+            let at = self.fix.as_ref().and_then(|_| self.check.insert_at(cmd));
             InsertFix::report(self.fix.as_ref(), at, ctx, range, self.message.clone());
         }
     }

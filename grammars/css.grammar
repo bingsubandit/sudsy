@@ -4,6 +4,8 @@
 
 language css 18 "CSS"
 comments line "//" block "/*" "*/"
+// A block comment reaches the output, a `//` comment does not: it is never rewritten as one.
+rule no-single-line-block-comment keep_block "true"
 suppress disable-next-line "sudsy-disable-next-line"
 suppress disable-line "sudsy-disable-line"
 suppress disable "sudsy-disable"

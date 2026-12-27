@@ -36,7 +36,7 @@ category: suspicious
 id: boolean-symbol
 family: check
 params: { check: boolean-symbol, fix-regex: '^:(?<V>true|false)$', fix: '$V' }
-fix-kind: safe
+fix-kind: unsafe
 message: "`{name}` is a symbol, not a boolean"
 description: >-
   Reports the symbol `:true` or `:false`.

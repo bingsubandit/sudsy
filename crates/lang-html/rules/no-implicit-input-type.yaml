@@ -12,6 +12,6 @@ severity: off
 category: style
 rule:
   kind: StartTag
-  regex: '(?i)^<input\b'
-  not-has: { kind: Attribute, regex: '(?i)^type\b' }
+  regex: '(?i)^<input[\s/>]'
+  not-has: { kind: Attribute, regex: '(?i)^type(?:[\s=]|$)' }
 report-on: first-token

@@ -399,3 +399,40 @@ fn minified_files_are_left_out_of_a_walk_but_not_when_named() {
     assert!(out(&all).contains("app.min.yaml") && out(&all).contains("long.yaml"));
     assert!(!err(&all).contains("minified"));
 }
+
+#[test]
+fn union_distinct_is_fixed_only_in_dialects_that_accept_it() {
+    for (dialect, fixed) in [
+        ("postgres", true),
+        ("mysql", true),
+        ("tsql", false),
+        ("ansi", false),
+    ] {
+        let t = tempfile::tempdir().unwrap();
+        write(
+            t.path(),
+            "sudsy.yaml",
+            &format!("sql:\n  format:\n    dialect: {dialect}\n"),
+        );
+        write(t.path(), "a.sql", "select 1 union select 2;\n");
+        sudsy(t.path(), &["fix", "a.sql"]);
+        let text = read(t.path(), "a.sql").to_lowercase();
+        assert_eq!(text.contains("distinct"), fixed, "{dialect}: {text}");
+    }
+}
+
+#[test]
+fn a_fix_is_followed_by_a_format_that_keeps_it() {
+    // `sub=`(ls)`` becomes `$( (ls))`; the formatter after the fix must keep the blank.
+    let t = tempfile::tempdir().unwrap();
+    write(
+        t.path(),
+        "sudsy.yaml",
+        "lint:\n  rules:\n    no-backticks: warn\n",
+    );
+    write(t.path(), "a.sh", "sub=`(ls)`\n");
+    let out = sudsy(t.path(), &["fix", "a.sh"]);
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(!err.contains("error"), "{err}");
+    assert_eq!(read(t.path(), "a.sh"), "sub=$( (ls))\n");
+}

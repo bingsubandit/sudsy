@@ -262,6 +262,10 @@ struct FileSpec {
     fix_title: Option<String>,
     #[serde(rename = "fix-kind")]
     fix_kind: Option<FixKindSpec>,
+    /// The fix is made only in a file read in one of these dialects or language versions
+    /// (`LanguageHooks::language_version`); in any other the hit has no fix.
+    #[serde(rename = "fix-versions", default)]
+    fix_versions: Vec<String>,
     #[serde(default)]
     layout: Vec<String>,
     #[serde(rename = "report-on")]
@@ -424,6 +428,8 @@ struct FixTemplate {
     template: String,
     title: String,
     kind: FixKind,
+    /// `fix-versions`.
+    versions: Vec<String>,
     /// The metavariable whose capture the fix replaces; the matched node without it.
     on: Option<String>,
     /// `fix-on: field A.B`: the node in this slot path of the match is what the fix replaces; the
@@ -622,6 +628,9 @@ fn compile_body(
     if (spec.fix_on.is_some() || spec.fix_trim_before) && spec.fix.is_none() {
         return Err("`fix-on` and `fix-trim-before` need a `fix`".into());
     }
+    if !spec.fix_versions.is_empty() && spec.fix.is_none() {
+        return Err("`fix-versions` needs a `fix`".into());
+    }
     if spec.fix_statement && spec.fix.as_deref() != Some("") {
         return Err("`fix-statement` goes with `fix: ''`".into());
     }
@@ -712,6 +721,7 @@ fn compile_body(
             .clone()
             .unwrap_or_else(|| "Apply the rule's fix".into()),
         kind: fix_kind(spec.fix_kind),
+        versions: spec.fix_versions.clone(),
         template: template.clone(),
         on: fix_on,
         on_field: fix_field,
@@ -1839,6 +1849,13 @@ impl PatternRule {
                 .fix
                 .as_ref()
                 .filter(|f| f.on_field.is_none() || target.is_some())
+                .filter(|f| {
+                    f.versions.is_empty()
+                        || file
+                            .hooks
+                            .language_version()
+                            .is_some_and(|v| f.versions.iter().any(|w| w == v))
+                })
                 .filter(|f| f.names.iter().all(|n| captures.get(n).is_some()))
             {
                 let edits = match &fix.text {
@@ -1878,9 +1895,7 @@ impl PatternRule {
                             c,
                         )
                     }),
-                    Some(t) => {
-                        t.edits_with(&file.text[range], range, &|n| options.string(n).to_string())
-                    }
+                    Some(t) => t.edits_in(file.text, range, &|n| options.string(n).to_string()),
                     None => Some(vec![Self::fix_edit(
                         fix,
                         captures,

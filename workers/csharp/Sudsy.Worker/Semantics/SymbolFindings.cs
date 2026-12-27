@@ -177,7 +177,10 @@ internal sealed class SymbolFindings
             parent.SpanStart,
             speculative,
             SpeculativeBindingOption.BindAsExpression);
-        if (SymbolEqualityComparer.Default.Equals(target, found.Symbol))
+        // `this.M()` on a virtual member runs the most derived override, `base.M()` the base one.
+        var dispatches = target.IsVirtual || target.IsAbstract || target.IsOverride;
+        var sealedType = model.GetEnclosingSymbol(b.SpanStart)?.ContainingType is { IsSealed: true };
+        if (SymbolEqualityComparer.Default.Equals(target, found.Symbol) && (!dispatches || sealedType))
         {
             Add("base_call", b.Span, "this");
         }

@@ -3,5 +3,7 @@ a {
   width: calc(10px + -#{$x});
   width: calc(10px - -$x);
   width: calc(10px -#{$x});
-//                 ^ function-calc-no-unspaced-operator
+  width: calc(100% - var(--#{$p}-1));
+  width: calc(1px+2px);
+//               ^ function-calc-no-unspaced-operator
 }

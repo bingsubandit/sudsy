@@ -1,4 +1,4 @@
-select 1 union DISTINCT select 2;
+select 1 union select 2;
 select 1 union all select 2;
 select 1 union distinct select 2;
 select ifnull(a, 0), nvl(b, 0), coalesce(c, 0) from t;

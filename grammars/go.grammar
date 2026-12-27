@@ -5,6 +5,8 @@
 language go 28 "Go"
 roles
 rule no-constant-condition truthy "true" falsy "false"
+// Tool directives are comments written without a space.
+rule comment-space exempt "//export " "//line " "//+build " "//nolint" exempt_regex "^//[a-z0-9]+:[a-z0-9]"
 comments line "//" block "/*" "*/"
 suppress disable-next-line "sudsy-disable-next-line"
 suppress disable-line "sudsy-disable-line"

@@ -4,15 +4,16 @@ description: >-
   Reports an end tag of a void element (`</br>`, `</img>`). A name in PascalCase (`</Input>`) in a
   `.vue`, `.svelte` or `*.component.html` file is a component and is not reported.
 why: >-
-  A void element has no content and no end tag, and the browser ignores `</br>`, but a stray `</p>`
-  or `</br>` is one of the most common signs of markup that was converted wrongly.
+  A void element has no content and no end tag, and the browser ignores the end tag of the others; a stray `</p>`
+  or `</br>` (read as a second `<br>`) is one of the most common signs of markup that was converted wrongly.
 
-  To fix, remove the end tag.
+  To fix, remove the end tag; for `</br>` no fix (browsers read it as a second `<br>`).
 example: '<br></br>   <br>'
 category: correctness
 rule:
   kind: EndTag
   not: { all: [{ regex: '^</[A-Z][a-z]' }, { owned-file: true }] }
-  regex: '(?i)^</(?<NAME>area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)\b'
+  regex: '(?i)^</(?<NAME>area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)[\s>]'
+fix-regex: '(?i)^</(?:area|base|col|embed|hr|img|input|link|meta|param|source|track|wbr)[\s>]'
 fix: ''
 fix-kind: safe

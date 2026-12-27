@@ -100,6 +100,8 @@ enum Check {
     /// `on`: the arguments of `v-on` (the events), else attributes and `v-bind` arguments.
     Hyphenation {
         on: bool,
+        /// Names that are written in camelCase for good (SVG attributes such as `viewBox`).
+        keep: Vec<String>,
     },
     KeyOnChild,
     ChildContent,
@@ -242,7 +244,10 @@ fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String
                 })
             }),
             ("hyphenation", |p, _| {
-                Ok(Check::Hyphenation { on: p.flag("on")? })
+                Ok(Check::Hyphenation {
+                    on: p.flag("on")?,
+                    keep: p.words("keep"),
+                })
             }),
             ("key-on-child", |_, _| Ok(Check::KeyOnChild)),
             ("child-content", |_, _| Ok(Check::ChildContent)),
@@ -803,7 +808,9 @@ impl Rule for Template {
                     Check::DupeElseIf => s.starts_with("v-else-if"),
                     Check::StyleProperty => s.starts_with("style:"),
                     Check::ComponentHtml => s.starts_with("v-html") || s.starts_with("v-text"),
-                    Check::Hyphenation { on: true } => s.starts_with('@') || s.starts_with("v-on"),
+                    Check::Hyphenation { on: true, .. } => {
+                        s.starts_with('@') || s.starts_with("v-on")
+                    }
                     Check::ChildContent => s.starts_with("v-html") || s.starts_with("v-text"),
                     _ => s
                         .bytes()
@@ -826,7 +833,7 @@ impl Rule for Template {
                             && d.violated(&a, &tag, text)
                     }
                     Check::Shorthand { from, .. } => a.full.starts_with(from.as_str()),
-                    Check::Hyphenation { on } => {
+                    Check::Hyphenation { on, keep } => {
                         let target = match (a.directive, a.name) {
                             (false, _) if !on => Some(a.full),
                             (true, "v-bind") if !on => a.parts().0,
@@ -835,6 +842,7 @@ impl Rule for Template {
                         };
                         target.is_some_and(|t| {
                             !t.starts_with('[')
+                                && !keep.iter().any(|k| k == t)
                                 && t.as_bytes()
                                     .windows(2)
                                     .any(|w| w[0].is_ascii_lowercase() && w[1].is_ascii_uppercase())

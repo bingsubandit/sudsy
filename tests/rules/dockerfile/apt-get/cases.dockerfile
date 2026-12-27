@@ -23,3 +23,12 @@ RUN apt-get update
 # a blank line or a comment before an instruction does not hide it
 RUN apt-get install -y curl=7.88
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ apt-get-no-recommends
+
+RUN echo "apt-get install" && apt-get install --no-install-recommends curl=1
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ apt-get-yes
+RUN apt-get install -y --no-install-recommends curl=1 && apt-get install --no-install-recommends git=1
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ apt-get-yes
+RUN true && \
+^ apt-get-yes
+    # apt-get install
+    apt-get install --no-install-recommends curl=1

@@ -4,12 +4,12 @@ cat -n in.txt | grep x
 cat a b | grep x
 grep x in.txt
 echo $(date)
-^^^^^^^^^^^^ useless-echo
+^ useless-echo
 #    ^^^^^^^ quote-command-substitution
 echo "$(date)"
-^^^^^^^^^^^^^^ useless-echo
+^ useless-echo
 echo `date`
-^^^^^^^^^^^ useless-echo
+^ useless-echo
 #    ^^^^^^ quote-command-substitution
 echo "$(date) now" $x
 echo "$(date)s"

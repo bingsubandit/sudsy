@@ -3,6 +3,7 @@
 
 language shell 9 "Shell"
 comments line "#"
+rule comment-space exempt "#shellcheck" "#nolint" "#SBATCH" "#PBS" "#BSUB" "#$ " "#cloud-config"
 suppress disable-next-line "sudsy-disable-next-line"
 suppress disable-line "sudsy-disable-line"
 suppress disable "sudsy-disable"

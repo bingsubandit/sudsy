@@ -100,6 +100,11 @@ rule! {
         }
         let is_key = whole.parent().is_some_and(|o| o.kind() == k::OBJECT_ELEM && o.first_child().as_ref() == Some(&whole));
         let inner = expr.text().to_string().trim().to_string();
+        // A line break ends an attribute: a multi-line expression outside parentheses would split.
+        if inner.contains('\n') {
+            ctx.report(range, message);
+            return;
+        }
         let text = if is_key { format!("({inner})") } else { inner };
         ctx.report_fix(range, message, ("Remove the interpolation", vec![Edit::replace(range, text)]));
     }
@@ -111,7 +116,7 @@ rule! {
         category: Style,
         default: Off,
         fix: Safe,
-        description: "Reports a list item read with the legacy dot syntax, `a.0`. The fix writes `a[0]`.",
+        description: "Reports a list item read with the legacy dot syntax, `a.0`. The fix writes `a[0]`, except after an attribute splat (`a.*.b.0`), where `[0]` is another value.",
         why: "The dot form is a deprecated spelling of the index. Newer versions of the language \
                   reject it or treat it differently, and the bracket form works with every expression.",
         example: "x = aws_instance.web.0.id   // aws_instance.web[0].id",
@@ -124,9 +129,21 @@ rule! {
         for t in file.root.descendants_with_tokens().filter_map(|e| e.into_token()) {
             if t.kind() == k::LEGACY_INDEX {
                 let fixed = format!("[{}]", &t.text()[1..]);
+                let message = "list items should be accessed using square brackets";
+                // After an attribute splat (`a.*.b.0`) the legacy index applies to each element,
+                // while `[0]` applies to the whole result: not the same value.
+                let before = &file.text[..usize::from(t.text_range().start())];
+                let chain = before.len()
+                    - before
+                        .trim_end_matches(|c: char| c.is_alphanumeric() || "_-.*[]".contains(c))
+                        .len();
+                if before[before.len() - chain..].contains(".*") {
+                    ctx.report(t.text_range(), message);
+                    continue;
+                }
                 ctx.report_fix(
                     t.text_range(),
-                    "list items should be accessed using square brackets",
+                    message,
                     ("Use square brackets", vec![Edit::replace(t.text_range(), fixed)]),
                 );
             }

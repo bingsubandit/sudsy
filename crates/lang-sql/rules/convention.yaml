@@ -6,7 +6,8 @@ why: >-
   `UNION` removes duplicates, which costs a sort or a hash, and `UNION ALL` does not. Without a
   keyword a reader cannot tell whether the removal is wanted, or whether `ALL` was forgotten.
 
-  To fix, write `UNION DISTINCT` or `UNION ALL`.
+  To fix, write `UNION DISTINCT` or `UNION ALL`. The fix is made only in the `postgres` and `mysql`
+  dialects: SQL Server and SQLite do not accept `DISTINCT` after `UNION`.
 example: 'select 1 union select 2'
 severity: warn
 category: suspicious
@@ -15,6 +16,7 @@ rule:
   regex: '(?i)^union\s*$'
 fix-regex: '(?i)^(?<U>union)'
 fix: '$U DISTINCT'
+fix-versions: [postgres, mysql]
 fix-kind: safe
 ---
 id: prefer-coalesce

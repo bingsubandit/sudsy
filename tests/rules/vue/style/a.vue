@@ -4,7 +4,7 @@
 //                         ^^^^^ v-on-style
 //                                         ^^^^^^^^^^ attribute-hyphenation
 //                                                        ^^^^^^^ attribute-hyphenation
-    :ok="1"
+    :ok="1" viewBox="0 0 1 1"
     :cardOther="o">
 //  ^^^^^^^^^^ attribute-hyphenation
     <template v-slot:head>h</template>

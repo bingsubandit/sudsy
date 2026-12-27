@@ -55,7 +55,11 @@ rule! {
                 _ => continue,
             };
             let range = range_of(local.start, local.len);
+            // A write outside the declaration would be left without its variable.
             let fix = removal(body, local.kind(), range)
+                .filter(|edit| {
+                    graph.writes_within(index, edit.range.start().into(), edit.range.end().into())
+                })
                 .map(|edit| (format!("Remove `{}`", local.name), vec![edit]));
             ctx.report_fix(range, message, fix);
         }

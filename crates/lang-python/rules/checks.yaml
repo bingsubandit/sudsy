@@ -570,7 +570,7 @@ category: suspicious
 ---
 id: redundant-tuple-in-exception-handler
 family: check
-params: { check: redundant-tuple-in-exception-handler, fix-regex: '^\(\s*(?<E>[^,]+?)\s*,\s*\)$', fix: '$E' }
+params: { check: redundant-tuple-in-exception-handler, fix-regex: '^\(\s*(?<E>[^,#]+?)\s*,\s*\)$', fix: '$E' }
 fix-kind: safe
 message: "a one-element tuple is redundant in an exception handler"
 description: >-
