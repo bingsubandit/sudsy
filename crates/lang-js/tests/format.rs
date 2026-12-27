@@ -277,6 +277,14 @@ fn object_options() {
 }
 
 #[test]
+fn a_comment_inside_the_parentheses_of_a_lone_arrow_parameter_survives_avoid() {
+    let options = vec![("arrow_parens", OptionValue::String("avoid".into()))];
+    let out = fmt_with(options.clone(), "f = (/* t */ p) => p;\n");
+    assert_eq!(out, "f = /* t */ p => p;\n");
+    assert_eq!(fmt_with(options, &out), out);
+}
+
+#[test]
 fn comment_placement_matches_prettier() {
     // Each expectation was checked with Prettier 3 under its defaults.
     assert_eq!(
@@ -307,6 +315,19 @@ fn ignore_and_asi_without_semicolons() {
         ),
         "interface I {\n  a: 1\n  b(): void\n}\nif (a) b()\nelse [c].map(d)\nx\n++y\n"
     );
+}
+
+#[test]
+fn comments_between_a_statement_and_its_own_line_semicolon_stay_on_their_lines() {
+    // The `;` on the line after the comments ends the import; the comments were moved up onto the
+    // import's line (several: reordered by the next run).
+    let semi_off = vec![("semi", OptionValue::Bool(false))];
+    let out = fmt_with(semi_off, "import a from \"b\"\n// c1\n// c2\n;[g].x = 1\n");
+    assert_eq!(out, "import a from \"b\"\n// c1\n// c2\n;[g].x = 1\n");
+    // a block comment on the line of the `;` stays on the statement's line
+    assert_eq!(fmt("foo() /* c */ ;\n"), "foo(); /* c */\n");
+    let semi_off = vec![("semi", OptionValue::Bool(false))];
+    assert_eq!(fmt_with(semi_off, "foo() /* c */ ;\n"), "foo() /* c */\n");
 }
 
 #[test]

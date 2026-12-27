@@ -15,6 +15,23 @@ use std::borrow::Cow;
 use std::collections::HashMap;
 use std::sync::Mutex;
 
+/// Whether the file has no final line break and its last token that is not blank is of one of
+/// `kinds`: text whose value a final line break would change (a YAML block scalar at the end of
+/// the file). A provider's `exact_end` returns it, so no final newline is added.
+pub fn ends_unterminated_in(root: &SyntaxNode, kinds: &[core_syntax::SyntaxKind]) -> bool {
+    let mut last = root.last_token();
+    while let Some(t) = last {
+        if kinds.contains(&t.kind()) {
+            return !t.text().ends_with(['\n', '\r']);
+        }
+        if !t.text().trim().is_empty() || t.text().contains('\n') {
+            return false;
+        }
+        last = t.prev_token();
+    }
+    false
+}
+
 /// What an embedded region holds (see [`Embedder`]).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum EmbedMode {
@@ -1566,6 +1583,32 @@ pub fn cut_blank_runs(text: &str, most: u32) -> Option<String> {
 /// One own-line comment (or kept-as-written text) as a document, without the break after it.
 pub fn comment_doc(c: &Comment) -> Doc {
     comment_doc_in(c, &CommentStyle::default())
+}
+
+/// The comments in front of a token that moves in front of them (a `;` that is printed first):
+/// the ones that stood on a line of their own keep a line of their own after it, the others
+/// follow it on its line like trailing comments.
+pub fn comments_kept_after_doc(st: &CommentStyle, cs: &[Comment]) -> Doc {
+    let own_line = |c: &Comment| {
+        let mut prev = c.token().prev_token();
+        while let Some(t) = prev {
+            if t.text().contains(['\n', '\r']) {
+                return true;
+            }
+            if !t.text().trim().is_empty() {
+                return false;
+            }
+            prev = t.prev_token();
+        }
+        true
+    };
+    let at = cs.iter().position(own_line).unwrap_or(cs.len());
+    let mut parts = vec![trailing_comments_doc(st, &cs[..at])];
+    for c in &cs[at..] {
+        parts.push(doc::hardline());
+        parts.push(comment_doc_in(c, st));
+    }
+    doc::concat(parts)
 }
 
 /// [`comment_doc`] in a comment style.

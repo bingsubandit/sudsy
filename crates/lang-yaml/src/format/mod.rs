@@ -76,6 +76,12 @@ impl NodeFormatter for YamlFormatter {
         Ok(Some(doc))
     }
 
+    /// A block scalar that ends the file without a line break keeps its end: parsers differ on
+    /// whether the end of the input counts as the line break of `|` and `>`.
+    fn exact_end(&self, root: &SyntaxNode) -> bool {
+        core_format::context::ends_unterminated_in(root, &[k::BLOCK_CONTENT])
+    }
+
     fn comment_style(&self, options: &ResolvedOptions) -> CommentStyle {
         CommentStyle {
             gap: comment_spacing(options),

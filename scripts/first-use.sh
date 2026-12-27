@@ -1,14 +1,23 @@
 #!/usr/bin/env bash
-# First-use sweep: sudsy with default settings (no sudsy.yaml) on pinned, shallow clones of well-known repos.
-#   scripts/first-use.sh [NAME...]    every repo, or only the named ones
+# First-use sweep: sudsy with default options on pinned, shallow clones of well-known repos. Per repo:
+#   init --yes, lint, format, format again (stable?), format --check, then on the pristine tree fix (safe
+#   fixes) and fix again (stable?). The clone is only read and written by sudsy: no repo script, build, hook
+#   or install runs; the independent meaning checks (below) read the files with parsers.
+#   scripts/first-use.sh [NAME...]    every repo, or only the named ones (set FIRSTUSE_ALL=1: all languages)
 # Per repo, under $CARGO_TARGET_DIR/firstuse: NAME.summary.json (counts, findings per rule, steps with exit,
-# wall time and peak memory, unstable and refused files, crashes), NAME.samples.json (up to 10 findings per
-# rule with their source lines), NAME.check.json, and evidence/NAME/ (the original file of each crash,
-# unstable and refused file, read from git). The clone is deleted after its run. The table prints at the end.
-# A repo with its own sudsy.yaml is skipped.
+# wall time and peak memory, stderr messages per step, skipped files, unstable files of format and fix, crashes,
+# parse and meaning checks), NAME.samples.json (up to 10 findings per rule with their source lines),
+# NAME.lint.json, and evidence/NAME/ (the original file of each crash, unstable, refused and flagged file, read
+# from git; flagged files also as PATH.format.after or PATH.fix.after). The clone is deleted after its run.
+# The table prints at the end. A repo with its own sudsy.yaml is skipped.
+# Meaning: after format and after fix, each touched file is compared with its original by a parser that is not
+# ours: Python ast (docstrings normalized), JSON, YAML, TOML and XML trees equal; JS/TS (node), shell (bash -n)
+# and Rust (rustfmt) parse; all touched files are linted again by sudsy (reparse). Fix changes trees on purpose
+# (unused imports, `is None`), so a fix's tree changes are listed to read, not counted as failures.
 set -uo pipefail
-# Measures every language, also those that are off by default.
-export SUDSY_ENABLE_ALL_LANGUAGES=1
+# Default options of a new user: the languages that are off by default stay off (the run notes their files).
+# FIRSTUSE_ALL=1 turns every language on.
+if [ "${FIRSTUSE_ALL:-}" = 1 ]; then export SUDSY_ENABLE_ALL_LANGUAGES=1; else unset SUDSY_ENABLE_ALL_LANGUAGES; fi
 cd "$(dirname "$0")/.." || exit 1
 . scripts/lib/slot.sh
 BIN="$CARGO_TARGET_DIR/release/sudsy"
@@ -127,6 +136,21 @@ fastai-fastbook https://github.com/fastai/fastbook 971f0289c3d0bda81868d3c028a83
 docker-library-postgres https://github.com/docker-library/postgres 431640c75318610961eabb6417cd3ea8140c643f
 jessfraz-dockerfiles https://github.com/jessfraz/dockerfiles 8ff991327fd1c68369c2fb576215d0eabffca0e1
 docker-library-golang https://github.com/docker-library/golang e98a74d1f6a5b16e68983748388a74a6a7e411f8
+fastify-fastify https://github.com/fastify/fastify 683453c4734ec0e15e11de66d1ce659a232a9776
+reduxjs-redux https://github.com/reduxjs/redux 82edd722b27385c2a42713d4ce4b30c8cf512b5b
+date-fns-date-fns https://github.com/date-fns/date-fns a9739fb3e5384a810e90d7376446f6d84ecc5029
+python-poetry-poetry https://github.com/python-poetry/poetry d78a33f9881b14aa73f5ee10f967a245d9504d5c
+Textualize-rich https://github.com/Textualize/rich 7d1483398facc2a90e7dd247cf5a355980fb2d97
+tiangolo-full-stack-fastapi-template https://github.com/tiangolo/full-stack-fastapi-template 7578e890e346fad139e34ce8900fd6b72ef7ccb1
+stretchr-testify https://github.com/stretchr/testify 87a7b9d57689f6579db2da795ab8deeab29cb724
+jesseduffield-lazygit https://github.com/jesseduffield/lazygit 2edbc5edcdf0fe93cdb046454191a621ed71dcbb
+charmbracelet-glow https://github.com/charmbracelet/glow 6ede681f674bf55802295860dd53cd43cdbfb50e
+tokio-rs-axum https://github.com/tokio-rs/axum de3d9b5265bcf389a9e3a2763fec1b3768c56bc1
+dotnet-architecture-eShopOnWeb https://github.com/dotnet-architecture/eShopOnWeb 4da8212117e87d808d4bbc7da6286fd2147ce606
+FluentValidation-FluentValidation https://github.com/FluentValidation/FluentValidation 5903fa65863ec66dabf10646b9c09b33130a03e8
+ktorio-ktor-samples https://github.com/ktorio/ktor-samples 2725b11d1e6ebe773a5cce1d3cf385bad08289e8
+rack-rack https://github.com/rack/rack 9ea4721aa55ca62e02f2083ffa1e3a1a2cea730e
+junit-team-junit5 https://github.com/junit-team/junit5 d33f47993d543c6e7c40e1e87fcc49a5e34d2fe2
 '
 
 # One sudsy step: runs the binary with its arguments in the clone and appends "label exit wall_s peak_kb"
@@ -138,6 +162,182 @@ with open(out, "wb") as o, open(err, "wb") as e:
     rc = subprocess.call(sys.argv[3:], stdin=subprocess.DEVNULL, stdout=o, stderr=e)
 print(rc, f"{time.monotonic() - t:.2f}", resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss)'
 
+# Snapshots and meaning checks of the touched files: `snap DIR OUT` writes {path: sha1} of every modified or new
+# file (sudsy.yaml aside); `mean DIR BIN EVIDENCE MODE OUT` compares each touched file with its original (git HEAD).
+PYMEAN='import ast, hashlib, inspect, json, os, pathlib, subprocess, sys, tempfile, tomllib
+
+mode = sys.argv[1]
+d = pathlib.Path(sys.argv[2])
+
+
+def git(*a):
+    return subprocess.run(["git", "-C", str(d), *a], capture_output=True).stdout
+
+
+def touched():
+    names = git("ls-files", "-m", "-z").split(b"\0") + git("ls-files", "-o", "--exclude-standard", "-z").split(b"\0")
+    return sorted({n.decode(errors="replace") for n in names if n and n != b"sudsy.yaml"})
+
+
+if mode == "snap":
+    out = {}
+    for f in touched():
+        try:
+            out[f] = hashlib.sha1((d / f).read_bytes()).hexdigest()
+        except OSError:
+            pass
+    pathlib.Path(sys.argv[3]).write_text(json.dumps(out))
+    sys.exit(0)
+
+binp, evroot, label, outp = sys.argv[3:7]
+CAP = 400  # files per extension for the checks that start a process
+res = {"touched": 0, "checked": {}, "parse_broken": [], "meaning_changed": [], "reparse_errors": []}
+used = {}
+
+
+class Same(ast.NodeTransformer):
+    # forms that mean the same: f"text" is "text" (a safe fix), del (a, b) is del a, b
+    def visit_JoinedStr(self, n):
+        self.generic_visit(n)
+        if all(isinstance(v, ast.Constant) for v in n.values):
+            return ast.Constant(value="".join(v.value for v in n.values))
+        return n
+
+    def visit_Delete(self, n):
+        self.generic_visit(n)
+        if len(n.targets) == 1 and isinstance(n.targets[0], ast.Tuple):
+            n.targets = n.targets[0].elts
+        return n
+
+
+def cleandocs(t):
+    t = Same().visit(t)
+    for n in ast.walk(t):
+        b = getattr(n, "body", None)
+        if isinstance(n, ast.Constant):
+            n.kind = None
+        if isinstance(b, list) and b and isinstance(b[0], ast.Expr) and isinstance(getattr(b[0], "value", None), ast.Constant) \
+                and isinstance(b[0].value.value, str):
+            b[0].value.value = "\n".join(x.strip() for x in b[0].value.value.split("\n")).strip()
+    return t
+
+
+def pyval(b):
+    return ast.dump(cleandocs(ast.parse(b)), indent=1)
+
+
+def jsonval(b):
+    return json.loads(b)
+
+
+def yamlval(b):
+    import yaml
+    return list(yaml.safe_load_all(b))
+
+
+def tomlval(b):
+    return tomllib.loads(b.decode())
+
+
+def xmlval(b):
+    import xml.etree.ElementTree as ET
+
+    def n(e):
+        return (e.tag, sorted(e.attrib.items()), " ".join((e.text or "").split()), [n(c) for c in e], " ".join((e.tail or "").split()))
+    return n(ET.fromstring(b))
+
+
+def proc(argv, b, ext):
+    with tempfile.TemporaryDirectory() as t:
+        p = pathlib.Path(t) / ("x" + ext)
+        p.write_bytes(b)
+        r = subprocess.run([a.replace("FILE", str(p)) for a in argv], capture_output=True, cwd=t, timeout=60)
+        if r.returncode:
+            raise ValueError(r.stderr.decode(errors="replace")[-200:])
+
+
+def nodeparse(b, ext):
+    proc(["node", "--check", "FILE"], b, ext)
+
+
+def shparse(b, ext):
+    proc(["bash", "-n", "FILE"], b, ext)
+
+
+def rsparse(b, ext):
+    proc(["rustfmt", "--edition", "2021", "--emit", "stdout", "--config-path", "/dev/null", "FILE"], b, ext)
+
+
+# ext -> (name, value function: trees compared; or parse function: parse only, needs a process)
+TREE = {".py": ("python-ast", pyval), ".pyi": ("python-ast", pyval), ".json": ("json", jsonval),
+        ".yaml": ("yaml", yamlval), ".yml": ("yaml", yamlval), ".toml": ("toml", tomlval),
+        ".xml": ("xml", xmlval), ".csproj": ("xml", xmlval), ".props": ("xml", xmlval), ".targets": ("xml", xmlval)}
+PARSE = {".js": nodeparse, ".mjs": nodeparse, ".cjs": nodeparse,
+         ".sh": shparse, ".bash": shparse, ".rs": rsparse}
+files = touched()
+res["touched"] = len(files)
+for f in files:
+    ext = pathlib.PurePosixPath(f).suffix.lower()
+    if ext not in TREE and ext not in PARSE:
+        continue
+    try:
+        new = (d / f).read_bytes()
+    except OSError:
+        continue
+    orig = git("show", "HEAD:" + f)
+    name = TREE[ext][0] if ext in TREE else ext
+    if ext in PARSE:
+        if used.get(ext, 0) >= CAP:
+            continue
+        used[ext] = used.get(ext, 0) + 1
+        try:
+            PARSE[ext](orig, ext)
+        except Exception:
+            res["checked"].setdefault(name + "-orig-unparsable", 0)
+            res["checked"][name + "-orig-unparsable"] += 1
+            continue
+        res["checked"][name] = res["checked"].get(name, 0) + 1
+        try:
+            PARSE[ext](new, ext)
+        except Exception as e:
+            res["parse_broken"].append({"file": f, "check": name, "message": str(e)[-200:]})
+        continue
+    fn = TREE[ext][1]
+    try:
+        a = fn(orig)
+    except Exception:
+        res["checked"][name + "-orig-unparsable"] = res["checked"].get(name + "-orig-unparsable", 0) + 1
+        continue
+    res["checked"][name] = res["checked"].get(name, 0) + 1
+    try:
+        b = fn(new)
+    except Exception as e:
+        res["parse_broken"].append({"file": f, "check": name, "message": str(e)[-200:]})
+        continue
+    if a != b:
+        detail = ""
+        if name == "python-ast":
+            la, lb = pyval(orig).splitlines(), pyval(new).splitlines()
+            i = next((i for i, (x, y) in enumerate(zip(la, lb)) if x != y), min(len(la), len(lb)))
+            detail = "\n".join(la[max(0, i - 2):i + 3]) + "\n---\n" + "\n".join(lb[max(0, i - 2):i + 3])
+        res["meaning_changed"].append({"file": f, "check": name, "detail": detail[:600]})
+
+# Reparse: sudsy lints every touched file again; a parse error here is a file the run left unparseable.
+for i in range(0, len(files), 300):
+    r = subprocess.run([binp, "lint", "--format", "json", *files[i:i + 300]], cwd=d, capture_output=True, stdin=subprocess.DEVNULL)
+    for line in r.stderr.decode(errors="replace").splitlines():
+        if line.startswith("error:") and "file(s) checked" not in line:
+            res["reparse_errors"].append(line[:300])
+for e in res["parse_broken"] + res["meaning_changed"]:
+    for tag, data in (("", git("show", "HEAD:" + e["file"])), (".%s.after" % label, (d / e["file"]).read_bytes())):
+        dst = pathlib.Path(evroot) / (e["file"] + tag)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_bytes(data)
+for k in ("parse_broken", "meaning_changed", "reparse_errors"):
+    res[k] = res[k][:200]
+pathlib.Path(outp).write_text(json.dumps(res, indent=1))
+'
+
 # The summarizer: `table ROOT` prints the table; `summary ROOT NAME URL SHA STATUS BIN DIR` writes one repo's
 # summary, its samples and evidence (run in the clone, before it is deleted).
 PYSUM='import collections, json, pathlib, re, subprocess, sys
@@ -145,22 +345,45 @@ PYSUM='import collections, json, pathlib, re, subprocess, sys
 R = pathlib.Path(sys.argv[2])
 if sys.argv[1] == "table":
     rows = [json.loads(p.read_text()) for p in sorted(R.glob("*.summary.json"))]
-    cols = ["repo", "status", "files", "errors", "warnings", "crashes", "unstable", "refused",
-            "check_s", "check_MB", "format_s", "format_MB", "fmtcheck_s"]
+    cols = ["repo", "status", "files", "errors", "warnings", "crashes", "unstable", "refused", "fix_unstable",
+            "parse_bad", "meaning_bad", "fix_trees", "lint_s", "lint_MB", "format_s", "format_MB", "fix_s", "fix_MB"]
     print("| " + " | ".join(cols) + " |")
     print("|" + "---|" * len(cols))
     tot = collections.Counter()
     for r in rows:
-        st = r["steps"]
+        st, m = r["steps"], r.get("meaning", {})
         vals = [r["repo"], r["status"], r["files"], r["errors"], r["warnings"], len(r["crashes"]) + len(r["crashes_unattributed"]),
-                r["unstable"]["count"], r["refused"]["count"], st.get("check", {}).get("wall_s"),
-                st.get("check", {}).get("peak_mb"), st.get("format", {}).get("wall_s"),
-                st.get("format", {}).get("peak_mb"), st.get("fmtcheck", {}).get("wall_s")]
-        for i in list(range(2, 8)) + [8, 10, 12]:
+                r["unstable"]["count"], r["refused"]["count"], r["fix_unstable"]["count"], m.get("parse_bad"),
+                m.get("meaning_bad"), m.get("fix_trees"), st.get("lint", {}).get("wall_s"), st.get("lint", {}).get("peak_mb"),
+                st.get("format", {}).get("wall_s"), st.get("format", {}).get("peak_mb"), st.get("fix", {}).get("wall_s"),
+                st.get("fix", {}).get("peak_mb")]
+        for i in list(range(2, 12)) + [12, 14, 16]:
             tot[cols[i]] += vals[i] or 0
         print("| " + " | ".join("-" if v is None else str(v) for v in vals) + " |")
-    total = ["TOTAL", f"{len(rows)} repos"] + [tot[c] for c in cols[2:8]] + [tot["check_s"], "max", tot["format_s"], "max", tot["fmtcheck_s"]]
+    total = ["TOTAL", f"{len(rows)} repos"] + [tot[c] for c in cols[2:12]] + [tot["lint_s"], "max", tot["format_s"], "max", tot["fix_s"], "max"]
     print("| " + " | ".join(str(v) for v in total) + " |")
+    # Every problem, one line each: what to sort by cause.
+    print("\nPROBLEMS")
+    for r in rows:
+        n, m = r["repo"], r.get("meaning", {})
+        for c in r["crashes"] + r["crashes_unattributed"]:
+            print(n + ": crash[" + c["step"] + "," + c.get("kind", "unattributed") + "] " + c.get("file", "") + " " + repr(c["message"][:160]))
+        for f in r["unstable"]["files"]:
+            print(n + ": second-format " + f)
+        for f in r["fix_unstable"]["files"]:
+            print(n + ": second-fix " + f)
+        for k in ("format", "fix"):
+            for e in m.get(k, {}).get("parse_broken", []):
+                print(n + ": parse-broken[" + k + "] " + e["file"] + " " + e["check"] + " " + repr(e["message"][-120:]))
+            for e in m.get(k, {}).get("reparse_errors", []):
+                print(n + ": reparse[" + k + "] " + e[:200])
+        for e in m.get("format", {}).get("meaning_changed", []):
+            print(n + ": meaning[format] " + e["file"] + " " + e["check"])
+        for e in m.get("fix", {}).get("meaning_changed", []):
+            print(n + ": tree[fix] " + e["file"] + " " + e["check"])
+        for step, st in r["steps"].items():
+            if st["exit"] > 1:
+                print(n + ": exit " + str(st["exit"]) + " in " + step)
     sys.exit(0)
 
 mode, root, name, url, sha, status, binp, dirp = sys.argv[1:9]
@@ -196,7 +419,9 @@ def err_entries(err):
         if m:
             out.append((m.group(1) or m.group(2), line.strip()[:300]))
     return out
-PROBE = {"check": ["check", "--format", "json"], "format": ["format", "--check"], "fmtcheck": ["format", "--check"]}
+LABELS = ("init", "lint", "format", "fmt2", "fmtcheck", "fix", "fix2")
+PROBE = {"lint": ["lint", "--format", "json"], "format": ["format", "--check"], "fmt2": ["format", "--check"],
+         "fmtcheck": ["format", "--check"], "fix": ["lint", "--format", "json"], "fix2": ["lint", "--format", "json"]}
 PROBE_CAP = 1500
 
 steps = {}
@@ -204,17 +429,17 @@ for line in text(f"{root}/{name}.meas").splitlines():
     p = line.split()
     if len(p) == 4:
         steps[p[0]] = {"exit": int(p[1]), "wall_s": float(p[2]), "peak_mb": round(int(p[3]) / 1024, 1)}
-errs = {k: text(f"{root}/{name}.{k}.err") for k in ("check", "format", "fmtcheck")}
+errs = {k: text(f"{root}/{name}.{k}.err") for k in LABELS}
 files, tracked = None, []
 if status == "swept":
-    m = re.search(r"(\d+) file\(s\) checked", errs["check"])
+    m = re.search(r"(\d+) file\(s\) checked", errs["lint"])
     files = int(m.group(1)) if m else None
     # Back to the pinned tree, so probes and evidence see the original files.
     subprocess.run(["git", "-C", dirp, "checkout", "-q", "--", "."])
     tracked = [f for f in subprocess.run(["git", "-C", dirp, "ls-files", "-z"], capture_output=True, text=True).stdout.split("\0") if f]
 
 try:
-    cj = json.loads(text(f"{root}/{name}.check.json") or "{}")
+    cj = json.loads(text(f"{root}/{name}.lint.json") or "{}")
 except json.JSONDecodeError:
     cj = {}
 diags = cj.get("diagnostics", [])
@@ -226,7 +451,7 @@ per_rule = collections.Counter(d.get("rule") for d in diags)
 # kind: refused (the safety check of the formatter kept the file), panic, parse-error (not valid input).
 crashes, unattributed = [], []
 tracked_set = set(tracked)
-for label in ("check", "format", "fmtcheck"):
+for label in LABELS:
     if label not in steps:
         continue
     panic = next((l.strip()[:300] for l in errs[label].splitlines() if PANIC.search(l)), "")
@@ -239,7 +464,7 @@ for label in ("check", "format", "fmtcheck"):
             crashes.append({"step": label, "file": f, "exit": steps[label]["exit"], "kind": kind, "message": msg})
             keep(f)
         continue
-    if not tracked or len(tracked) > PROBE_CAP:
+    if not tracked or len(tracked) > PROBE_CAP or label not in PROBE:
         unattributed.append({"step": label, "exit": steps[label]["exit"], "message": panic})
         continue
     for f in tracked:
@@ -254,6 +479,43 @@ for label in ("check", "format", "fmtcheck"):
 # Unstable: files the second format run still wants to change.
 unstable = [l[len("would reformat "):].strip() for k in ("fmtcheck.out", "fmtcheck.err")
             for l in text(f"{root}/{name}.{k}").splitlines() if l.startswith("would reformat ")]
+
+
+def snapdiff(a, b):
+    try:
+        x, y = json.loads(text(f"{root}/{name}.{a}.snap")), json.loads(text(f"{root}/{name}.{b}.snap"))
+    except json.JSONDecodeError:
+        return []
+    return sorted(k for k in set(x) | set(y) if x.get(k) != y.get(k))
+
+
+# The second format or the second fix changed a file (hash of every touched file after each run).
+fmt_unstable = snapdiff("f1", "f2")
+fix_unstable = snapdiff("x1", "x2")
+for path in fix_unstable[:20]:
+    keep(path)
+# Messages of stderr per step: paths and numbers removed, so equal reasons count together (refused, skipped, notes).
+messages = {}
+for label in LABELS:
+    c = collections.Counter()
+    for line in errs[label].splitlines():
+        line = re.sub(r"^(error|warning|note): (\"[^\"]+\"|\S+?): ", r"\1: ", line.strip())
+        if re.match(r"(error|warning|note)\b|\d+ file|.*(skipp|refus|safety|not changed)", line, re.I):
+            c[re.sub(r"\d+", "N", line)[:200]] += 1
+    c.pop("", None)
+    if c:
+        messages[label] = dict(c.most_common(15))
+meaning = {"format": {}, "fix": {}}
+for k in meaning:
+    try:
+        meaning[k] = json.loads(text(f"{root}/{name}.mean.{k}.json") or "{}")
+    except json.JSONDecodeError:
+        pass
+mean_sum = {
+    "parse_bad": sum(len(meaning[k].get("parse_broken", [])) + len(meaning[k].get("reparse_errors", [])) for k in meaning),
+    "meaning_bad": len(meaning["format"].get("meaning_changed", [])),
+    "fix_trees": len(meaning["fix"].get("meaning_changed", [])),
+}
 # Refused: the safety check of the formatter kept the original file (a diagnostic or a crash of kind refused).
 refused = sorted({c["file"] for c in crashes if c["kind"] == "refused"} |
                  {d["path"] for d in diags if REFUSED.search(d.get("message", ""))})
@@ -280,6 +542,10 @@ summary = {
     "errors": cj.get("summary", {}).get("errors"), "warnings": cj.get("summary", {}).get("warnings"),
     "findings_per_rule": dict(per_rule.most_common()), "steps": steps,
     "unstable": {"count": len(unstable), "files": unstable[:50]},
+    "format_changed_second_run": fmt_unstable[:50],
+    "fix_unstable": {"count": len(fix_unstable), "files": fix_unstable[:50]},
+    "skipped": dict(collections.Counter(str(x.get("kind")) + ": " + str(x.get("reason")) for x in cj.get("skipped", []))),
+    "messages": messages, "meaning": {**mean_sum, "format": meaning["format"], "fix": meaning["fix"]},
     "refused": {"count": len(refused), "files": refused[:50]},
     "crashes": crashes, "crashes_unattributed": unattributed,
     # Tracked files by extension (the name for files without one): the table of files per language is made from it.
@@ -312,9 +578,25 @@ sweep() {
         shift 3
         echo "$label $(python3 -I -c "$PYRUN" "$out" "$err" "$BIN" "$@")" >>"$meas"
       }
-      run check "$ROOT/$name.check.json" "$ROOT/$name.check.err" check --format json
-      run format "$ROOT/$name.format.out" "$ROOT/$name.format.err" format
-      run fmtcheck "$ROOT/$name.fmtcheck.out" "$ROOT/$name.fmtcheck.err" format --check
+      mean() { python3 -I -c "$PYMEAN" "$@"; }
+      step() { run "$1" "$ROOT/$name.$1.out" "$ROOT/$name.$1.err" "${@:2}"; }
+      step init init --yes
+      git add -A
+      git -c user.name=x -c user.email=x@x commit -q -m init --no-verify
+      run lint "$ROOT/$name.lint.json" "$ROOT/$name.lint.err" lint --format json
+      step format format
+      mean snap "$dir" "$ROOT/$name.f1.snap"
+      step fmt2 format
+      mean snap "$dir" "$ROOT/$name.f2.snap"
+      step fmtcheck format --check
+      mean mean "$dir" "$BIN" "$ROOT/evidence/$name" format "$ROOT/$name.mean.format.json"
+      git checkout -q -- .
+      step fix fix
+      mean snap "$dir" "$ROOT/$name.x1.snap"
+      step fix2 fix
+      mean snap "$dir" "$ROOT/$name.x2.snap"
+      mean mean "$dir" "$BIN" "$ROOT/evidence/$name" fix "$ROOT/$name.mean.fix.json"
+      git checkout -q -- .
     )
   fi
   python3 -I -c "$PYSUM" summary "$ROOT" "$name" "$url" "$sha" "$status" "$BIN" "$dir"

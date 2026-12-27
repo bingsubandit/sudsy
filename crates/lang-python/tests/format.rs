@@ -440,3 +440,13 @@ fn comment_after_escaped_newline_keeps_the_body_indent() {
         "{out:?}"
     );
 }
+
+#[test]
+fn strings_in_the_fields_of_a_triple_quoted_f_string_keep_their_quotes_when_they_hold_quotes_or_debug_text()
+ {
+    let src = "x = f\"\"\"{'a(\"b\")' if g else 'c'} {'a' == \"b\"=}\"\"\"\n";
+    assert_eq!(
+        fmt(src),
+        "x = f\"\"\"{'a(\"b\")' if g else \"c\"} {'a' == \"b\"=}\"\"\"\n"
+    );
+}

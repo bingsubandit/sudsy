@@ -278,7 +278,11 @@ pub(crate) fn rewrite(
                     })
                     && plain_lone_param(&node, grammar) =>
             {
-                for t in node.children_with_tokens().filter_map(|e| e.into_token()) {
+                for t in node
+                    .children_with_tokens()
+                    .filter_map(|e| e.into_token())
+                    .filter(|t| matches!(t.kind(), k::L_PAREN | k::R_PAREN))
+                {
                     let at = usize::from(t.text_range().start());
                     // `async(x)` must not become `asyncx`.
                     if t.kind() == k::L_PAREN

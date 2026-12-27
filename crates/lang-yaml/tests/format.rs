@@ -325,6 +325,15 @@ b: [*x, *y]
 }
 
 #[test]
+fn a_block_scalar_at_the_end_of_a_file_gets_no_final_newline() {
+    // Parsers differ on whether the end of the input is the line break of `|`; a newline added
+    // there would change the value in those that say no.
+    assert_eq!(fmt("a: |\n  x", &[]), "a: |\n  x");
+    assert_eq!(fmt("a: >\n  x\n", &[]), "a: >\n  x\n");
+    assert_eq!(fmt("a:   1", &[]), "a: 1\n");
+}
+
+#[test]
 fn an_empty_file_stays_empty() {
     assert_eq!(fmt("", &[]), "");
     assert_eq!(fmt("\n\n", &[]), "");

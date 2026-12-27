@@ -39,6 +39,8 @@ kind=Amp&parent=RefType|RefExpr|RefPat|SelfParam / * : no
 kind=Operator|Bang&parent=UnaryExpr|PtrType / * : no
 kind=Operator&parent=RefExpr|RefPat|RestPat|RangePat / * : no
 # Ranges.
+# A half-open range pattern keeps a blank before `=>`, `=`, `if`, `|` (`1..=>` would lex as `..=`).
+kind=DotDot&parent=RangePat / kind=FatArrow|Assign|If|Pipe : yes
 kind=DotDot|DotDotEq|DotDotDot&parent=RangeExpr|RangePat|RestPat|RecordExprFieldList|RecordPatFieldList / * : no
 * / kind=DotDot|DotDotEq|DotDotDot&parent=RangeExpr|RangePat : no
 # Opening parentheses of calls, parameters and tuple structs.

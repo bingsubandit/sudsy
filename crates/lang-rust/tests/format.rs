@@ -337,6 +337,13 @@ fn supertraits_that_do_not_fit_stand_below_the_head() {
 
 /// shared: bracket_list rest_inline, fields of 18 columns stay on one line before `..`
 #[test]
+fn a_half_open_range_pattern_keeps_a_blank_before_the_arrow() {
+    let out = fmt("fn f(x: u8) { match x { 0 => a(), 1.. => b(), } }\n");
+    assert!(out.contains("1.. => b()"), "{out}");
+    assert_eq!(fmt(&out), out);
+}
+
+#[test]
 fn eighteen_columns_of_fields_stay_before_the_dots() {
     let src = "fn f() {\n    match edit {\n        SwatchEdit::Add {\n            group, name, color, ..\n        } => new_swatch(app, group, name, &color),\n    }\n}\n";
     assert_eq!(fmt(src), src);

@@ -233,18 +233,26 @@ fn requote_fields<'a>(body: &'a str, outer: &str, quote: Quote) -> Cow<'a, str> 
             continue;
         }
         match c {
+            '{' if depth == 0 && is_debug_field(&chars, i) => {
+                // `{'a' == "b"=}` prints its own source text.
+                let end = field_end(&chars, i);
+                out.extend(&chars[i..end]);
+                i = end;
+                continue;
+            }
             '{' => depth += 1,
             '}' => depth = depth.saturating_sub(1),
             _ if depth > 0 && c == other => {
                 let end = chars[i + 1..].iter().position(|x| *x == other);
-                if let Some(n) = end.map(|n| i + 1 + n)
-                    && !chars[i + 1..n]
+                if let Some(n) = end.map(|n| i + 1 + n) {
+                    // A string that holds a quote keeps its quotes: copy it through its end.
+                    let plain = !chars[i + 1..n]
                         .iter()
-                        .any(|x| matches!(x, '\\' | '"' | '\'' | '{' | '}'))
-                {
-                    out.push(want);
+                        .any(|x| matches!(x, '\\' | '"' | '\'' | '{' | '}'));
+                    let q = if plain { want } else { other };
+                    out.push(q);
                     out.extend(&chars[i + 1..n]);
-                    out.push(want);
+                    out.push(q);
                     i = n + 1;
                     continue;
                 }
@@ -307,4 +315,37 @@ pub fn prefix_value(prefix: &str) -> String {
         .collect();
     chars.sort_unstable();
     chars.into_iter().collect()
+}
+
+/// The index after the `}` that closes the replacement field opened at `open`.
+fn field_end(chars: &[char], open: usize) -> usize {
+    let mut depth = 0usize;
+    for (j, c) in chars.iter().enumerate().skip(open) {
+        match c {
+            '{' => depth += 1,
+            '}' => {
+                depth -= 1;
+                if depth == 0 {
+                    return j + 1;
+                }
+            }
+            _ => {}
+        }
+    }
+    chars.len()
+}
+
+/// A self-documenting field (`{expr=}`, `{expr = !r}`, `{expr=:>5}`): its text is printed.
+fn is_debug_field(chars: &[char], open: usize) -> bool {
+    let end = field_end(chars, open);
+    let field = &chars[open + 1..end.saturating_sub(1).max(open + 1)];
+    field.iter().enumerate().any(|(j, &c)| {
+        c == '='
+            && j > 0
+            && !matches!(field[j - 1], '=' | '!' | '<' | '>' | ':')
+            && field[j + 1..]
+                .iter()
+                .find(|x| !x.is_whitespace())
+                .is_none_or(|x| matches!(x, '!' | ':'))
+    })
 }
