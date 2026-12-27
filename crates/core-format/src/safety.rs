@@ -8,7 +8,8 @@
 //! A node tagged `#transparent` (JavaScript's parenthesized expression) is not compared, nor are
 //! its own tokens (the parentheses): a formatter may add or remove it.
 //!
-//! Tokens tagged `#optional` are ignored too: the formatter may add or remove them.
+//! Tokens tagged `#optional` are ignored too: the formatter may add or remove them (one that is also
+//! `#restyle` stays and has its value compared: Ruby's heredoc bodies).
 //!
 //! Tokens and nodes tagged `#restyle` (YAML's scalars, CSS's numbers) may change their text, for
 //! example from single to double quotes or by re-indenting continuation lines; they have to stay
@@ -123,10 +124,12 @@ impl<'a> Events<'a> {
             } else {
                 Class::Ignored
             }
-        } else if g.has_tag(kind, "separator") || g.has_tag(kind, "optional") {
+        } else if g.has_tag(kind, "separator") {
             Class::Ignored
         } else if g.has_tag(kind, "restyle") {
             Class::Restyle
+        } else if g.has_tag(kind, "optional") {
+            Class::Ignored
         } else {
             Class::Compared
         }
@@ -387,7 +390,7 @@ fn restyled(g: &Grammar, root: &SyntaxNode) -> Vec<SyntaxElement> {
                 .as_token()
                 .and_then(|t| t.parent())
                 .is_some_and(|p| g.has_tag(p.kind(), "transparent"));
-            if !in_transparent && !g.has_tag(kind, "separator") && !g.has_tag(kind, "optional") {
+            if !in_transparent && !g.has_tag(kind, "separator") {
                 out.push(e);
             }
             walk.skip_subtree();
@@ -445,6 +448,70 @@ pub struct TagKinds<'a> {
     pub name: SyntaxKind,
     /// Names compare in lowercase.
     pub ignore_case: bool,
+}
+
+/// The blanks and line breaks that stand as text in the nodes of `nodes` (a string with substitutions:
+/// the trivia between its parts are its value): for each such node in document order, its own `trivia`
+/// tokens and the ones in front of each child node. A provider's [`NodeFormatter::extra_check`] calls it.
+pub fn same_inner_trivia(
+    before: &SyntaxNode,
+    after: &SyntaxNode,
+    nodes: &[SyntaxKind],
+    trivia: &[SyntaxKind],
+) -> Result<(), String> {
+    let texts = |root: &SyntaxNode| -> Vec<String> {
+        let mut out = Vec::new();
+        for n in root.descendants().filter(|n| nodes.contains(&n.kind())) {
+            let mut text = String::new();
+            let is_trivia = |e: &SyntaxElement| matches!(e, SyntaxElement::Token(t) if trivia.contains(&t.kind()));
+            let kids: Vec<_> = n.children_with_tokens().collect();
+            // (the blanks around the node belong to the code around it)
+            let from = kids
+                .iter()
+                .position(|e| !is_trivia(e))
+                .unwrap_or(kids.len());
+            let to = kids
+                .iter()
+                .rposition(|e| !is_trivia(e))
+                .map_or(from, |i| i + 1);
+            for e in kids[from..to].iter().cloned() {
+                match e {
+                    // (only the trivia that touch a child node: the rest is the parser's business)
+                    SyntaxElement::Token(t) if trivia.contains(&t.kind()) => {
+                        let next =
+                            |s: Option<SyntaxElement>| matches!(s, Some(SyntaxElement::Node(_)));
+                        if next(t.prev_sibling_or_token()) || next(t.next_sibling_or_token()) {
+                            text.push_str(t.text())
+                        }
+                    }
+                    SyntaxElement::Token(_) => text.push('\u{1}'),
+                    SyntaxElement::Node(c) => {
+                        for t in c.children_with_tokens().map_while(|e| e.into_token()) {
+                            if trivia.contains(&t.kind()) {
+                                text.push_str(t.text());
+                            } else {
+                                break;
+                            }
+                        }
+                        text.push('\u{0}');
+                    }
+                }
+            }
+            out.push(text);
+        }
+        out
+    };
+    let (a, b) = (texts(before), texts(after));
+    match a.iter().zip(&b).position(|(x, y)| x != y) {
+        Some(i) => Err(format!(
+            "the blanks inside string {} changed: {:?} -> {:?}",
+            i + 1,
+            a[i],
+            b[i]
+        )),
+        None if a.len() != b.len() => Err("the number of strings changed".into()),
+        None => Ok(()),
+    }
 }
 
 /// The start and end tags of both trees are the same, tag by tag with their names. A grammar that

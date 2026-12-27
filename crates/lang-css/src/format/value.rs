@@ -842,6 +842,21 @@ impl Pr<'_, '_> {
                         doc::text(g.close.text()),
                     ]);
                 }
+                // `@supports selector(ns|*)`: a selector, not a value, so its colons and bars stay put.
+                if lower == "selector" && st.params && g.open.kind() == k::L_PAREN {
+                    let raw = raw_text(&g.node);
+                    return doc::concat(vec![
+                        self.value_token(name),
+                        doc::text("("),
+                        // (a line comment keeps the line break that ends it)
+                        verbatim_text(if raw.contains("//") {
+                            &raw[1..raw.len() - 1]
+                        } else {
+                            raw[1..raw.len() - 1].trim()
+                        }),
+                        doc::text(")"),
+                    ]);
+                }
                 let st = St {
                     adjuster: COLOR_ADJUSTERS.contains(&lower.as_str()),
                     calc: st.calc || lower.ends_with("calc"),

@@ -78,6 +78,9 @@ pub struct Order {
     /// Attributes (blanks removed) that keep a statement as written: a run with such a statement
     /// is left alone.
     pub skip_attrs: Vec<String>,
+    /// Comment lines that start with one of these and stand directly above the first statement
+    /// belong to it and move with it (`///`).
+    pub doc_prefixes: Vec<String>,
 }
 
 impl Order {
@@ -99,6 +102,7 @@ impl Order {
             blank_splits: false,
             list_kinds: Vec::new(),
             skip_attrs: Vec::new(),
+            doc_prefixes: Vec::new(),
         }
     }
 

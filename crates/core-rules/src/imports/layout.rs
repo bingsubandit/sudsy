@@ -23,6 +23,9 @@ struct Plan {
     lead_from: Vec<usize>,
     /// The regions, `#if` line start to `#endif` line end, in source order.
     regions: Vec<(usize, usize)>,
+    /// Where the documentation lines directly above the first statement start (its code start
+    /// when it has none).
+    doc_start: usize,
 }
 
 #[derive(Default)]
@@ -59,7 +62,7 @@ fn scan(source: &str, from: usize, to: usize, state: &mut Scan, first: bool) -> 
 }
 
 /// Splits the list at its `#if` regions. `None` for any other directive or an unbalanced `#if`.
-fn plan(entries: &[Entry], source: &str, g: &Grammar) -> Option<Plan> {
+fn plan(entries: &[Entry], source: &str, g: &Grammar, order: &Order) -> Option<Plan> {
     let first = entries.first()?;
     let last = entries.last()?;
     let mut span = TextRange::new(code_start(&first.node, g), entry_range(&last.node, g).end());
@@ -97,13 +100,57 @@ fn plan(entries: &[Entry], source: &str, g: &Grammar) -> Option<Plan> {
     // A region in front of the first statement (`#if DEBUG` / `#define`) is no part of the list.
     let first_code = usize::from(code_start(&first.node, g));
     st.regions.retain(|&(_, to)| to > first_code);
+    let doc_start = doc_start(source, first_code, order);
+    if span_start == usize::from(code_start(&first.node, g)) {
+        span_start = doc_start;
+    }
     span = TextRange::new(span_start.try_into().ok()?, end.try_into().ok()?);
     (st.depth == 0).then_some(Plan {
+        doc_start,
         span,
         in_region,
         lead_from,
         regions: st.regions,
     })
+}
+
+/// The start of the lines directly above `code` (no blank line between) that begin with one of
+/// the documentation prefixes of `order`: they belong to the statement, not to the list.
+fn doc_start(source: &str, code: usize, order: &Order) -> usize {
+    let mut at = code;
+    while let Some(prev_end) = source[..at]
+        .rfind('\n')
+        .filter(|&n| source[n + 1..at].trim().is_empty())
+    {
+        let line_start = source[..prev_end].rfind('\n').map_or(0, |n| n + 1);
+        let line = source[line_start..prev_end].trim_start();
+        if !order
+            .doc_prefixes
+            .iter()
+            .any(|p| line.starts_with(p.as_str()))
+        {
+            break;
+        }
+        at = line_start + (source[line_start..prev_end].len() - line.len());
+    }
+    at
+}
+
+/// The comment lines of `source[from..to]`, each on a line of its own.
+fn lead_text(source: &str, from: usize, to: usize, newline: &str) -> String {
+    source[from..to]
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .map(|l| {
+            let t = l.trim_start();
+            let l = if t.starts_with("//") || t.starts_with("/*") {
+                t
+            } else {
+                l
+            };
+            format!("{}{newline}", l.trim_end())
+        })
+        .collect()
 }
 
 fn written(entries: &[Entry], plan: &Plan, source: &str, g: &Grammar, order: &Order) -> String {
@@ -113,28 +160,18 @@ fn written(entries: &[Entry], plan: &Plan, source: &str, g: &Grammar, order: &Or
         "\n"
     };
     let bodies: Vec<TextRange> = entries.iter().map(|e| entry_range(&e.node, g)).collect();
-    // The comment lines above each statement but the first, whose are left in front of the list.
+    // The comment lines above each statement; those above the first stay in front of the list unless they are documentation.
     let leads: Vec<String> = entries
         .iter()
         .enumerate()
         .map(|(i, e)| {
-            if i == 0 {
-                return String::new();
-            }
             let to = usize::from(code_start(&e.node, g));
-            source[plan.lead_from[i]..to]
-                .lines()
-                .filter(|l| !l.trim().is_empty())
-                .map(|l| {
-                    let t = l.trim_start();
-                    let l = if t.starts_with("//") || t.starts_with("/*") {
-                        t
-                    } else {
-                        l
-                    };
-                    format!("{}{newline}", l.trim_end())
-                })
-                .collect()
+            let from = if i == 0 {
+                plan.doc_start
+            } else {
+                plan.lead_from[i]
+            };
+            lead_text(source, from, to, newline)
         })
         .collect();
     let main: Vec<usize> = order
@@ -345,7 +382,7 @@ pub fn sort_edits(
         {
             continue;
         }
-        let Some(plan) = plan(&entries, source, g) else {
+        let Some(plan) = plan(&entries, source, g, order) else {
             continue;
         };
         let new = written(&entries, &plan, source, g, order);

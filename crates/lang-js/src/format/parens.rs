@@ -494,7 +494,7 @@ fn is_let(cx: &FormatCtx<'_>, n: &SyntaxNode) -> bool {
 }
 
 /// `(let)[a] = 1` at the start of a statement or head of a `for`, `for (((let)()).a of x)`: without the
-/// parentheses the code reads as a declaration. (`for ((let) of x)` keeps the parentheses of its source.)
+/// parentheses the code reads as a declaration. (`for ((let) of x)` and `for ((let) in x)` keep the parentheses of its source.)
 fn let_needs_parens(node: &SyntaxNode, p: &SyntaxNode, is_object: bool) -> bool {
     let at = |n: &SyntaxNode| *n == *node;
     let in_head = |stmt: &SyntaxNode| {
@@ -502,10 +502,11 @@ fn let_needs_parens(node: &SyntaxNode, p: &SyntaxNode, is_object: bool) -> bool 
             head.text_range().contains_range(node.text_range()) && starts_with(&head, &at)
         })
     };
-    if p.kind() != k::FOR_OF_STATEMENT
+    let for_each = |kind| matches!(kind, k::FOR_OF_STATEMENT | k::FOR_IN_STATEMENT);
+    if !for_each(p.kind())
         && node
             .ancestors()
-            .find(|a| a.kind() == k::FOR_OF_STATEMENT)
+            .find(|a| for_each(a.kind()))
             .is_some_and(|f| in_head(&f))
     {
         return true;

@@ -58,7 +58,20 @@ fn inner(
         } else {
             array(cx, node)?
         };
-        return Ok(doc::concat(vec![d, verbatim_text(&trivia)]));
+        // (inside a string the blanks and line breaks before a substitution are text)
+        let lead = if node.parent().is_some_and(|p| p.kind() == k::STRING) {
+            (node.children_with_tokens())
+                .map_while(|e| e.into_token().filter(|t| cx.grammar.is_trivia(t.kind())))
+                .map(|t| t.text().to_string())
+                .collect::<String>()
+        } else {
+            String::new()
+        };
+        return Ok(doc::concat(vec![
+            verbatim_text(&lead),
+            d,
+            verbatim_text(&trivia),
+        ]));
     }
     // A test: its blanks are one blank, and the lines after a line break are indented one level.
     let test = node.kind() == k::TEST;

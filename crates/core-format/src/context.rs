@@ -1213,7 +1213,8 @@ impl<'a> FormatCtx<'a> {
         build: impl FnOnce() -> Result<Doc, E>,
     ) -> Result<Doc, E> {
         let tok = tok.filter(|t| comments::has_line_comment_after(self.grammar, t));
-        let Some(t) = tok else {
+        // (a list that holds the comment already prints it after its separator)
+        let Some(t) = tok.filter(|t| !self.is_held(t)) else {
             return build();
         };
         // (an enclosing call holds the comment already and puts it after everything)

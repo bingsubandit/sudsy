@@ -33,6 +33,8 @@ Hand-written lexer and parser (`crates/lang-rust/src/lexer.rs`, `parser/`) on th
 
 A call whose last argument is a closure with a braced body hugs it with the braces kept (`shapes::bracket_list` marks the closure with `FormatCtx::with_block_form`), so the next format reads the same layout. The hug is decided from the printed layout, never from source columns: the printer measures the line of the head (`fits_at_cursor_line`) and the body that stays on it (`fits_below_line`); a closure whose body is one expression of a `bare` kind (a struct literal) loses its braces and does not make the call hug.
 
+Sorted `use` and `mod` runs keep the `///` lines above their first statement with it, and a run with a `#[macro_use]` statement stays as written (the order of the modules around it matters). An array repeat `[v; n]` takes no trailing comma when it breaks.
+
 ## Parity with rustfmt
 
 Measured on the 907 corpus files that rustfmt formats with the file's own edition (Cargo.toml `edition`, the 2024 style for edition 2024; `scripts/parity.sh format rustfmt`, ratchet in `tests/parity/rustfmt/differences.yaml`): 774 identical, the second format differs on no file, none is refused (the share is in [../../languages.md](../../languages.md)). Format time in [../performance/numbers.md](../performance/numbers.md). Causes left, by hunks (about 570 in 133 files; each is a missing rustfmt rule, none is called out of reach):

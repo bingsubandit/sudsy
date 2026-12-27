@@ -373,3 +373,27 @@ fn chain_and_condition_indentation() {
         "if a ||\n   b &&\n   c\n  x\nend\n"
     );
 }
+
+/// A string literal inside an interpolation of a `<<~` heredoc holds its continuation lines as its value:
+/// the body stays where it is (the heredoc value does not depend on its indentation).
+#[test]
+fn heredoc_with_a_multiline_string_in_an_interpolation_is_kept() {
+    let s = "def f\n      x = <<~P\n    a #{g(\"b\n         c\")}\n  P\nend\n";
+    assert_eq!(
+        fmt(s),
+        "def f\n  x = <<~P\n    a #{g(\"b\n         c\")}\n  P\nend\n"
+    );
+}
+
+/// The body of a `<<-` or `<<` heredoc is the value of the string: moving its statement moves no line of it.
+#[test]
+fn a_dashed_heredoc_body_is_not_indented_with_its_statement() {
+    assert_eq!(
+        fmt("class A\ndef f\n<<-EOF\ntext\nEOF\nend\nend\n"),
+        "class A\n  def f\n    <<-EOF\ntext\n    EOF\n  end\nend\n"
+    );
+    assert_eq!(
+        fmt("class A\ndef f\n<<EOF\ntext\nEOF\nend\nend\n"),
+        "class A\n  def f\n    <<EOF\ntext\nEOF\n  end\nend\n"
+    );
+}

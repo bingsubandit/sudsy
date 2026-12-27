@@ -457,3 +457,21 @@ fn nested_open_ranges_keep_a_blank_between_the_dots() {
         "fn f() {\n    g(.. .. ..);\n}\n"
     );
 }
+
+#[test]
+fn a_broken_array_repeat_takes_no_trailing_comma() {
+    let out = fmt(
+        "fn f() {\n    let mut data_with_a_long_name = [0xffffffff; { 2 * SOME_VERY_LONG_CONSTANT_NAME + OTHER_LONG_CONSTANT }];\n}\n",
+    );
+    assert!(!out.contains(",\n"), "{out}");
+}
+
+#[test]
+fn sorting_modules_keeps_docs_with_their_module_and_leaves_macro_use_runs() {
+    assert_eq!(
+        fmt("/// b\npub mod b;\n/// a\nmod a;\n"),
+        "/// a\nmod a;\n/// b\npub mod b;\n"
+    );
+    let kept = "mod b;\n#[macro_use]\nmod macros;\nmod a;\n";
+    assert_eq!(fmt(kept), kept);
+}

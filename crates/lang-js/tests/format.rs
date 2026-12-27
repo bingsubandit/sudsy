@@ -259,6 +259,19 @@ fn objects_arrays_and_patterns() {
     );
 }
 
+/// A quoted name loses its quotes only when the unquoted text names the same property.
+#[test]
+fn quoted_names_that_would_change_stay_quoted() {
+    assert_eq!(
+        fmt("a = {'1': 1, '999999999999999999999': 2, '0.99999999999999999': 3};\n"),
+        "a = { 1: 1, \"999999999999999999999\": 2, \"0.99999999999999999\": 3 };\n"
+    );
+    assert_eq!(
+        fmt("interface I {\n  \"new\"(a: string): number;\n  \"m\"(): void;\n}\n"),
+        "interface I {\n  \"new\"(a: string): number;\n  m(): void;\n}\n"
+    );
+}
+
 #[test]
 fn object_options() {
     let options = vec![
@@ -469,9 +482,9 @@ fn inputs_the_safety_check_refused_before() {
     // after `for (;;)`, parentheses that `let`, `type ... as`, `new (import())` and `in` need.
     assert_eq!(
         fmt(
-            "function f() {\n  return (\n    // c\n    a\n  )()\n}\nfor (;;) /* b */ ;\nfor ((let) of x);\n(let)[a] = 1;\n(type) as unknown;\nnew (import(\"a\"))();\nfor (var a = (b in c) in {});\n"
+            "function f() {\n  return (\n    // c\n    a\n  )()\n}\nfor (;;) /* b */ ;\nfor ((let) of x);\nfor ((let.a) in x);\n(let)[a] = 1;\n(type) as unknown;\nnew (import(\"a\"))();\nfor (var a = (b in c) in {});\n"
         ),
-        "function f() {\n  return (\n    // c\n    a()\n  );\n}\nfor (;;) /* b */;\nfor ((let) of x);\n(let)[a] = 1;\n(type) as unknown;\nnew (import(\"a\"))();\nfor (var a = (b in c) in {});\n"
+        "function f() {\n  return (\n    // c\n    a()\n  );\n}\nfor (;;) /* b */;\nfor ((let) of x);\nfor ((let).a in x);\n(let)[a] = 1;\n(type) as unknown;\nnew (import(\"a\"))();\nfor (var a = (b in c) in {});\n"
     );
     assert_eq!(
         fmt(
