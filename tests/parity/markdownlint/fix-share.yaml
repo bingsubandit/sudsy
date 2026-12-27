@@ -1,0 +1,36 @@
+# The fix share of the coverage run (COVERAGE_FIXES=1 COVERAGE_WRITE=1 scripts/parity.sh coverage <tool>; scripts/parity_fixes.py).
+# rules: upstream rule -> [findings both report, Sudsy offers, tool offers, Sudsy fixed (with unsafe), tool fixed (with unsafe)]
+tool: markdownlint
+version: 0.24.0
+pairs: 1965
+sudsy:
+  {
+    offers-safe: 35,
+    offers-unsafe: 35,
+    suggestion: 0,
+    fixes-safe: 56,
+    fixes-unsafe: 56
+  }
+reference:
+  {
+    offers-safe: 324,
+    offers-unsafe: 324,
+    suggestion: 0,
+    unknown: 0,
+    fixes-safe: 305,
+    fixes-unsafe: 305
+  }
+main: 43d50e87
+rules:
+  "MD013": [1222, "no", "no", 2, 0]
+  "MD010": [309, "no", "safe", 19, 290]
+  "MD033": [209, "no", "no", 0, 0]
+  "MD003": [118, "safe", "no", 35, 0]
+  "MD025": [36, "no", "no", 0, 0]
+  "MD040": [21, "no", "no", 0, 0]
+  "MD024": [20, "no", "no", 0, 0]
+  "MD036": [10, "no", "no", 0, 0]
+  "MD034": [8, "no", "safe", 0, 8]
+  "MD026": [7, "no", "safe", 0, 7]
+  "MD001": [3, "no", "no", 0, 0]
+  "MD059": [2, "no", "no", 0, 0]

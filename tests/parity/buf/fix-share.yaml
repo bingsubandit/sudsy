@@ -1,0 +1,41 @@
+# The fix share of the coverage run (COVERAGE_FIXES=1 COVERAGE_WRITE=1 scripts/parity.sh coverage <tool>; scripts/parity_fixes.py).
+# rules: upstream rule -> [findings both report, Sudsy offers, tool offers, Sudsy fixed (with unsafe), tool fixed (with unsafe)]
+tool: buf
+version: 1.75.0
+pairs: 2119
+sudsy:
+  {
+    offers-safe: 0,
+    offers-unsafe: 0,
+    suggestion: 0,
+    fixes-safe: 0,
+    fixes-unsafe: 0
+  }
+reference:
+  {
+    offers-safe: 0,
+    offers-unsafe: 0,
+    suggestion: 0,
+    unknown: 0,
+    fixes-safe: 0,
+    fixes-unsafe: 0
+  }
+main: 43d50e87
+rules:
+  "ENUM_VALUE_PREFIX": [1375, "no", "no", 0, 0]
+  "PACKAGE_VERSION_SUFFIX": [231, "no", "no", 0, 0]
+  "ENUM_ZERO_VALUE_SUFFIX": [150, "no", "no", 0, 0]
+  "FIELD_LOWER_SNAKE_CASE": [91, "no", "no", 0, 0]
+  "RPC_REQUEST_RESPONSE_UNIQUE": [90, "no", "no", 0, 0]
+  "RPC_RESPONSE_STANDARD_NAME": [55, "no", "no", 0, 0]
+  "ENUM_VALUE_UPPER_SNAKE_CASE": [34, "no", "no", 0, 0]
+  "ENUM_FIRST_VALUE_ZERO": [25, "no", "no", 0, 0]
+  "SERVICE_SUFFIX": [21, "no", "no", 0, 0]
+  "MESSAGE_PASCAL_CASE": [13, "no", "no", 0, 0]
+  "FIELD_NOT_REQUIRED": [8, "no", "no", 0, 0]
+  "RPC_REQUEST_STANDARD_NAME": [8, "no", "no", 0, 0]
+  "ENUM_NO_ALLOW_ALIAS": [7, "no", "no", 0, 0]
+  "ENUM_PASCAL_CASE": [4, "no", "no", 0, 0]
+  "IMPORT_NO_PUBLIC": [4, "no", "no", 0, 0]
+  "IMPORT_USED": [2, "no", "no", 0, 0]
+  "PACKAGE_LOWER_SNAKE_CASE": [1, "no", "no", 0, 0]

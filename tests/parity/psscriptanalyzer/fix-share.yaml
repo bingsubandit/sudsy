@@ -1,0 +1,40 @@
+# The fix share of the coverage run (COVERAGE_FIXES=1 COVERAGE_WRITE=1 scripts/parity.sh coverage <tool>; scripts/parity_fixes.py).
+# rules: upstream rule -> [findings both report, Sudsy offers, tool offers, Sudsy fixed (with unsafe), tool fixed (with unsafe)]
+tool: psscriptanalyzer
+version: 1.25.0
+pairs: 942
+sudsy:
+  {
+    offers-safe: 0,
+    offers-unsafe: 0,
+    suggestion: 8,
+    fixes-safe: 0,
+    fixes-unsafe: 0
+  }
+reference:
+  {
+    offers-safe: 0,
+    offers-unsafe: 0,
+    suggestion: 0,
+    unknown: 942,
+    fixes-safe: 81,
+    fixes-unsafe: 81
+  }
+main: 43d50e87
+rules:
+  "PSAvoidUsingWriteHost": [175, "no", "unknown", 0, 0]
+  "PSUseShouldProcessForStateChangingFunctions": [140, "no", "unknown", 0, 0]
+  "PSUseCmdletCorrectly": [123, "no", "unknown", 0, 0]
+  "PSUseDeclaredVarsMoreThanAssignments": [122, "no", "unknown", 0, 0]
+  "PSUseApprovedVerbs": [116, "no", "unknown", 0, 0]
+  "PSReviewUnusedParameter": [115, "no", "unknown", 0, 0]
+  "PSUseSingularNouns": [58, "no", "unknown", 0, 58]
+  "PSAvoidUsingEmptyCatchBlock": [21, "no", "unknown", 0, 0]
+  "PSPossibleIncorrectComparisonWithNull": [19, "no", "unknown", 0, 6]
+  "PSUseProcessBlockForPipelineCommand": [18, "no", "unknown", 0, 0]
+  "PSAvoidUsingCmdletAliases": [13, "no", "unknown", 0, 13]
+  "PSAvoidUsingInvokeExpression": [9, "no", "unknown", 0, 0]
+  "PSAvoidAssignmentToAutomaticVariable": [4, "no", "unknown", 0, 0]
+  "PSAvoidGlobalVars": [4, "no", "unknown", 0, 0]
+  "PSAvoidUsingPlainTextForPassword": [4, "no", "unknown", 0, 4]
+  "PSAvoidUsingConvertToSecureStringWithPlainText": [1, "no", "unknown", 0, 0]

@@ -43,6 +43,10 @@ if [ "${1:-}" = coverage ]; then
   extra=(--coverage)
   shift
 fi
+if [ "${1:-}" = fixability ]; then
+  mode=fixability
+  shift
+fi
 tool=${1:-}
 # The output goes to a log; the caller gets the verdict lines (scripts/lib/failsum.sh on a failure, the
 # summary without the per-file lines on a pass) and the log's path.
@@ -61,7 +65,7 @@ done
   exit 2
 }
 if [ -z "$test" ]; then
-  [ "$mode" = landing ] || "$py" -c 'import json,sys; sys.exit(sys.argv[2] not in json.load(open("scripts/parity_tools.json"))[sys.argv[1]])' "$mode" "$tool" ||
+  [ "$mode" = landing ] || "$py" -c 'import json,sys; sys.exit(sys.argv[2] not in json.load(open("scripts/parity_tools.json"))[sys.argv[1]])' "${mode/fixability/lint}" "$tool" ||
     {
       echo "usage: scripts/parity.sh [format|stability] <$("$py" -c 'import json,sys; print("|".join(json.load(open("scripts/parity_tools.json"))[sys.argv[1]]))' "$mode")>" >&2
       exit 2

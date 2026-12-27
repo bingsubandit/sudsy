@@ -17,6 +17,7 @@ from pathlib import Path
 import yaml
 
 import parity_coverage
+import parity_fixes
 import parity_format
 import parity_landing
 
@@ -1353,6 +1354,7 @@ def coverage(tool, sudsy, version, prefix, exe):
         return result
 
     examples = {}
+    pairs = []  # the findings both sides report: the tool's finding and a report of the mapped rule on its line (COVERAGE_FIXES)
     raw, uncovered = (
         [],
         set(),
@@ -1382,6 +1384,7 @@ def coverage(tool, sudsy, version, prefix, exe):
         offsets.clear()
         held.clear()
         uncovered.clear()
+        pairs.clear()
         filehits[0] = 0
         zero[:] = [0, 0, 0]
         places.clear()
@@ -1416,6 +1419,16 @@ def coverage(tool, sudsy, version, prefix, exe):
                 else False
             )  # a finding at line 0 is a file-level one: only a file-level report of the mapped rule covers it
             row[1] += on_line
+            if on_line:
+                pairs.append(
+                    {
+                        "file": file,
+                        "rule": rule,
+                        "target": target,
+                        "line": line,
+                        "last": last,
+                    }
+                )
             if heldout and file.split("/")[1] in heldout:
                 held_row = held.setdefault(rule, [0, 0])
                 held_row[0] += 1
@@ -1446,6 +1459,20 @@ def coverage(tool, sudsy, version, prefix, exe):
         json.dumps({"extends": extends})
     )  # the headline: the preset that mirrors the tool's default set
     per, hit, total, wrong = score(ours)
+    if os.environ.get("COVERAGE_FIXES"):
+        fix_share(
+            tool,
+            spec,
+            version,
+            prefix,
+            exe,
+            work,
+            sudsy,
+            extends,
+            pairs,
+            found,
+            aliases,
+        )
     if os.environ.get("COVERAGE_WRITE") and (spec or tool in COVERAGE):  # the landing sample of the lint leg (scripts/parity_landing.py)
         wanted_lines = {
             (f, mapping[r], line) for f, r, _, line in found if r in mapping
@@ -1591,6 +1618,91 @@ def coverage(tool, sudsy, version, prefix, exe):
     return ratchet(tool, folder, target[0]) | missed_check(
         tool, folder, per, hit, target[1], leftover, wrong, prefixed
     )
+
+
+def fix_share(
+    tool, spec, version, prefix, exe, work, sudsy, extends, pairs, found, aliases
+):
+    """The fix share of the covered findings (scripts/parity_fixes.py): what Sudsy and the tool offer and really fix on copies of the corpus."""
+    entry = parity_format.tools()["lint"][tool]
+    rules = {"actionlint": actionlint_check}
+
+    def plain_check():  # the check command of a tool that has no `coverage` entry
+        if tool == "ruff":
+            return parity_format.tool_command(entry, prefix)[0] + ["."]
+        return [
+            "node",
+            f"{prefix}/node_modules/eslint/bin/eslint.js",
+            "-c",
+            "eslint.config.mjs",
+            "-f",
+            "json",
+            "--no-warn-ignored",
+            ".",
+        ]
+
+    def run_plain_fix(folder, tokens):
+        env = (
+            parity_format.tool_command(entry, prefix)[1]
+            if tool == "ruff"
+            else os.environ
+        )
+        command = [
+            a for t in tokens for a in (plain_check() if t == "{check}" else [t])
+        ]
+        subprocess.run(
+            command, cwd=folder, env=env, capture_output=True, text=True, check=False
+        )
+
+    plugin = (
+        "@typescript-eslint/"
+        if tool == "typescript-eslint"
+        else f"{PLUGINS[tool]}/"
+        if tool in PLUGINS
+        else ""
+    )
+    ctx = {
+        "pairs": pairs,
+        "found": found,
+        "work": work,
+        "sudsy": sudsy,
+        "config": {
+            "extends": extends,
+            **(
+                {"overrides": spec["overrides"]}
+                if (spec or {}).get("overrides")
+                else {}
+            ),
+        },
+        "file_of": (lambda path: parity_coverage.norm(path, work))
+        if spec
+        else (lambda path: Path(path).name),
+        "aliases": aliases,
+        "prefix": plugin,
+        "also": ["eslint"] if plugin else (spec or {}).get("map_also", []),
+        "fix": entry.get("fix"),
+        "run_fix": parity_fixes.run_spec_fix(tool, spec, prefix, exe, rules)
+        if spec
+        else run_plain_fix,
+        "rerun": (
+            lambda folder: parity_coverage.findings(
+                tool, spec, prefix, folder, exe, rules, copy=False
+            )[0]
+        )
+        if spec
+        else (lambda folder: run_plain(tool, prefix, folder)[0]),
+    }
+    result = parity_fixes.measure(tool, entry.get("catalog", tool), version, ctx)
+    parity_fixes.report(result)
+    if os.environ["COVERAGE_FIXES"] == "write":
+        base = subprocess.run(
+            ["git", "merge-base", "HEAD", "origin/main"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        ).stdout.strip()[:8]
+        parity_fixes.write(tool, result, base)
 
 
 def leave_out_not_comparable(found, reviewed):
@@ -1779,6 +1891,8 @@ def rubocop_coverage(sudsy, version, prefix):
 
     ours = run_sudsy(json.dumps({"extends": [f"preset:{preset}"]}))
     per, hit, total = score(ours)
+    if os.environ.get("COVERAGE_FIXES"):
+        rubocop_fix_share(sudsy, version, prefix, work, preset, found, mapping, ours)
     for cop, (n, c) in sorted(per.items(), key=lambda kv: kv[1][1] - kv[1][0])[:25]:
         print(
             f"  {cop}: {c} of {n} covered"
@@ -1808,6 +1922,79 @@ def rubocop_coverage(sudsy, version, prefix):
     return ratchet("rubocop", folder, target[0]) | missed_check(
         "rubocop", folder, per, hit, target[1]
     )
+
+
+def rubocop_fix_share(sudsy, version, prefix, work, preset, found, mapping, ours):
+    """`fix_share` for RuboCop's own run (`rubocop_coverage`): `-a` (safe) and `-A` (all) on a copy of the corpus."""
+    base = [
+        str(prefix / "bin/rubocop"),
+        "--only",
+        "Lint",
+        "-f",
+        "json",
+        "--cache-root",
+        str(prefix / "cache"),
+        "-P",
+        ".",
+    ]
+    pairs = []
+    for f, cop, line in found:
+        target = next(
+            (r for r in sorted(mapping.get(cop, ())) if (f, r, line) in ours), None
+        )
+        if target:
+            pairs.append(
+                {"file": f, "rule": cop, "target": target, "line": line, "last": line}
+            )
+
+    def rerun(folder):
+        run = subprocess.run(
+            base,
+            cwd=folder,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+        return [
+            (
+                os.path.normpath(f["path"]),
+                o["cop_name"],
+                "",
+                o["location"]["start_line"],
+            )
+            for f in json.loads(run.stdout)["files"]
+            for o in f["offenses"]
+        ]
+
+    def run_fix(folder, tokens):
+        command = [a for t in tokens for a in (base if t == "{check}" else [t])]
+        subprocess.run(command, cwd=folder, capture_output=True, text=True, check=False)
+
+    ctx = {
+        "pairs": pairs,
+        "found": [(f, c, "", l) for f, c, l in found],
+        "work": work,
+        "sudsy": sudsy,
+        "config": {"extends": [f"preset:{preset}"]},
+        "file_of": os.path.normpath,
+        "aliases": {},
+        "prefix": "",
+        "fix": parity_format.tools()["lint"]["rubocop"].get("fix"),
+        "run_fix": run_fix,
+        "rerun": rerun,
+    }
+    result = parity_fixes.measure("rubocop", "rubocop", version, ctx)
+    parity_fixes.report(result)
+    if os.environ["COVERAGE_FIXES"] == "write":
+        base_rev = subprocess.run(
+            ["git", "merge-base", "HEAD", "origin/main"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        ).stdout.strip()[:8]
+        parity_fixes.write("rubocop", result, base_rev)
 
 
 def install_of(config):

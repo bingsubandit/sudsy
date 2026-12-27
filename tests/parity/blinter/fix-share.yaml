@@ -1,0 +1,63 @@
+# The fix share of the coverage run (COVERAGE_FIXES=1 COVERAGE_WRITE=1 scripts/parity.sh coverage <tool>; scripts/parity_fixes.py).
+# rules: upstream rule -> [findings both report, Sudsy offers, tool offers, Sudsy fixed (with unsafe), tool fixed (with unsafe)]
+tool: blinter
+version: 1.1.74
+pairs: 15595
+sudsy:
+  {
+    offers-safe: 194,
+    offers-unsafe: 585,
+    suggestion: 0,
+    fixes-safe: 474,
+    fixes-unsafe: 865
+  }
+reference:
+  {
+    offers-safe: 0,
+    offers-unsafe: 0,
+    suggestion: 0,
+    unknown: 0,
+    fixes-safe: 0,
+    fixes-unsafe: 0
+  }
+main: 43d50e87
+rules:
+  "S020": [7003, "no", "no", 31, 0]
+  "S019": [1309, "no", "no", 0, 0]
+  "W002": [783, "no", "no", 0, 0]
+  "S015": [560, "no", "no", 0, 0]
+  "W005": [486, "no", "no", 0, 0]
+  "W003": [472, "no", "no", 0, 0]
+  "W001": [421, "no", "no", 0, 0]
+  "W025": [400, "no", "no", 0, 0]
+  "S029": [391, "unsafe", "no", 391, 0]
+  "S024": [365, "no", "no", 0, 0]
+  "S027": [348, "no", "no", 0, 0]
+  "S007": [332, "no", "no", 0, 0]
+  "S004": [319, "no", "no", 243, 0]
+  "S028": [241, "no", "no", 0, 0]
+  "SEC004": [213, "no", "no", 0, 0]
+  "S008": [209, "no", "no", 0, 0]
+  "S003": [194, "safe", "no", 193, 0]
+  "W023": [162, "no", "no", 0, 0]
+  "W039": [162, "no", "no", 0, 0]
+  "W021": [143, "no", "no", 0, 0]
+  "S018": [111, "no", "no", 6, 0]
+  "P020": [101, "no", "no", 0, 0]
+  "SEC003": [101, "no", "no", 0, 0]
+  "P019": [98, "no", "no", 0, 0]
+  "P008": [86, "no", "no", 0, 0]
+  "W020": [81, "no", "no", 0, 0]
+  "W052": [77, "no", "no", 0, 0]
+  "W013": [61, "no", "no", 0, 0]
+  "P024": [43, "no", "no", 0, 0]
+  "E007": [42, "no", "no", 0, 0]
+  "W071": [41, "no", "no", 0, 0]
+  "P004": [40, "no", "no", 0, 0]
+  "W065": [40, "no", "no", 0, 0]
+  "W012": [37, "no", "no", 0, 0]
+  "SEC025": [36, "no", "no", 0, 0]
+  "W066": [29, "no", "no", 0, 0]
+  "SEC009": [25, "no", "no", 0, 0]
+  "W017": [25, "no", "no", 0, 0]
+  "S011": [8, "no", "no", 1, 0]

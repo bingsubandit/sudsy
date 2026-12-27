@@ -1,0 +1,30 @@
+# The fix share of the coverage run (COVERAGE_FIXES=1 COVERAGE_WRITE=1 scripts/parity.sh coverage <tool>; scripts/parity_fixes.py).
+# rules: upstream rule -> [findings both report, Sudsy offers, tool offers, Sudsy fixed (with unsafe), tool fixed (with unsafe)]
+tool: htmlhint
+version: 1.9.2
+pairs: 1244
+sudsy:
+  {
+    offers-safe: 0,
+    offers-unsafe: 0,
+    suggestion: 5,
+    fixes-safe: 28,
+    fixes-unsafe: 28
+  }
+reference:
+  {
+    offers-safe: 0,
+    offers-unsafe: 0,
+    suggestion: 0,
+    unknown: 0,
+    fixes-safe: 0,
+    fixes-unsafe: 0
+  }
+main: 43d50e87
+rules:
+  "spec-char-escape": [1057, "no", "no", 0, 0]
+  "tag-pair": [94, "no", "no", 4, 0]
+  "doctype-first": [60, "no", "no", 0, 0]
+  "attr-value-double-quotes": [24, "no", "no", 24, 0]
+  "id-unique": [5, "suggestion", "no", 0, 0]
+  "attr-lowercase": [4, "no", "no", 0, 0]

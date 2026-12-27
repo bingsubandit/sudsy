@@ -8,6 +8,7 @@ mod beyond;
 mod differences;
 mod discover;
 mod docs;
+mod fixshare;
 mod languages_doc;
 pub mod manifests;
 mod newlang;

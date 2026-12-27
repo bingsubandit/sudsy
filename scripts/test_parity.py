@@ -9,10 +9,13 @@ import sys
 import tempfile
 import unittest
 import unittest.mock
+
+import yaml
 from collections import Counter
 from pathlib import Path
 
 import parity_coverage as pc
+import parity_fixes as pfx
 import parity_gaps as pg
 import parity_format as pf
 import parity_landing as pld
@@ -699,6 +702,52 @@ def short_tree(src):
     lines.append(f"  EndOfFile {len(src)}..{len(src)} \"\"")
     tags = {"Func": {"statement"}, "Stmt": {"statement"}, "Block": {"block"}}
     return pw.Tree(SHORT_CFG, tags, "\n".join(lines), src.encode())
+
+
+class FixShare(unittest.TestCase):
+    def test_a_group_counts_as_many_pairs_as_the_findings_dropped(self):
+        pairs = [
+            {"file": "a", "rule": "R"},
+            {"file": "a", "rule": "R"},
+            {"file": "b", "rule": "R"},
+        ]
+        key = lambda p: (p["file"], p["rule"])
+        self.assertEqual(
+            pfx.fixed_pairs(pairs, key, {("a", "R"): 1, ("b", "R"): 5}),
+            Counter({"R": 2}),
+        )
+        self.assertEqual(
+            pfx.drops({("a", "R"): 3}, Counter({("a", "R"): 4})), {("a", "R"): 0}
+        )
+
+    def test_a_rule_is_found_under_the_name_of_its_catalog(self):
+        classes = {"x": {"safe"}}
+        self.assertEqual(pfx.lookup(classes, "vue/x", "vue/"), {"safe"})
+        self.assertEqual(pfx.lookup(classes, "@scope/x", ""), {"safe"})
+        self.assertIsNone(pfx.lookup(classes, "y", ""))
+
+    def test_the_best_class_wins_and_a_suggestion_is_the_last(self):
+        self.assertEqual(pfx.best({"suggestion", "unsafe"}), "unsafe")
+        self.assertEqual(pfx.best({"suggestion"}), "suggestion")
+        self.assertEqual(pfx.best(set()), "no")
+        self.assertEqual(pfx.sudsy_class({"unsafe", "safe"}), "safe")
+
+    def test_the_fixability_data_has_a_class_or_the_evidence_of_no_fixer(self):
+        classes = {
+            "no",
+            "safe",
+            "unsafe",
+            "suggestion",
+            "safe+suggestion",
+            "unsafe+suggestion",
+        }
+        folder = Path(__file__).resolve().parent.parent / "docs/ai/parity/fixability"
+        for path in folder.glob("*.yaml"):
+            data = yaml.safe_load(path.read_text(encoding="utf-8"))
+            self.assertTrue(("none" in data) != ("rules" in data), path.name)
+            self.assertLessEqual(
+                set((data.get("rules") or {}).values()), classes, path.name
+            )
 
 
 class ShortBody(unittest.TestCase):

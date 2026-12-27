@@ -1,0 +1,70 @@
+# The fix share of the coverage run (COVERAGE_FIXES=1 COVERAGE_WRITE=1 scripts/parity.sh coverage <tool>; scripts/parity_fixes.py).
+# rules: upstream rule -> [findings both report, Sudsy offers, tool offers, Sudsy fixed (with unsafe), tool fixed (with unsafe)]
+tool: html-validate
+version: 11.21.0
+pairs: 2246
+sudsy:
+  {
+    offers-safe: 0,
+    offers-unsafe: 11,
+    suggestion: 5,
+    fixes-safe: 256,
+    fixes-unsafe: 267
+  }
+reference:
+  {
+    offers-safe: 447,
+    offers-unsafe: 447,
+    suggestion: 0,
+    unknown: 0,
+    fixes-safe: 447,
+    fixes-unsafe: 447
+  }
+main: 43d50e87
+rules:
+  "void-style": [865, "no", "no", 0, 0]
+  "no-implicit-button-type": [258, "no", "no", 0, 0]
+  "no-trailing-whitespace": [211, "no", "safe", 211, 211]
+  "doctype-style": [87, "no", "safe", 0, 87]
+  "prefer-button": [80, "no", "no", 0, 0]
+  "element-required-attributes": [72, "no", "no", 0, 0]
+  "no-raw-characters": [69, "no", "safe", 0, 69]
+  "no-inline-style": [52, "no", "no", 0, 0]
+  "element-required-content": [45, "no", "no", 0, 0]
+  "wcag/h63": [44, "no", "no", 0, 0]
+  "wcag/h37": [36, "no", "no", 0, 0]
+  "attribute-allowed-values": [35, "no", "no", 0, 0]
+  "element-permitted-content": [32, "no", "no", 0, 0]
+  "presentation-role-style": [32, "no", "safe", 0, 32]
+  "script-type": [32, "no", "safe", 0, 32]
+  "wcag/h32": [31, "no", "no", 0, 0]
+  "element-permitted-occurrences": [28, "no", "no", 0, 0]
+  "element-permitted-order": [28, "no", "no", 0, 0]
+  "attr-quotes": [24, "no", "no", 24, 0]
+  "deprecated": [21, "no", "no", 0, 0]
+  "hidden-focusable": [16, "no", "no", 0, 0]
+  "no-implicit-input-type": [13, "no", "no", 0, 0]
+  "valid-id": [12, "no", "no", 0, 0]
+  "wcag/h30": [12, "no", "no", 0, 0]
+  "element-name": [10, "no", "no", 0, 0]
+  "attr-delimiter": [9, "no", "safe", 9, 9]
+  "attr-spacing": [9, "no", "no", 6, 0]
+  "no-deprecated-attr": [9, "unsafe", "no", 9, 0]
+  "text-content": [9, "no", "no", 0, 0]
+  "prefer-tbody": [8, "no", "no", 0, 0]
+  "unique-landmark": [8, "no", "no", 0, 0]
+  "no-implicit-close": [6, "no", "no", 6, 0]
+  "no-redundant-role": [6, "no", "no", 0, 0]
+  "no-dup-id": [5, "suggestion", "no", 0, 0]
+  "prefer-native-element": [5, "no", "no", 0, 0]
+  "attr-case": [4, "no", "safe", 0, 4]
+  "attribute-boolean-style": [4, "no", "no", 0, 0]
+  "no-autoplay": [4, "no", "no", 0, 0]
+  "attribute-empty-style": [3, "no", "no", 0, 0]
+  "long-title": [3, "no", "no", 0, 0]
+  "aria-label-misuse": [2, "no", "no", 0, 0]
+  "close-order": [2, "no", "no", 0, 0]
+  "doctype-html": [2, "unsafe", "safe", 2, 2]
+  "close-attr": [1, "no", "safe", 0, 1]
+  "empty-title": [1, "no", "no", 0, 0]
+  "no-self-closing": [1, "no", "no", 0, 0]

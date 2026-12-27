@@ -1,0 +1,11 @@
+# Which rules of the upstream tool can fix their findings (generated: scripts/parity.sh fixability <tool>, scripts/parity_fixability.py).
+# rules: catalog id -> safe | unsafe | suggestion | safe+suggestion | unsafe+suggestion | no; an id that is not listed is unknown.
+# none: the tool has no fixer (the evidence).
+version: "4.2.2"
+source: "`meta.fixable` of every rule of stylelint-less (`stylelint --fix`)"
+rules:
+  "less/color-hex-case": "no"
+  "less/color-no-hex": "no"
+  "less/color-no-invalid-hex": "no"
+  "less/container-name-pattern": "no"
+  "less/no-duplicate-variables": "no"

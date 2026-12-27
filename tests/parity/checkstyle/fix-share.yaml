@@ -1,0 +1,45 @@
+# The fix share of the coverage run (COVERAGE_FIXES=1 COVERAGE_WRITE=1 scripts/parity.sh coverage <tool>; scripts/parity_fixes.py).
+# rules: upstream rule -> [findings both report, Sudsy offers, tool offers, Sudsy fixed (with unsafe), tool fixed (with unsafe)]
+tool: checkstyle
+version: 14.4.0
+pairs: 53092
+sudsy:
+  {
+    offers-safe: 76,
+    offers-unsafe: 160,
+    suggestion: 159,
+    fixes-safe: 8540,
+    fixes-unsafe: 8579
+  }
+reference:
+  {
+    offers-safe: 0,
+    offers-unsafe: 0,
+    suggestion: 0,
+    unknown: 0,
+    fixes-safe: 0,
+    fixes-unsafe: 0
+  }
+main: 43d50e87
+rules:
+  "MissingJavadocMethod": [18245, "no", "no", 0, 0]
+  "LineLength": [12977, "no", "no", 7635, 0]
+  "MethodName": [7935, "no", "no", 0, 0]
+  "JavadocParagraph": [5291, "no", "no", 0, 0]
+  "SummaryJavadoc": [1497, "no", "no", 0, 0]
+  "TodoFormat": [1493, "no", "no", 0, 0]
+  "MissingJavadocType": [894, "no", "no", 0, 0]
+  "AbbreviationAsWordInName": [847, "no", "no", 0, 0]
+  "ArrayBracketNoWhitespace": [833, "no", "no", 833, 0]
+  "IllegalTokenText": [826, "no", "no", 0, 0]
+  "AvoidEscapedUnicodeCharacters": [657, "no", "no", 0, 0]
+  "NonConstantFieldName": [373, "no", "no", 0, 0]
+  "LocalVariableName": [311, "no", "no", 0, 0]
+  "JavadocMissingLeadingAsterisk": [196, "no", "no", 0, 0]
+  "JavadocTagContinuationIndentation": [190, "no", "no", 0, 0]
+  "EmptyCatchBlock": [159, "suggestion", "no", 0, 0]
+  "ParameterName": [133, "no", "no", 0, 0]
+  "MissingSwitchDefault": [112, "unsafe", "no", 39, 0]
+  "NeedBraces": [76, "safe", "no", 72, 0]
+  "TypeName": [40, "no", "no", 0, 0]
+  "PackageName": [7, "no", "no", 0, 0]

@@ -1,0 +1,55 @@
+# The fix share of the coverage run (COVERAGE_FIXES=1 COVERAGE_WRITE=1 scripts/parity.sh coverage <tool>; scripts/parity_fixes.py).
+# rules: upstream rule -> [findings both report, Sudsy offers, tool offers, Sudsy fixed (with unsafe), tool fixed (with unsafe)]
+tool: stylelint
+version: 17.16.0
+pairs: 12023
+sudsy:
+  {
+    offers-safe: 0,
+    offers-unsafe: 19,
+    suggestion: 0,
+    fixes-safe: 70,
+    fixes-unsafe: 93
+  }
+reference:
+  {
+    offers-safe: 10644,
+    offers-unsafe: 10644,
+    suggestion: 0,
+    unknown: 0,
+    fixes-safe: 2407,
+    fixes-unsafe: 2407
+  }
+main: 43d50e87
+rules:
+  "rule-empty-line-before": [3832, "no", "safe", 0, 1573]
+  "color-function-notation": [3181, "no", "safe", 4, 77]
+  "color-function-alias-notation": [1428, "no", "safe", 0, 201]
+  "alpha-value-notation": [1271, "no", "safe", 0, 53]
+  "custom-property-pattern": [462, "no", "no", 0, 0]
+  "no-descending-specificity": [412, "no", "no", 0, 4]
+  "at-rule-empty-line-before": [340, "no", "safe", 0, 93]
+  "number-max-precision": [221, "no", "no", 0, 0]
+  "selector-class-pattern": [218, "no", "no", 0, 0]
+  "property-no-vendor-prefix": [141, "no", "safe", 0, 138]
+  "declaration-empty-line-before": [129, "no", "safe", 0, 102]
+  "selector-attribute-quotes": [70, "no", "safe", 70, 65]
+  "function-name-case": [62, "no", "safe", 0, 62]
+  "hue-degree-notation": [57, "no", "safe", 0, 0]
+  "selector-no-vendor-prefix": [55, "no", "safe", 0, 7]
+  "no-duplicate-selectors": [30, "no", "no", 0, 0]
+  "font-family-name-quotes": [22, "no", "safe", 0, 0]
+  "declaration-block-no-duplicate-custom-properties":
+    [19, "unsafe", "no", 19, 0]
+  "value-no-vendor-prefix": [15, "no", "safe", 0, 15]
+  "property-no-deprecated": [12, "no", "safe", 0, 7]
+  "selector-pseudo-class-no-unknown": [12, "no", "no", 0, 0]
+  "comment-empty-line-before": [8, "no", "safe", 0, 4]
+  "length-zero-no-unit": [7, "no", "safe", 0, 0]
+  "selector-pseudo-element-colon-notation": [6, "no", "safe", 0, 0]
+  "custom-property-empty-line-before": [3, "no", "safe", 0, 3]
+  "shorthand-property-no-redundant-values": [3, "no", "safe", 0, 3]
+  "declaration-block-no-duplicate-properties": [2, "no", "safe", 0, 0]
+  "font-family-no-duplicate-names": [2, "no", "no", 0, 0]
+  "keyframes-name-pattern": [2, "no", "no", 0, 0]
+  "selector-id-pattern": [1, "no", "no", 0, 0]

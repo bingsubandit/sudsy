@@ -1,0 +1,25 @@
+# The fix share of the coverage run (COVERAGE_FIXES=1 COVERAGE_WRITE=1 scripts/parity.sh coverage <tool>; scripts/parity_fixes.py).
+# rules: upstream rule -> [findings both report, Sudsy offers, tool offers, Sudsy fixed (with unsafe), tool fixed (with unsafe)]
+tool: eslint-plugin-jsonc
+version: 3.4.2
+pairs: 14
+sudsy:
+  {
+    offers-safe: 0,
+    offers-unsafe: 0,
+    suggestion: 0,
+    fixes-safe: 0,
+    fixes-unsafe: 0
+  }
+reference:
+  {
+    offers-safe: 0,
+    offers-unsafe: 0,
+    suggestion: 14,
+    unknown: 0,
+    fixes-safe: 0,
+    fixes-unsafe: 0
+  }
+main: 43d50e87
+rules:
+  "jsonc/no-useless-escape": [14, "no", "suggestion", 0, 0]

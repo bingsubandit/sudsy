@@ -1,0 +1,34 @@
+# The fix share of the coverage run (COVERAGE_FIXES=1 COVERAGE_WRITE=1 scripts/parity.sh coverage <tool>; scripts/parity_fixes.py).
+# rules: upstream rule -> [findings both report, Sudsy offers, tool offers, Sudsy fixed (with unsafe), tool fixed (with unsafe)]
+tool: angular-eslint
+version: 22.8.0
+pairs: 487
+sudsy:
+  {
+    offers-safe: 0,
+    offers-unsafe: 8,
+    suggestion: 0,
+    fixes-safe: 0,
+    fixes-unsafe: 8
+  }
+reference:
+  {
+    offers-safe: 11,
+    offers-unsafe: 11,
+    suggestion: 3,
+    unknown: 0,
+    fixes-safe: 5,
+    fixes-unsafe: 5
+  }
+main: 43d50e87
+rules:
+  "label-has-associated-control": [110, "no", "no", 0, 0]
+  "prefer-control-flow": [110, "no", "no", 0, 0]
+  "click-events-have-key-events": [93, "no", "no", 0, 0]
+  "interactive-supports-focus": [88, "no", "no", 0, 0]
+  "elements-content": [36, "no", "no", 0, 0]
+  "alt-text": [30, "no", "no", 0, 0]
+  "eqeqeq": [8, "unsafe", "safe", 8, 2]
+  "mouse-events-have-key-events": [6, "no", "no", 0, 0]
+  "no-autofocus": [3, "no", "safe", 0, 3]
+  "no-negated-async": [3, "no", "suggestion", 0, 0]

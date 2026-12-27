@@ -1,0 +1,28 @@
+# The fix share of the coverage run (COVERAGE_FIXES=1 COVERAGE_WRITE=1 scripts/parity.sh coverage <tool>; scripts/parity_fixes.py).
+# rules: upstream rule -> [findings both report, Sudsy offers, tool offers, Sudsy fixed (with unsafe), tool fixed (with unsafe)]
+tool: checkmake
+version: 0.3.2
+pairs: 349
+sudsy:
+  {
+    offers-safe: 0,
+    offers-unsafe: 0,
+    suggestion: 0,
+    fixes-safe: 0,
+    fixes-unsafe: 0
+  }
+reference:
+  {
+    offers-safe: 0,
+    offers-unsafe: 0,
+    suggestion: 0,
+    unknown: 0,
+    fixes-safe: 0,
+    fixes-unsafe: 0
+  }
+main: 43d50e87
+rules:
+  "phonydeclared": [183, "no", "no", 0, 0]
+  "uniquetargets": [62, "no", "no", 0, 0]
+  "maxbodylength": [59, "no", "no", 0, 0]
+  "minphony": [45, "no", "no", 0, 0]

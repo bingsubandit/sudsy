@@ -150,6 +150,10 @@ pub fn generate(providers: &[Box<dyn LanguageProvider>]) -> Result<Vec<(PathBuf,
         &[("crates", crates)],
     )?);
     out.push(splice(
+        "docs/ai/parity/fixes-compared.md",
+        &[("fix-share", crate::fixshare::table(&catalogs)?)],
+    )?);
+    out.push(splice(
         "docs/ai/parity/README.md",
         &[("counts", catalog_counts(catalogs)?)],
     )?);
@@ -319,7 +323,9 @@ pub(crate) fn splice_text(
             ""
         };
         // README.md is checked by `sudsy check`: its tables are written as the formatter writes them.
-        let body = if rel == "README.md" && !newline.is_empty() {
+        let body = if matches!(rel, "README.md" | "docs/ai/parity/fixes-compared.md")
+            && !newline.is_empty()
+        {
             aligned(body)
         } else {
             body.clone()

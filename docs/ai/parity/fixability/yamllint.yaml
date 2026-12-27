@@ -1,0 +1,5 @@
+# Which rules of the upstream tool can fix their findings (generated: scripts/parity.sh fixability <tool>, scripts/parity_fixability.py).
+# rules: catalog id -> safe | unsafe | suggestion | safe+suggestion | unsafe+suggestion | no; an id that is not listed is unknown.
+# none: the tool has no fixer (the evidence).
+version: "1.38.0"
+none: "`-m yamllint --help` of yamllint 1.38.0 lists no fix option"

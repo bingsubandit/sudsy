@@ -1748,6 +1748,7 @@
   },
   "lint": {
     "graphql-eslint": {
+      "fix": { "safe": ["{check}", "--fix"] },
       "speed": {
         "language": "GraphQL",
         "label": "graphql-eslint",
@@ -1814,7 +1815,11 @@
         "--target-version",
         "py314"
       ],
-      "env": { "PYTHONPATH": "{prefix}" }
+      "env": { "PYTHONPATH": "{prefix}" },
+      "fix": {
+        "safe": ["{check}", "--fix"],
+        "unsafe": ["{check}", "--fix", "--unsafe-fixes"]
+      }
     },
     "ruff-notebook": {
       "readme": false,
@@ -1909,6 +1914,7 @@
       }
     },
     "eslint": {
+      "fix": { "safe": ["{check}", "--fix"] },
       "speed": {
         "language": "JS/TS",
         "label": "ESLint",
@@ -1963,6 +1969,7 @@
       }
     },
     "rubocop": {
+      "fix": { "safe": ["{check}", "-a"], "unsafe": ["{check}", "-A"] },
       "speed": {
         "language": "Ruby",
         "label": "RuboCop",
@@ -2075,6 +2082,7 @@
       }
     },
     "typescript-eslint": {
+      "fix": { "safe": ["{check}", "--fix"] },
       "speed": {
         "language": "JS/TS",
         "label": "typescript-eslint",
@@ -2097,6 +2105,7 @@
       "fetch": ["tests/conformance/fetch-js-corpus.sh"]
     },
     "eslint-plugin-vue": {
+      "fix": { "safe": ["{check}", "--fix"] },
       "speed": {
         "language": "Vue",
         "label": "eslint-plugin-vue",
@@ -2122,6 +2131,7 @@
       "fetch": ["tests/conformance/fetch-html-corpus.sh"]
     },
     "eslint-plugin-svelte": {
+      "fix": { "safe": ["{check}", "--fix"] },
       "speed": {
         "language": "Svelte",
         "label": "eslint-plugin-svelte",
@@ -2147,6 +2157,7 @@
       "fetch": ["tests/conformance/fetch-html-corpus.sh"]
     },
     "eslint-jsonc": {
+      "fix": { "safe": ["{check}", "--fix"] },
       "speed": {
         "language": "JSON",
         "label": "eslint-plugin-jsonc",
@@ -2188,6 +2199,7 @@
       }
     },
     "stylelint": {
+      "fix": { "safe": ["{check}", "--fix"] },
       "speed": {
         "language": "CSS",
         "label": "stylelint",
@@ -2236,6 +2248,7 @@
       }
     },
     "stylelint-scss": {
+      "fix": { "safe": ["{check}", "--fix"] },
       "speed": {
         "language": "SCSS",
         "label": "stylelint-scss",
@@ -2298,6 +2311,7 @@
       "fetch": ["tests/conformance/fetch-css-corpus.sh"]
     },
     "stylelint-less": {
+      "fix": { "safe": ["{check}", "--fix"] },
       "speed": {
         "language": "Less",
         "label": "stylelint-less",
@@ -2360,6 +2374,7 @@
       "fetch": ["tests/conformance/fetch-css-corpus.sh"]
     },
     "html-validate": {
+      "fix": { "safe": ["{check}", "--fix"] },
       "speed": {
         "language": "HTML",
         "label": "html-validate",
@@ -2404,6 +2419,7 @@
       }
     },
     "markdownlint": {
+      "fix": { "safe": ["{check}", "--fix"] },
       "speed": {
         "language": "Markdown",
         "label": "markdownlint",
@@ -2488,6 +2504,15 @@
       }
     },
     "shellcheck": {
+      "fix": {
+        "safe": [
+          "sh",
+          "-c",
+          "{exe} -f diff \"$@\" | patch -p1 -s",
+          "sh",
+          "{files}"
+        ]
+      },
       "speed": {
         "language": "Shell",
         "label": "ShellCheck",
@@ -2710,6 +2735,7 @@
       }
     },
     "ansible-lint": {
+      "fix": { "safe": ["{check}", "--fix=all"] },
       "preset": "yaml/ansible-lint",
       "catalog": "ansible-lint",
       "fetch": ["tests/conformance/fetch-ansible-corpus.sh"],
@@ -3012,6 +3038,18 @@
       }
     },
     "psscriptanalyzer": {
+      "fix": {
+        "safe": [
+          "pwsh",
+          "-NoProfile",
+          "-File",
+          "{root}/scripts/parity_psscriptanalyzer.ps1",
+          "{prefix}",
+          "fix",
+          "*",
+          "."
+        ]
+      },
       "speed": {
         "language": "PowerShell",
         "label": "PSScriptAnalyzer",
@@ -3061,6 +3099,7 @@
       }
     },
     "ktlint": {
+      "fix": { "safe": ["{check}", "-F"] },
       "preset": "kotlin/ktlint",
       "catalog": "ktlint",
       "install": "ktlint",
@@ -3083,6 +3122,7 @@
       }
     },
     "tflint": {
+      "fix": { "safe": ["{check}", "--fix"] },
       "speed": {
         "language": "HCL",
         "label": "tflint",
@@ -3187,6 +3227,7 @@
       }
     },
     "html-eslint": {
+      "fix": { "safe": ["{check}", "--fix"] },
       "speed": {
         "language": "HTML",
         "label": "html-eslint",
@@ -3236,6 +3277,7 @@
       }
     },
     "angular-eslint": {
+      "fix": { "safe": ["{check}", "--fix"] },
       "preset": "html/angular-eslint-recommended",
       "catalog": "angular-eslint",
       "install": {
@@ -3367,6 +3409,23 @@
       }
     },
     "sqlfluff": {
+      "fix": {
+        "safe": [
+          "{python}",
+          "-m",
+          "sqlfluff",
+          "fix",
+          "--force",
+          "--dialect",
+          "{group}",
+          "--config",
+          "{root}/tests/parity/sqlfluff/reference.cfg",
+          "--nocolor",
+          "--processes",
+          "8",
+          "{files}"
+        ]
+      },
       "preset": "sql/sqlfluff",
       "catalog": "sqlfluff",
       "install": "sqlfluff",

@@ -1,0 +1,55 @@
+# The fix share of the coverage run (COVERAGE_FIXES=1 COVERAGE_WRITE=1 scripts/parity.sh coverage <tool>; scripts/parity_fixes.py).
+# rules: upstream rule -> [findings both report, Sudsy offers, tool offers, Sudsy fixed (with unsafe), tool fixed (with unsafe)]
+tool: rubocop
+version: 1.92.3
+pairs: 7714
+sudsy:
+  {
+    offers-safe: 22,
+    offers-unsafe: 690,
+    suggestion: 0,
+    fixes-safe: 22,
+    fixes-unsafe: 681
+  }
+reference:
+  {
+    offers-safe: 4962,
+    offers-unsafe: 6397,
+    suggestion: 0,
+    unknown: 0,
+    fixes-safe: 4695,
+    fixes-unsafe: 6120
+  }
+main: 7803f77a
+rules:
+  "Lint/AmbiguousBlockAssociation": [1838, "no", "safe", 0, 1836]
+  "Lint/UnusedMethodArgument": [1253, "no", "safe", 0, 1024]
+  "Lint/AssignmentInCondition": [1138, "no", "unsafe", 53, 1138]
+  "Lint/UnusedBlockArgument": [1114, "no", "safe", 0, 1039]
+  "Lint/UselessAssignment": [405, "no", "safe", 0, 405]
+  "Lint/IneffectiveAccessModifier": [330, "unsafe", "no", 330, 232]
+  "Lint/ConstantDefinitionInBlock": [280, "no", "no", 0, 0]
+  "Lint/CopDirectiveSyntax": [206, "no", "safe", 0, 3]
+  "Lint/MissingSuper": [195, "no", "no", 0, 0]
+  "Lint/InterpolationCheck": [193, "unsafe", "unsafe", 42, 193]
+  "Lint/SuppressedException": [144, "no", "no", 0, 0]
+  "Lint/FloatComparison": [115, "no", "no", 112, 0]
+  "Lint/UselessAccessModifier": [100, "unsafe", "safe", 100, 100]
+  "Lint/UnderscorePrefixedVariableName": [97, "no", "no", 0, 0]
+  "Lint/RescueException": [74, "no", "no", 0, 0]
+  "Lint/BooleanSymbol": [35, "safe", "unsafe", 22, 35]
+  "Lint/LiteralInInterpolation": [26, "no", "safe", 0, 26]
+  "Lint/MixedRegexpCaptureTypes": [23, "no", "no", 0, 0]
+  "Lint/Loop": [19, "no", "unsafe", 0, 19]
+  "Lint/InheritException": [17, "no", "unsafe", 0, 17]
+  "Lint/EmptyWhen": [15, "no", "no", 0, 0]
+  "Lint/UselessMethodDefinition": [14, "no", "unsafe", 0, 14]
+  "Lint/BinaryOperatorWithIdenticalOperands": [13, "unsafe", "no", 11, 0]
+  "Lint/ParenthesesAsGroupedExpression": [12, "no", "safe", 0, 12]
+  "Lint/RaiseException": [11, "no", "unsafe", 0, 11]
+  "Lint/HashCompareByIdentity": [10, "no", "no", 0, 0]
+  "Lint/StructNewOverride": [10, "no", "no", 0, 0]
+  "Lint/RedundantStringCoercion": [8, "no", "safe", 0, 8]
+  "Lint/UselessTimes": [8, "no", "unsafe", 0, 8]
+  "Lint/ReturnInVoidContext": [7, "unsafe", "no", 7, 0]
+  "Lint/SelfAssignment": [4, "unsafe", "no", 4, 0]

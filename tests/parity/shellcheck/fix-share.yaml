@@ -1,0 +1,47 @@
+# The fix share of the coverage run (COVERAGE_FIXES=1 COVERAGE_WRITE=1 scripts/parity.sh coverage <tool>; scripts/parity_fixes.py).
+# rules: upstream rule -> [findings both report, Sudsy offers, tool offers, Sudsy fixed (with unsafe), tool fixed (with unsafe)]
+tool: shellcheck
+version: 0.11.0
+pairs: 201
+sudsy:
+  {
+    offers-safe: 3,
+    offers-unsafe: 73,
+    suggestion: 0,
+    fixes-safe: 3,
+    fixes-unsafe: 75
+  }
+reference:
+  {
+    offers-safe: 0,
+    offers-unsafe: 0,
+    suggestion: 0,
+    unknown: 201,
+    fixes-safe: 70,
+    fixes-unsafe: 70
+  }
+main: 43d50e87
+rules:
+  "SC2086": [67, "unsafe", "unknown", 67, 67]
+  "SC2155": [33, "no", "unknown", 0, 0]
+  "SC2140": [22, "no", "unknown", 0, 0]
+  "SC2034": [14, "no", "unknown", 0, 0]
+  "SC2154": [10, "no", "unknown", 0, 0]
+  "SC2206": [9, "no", "unknown", 0, 0]
+  "SC2207": [7, "no", "unknown", 0, 0]
+  "SC2145": [6, "no", "unknown", 0, 0]
+  "SC1007": [5, "no", "unknown", 0, 0]
+  "SC2006": [3, "safe", "unknown", 3, 3]
+  "SC2053": [3, "no", "unknown", 0, 0]
+  "SC2128": [3, "no", "unknown", 0, 0]
+  "SC2184": [3, "no", "unknown", 2, 0]
+  "SC2013": [2, "no", "unknown", 0, 0]
+  "SC2068": [2, "unsafe", "unknown", 2, 0]
+  "SC2116": [2, "no", "unknown", 0, 0]
+  "SC2143": [2, "no", "unknown", 0, 0]
+  "SC2166": [2, "no", "unknown", 0, 0]
+  "SC2294": [2, "no", "unknown", 0, 0]
+  "SC2005": [1, "no", "unknown", 0, 0]
+  "SC2046": [1, "unsafe", "unknown", 1, 0]
+  "SC2097": [1, "no", "unknown", 0, 0]
+  "SC2098": [1, "no", "unknown", 0, 0]

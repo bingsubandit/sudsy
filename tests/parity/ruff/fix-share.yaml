@@ -1,0 +1,80 @@
+# The fix share of the coverage run (COVERAGE_FIXES=1 COVERAGE_WRITE=1 scripts/parity.sh coverage <tool>; scripts/parity_fixes.py).
+# rules: upstream rule -> [findings both report, Sudsy offers, tool offers, Sudsy fixed (with unsafe), tool fixed (with unsafe)]
+tool: ruff
+version: 0.17.4
+pairs: 4025
+sudsy:
+  {
+    offers-safe: 33,
+    offers-unsafe: 52,
+    suggestion: 0,
+    fixes-safe: 32,
+    fixes-unsafe: 51
+  }
+reference:
+  {
+    offers-safe: 2717,
+    offers-unsafe: 3400,
+    suggestion: 0,
+    unknown: 0,
+    fixes-safe: 704,
+    fixes-unsafe: 3143
+  }
+main: 43d50e87
+rules:
+  "UP031": [2114, "no", "safe", 0, 1988]
+  "RUF012": [317, "no", "no", 0, 0]
+  "I001": [175, "no", "safe", 0, 175]
+  "BLE001": [131, "no", "no", 0, 0]
+  "SIM102": [118, "no", "safe", 0, 39]
+  "PLC0414": [109, "no", "unsafe", 0, 109]
+  "UP032": [100, "no", "safe", 0, 100]
+  "PIE790": [83, "no", "unsafe", 0, 83]
+  "RUF059": [59, "no", "safe", 0, 53]
+  "TRY004": [55, "no", "no", 0, 0]
+  "ISC004": [53, "no", "unsafe", 0, 53]
+  "UP037": [44, "no", "safe", 0, 44]
+  "RUF022": [42, "no", "unsafe", 0, 42]
+  "UP047": [42, "no", "unsafe", 0, 42]
+  "UP040": [39, "no", "unsafe", 0, 39]
+  "F401": [35, "safe", "unsafe", 32, 34]
+  "UP007": [34, "no", "unsafe", 0, 9]
+  "UP036": [31, "no", "unsafe", 0, 31]
+  "UP045": [30, "no", "unsafe", 0, 28]
+  "UP046": [29, "no", "unsafe", 0, 29]
+  "UP035": [28, "no", "unsafe", 0, 28]
+  "UP017": [27, "no", "safe", 0, 27]
+  "UP006": [24, "no", "unsafe", 0, 24]
+  "SIM114": [23, "no", "safe", 0, 23]
+  "S110": [22, "no", "no", 0, 0]
+  "SIM103": [18, "no", "unsafe", 0, 13]
+  "SIM115": [18, "no", "no", 0, 0]
+  "B018": [17, "no", "no", 0, 0]
+  "UP043": [16, "no", "safe", 0, 16]
+  "PLR1704": [14, "no", "no", 0, 0]
+  "RET501": [14, "no", "unsafe", 0, 14]
+  "TRY002": [14, "no", "no", 0, 0]
+  "C408": [13, "no", "unsafe", 0, 13]
+  "SIM117": [12, "no", "safe", 0, 5]
+  "FURB167": [11, "no", "safe", 0, 11]
+  "B010": [10, "no", "unsafe", 0, 10]
+  "PYI032": [10, "no", "safe", 0, 10]
+  "B009": [9, "no", "unsafe", 0, 9]
+  "PYI019": [9, "no", "unsafe", 0, 9]
+  "B008": [8, "unsafe", "no", 7, 0]
+  "TRY201": [8, "no", "unsafe", 0, 8]
+  "FLY002": [7, "no", "unsafe", 0, 7]
+  "B019": [6, "no", "no", 0, 0]
+  "PLC0105": [6, "no", "no", 0, 0]
+  "S102": [6, "no", "no", 0, 0]
+  "PLE0704": [5, "unsafe", "no", 5, 0]
+  "PLW1510": [5, "no", "safe", 0, 0]
+  "PIE810": [4, "no", "unsafe", 0, 4]
+  "RUF023": [4, "no", "unsafe", 0, 4]
+  "SIM118": [4, "no", "unsafe", 0, 4]
+  "B004": [3, "unsafe", "unsafe", 3, 2]
+  "SIM211": [3, "no", "safe", 0, 3]
+  "T100": [3, "no", "no", 1, 0]
+  "F822": [2, "unsafe", "no", 2, 0]
+  "B006": [1, "unsafe", "unsafe", 1, 1]
+  "F821": [1, "no", "no", 0, 0]

@@ -1,0 +1,58 @@
+# The fix share of the coverage run (COVERAGE_FIXES=1 COVERAGE_WRITE=1 scripts/parity.sh coverage <tool>; scripts/parity_fixes.py).
+# rules: upstream rule -> [findings both report, Sudsy offers, tool offers, Sudsy fixed (with unsafe), tool fixed (with unsafe)]
+tool: actionlint
+version: 1.7.12
+pairs: 627
+sudsy:
+  {
+    offers-safe: 8,
+    offers-unsafe: 11,
+    suggestion: 0,
+    fixes-safe: 8,
+    fixes-unsafe: 16
+  }
+reference:
+  {
+    offers-safe: 0,
+    offers-unsafe: 0,
+    suggestion: 0,
+    unknown: 0,
+    fixes-safe: 0,
+    fixes-unsafe: 0
+  }
+main: 43d50e87
+rules:
+  "expression/types": [83, "no", "no", 0, 0]
+  "events/schedule": [67, "no", "no", 0, 0]
+  "syntax-check/unexpected-key": [59, "no", "no", 1, 0]
+  "expression/context": [56, "no", "no", 0, 0]
+  "syntax-check/empty": [45, "no", "no", 0, 0]
+  "syntax-check/missing-key": [36, "no", "no", 5, 0]
+  "action/outdated-runner": [29, "no", "no", 0, 0]
+  "events/inputs": [23, "no", "no", 0, 0]
+  "glob": [20, "no", "no", 0, 0]
+  "matrix": [19, "no", "no", 0, 0]
+  "if-cond": [18, "no", "no", 0, 0]
+  "permissions": [18, "no", "no", 0, 0]
+  "events": [17, "no", "no", 0, 0]
+  "syntax-check/duplicate-key": [16, "no", "no", 1, 0]
+  "syntax-check/kind": [16, "no", "no", 1, 0]
+  "runner-label/unknown": [14, "no", "no", 0, 0]
+  "events/filters": [10, "no", "no", 0, 0]
+  "syntax-check": [9, "no", "no", 0, 0]
+  "syntax-check/unused-anchor": [8, "safe", "no", 8, 0]
+  "expression/syntax": [7, "no", "no", 0, 0]
+  "syntax-check/expression-value": [7, "no", "no", 0, 0]
+  "credentials": [6, "no", "no", 0, 0]
+  "id/job": [6, "no", "no", 0, 0]
+  "workflow-call": [6, "no", "no", 0, 0]
+  "deprecated-commands": [5, "no", "no", 0, 0]
+  "expression/untrusted": [5, "no", "no", 0, 0]
+  "syntax-check/recursive-alias": [5, "no", "no", 0, 0]
+  "id/step": [4, "no", "no", 0, 0]
+  "syntax-check/number": [4, "no", "no", 0, 0]
+  "job-needs/cycle": [3, "no", "no", 0, 0]
+  "syntax-check/merge-key": [3, "no", "no", 0, 0]
+  "id/duplicate": [1, "no", "no", 0, 0]
+  "job-needs/unknown": [1, "no", "no", 0, 0]
+  "syntax-check/duplicate-job": [1, "no", "no", 0, 0]

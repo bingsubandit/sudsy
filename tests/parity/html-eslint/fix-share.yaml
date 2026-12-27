@@ -1,0 +1,35 @@
+# The fix share of the coverage run (COVERAGE_FIXES=1 COVERAGE_WRITE=1 scripts/parity.sh coverage <tool>; scripts/parity_fixes.py).
+# rules: upstream rule -> [findings both report, Sudsy offers, tool offers, Sudsy fixed (with unsafe), tool fixed (with unsafe)]
+tool: html-eslint
+version: 0.68.0
+pairs: 281
+sudsy:
+  {
+    offers-safe: 0,
+    offers-unsafe: 18,
+    suggestion: 1,
+    fixes-safe: 22,
+    fixes-unsafe: 44
+  }
+reference:
+  {
+    offers-safe: 31,
+    offers-unsafe: 31,
+    suggestion: 36,
+    unknown: 0,
+    fixes-safe: 31,
+    fixes-unsafe: 31
+  }
+main: 43d50e87
+rules:
+  "use-baseline": [58, "no", "no", 4, 0]
+  "no-multiple-h1": [49, "no", "no", 0, 0]
+  "require-lang": [49, "no", "no", 0, 0]
+  "require-img-alt": [36, "no", "suggestion", 0, 0]
+  "quotes": [22, "no", "safe", 22, 22]
+  "no-obsolete-tags": [21, "no", "no", 0, 0]
+  "no-obsolete-attrs": [18, "unsafe", "no", 18, 0]
+  "no-duplicate-id": [11, "no", "no", 0, 0]
+  "require-doctype": [9, "no", "safe", 0, 9]
+  "require-title": [7, "no", "no", 0, 0]
+  "require-li-container": [1, "no", "no", 0, 0]

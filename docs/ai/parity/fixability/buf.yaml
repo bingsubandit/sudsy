@@ -1,0 +1,5 @@
+# Which rules of the upstream tool can fix their findings (generated: scripts/parity.sh fixability <tool>, scripts/parity_fixability.py).
+# rules: catalog id -> safe | unsafe | suggestion | safe+suggestion | unsafe+suggestion | no; an id that is not listed is unknown.
+# none: the tool has no fixer (the evidence).
+version: "1.75.0"
+none: "`<prefix>/buf lint --help` of buf 1.75.0 lists no fix option"

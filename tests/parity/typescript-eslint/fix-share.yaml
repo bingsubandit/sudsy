@@ -1,0 +1,44 @@
+# The fix share of the coverage run (COVERAGE_FIXES=1 COVERAGE_WRITE=1 scripts/parity.sh coverage <tool>; scripts/parity_fixes.py).
+# rules: upstream rule -> [findings both report, Sudsy offers, tool offers, Sudsy fixed (with unsafe), tool fixed (with unsafe)]
+tool: typescript-eslint
+version: 8.72.2
+pairs: 3050
+sudsy:
+  {
+    offers-safe: 17,
+    offers-unsafe: 34,
+    suggestion: 0,
+    fixes-safe: 17,
+    fixes-unsafe: 34
+  }
+reference:
+  {
+    offers-safe: 2364,
+    offers-unsafe: 2364,
+    suggestion: 301,
+    unknown: 0,
+    fixes-safe: 38,
+    fixes-unsafe: 38
+  }
+main: 43d50e87
+rules:
+  "@typescript-eslint/no-explicit-any": [1633, "no", "safe", 0, 0]
+  "@typescript-eslint/no-unused-vars": [652, "no", "safe", 0, 0]
+  "@typescript-eslint/no-empty-object-type": [254, "no", "suggestion", 0, 0]
+  "@typescript-eslint/no-unused-expressions": [180, "no", "no", 0, 0]
+  "@typescript-eslint/no-unsafe-function-type": [125, "no", "no", 0, 0]
+  "prefer-const": [46, "no", "safe", 15, 21]
+  "@typescript-eslint/no-namespace": [38, "no", "no", 0, 0]
+  "@typescript-eslint/ban-ts-comment": [31, "no", "suggestion", 0, 0]
+  "no-var": [17, "unsafe", "safe", 17, 1]
+  "@typescript-eslint/no-wrapper-object-types": [14, "no", "safe", 0, 14]
+  "@typescript-eslint/no-require-imports": [12, "no", "no", 0, 0]
+  "prefer-rest-params": [12, "no", "no", 0, 0]
+  "@typescript-eslint/no-this-alias": [10, "no", "no", 0, 0]
+  "@typescript-eslint/no-non-null-asserted-optional-chain":
+    [8, "no", "suggestion", 0, 0]
+  "@typescript-eslint/no-unnecessary-type-constraint":
+    [8, "no", "suggestion", 0, 0]
+  "@typescript-eslint/no-duplicate-enum-values": [6, "no", "no", 0, 0]
+  "@typescript-eslint/no-extra-non-null-assertion": [2, "safe", "safe", 2, 2]
+  "@typescript-eslint/triple-slash-reference": [2, "no", "no", 0, 0]

@@ -1,0 +1,39 @@
+# The fix share of the coverage run (COVERAGE_FIXES=1 COVERAGE_WRITE=1 scripts/parity.sh coverage <tool>; scripts/parity_fixes.py).
+# rules: upstream rule -> [findings both report, Sudsy offers, tool offers, Sudsy fixed (with unsafe), tool fixed (with unsafe)]
+tool: revive
+version: 1.17.1
+pairs: 46327
+sudsy:
+  {
+    offers-safe: 0,
+    offers-unsafe: 0,
+    suggestion: 127,
+    fixes-safe: 0,
+    fixes-unsafe: 0
+  }
+reference:
+  {
+    offers-safe: 0,
+    offers-unsafe: 0,
+    suggestion: 0,
+    unknown: 0,
+    fixes-safe: 0,
+    fixes-unsafe: 0
+  }
+main: 43d50e87
+rules:
+  "exported": [15409, "no", "no", 0, 0]
+  "unused-parameter": [14172, "no", "no", 0, 0]
+  "var-naming": [10912, "no", "no", 0, 0]
+  "package-comments": [2344, "no", "no", 0, 0]
+  "redefines-builtin-id": [1008, "no", "no", 0, 0]
+  "receiver-naming": [879, "no", "no", 0, 0]
+  "indent-error-flow": [468, "no", "no", 0, 0]
+  "empty-block": [319, "suggestion", "no", 0, 0]
+  "dot-imports": [297, "no", "no", 0, 0]
+  "increment-decrement": [189, "no", "no", 0, 0]
+  "error-strings": [183, "no", "no", 0, 0]
+  "error-naming": [79, "no", "no", 0, 0]
+  "superfluous-else": [58, "no", "no", 0, 0]
+  "range": [7, "no", "no", 0, 0]
+  "errorf": [3, "no", "no", 0, 0]

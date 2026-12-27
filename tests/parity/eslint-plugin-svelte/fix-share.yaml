@@ -1,0 +1,29 @@
+# The fix share of the coverage run (COVERAGE_FIXES=1 COVERAGE_WRITE=1 scripts/parity.sh coverage <tool>; scripts/parity_fixes.py).
+# rules: upstream rule -> [findings both report, Sudsy offers, tool offers, Sudsy fixed (with unsafe), tool fixed (with unsafe)]
+tool: eslint-plugin-svelte
+version: 3.24.1
+pairs: 67
+sudsy:
+  {
+    offers-safe: 0,
+    offers-unsafe: 1,
+    suggestion: 39,
+    fixes-safe: 0,
+    fixes-unsafe: 1
+  }
+reference:
+  {
+    offers-safe: 4,
+    offers-unsafe: 4,
+    suggestion: 0,
+    unknown: 0,
+    fixes-safe: 4,
+    fixes-unsafe: 4
+  }
+main: 43d50e87
+rules:
+  "svelte/require-each-key": [47, "suggestion", "no", 0, 0]
+  "svelte/no-unknown-style-directive-property": [11, "no", "no", 1, 0]
+  "svelte/no-at-html-tags": [4, "suggestion", "no", 0, 0]
+  "svelte/no-useless-mustaches": [4, "no", "safe", 0, 4]
+  "svelte/no-object-in-text-mustaches": [1, "suggestion", "no", 0, 0]

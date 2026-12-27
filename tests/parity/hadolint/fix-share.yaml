@@ -1,0 +1,47 @@
+# The fix share of the coverage run (COVERAGE_FIXES=1 COVERAGE_WRITE=1 scripts/parity.sh coverage <tool>; scripts/parity_fixes.py).
+# rules: upstream rule -> [findings both report, Sudsy offers, tool offers, Sudsy fixed (with unsafe), tool fixed (with unsafe)]
+tool: hadolint
+version: 2.15.1
+pairs: 685
+sudsy:
+  {
+    offers-safe: 12,
+    offers-unsafe: 170,
+    suggestion: 0,
+    fixes-safe: 4,
+    fixes-unsafe: 232
+  }
+reference:
+  {
+    offers-safe: 0,
+    offers-unsafe: 0,
+    suggestion: 0,
+    unknown: 0,
+    fixes-safe: 0,
+    fixes-unsafe: 0
+  }
+main: 43d50e87
+rules:
+  "DL4006": [153, "no", "no", 153, 0]
+  "DL3008": [116, "no", "no", 0, 0]
+  "DL3047": [86, "no", "no", 0, 0]
+  "DL3018": [83, "no", "no", 0, 0]
+  "DL3003": [70, "no", "no", 0, 0]
+  "SC2086": [42, "unsafe", "no", 42, 0]
+  "SC2046": [30, "unsafe", "no", 30, 0]
+  "SC2155": [24, "no", "no", 0, 0]
+  "DL3066": [18, "no", "no", 0, 0]
+  "DL3009": [14, "no", "no", 0, 0]
+  "DL3067": [11, "no", "no", 0, 0]
+  "DL3006": [8, "no", "no", 0, 0]
+  "DL3015": [6, "safe", "no", 2, 0]
+  "DL3059": [5, "no", "no", 0, 0]
+  "DL3014": [4, "safe", "no", 0, 0]
+  "DL3020": [3, "no", "no", 0, 0]
+  "DL3000": [2, "no", "no", 0, 0]
+  "DL3013": [2, "no", "no", 0, 0]
+  "DL3062": [2, "no", "no", 0, 0]
+  "SC2006": [2, "safe", "no", 2, 0]
+  "SC2038": [2, "unsafe", "no", 2, 0]
+  "DL3022": [1, "no", "no", 0, 0]
+  "DL3025": [1, "unsafe", "no", 1, 0]

@@ -1,0 +1,32 @@
+# The fix share of the coverage run (COVERAGE_FIXES=1 COVERAGE_WRITE=1 scripts/parity.sh coverage <tool>; scripts/parity_fixes.py).
+# rules: upstream rule -> [findings both report, Sudsy offers, tool offers, Sudsy fixed (with unsafe), tool fixed (with unsafe)]
+tool: cmake-lint
+version: 0.6.13
+pairs: 124892
+sudsy:
+  {
+    offers-safe: 69159,
+    offers-unsafe: 69159,
+    suggestion: 0,
+    fixes-safe: 16257,
+    fixes-unsafe: 16257
+  }
+reference:
+  {
+    offers-safe: 0,
+    offers-unsafe: 0,
+    suggestion: 0,
+    unknown: 0,
+    fixes-safe: 0,
+    fixes-unsafe: 0
+  }
+main: 43d50e87
+rules:
+  "C0307": [69159, "safe", "no", 2236, 0]
+  "C0301": [33397, "no", "no", 13043, 0]
+  "C0103": [18936, "no", "no", 0, 0]
+  "C0111": [2247, "no", "no", 0, 0]
+  "C0305": [704, "no", "no", 704, 0]
+  "C0306": [193, "no", "no", 166, 0]
+  "C0303": [152, "no", "no", 108, 0]
+  "C0112": [104, "no", "no", 0, 0]

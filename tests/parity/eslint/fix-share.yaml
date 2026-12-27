@@ -1,0 +1,38 @@
+# The fix share of the coverage run (COVERAGE_FIXES=1 COVERAGE_WRITE=1 scripts/parity.sh coverage <tool>; scripts/parity_fixes.py).
+# rules: upstream rule -> [findings both report, Sudsy offers, tool offers, Sudsy fixed (with unsafe), tool fixed (with unsafe)]
+tool: eslint
+version: 9.39.5
+pairs: 4409
+sudsy:
+  {
+    offers-safe: 0,
+    offers-unsafe: 5,
+    suggestion: 25,
+    fixes-safe: 6,
+    fixes-unsafe: 7
+  }
+reference:
+  {
+    offers-safe: 0,
+    offers-unsafe: 0,
+    suggestion: 307,
+    unknown: 0,
+    fixes-safe: 0,
+    fixes-unsafe: 0
+  }
+main: 43d50e87
+rules:
+  "no-undef": [4081, "no", "no", 0, 0]
+  "no-unused-vars": [260, "no", "suggestion", 0, 0]
+  "no-empty": [19, "suggestion", "suggestion", 0, 0]
+  "no-useless-escape": [19, "no", "suggestion", 0, 0]
+  "no-case-declarations": [7, "no", "suggestion", 0, 0]
+  "no-cond-assign": [5, "no", "no", 5, 0]
+  "no-fallthrough": [4, "suggestion", "no", 0, 0]
+  "no-async-promise-executor": [3, "unsafe", "no", 0, 0]
+  "no-control-regex": [2, "no", "no", 0, 0]
+  "no-misleading-character-class": [2, "no", "suggestion", 0, 0]
+  "no-redeclare": [2, "no", "no", 0, 0]
+  "no-sparse-arrays": [2, "suggestion", "no", 0, 0]
+  "no-unexpected-multiline": [2, "unsafe", "no", 2, 0]
+  "getter-return": [1, "no", "no", 0, 0]
