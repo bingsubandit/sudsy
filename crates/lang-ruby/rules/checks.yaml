@@ -260,7 +260,7 @@ category: suspicious
 ---
 id: binary-operator-with-identical-operands
 family: simplify
-params: { check: identical-operands, operators: "== != === <=> =~ > >= < <= | ^ && ||" }
+params: { check: identical-operands, operators: "== != === <=> =~ > >= < <= | ^ && ||", fix-compare: true }
 message: "binary operator `{name}` has identical operands"
 description: >-
   Reports a comparison, logical or bitwise operator (`== != === <=> =~ > >= < <= | ^ && ||`) whose
@@ -273,6 +273,7 @@ why: >-
 example: "x == x"
 severity: warn
 category: suspicious
+fix-kind: unsafe
 ---
 id: empty-when
 family: check

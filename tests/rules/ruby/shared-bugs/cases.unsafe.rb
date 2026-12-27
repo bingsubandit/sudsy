@@ -1,4 +1,4 @@
-if a == a
+if true
   b
 end
 h = { a: 2 }

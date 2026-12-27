@@ -4,6 +4,7 @@ class Cases {
     try { g(); } catch (Exception e) { }
     if (a > 1) { } else { g(); }
     if (false) { g(); } else { h(); }
+    g(true ? 1 : 2);
     while (true) { g(); }
   }
 }

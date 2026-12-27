@@ -223,6 +223,10 @@ rule:
   all:
     # words are split by blanks and by a `\` that ends a line (the `W` below)
     - regex: '(?is)^copy(?:[ \t\r\n]|\\[ \t]*\r?\n)+(?:--[^ \t\r\n\\]+(?:[ \t\r\n]|\\[ \t]*\r?\n)+)*[^ \t\r\n\\\[<-][^ \t\r\n\\]*(?:[ \t\r\n]|\\[ \t]*\r?\n)+[^ \t\r\n\\]+(?:[ \t\r\n]|\\[ \t]*\r?\n)+(?:[^ \t\r\n\\]+(?:[ \t\r\n]|\\[ \t]*\r?\n)+)*[^ \t\r\n\\]*[^/ \t\r\n\\](?:[ \t\r\n]|\\[ \t]*\r?\n)*$'
+fix-regex: '(?s)^(?<H>.*[^/\s\\])(?<T>\s*)$'
+fix: '$H/$T'
+fix-title: End the target with /
+fix-kind: unsafe
 ---
 id: numeric-user-id
 message: 'a non-numeric user may not be resolvable by the host; use a numeric id'

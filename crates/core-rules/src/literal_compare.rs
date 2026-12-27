@@ -1,11 +1,12 @@
-//! The fix of a comparison of two literals: it is replaced by its result. The operands are read
+//! The fix of a comparison of two literals, or of two equal operands (`x == x`): it is replaced by
+//! its result. The operands are read
 //! from the grammar slots `left`, `operator` and `right`; numbers, plain strings (no escape) and
 //! the words `true`, `false` and `null` are compared; operands of two kinds, or a spelling the fix
 //! does not know, give no fix. The words the language writes for true and false are the string
 //! options `true_literal` and `false_literal`.
 //!
 //! concept: literal-comparison-fix
-//! what: Replace a comparison of two literals by its result.
+//! what: Replace a comparison of two literals, or of an operand with itself, by its result.
 //! tools: eslint no-constant-binary-expression, ruff PLR0133
 //! reads: rule:no-constant-comparison
 
@@ -58,11 +59,27 @@ fn slot_text<'t>(node: &SyntaxNode, g: &Grammar, text: &'t str, name: &str) -> O
     Some(&text[range])
 }
 
+/// The result of a comparison of the same code on both sides: the operators that hold for equal
+/// values are true.
+pub fn reflexive(op: &str) -> Option<bool> {
+    match op {
+        "==" | "===" | "<=" | ">=" => Some(true),
+        "!=" | "!==" | "<" | ">" => Some(false),
+        _ => None,
+    }
+}
+
 /// The result of the comparison `node`, when both sides are literals of one kind.
 pub fn result(node: &SyntaxNode, g: &Grammar, text: &str) -> Option<bool> {
     let op = slot_text(node, g, text, "operator")?.trim();
-    let left = value(slot_text(node, g, text, "left")?)?;
-    let right = value(slot_text(node, g, text, "right")?)?;
+    let (left, right) = (
+        slot_text(node, g, text, "left")?,
+        slot_text(node, g, text, "right")?,
+    );
+    if left.trim() == right.trim() {
+        return reflexive(op);
+    }
+    let (left, right) = (value(left)?, value(right)?);
     let order = match (&left, &right) {
         (Value::Number(a), Value::Number(b)) => a.partial_cmp(b)?,
         (Value::Text(a), Value::Text(b)) => a.cmp(b),

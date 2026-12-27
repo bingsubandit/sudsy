@@ -55,6 +55,10 @@ severity: error
 category: correctness
 rule: { any: [{ kind: Command }, { kind: For }] }
 token: { needs: '$', kind: [Word, Concat], regex: '^[^"''`\\(]*\$(@|\{@\}|\{!?[A-Za-z_][A-Za-z0-9_]*\[@\]\})' }
+fix-regex: '^(?<W>[^"''`\\(]*\$(?:@|\{@\}|\{!?[A-Za-z_][A-Za-z0-9_]*\[@\]\}))$'
+fix: '"$W"'
+fix-title: Quote the expansion
+fix-kind: unsafe
 ---
 id: quote-star-expansion
 message: use "$@" (with quotes) to keep the arguments apart

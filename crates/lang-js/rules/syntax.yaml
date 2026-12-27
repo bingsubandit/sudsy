@@ -37,6 +37,10 @@ rule:
     any:
       - { kind: IdentifierReference }
       - { kind: ParenthesizedExpression, regex: '^\(\s*[\w$]+\s*\)$' }
+fix: ''
+fix-statement: true
+fix-title: Delete the statement
+fix-kind: unsafe
 ---
 id: no-octal
 message: "Octal literals should not be used."
@@ -165,6 +169,10 @@ rule:
   any:
     - { pattern: '!$A in $B' }
     - { pattern: '!$A instanceof $B' }
+fix-regex: '^!(?<A>\S+)\s+(?<OP>in|instanceof)\s+(?<B>\S.*)$'
+fix: '!($A $OP $B)'
+fix-title: Negate the whole expression
+fix-kind: suggestion
 ---
 id: no-compare-neg-zero
 message: "Do not compare against -0."

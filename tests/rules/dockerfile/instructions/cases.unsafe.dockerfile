@@ -17,7 +17,7 @@ ONBUILD ONBUILD RUN x
 ONBUILD MAINTAINER x
 LABEL maintainer="a@b.c"
 COPY --from=0 / /
-COPY a b /dest
+COPY a b /dest/
 COPY a b /dest/
 COPY a /dest
 ADD app.js /app/

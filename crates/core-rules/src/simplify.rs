@@ -14,7 +14,7 @@
 //!   several words of them; `inside` lists the tags a `break` may be in besides `loop`; a `yield`
 //!   is also outside in a comprehension), `identical-operands` (`a == a`: a `#binary`, or a
 //!   `#call` of an operator method on an `object` with one argument; `operators` lists the
-//!   operators checked), `repeat-once` (a call of `method` on an integer of at most `max` with a
+//!   operators checked; `fix-compare: true` writes the constant result), `repeat-once` (a call of `method` on an integer of at most `max` with a
 //!   block, in the fields named by `with`: Ruby `0.times { }`), `constant-first` (a comparison
 //!   whose left operand is a constant and whose right is not; `calls` name the functions whose
 //!   call is a constant, `owners` and `members` the `owner.member` constants), `assert-false`
@@ -97,6 +97,9 @@ struct Simplify {
     fix: Option<TextFix>,
     /// `fix-statement`: the fix of a plain hit deletes the statement the report covers.
     delete_statement: bool,
+    /// `fix-compare`: the fix replaces a comparison of an operand with itself by its result
+    /// (`core_rules::literal_compare`), written `true` or `false`.
+    compare: bool,
 }
 
 fn words(p: &mut Params, key: &str) -> Vec<String> {
@@ -194,6 +197,7 @@ fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String
         }
         other => return Err(format!("param `check`: unknown check `{other}`")),
     };
+    let compare = p.flag("fix-compare")?;
     let rule = Simplify {
         meta,
         message: p.text("message")?,
@@ -202,6 +206,7 @@ fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String
         whole_file: p.flag("whole-file")?,
         fix: TextFix::read_for(&mut p, meta)?,
         delete_statement: p.flag("fix-statement")?,
+        compare,
     };
     if rule.delete_statement && meta.fix.is_none() {
         return Err("`fix-statement` needs a `fix-kind`".into());
@@ -312,6 +317,13 @@ impl Rule for Simplify {
             let file = ctx.file;
             let edits = if self.delete_statement {
                 crate::remove_node::statement_at(file.root, r, g, file.text)
+            } else if self.compare {
+                crate::literal_compare::reflexive(&name).map(|result| {
+                    vec![Edit::replace(
+                        significant_range(node, g),
+                        result.to_string(),
+                    )]
+                })
             } else {
                 self.fix.as_ref().and_then(|f| f.edits(&file.text[r], r))
             };

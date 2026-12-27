@@ -296,6 +296,22 @@ impl<'a> RuleContext<'a> {
         });
     }
 
+    /// [`report_as`](Self::report_as) with a fix `(title, edits)` of the kind `member` declares.
+    pub fn report_as_fix<T: Into<String>>(
+        &mut self,
+        member: (&'static RuleMeta, Severity),
+        range: TextRange,
+        message: impl Into<String>,
+        fix: Option<(T, Vec<Edit>)>,
+    ) {
+        self.report_as(member, range, message);
+        if let (Some((title, edits)), Some(kind), Some(d)) =
+            (fix, member.0.fix, self.out.last_mut())
+        {
+            d.fix(Fix::new(title, kind, edits));
+        }
+    }
+
     /// The cache of [`crate::tree::significant_range`] shared by the rules run on one node (the
     /// engine sets it).
     pub fn ranges(&self) -> Option<&'a TraversalCache> {

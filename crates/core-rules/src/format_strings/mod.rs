@@ -3,7 +3,10 @@
 //! `brace`: [`flavor`]) and where their arguments are (`operator`: the right operand, `method`:
 //! the arguments of the call); the tags of [`shape`] say what an argument is. A format string is
 //! read as the language's library reads it; which right-hand sides are one value, a sequence or a
-//! mapping follows ruff. One analysis of a node serves every rule: each reports its own findings.
+//! mapping follows ruff. One analysis of a node serves every rule: each reports its own findings. The
+//! unsafe fix of `string-dot-format-extra-positional-arguments`, `string-dot-format-extra-named-arguments`
+//! and `percent-format-positional-count-mismatch` (a tuple with too many values) deletes the unused
+//! arguments when they are neighbours in their list.
 //!
 //! concept: format-string-checks
 //! what: Format strings that do not fit their arguments, by flavor (percent, brace).
@@ -16,6 +19,7 @@ mod shape;
 use crate::rule::{Level, RuleContext, RuleMeta};
 use crate::tree::significant_range;
 use crate::{Category, Rule};
+use crate::{Edit, remove_node};
 use core_syntax::roles::code_text;
 use core_syntax::{FormatRow, FormatVia, Grammar, SyntaxNode};
 use flavor::{Failure, Flavor, Spec};
@@ -42,7 +46,8 @@ enum Kind {
     BraceToInterpolation,
 }
 
-type Finding = (Kind, String);
+/// The kind, what the message names and the nodes a fix deletes (none: no fix).
+type Finding = (Kind, String, Vec<SyntaxNode>);
 
 /// Does the grammar describe format strings?
 pub fn applies(g: &Grammar) -> bool {
@@ -59,7 +64,7 @@ pub struct FormatRule {
 
 macro_rules! rules {
     ($($kind:ident $id:literal $category:ident $level:ident $message:literal
-        $description:literal $why:literal $example:literal;)*) => {
+        $description:literal $why:literal $example:literal $(fix $fix:ident)?;)*) => {
         pub static RULES: &[FormatRule] = &[$(FormatRule {
             meta: &RuleMeta {
                 id: $id,
@@ -69,7 +74,7 @@ macro_rules! rules {
                 description: $description,
                 example: $example,
                 default_level: Level::$level,
-                fix: None,
+                fix: crate::__fix!($($fix)?),
                 requires: &[],
                 uses: &[],
                 options: &[],
@@ -146,7 +151,7 @@ rules! {
          string` with too few values, `not all arguments converted during string \
          formatting` with too many.\n\
          To fix, make the two counts the same."
-        "\"%s %s\" % (1,)";
+        "\"%s %s\" % (1,)" fix Unsafe;
     PercentStar "percent-format-star-requires-sequence" Correctness Warn
         "`%`-format string `*` specifier requires a sequence"
         "Reports a `%` format with a `*` width or precision applied to a dict."
@@ -169,14 +174,14 @@ rules! {
         "Python ignores the extra keywords without an error, so a leftover after an edit, \
          or a field that was misspelled, goes unnoticed.\n\
          To fix, remove the keyword, or add the field."
-        "\"{}\".format(1, a=2)";
+        "\"{}\".format(1, a=2)" fix Unsafe;
     BraceExtraPositional "string-dot-format-extra-positional-arguments" Correctness Warn
         "`.format` call has unused arguments at position(s): {name}"
         "Reports a `.format` call with positional arguments that no field uses."
         "Python ignores the extra arguments without an error. It is usually a field that \
          was removed from the string, or one that was never added.\n\
          To fix, remove the argument, or add the field."
-        "\"{}\".format(1, 2)";
+        "\"{}\".format(1, 2)" fix Unsafe;
     BraceMissing "string-dot-format-missing-arguments" Correctness Warn
         "`.format` call is missing argument(s) for placeholder(s): {name}"
         "Reports a `.format` call without an argument for a field of its string."
@@ -239,16 +244,28 @@ impl Rule for FormatRule {
             return;
         }
         let range = significant_range(node, g);
-        for (kind, name) in found {
+        for (kind, name, delete) in found {
             let Some(rule) = RULES.iter().find(|r| r.kind == kind) else {
                 continue;
             };
             let member = ctx.members().iter().find(|m| std::ptr::eq(m.0, rule.meta));
             if let Some(&member) = member {
-                ctx.report_as(member, range, rule.message.replace("{name}", &name));
+                let fix = delete_run(&delete, g).map(|e| ("Delete the unused argument", e));
+                ctx.report_as_fix(member, range, rule.message.replace("{name}", &name), fix);
             }
         }
     }
+}
+
+/// The edit that deletes `nodes`, which must be neighbours in one list, with a separator.
+fn delete_run(nodes: &[SyntaxNode], g: &Grammar) -> Option<Vec<Edit>> {
+    let items: Vec<SyntaxNode> = nodes.first()?.parent()?.children().collect();
+    let first = items.iter().position(|n| n == &nodes[0])?;
+    let last = first + nodes.len() - 1;
+    if items.get(first..=last)? != nodes {
+        return None;
+    }
+    remove_node::run_from_list(&items, first, last, g)
 }
 
 fn join<T: ToString>(items: impl IntoIterator<Item = T>) -> String {
@@ -305,32 +322,36 @@ fn operator(
     let right = r.field(b, "right")?;
     let spec = match flavor.parse(&r.string_value(&left)) {
         Ok(spec) => spec,
-        Err(Failure::Invalid(why)) => return Some(vec![(Kind::PercentInvalid, why.to_owned())]),
-        Err(Failure::Char(c)) => return Some(vec![(Kind::PercentCharacter, c.to_string())]),
+        Err(Failure::Invalid(why)) => {
+            return Some(vec![(Kind::PercentInvalid, why.to_owned(), Vec::new())]);
+        }
+        Err(Failure::Char(c)) => {
+            return Some(vec![(Kind::PercentCharacter, c.to_string(), Vec::new())]);
+        }
     };
     let mut out: Vec<Finding> = Vec::new();
     let (named, pos) = (!spec.names.is_empty(), spec.auto);
-    let count = |out: &mut Vec<Finding>, got: usize| {
+    let count = |out: &mut Vec<Finding>, got: usize, extra: Vec<SyntaxNode>| {
         if pos != got {
             let why = format!("{pos} placeholder(s) but {got} substitution(s)");
-            out.push((Kind::PercentCount, why));
+            out.push((Kind::PercentCount, why, extra));
         }
     };
     let starred = |e: &SyntaxNode| r.tag(&core_syntax::roles::un(e), "rest");
     if named && pos > 0 {
-        out.push((Kind::PercentMixed, String::new()));
+        out.push((Kind::PercentMixed, String::new(), Vec::new()));
     }
     let rhs = r.classify(&right);
     match &rhs {
         Rhs::Tuple(_) | Rhs::Sequence if named => {
-            out.push((Kind::PercentMapping, String::new()));
+            out.push((Kind::PercentMapping, String::new(), Vec::new()));
         }
         Rhs::Tuple(t) => {
             if !t.iter().any(starred) {
-                count(&mut out, t.len());
+                count(&mut out, t.len(), t.iter().skip(pos).cloned().collect());
             }
         }
-        Rhs::Sequence => count(&mut out, 1),
+        Rhs::Sequence => count(&mut out, 1, Vec::new()),
         Rhs::Dict(keys) => {
             if named || pos == 0 {
                 if let Some(keys) = keys {
@@ -339,31 +360,31 @@ fn operator(
                         spec.names.iter().filter(|k| !keys.contains(k)).collect();
                     missing.sort();
                     if !unused.is_empty() {
-                        out.push((Kind::PercentExtraNames, join(unused)));
+                        out.push((Kind::PercentExtraNames, join(unused), Vec::new()));
                     }
                     if !missing.is_empty() {
-                        out.push((Kind::PercentMissingName, join(missing)));
+                        out.push((Kind::PercentMissingName, join(missing), Vec::new()));
                     }
                 }
                 if !named {
-                    count(&mut out, 1);
+                    count(&mut out, 1, Vec::new());
                 }
             } else {
                 if pos > 1 {
-                    out.push((Kind::PercentSequence, String::new()));
+                    out.push((Kind::PercentSequence, String::new(), Vec::new()));
                 }
-                count(&mut out, 1);
+                count(&mut out, 1, Vec::new());
             }
             if spec.star {
-                out.push((Kind::PercentStar, String::new()));
+                out.push((Kind::PercentStar, String::new(), Vec::new()));
             }
         }
-        Rhs::Single if !named => count(&mut out, 1),
-        Rhs::Unknown if !named && pos == 0 => count(&mut out, 1),
+        Rhs::Single if !named => count(&mut out, 1, Vec::new()),
+        Rhs::Unknown if !named && pos == 0 => count(&mut out, 1, Vec::new()),
         Rhs::Single | Rhs::Unknown => {}
     }
     if out.is_empty() && interpolates_percent(r, &rhs, &right, &spec) {
-        out.push((Kind::PrintfToInterpolation, String::new()));
+        out.push((Kind::PrintfToInterpolation, String::new(), Vec::new()));
     }
     Some(out)
 }
@@ -405,12 +426,16 @@ fn method(
     }
     let spec = match flavor.parse(&r.string_value(&string)) {
         Ok(spec) => spec,
-        Err(Failure::Invalid(why)) => return Some(vec![(Kind::BraceInvalid, why.to_owned())]),
-        Err(Failure::Char(c)) => return Some(vec![(Kind::BraceInvalid, c.to_string())]),
+        Err(Failure::Invalid(why)) => {
+            return Some(vec![(Kind::BraceInvalid, why.to_owned(), Vec::new())]);
+        }
+        Err(Failure::Char(c)) => {
+            return Some(vec![(Kind::BraceInvalid, c.to_string(), Vec::new())]);
+        }
     };
     let mut out: Vec<Finding> = Vec::new();
     if spec.auto > 0 && !spec.index.is_empty() {
-        out.push((Kind::BraceMixing, String::new()));
+        out.push((Kind::BraceMixing, String::new(), Vec::new()));
     }
     let (mut args, mut keywords) = (Vec::new(), Vec::new());
     if let Some(list) = r.g.slot(call, "arguments").and_then(|a| a.into_node()) {
@@ -428,7 +453,8 @@ fn method(
         .filter(|&i| !starred(&args[i]) && !used(i))
         .collect();
     if !unused.is_empty() {
-        out.push((Kind::BraceExtraPositional, join(unused)));
+        let nodes = unused.iter().map(|&i| args[i].clone()).collect();
+        out.push((Kind::BraceExtraPositional, join(unused), nodes));
     }
     let named: Vec<String> = keywords
         .iter()
@@ -438,7 +464,13 @@ fn method(
     if !splat {
         let extra: Vec<_> = named.iter().filter(|n| !spec.names.contains(n)).collect();
         if !extra.is_empty() {
-            out.push((Kind::BraceExtraNames, join(extra)));
+            let nodes = keywords
+                .iter()
+                .zip(&named)
+                .filter(|(_, n)| !spec.names.contains(n))
+                .map(|(k, _)| k.clone())
+                .collect();
+            out.push((Kind::BraceExtraNames, join(extra), nodes));
         }
     }
     if !splat && !args.iter().any(starred) {
@@ -454,7 +486,7 @@ fn method(
                 .chain(names.cloned()),
         );
         if !missing.is_empty() {
-            out.push((Kind::BraceMissing, missing));
+            out.push((Kind::BraceMissing, missing, Vec::new()));
         }
     }
     // The arguments move into the string: they must not hold its quote character.
@@ -470,7 +502,7 @@ fn method(
         && !args.iter().any(clash)
         && !keywords.iter().any(clash)
     {
-        out.push((Kind::BraceToInterpolation, String::new()));
+        out.push((Kind::BraceToInterpolation, String::new(), Vec::new()));
     }
     Some(out)
 }

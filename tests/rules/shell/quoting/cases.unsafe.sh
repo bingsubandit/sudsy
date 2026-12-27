@@ -6,8 +6,8 @@ echo $((1 + 2))
 diff <(sort a) <(sort b); echo <(date)
 rm "$file" "${dir}/x" "$file" '$file' "$1" $?
 rm "--opt=$value" "x $y"
-cp $@ dir
-cp "$@" dir "${arr[@]}" ${arr[@]}
+cp "$@" dir
+cp "$@" dir "${arr[@]}" "${arr[@]}"
 cp "$*" dir "${arr[*]}"
 now=`date`
 echo "`date`" "`date`" 'a`b`'

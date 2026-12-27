@@ -30,6 +30,10 @@ severity: warn
 category: correctness
 rule:
   pattern: 'assert ($A, $$$B)'
+fix-regex: '^assert\s*\(\s*(?<A>[^,]+?)\s*,\s*(?<M>[^,]+?)\s*\)$'
+fix: 'assert $A, $M'
+fix-title: Write the message after a comma
+fix-kind: unsafe
 ---
 id: if-tuple
 message: 'this condition is always true: it is a non-empty tuple'

@@ -8,6 +8,8 @@ class Cases {
 //             ^^^ no-empty-block
     if (false) { g(); } else { h(); }
 //     ^^^^^^^ no-constant-condition
+    g(true ? 1 : 2);
+//    ^^^^ no-constant-condition
     while (true) { g(); }
   }
 }

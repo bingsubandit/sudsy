@@ -264,6 +264,23 @@ fn says_fallthrough(comment: &str) -> bool {
             .any(|p| squeezed.contains(p))
 }
 
+/// The edit that writes a `falls through` comment on the line before `next` (its first token
+/// starts a line), in the grammar's line comment or else its block comment.
+fn says_fallthrough_edit(g: &Grammar, text: &str, next: &SyntaxToken) -> Option<Vec<Edit>> {
+    let at = next.text_range().start();
+    let before = &text[..at.into()];
+    let indent = &before[before.rfind('\n')? + 1..];
+    if !indent.chars().all(|c| matches!(c, ' ' | '\t')) {
+        return None;
+    }
+    let comment = match (&g.comments.line, &g.comments.block) {
+        (Some(line), _) => format!("{line} falls through"),
+        (None, Some((open, close))) => format!("{open} falls through {close}"),
+        _ => return None,
+    };
+    Some(vec![Edit::insert(at, format!("{comment}\n{indent}"))])
+}
+
 fn first_token(n: &SyntaxNode, g: &Grammar) -> Option<SyntaxToken> {
     n.token_at_offset(code_start(n, g)).right_biased()
 }
@@ -273,6 +290,7 @@ rule! {
         id: "no-fallthrough",
         category: Suspicious,
         default: Warn,
+        fix: Suggestion,
         description: "Reports a `case` whose statements can reach the next `case` or `default`, and an \
               empty one that is followed by a blank line, without a comment that says `falls \
               through` before the next one (or at the end of its block). Cases that stack with \
@@ -326,9 +344,12 @@ rule! {
             };
             if !in_block && !said(comment_before(&next_token, g)) {
                 let name = next_token.text();
-                ctx.report(
+                let fix = says_fallthrough_edit(g, file.text, &next_token)
+                    .map(|e| ("Write a `falls through` comment", e));
+                ctx.report_fix(
                     significant_range(next, g),
                     format!("Expected a `break` statement before `{name}`."),
+                    fix,
                 );
             }
         }

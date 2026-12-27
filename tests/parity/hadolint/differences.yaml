@@ -15,10 +15,13 @@ files:
   false-positives/cases.fixed hadolint:no-secret-in-env 7: secret-looking-name
   false-positives/cases.fixed hadolint:no-secret-in-env 8: secret-looking-name
   false-positives/cases.fixed hadolint:no-secret-in-env 9: secret-looking-name
-  instructions/cases hadolint:no-secret-in-env 32: secret-looking-name
-  instructions/cases hadolint:numeric-user-id 27: user-variable
-  instructions/cases.unsafe hadolint:no-secret-in-env 32: secret-looking-name
-  instructions/cases.unsafe hadolint:numeric-user-id 27: user-variable
+  false-positives/cases.unsafe hadolint:no-secret-in-env 7: secret-looking-name
+  false-positives/cases.unsafe hadolint:no-secret-in-env 8: secret-looking-name
+  false-positives/cases.unsafe hadolint:no-secret-in-env 9: secret-looking-name
+  instructions/cases hadolint:no-secret-in-env 33: secret-looking-name
+  instructions/cases hadolint:numeric-user-id 28: user-variable
+  instructions/cases.unsafe hadolint:no-secret-in-env 33: secret-looking-name
+  instructions/cases.unsafe hadolint:numeric-user-id 28: user-variable
   pip-npm-gem-go/cases sudsy:gem-pin-versions 17: gem-flag-argument
   pip-npm-gem-go/cases sudsy:npm-pin-versions 14: npm-short-alias
   run-stage/cases.unsafe hadolint:delete-apt-lists 31: rm-fr

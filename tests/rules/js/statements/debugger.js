@@ -24,3 +24,5 @@ var NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}
 //                                                    ^^ no-empty-block
 //                                                       ^^^^^^^^^^^^^^^^^^^ no-empty-catch
 //                                                              ^^^^^^^^ no-shadow-restricted-names
+delete y;
+^^^^^^^^ no-delete-var

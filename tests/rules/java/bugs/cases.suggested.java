@@ -25,6 +25,7 @@ class A {
     switch (x) {
       case 1:
         g();
+  // falls through
   default:
     break;
 }

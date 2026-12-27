@@ -15,11 +15,6 @@ files:
   comparisons/assign.suggested eslint:no-self-assign 2: self-assign-destructuring
   comparisons/assign.suggested sudsy:no-self-assign 2: self-assign-destructuring
   comparisons/compare.suggested eslint:no-constant-comparison 3: constant-comparison-scope
-  comparisons/constant.suggested eslint:no-constant-condition 2: constant-comparison-scope
-  comparisons/constant.suggested sudsy:no-constant-comparison 2: constant-comparison-scope
-  comparisons/constant.suggested eslint:no-empty-block 3: bare-block
-  comparisons/constant.unsafe eslint:no-constant-condition 2: constant-comparison-scope
-  comparisons/constant.unsafe sudsy:no-constant-comparison 2: constant-comparison-scope
   empty/blocks eslint:unreachable-code 16: unreachable-run-split
   empty/blocks eslint:unreachable-code 17: unreachable-run-split
   empty/blocks.suggested eslint:no-empty-block 6: switch-block
@@ -35,6 +30,10 @@ files:
   comparisons/compare eslint:no-constant-comparison 3: constant-comparison-scope
   comparisons/constant eslint:no-constant-condition 2: constant-comparison-scope
   comparisons/constant sudsy:no-constant-comparison 2: constant-comparison-scope
+  comparisons/constant sudsy:no-constant-comparison 3: constant-comparison-scope
+  comparisons/constant.suggested sudsy:no-constant-comparison 3: constant-comparison-scope
+  comparisons/constant.suggested eslint:no-empty-block 4: bare-block
+  comparisons/constant.unsafe sudsy:no-constant-comparison 3: constant-comparison-scope
   empty/blocks eslint:no-empty-block 6: switch-block
   checks-js/regex eslint:no-control-regex 2: regex-location
   checks-js/regex sudsy:no-control-regex 2: regex-location

@@ -38,6 +38,7 @@ files:
   format-strings/dot ruff:f-string 5: f-string-arguments
   format-strings/dot ruff:f-string 7: f-string-arguments
   format-strings/dot sudsy:f-string 8: f-string-arguments
+  format-strings/dot.unsafe sudsy:f-string 8: f-string-arguments
   format-strings/percent ruff:no-useless-expression 5: useless-operator-statement
   format-strings/percent ruff:no-useless-expression 6: useless-operator-statement
   format-strings/percent ruff:no-useless-expression 7: useless-operator-statement
@@ -71,6 +72,9 @@ files:
   sentinel-default/cases sudsy:multiple-statements-on-one-line-colon 21: def-one-line
   sentinel-default/cases.unsafe sudsy:multiple-statements-on-one-line-colon 31: def-one-line
   statements/cases sudsy:no-useless-expression 23: useless-print-chevron
+  percent-format-positional-count-mismatch/cases ruff:printf-string-formatting 1: printf-invalid-format
+  percent-format-positional-count-mismatch/cases ruff:printf-string-formatting 2: printf-invalid-format
+  percent-format-positional-count-mismatch/cases.unsafe ruff:printf-string-formatting 2: printf-invalid-format
   statements/cases.suggested sudsy:no-useless-expression 21: useless-print-chevron
   statements/cases.unsafe sudsy:no-useless-expression 25: useless-print-chevron
   corpus/black/src/black/__init__.py ruff:unsorted-imports 1: import-sorting

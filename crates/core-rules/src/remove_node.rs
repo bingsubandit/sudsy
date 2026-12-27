@@ -31,12 +31,27 @@ pub fn with_blank_before(node: &SyntaxNode, text: &str) -> Edit {
 /// Deletes `items[i]` of a list (`items` are the sibling nodes of one list, in order) with the
 /// separator after it, or before it for the last: `[a, b]` without `a` is `[b]`.
 pub fn from_list(items: &[SyntaxNode], i: usize, g: &Grammar) -> Option<Vec<Edit>> {
-    let me = significant_range(items.get(i)?, g);
-    let span = match i {
-        0 => TextRange::new(me.start(), significant_range(items.get(1)?, g).start()),
-        _ => TextRange::new(significant_range(&items[i - 1], g).end(), me.end()),
+    run_from_list(items, i, i, g)
+}
+
+/// Deletes `items[first..=last]` of a list with one separator: the one before the run, or after
+/// it for a run at the start. No edit when the run is the whole list or a comment is in the way.
+pub fn run_from_list(
+    items: &[SyntaxNode],
+    first: usize,
+    last: usize,
+    g: &Grammar,
+) -> Option<Vec<Edit>> {
+    let start = significant_range(items.get(first)?, g);
+    let end = significant_range(items.get(last)?, g);
+    let span = match first {
+        0 => TextRange::new(
+            start.start(),
+            significant_range(items.get(last + 1)?, g).start(),
+        ),
+        _ => TextRange::new(significant_range(&items[first - 1], g).end(), end.end()),
     };
-    let scope = items[i].parent()?;
+    let scope = items[first].parent()?;
     (!comment_in(&scope, span, g)).then(|| vec![Edit::delete(span)])
 }
 

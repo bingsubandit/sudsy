@@ -8131,8 +8131,8 @@
       "description": "Reports the condition of an `if`, a ternary or a loop that is a literal (`if (true)`, `if (0)`, `x = true ? 1 : 2`, `while (false)`). The usual forms of an endless loop (`while (true)`, `while (1)`, `for (;true;)`, `do {} while (true)`) are left alone, and so is `do {} while (0)`, the C macro idiom.",
       "example": {
         "config": null,
-        "fixed": "void f(int a) {\n  { h(); }\n  while (1) { if (a) { break; } }\n  do { g(); } while (0);\n  if (a) { g(); }\n}\n",
-        "input": "void f(int a) {\n  if (0) { g(); } else { h(); }\n  if (false) { g(); }\n  while (1) { if (a) { break; } }\n  do { g(); } while (0);\n  if (a) { g(); }\n}\n",
+        "fixed": "void f(int a) {\n  { h(); }\n  g(2);\n  while (1) { if (a) { break; } }\n  do { g(); } while (0);\n  if (a) { g(); }\n}\n",
+        "input": "void f(int a) {\n  if (0) { g(); } else { h(); }\n  if (false) { g(); }\n  g(0 ? 1 : 2);\n  while (1) { if (a) { break; } }\n  do { g(); } while (0);\n  if (a) { g(); }\n}\n",
         "language": "cpp",
         "other_lines": [],
         "spans": [
@@ -8145,6 +8145,11 @@
             "column": 6,
             "length": 7,
             "line": 3
+          },
+          {
+            "column": 5,
+            "length": 1,
+            "line": 4
           }
         ]
       },
@@ -8593,13 +8598,14 @@
       "description": "Reports an equality or comparison whose two sides are the same tokens (`x === x`, `x < x`). `x != x` used as a test for NaN is reported too. Two calls (`f() === f()`) count as the same tokens and are reported.",
       "example": {
         "config": null,
-        "fixed": "class Cases {\n  void f(int a) {\n    if (true) { g(); }\n    try { g(); } catch (Exception e) { }\n    if (a > 1) { } else { g(); }\n    if (false) { g(); } else { h(); }\n    while (true) { g(); }\n  }\n}\n",
-        "input": "class Cases {\n  void f(int a) {\n    if (a == a) { g(); }\n    try { g(); } catch (Exception e) { }\n    if (a > 1) { } else { g(); }\n    if (false) { g(); } else { h(); }\n    while (true) { g(); }\n  }\n}\n",
+        "fixed": "class Cases {\n  void f(int a) {\n    if (true) { g(); }\n    try { g(); } catch (Exception e) { }\n    if (a > 1) { } else { g(); }\n    if (false) { g(); } else { h(); }\n    g(true ? 1 : 2);\n    while (true) { g(); }\n  }\n}\n",
+        "input": "class Cases {\n  void f(int a) {\n    if (a == a) { g(); }\n    try { g(); } catch (Exception e) { }\n    if (a > 1) { } else { g(); }\n    if (false) { g(); } else { h(); }\n    g(true ? 1 : 2);\n    while (true) { g(); }\n  }\n}\n",
         "language": "java",
         "other_lines": [
           4,
           5,
-          6
+          6,
+          7
         ],
         "spans": [
           {
@@ -10136,7 +10142,7 @@
       "description": "Reports an `ADD` that only copies. That is an `ADD` with no URL (`http://`, `https://`) and no archive (a name ending in `.tar`, `.gz`, `.tgz`, `.xz`, `.bz2` and the like) among its arguments.",
       "example": {
         "config": null,
-        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest/\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nENTRYPOINT cd /app && ./run.sh \"$X\"\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
@@ -10209,7 +10215,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "copy-many-needs-directory",
       "languages": [
         "dockerfile"
@@ -10442,7 +10448,7 @@
       "description": "Reports an `EXPOSE` with a port number above 65535. Several ports, `/tcp` and `/udp` suffixes and ranges (`8000-70000`) are all checked; a variable is not.",
       "example": {
         "config": null,
-        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest/\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nENTRYPOINT cd /app && ./run.sh \"$X\"\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
@@ -10847,7 +10853,7 @@
       "description": "Reports a `COPY --from=stage / /`, which copies the whole file system of a stage to `/`. A copy of `/` into a folder (`/app/`) or of a folder is not reported.",
       "example": {
         "config": null,
-        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest/\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nENTRYPOINT cd /app && ./run.sh \"$X\"\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
@@ -10905,7 +10911,7 @@
       "description": "Reports a `FROM` with a fixed `--platform`, such as `--platform=linux/amd64`. A value that contains `$BUILDPLATFORM` or `$TARGETPLATFORM` is not reported; other variables such as `$TARGETARCH` are.",
       "example": {
         "config": null,
-        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest/\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nENTRYPOINT cd /app && ./run.sh \"$X\"\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
@@ -11010,7 +11016,7 @@
       "description": "Reports a `FROM` whose image has the tag `latest` (`alpine:latest`). A `latest` image with a digest (`alpine:latest@sha256:...`) is not reported; an image with no tag at all is the business of `untagged-base-image`.",
       "example": {
         "config": null,
-        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest/\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nENTRYPOINT cd /app && ./run.sh \"$X\"\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
@@ -11068,7 +11074,7 @@
       "description": "Reports a `MAINTAINER` instruction.",
       "example": {
         "config": null,
-        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest/\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nENTRYPOINT cd /app && ./run.sh \"$X\"\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
@@ -11126,7 +11132,7 @@
       "description": "Reports an `ONBUILD` whose instruction is `ONBUILD`, `FROM` or `MAINTAINER`.",
       "example": {
         "config": null,
-        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest/\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nENTRYPOINT cd /app && ./run.sh \"$X\"\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
@@ -11188,7 +11194,7 @@
       "description": "Reports a `FROM` with `--platform=$TARGETPLATFORM` (or `${TARGETPLATFORM}`), which is what `FROM` does without the option.",
       "example": {
         "config": null,
-        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest/\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nENTRYPOINT cd /app && ./run.sh \"$X\"\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
@@ -11246,7 +11252,7 @@
       "description": "Reports a stage named `scratch` or `context` (`FROM alpine AS scratch`), compared without regard to case.",
       "example": {
         "config": null,
-        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest/\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nENTRYPOINT cd /app && ./run.sh \"$X\"\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
@@ -11304,7 +11310,7 @@
       "description": "Reports an `ARG` or `ENV` whose name suggests a secret. The name contains `api_key`, `client_key`, `password`, `private`, `secret` or `token` (any case), or is one of a list of well-known credential variables such as `AWS_ACCESS_KEY_ID`. Only the name is read, so `PASSWORD_FILE` and `PRIVATE_NET` are reported too, and the value is not looked at. `GOPRIVATE`, a list of Go module paths, is not reported.",
       "example": {
         "config": null,
-        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest/\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nENTRYPOINT cd /app && ./run.sh \"$X\"\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
@@ -11535,7 +11541,7 @@
       "description": "Reports a `USER` whose user is a name instead of a number (`USER app`, `USER app:1000`). `USER 1000`, `USER 1000:app` and a variable are not reported: only the user part is checked, the group may be a name.",
       "example": {
         "config": null,
-        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest/\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nENTRYPOINT cd /app && ./run.sh \"$X\"\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
@@ -11757,7 +11763,7 @@
       "description": "Reports each `CMD` after the first one in the same stage. A `CMD` after `ONBUILD` is not counted, and a new `FROM` starts the count again.",
       "example": {
         "config": null,
-        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest/\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nENTRYPOINT cd /app && ./run.sh \"$X\"\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
@@ -11815,7 +11821,7 @@
       "description": "Reports each `ENTRYPOINT` after the first one in the same stage. An `ENTRYPOINT` after `ONBUILD` is not counted, and a new `FROM` starts the count again.",
       "example": {
         "config": null,
-        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest/\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nENTRYPOINT cd /app && ./run.sh \"$X\"\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
@@ -12073,7 +12079,7 @@
       "description": "Reports a `WORKDIR` with a relative path. A path is absolute when it starts with `/`, a drive letter (`C:`) or a variable (`$HOME`, `${DIR}/x`). Quotes around the path make no difference, and a relative path is reported also after an absolute `WORKDIR`.",
       "example": {
         "config": null,
-        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD [\"node\", \"server.js\"]\nCMD [\"node\", \"server.js\"]\nENTRYPOINT [\"/run.sh\"]\nENTRYPOINT [\"/bin/sh\", \"-c\", \"cd /app && ./run.sh \\\"$X\\\"\"]\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest/\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nENTRYPOINT cd /app && ./run.sh \"$X\"\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
         "language": "dockerfile",
         "other_lines": [
@@ -16157,7 +16163,7 @@
       "description": "Reports a `case` whose statements can reach the next `case` or `default`, and an empty one that is followed by a blank line, without a comment that says `falls through` before the next one (or at the end of its block). Cases that stack with no statement between them (`case 1: case 2: b();`) are not reported.",
       "example": {
         "config": null,
-        "fixed": "class A {\n    int a(int x) {\n        return 1;\n        \n        \n    }\n    void d(int[] xs, boolean y) {\n        for (int i : xs) { continue;  }\n        for (;;) { if (y) { break; } }\n        f();\n        outer: while (true) { while (y) { break outer; } }\n        g();\n        while (true) { /* intentionally empty */ }\n        \n    }\n    void i(int x) {\n        try { return; } finally { j(); }\n        \n    }\n    void l(int x) {\n        switch (x) {\n            case 1:\n                m();\n            case 2:\n                n();\n                break;\n            case 3:\n            case 4:\n                o();\n                // falls through\n            default:\n                p();\n        }\n    }\n}\n",
+        "fixed": "class A {\n    int a(int x) {\n        return 1;\n        \n        \n    }\n    void d(int[] xs, boolean y) {\n        for (int i : xs) { continue;  }\n        for (;;) { if (y) { break; } }\n        f();\n        outer: while (true) { while (y) { break outer; } }\n        g();\n        while (true) { /* intentionally empty */ }\n        \n    }\n    void i(int x) {\n        try { return; } finally { j(); }\n        \n    }\n    void l(int x) {\n        switch (x) {\n            case 1:\n                m();\n            // falls through\n            case 2:\n                n();\n                break;\n            case 3:\n            case 4:\n                o();\n                // falls through\n            default:\n                p();\n        }\n    }\n}\n",
         "input": "class A {\n    int a(int x) {\n        return 1;\n        b();\n        c();\n    }\n    void d(int[] xs, boolean y) {\n        for (int i : xs) { continue; e(); }\n        for (;;) { if (y) { break; } }\n        f();\n        outer: while (true) { while (y) { break outer; } }\n        g();\n        while (true) { }\n        h();\n    }\n    void i(int x) {\n        try { return; } finally { j(); }\n        k();\n    }\n    void l(int x) {\n        switch (x) {\n            case 1:\n                m();\n            case 2:\n                n();\n                break;\n            case 3:\n            case 4:\n                o();\n                // falls through\n            default:\n                p();\n        }\n    }\n}\n",
         "language": "java",
         "other_lines": [
@@ -16175,7 +16181,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "suggestion",
       "id": "no-fallthrough",
       "languages": [
         "java",
@@ -16794,7 +16800,7 @@
       "example": {
         "config": null,
         "fixed": "with (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise((resolve) => resolve()); new Promise(function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
-        "input": "debugger;\nwith (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
+        "input": "debugger;\nwith (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\ndelete y;\n",
         "language": "js",
         "other_lines": [
           1,
@@ -16802,7 +16808,8 @@
           3,
           4,
           6,
-          7
+          7,
+          8
         ],
         "spans": [
           {
@@ -16845,7 +16852,7 @@
       "example": {
         "config": null,
         "fixed": "with (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise((resolve) => resolve()); new Promise(function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
-        "input": "debugger;\nwith (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
+        "input": "debugger;\nwith (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\ndelete y;\n",
         "language": "js",
         "other_lines": [
           1,
@@ -16853,7 +16860,8 @@
           3,
           5,
           6,
-          7
+          7,
+          8
         ],
         "spans": [
           {
@@ -16957,7 +16965,7 @@
       "description": "Reports a comparison with `-0` on either side of `==`, `!=`, `===`, `!==`, `<`, `<=`, `>` or `>=`. `Object.is(x, -0)` and a comparison with `+0` are not reported.",
       "example": {
         "config": null,
-        "fixed": "if (a === NaN || NaN != a || a < Number.NaN || a === NaN2) { /* intentionally empty */ }\nswitch (NaN) { case NaN: break; case 1: }\ntypeof a === \"strnig\"; typeof a == \"object\"; \"number\" !== typeof a; typeof a === undefined; typeof a === typeof b;\nif (!a in b) { /* intentionally empty */ } if (!a instanceof B) { /* intentionally empty */ } if ((!a) in b) { /* intentionally empty */ } if (!(a in b)) { /* intentionally empty */ }\nif (x === -0) { /* intentionally empty */ } if (-0 < x) { /* intentionally empty */ } if (x === +0) { /* intentionally empty */ } if (x + -0 === y) { /* intentionally empty */ }\n",
+        "fixed": "if (a === NaN || NaN != a || a < Number.NaN || a === NaN2) { /* intentionally empty */ }\nswitch (NaN) { case NaN: break; case 1: }\ntypeof a === \"strnig\"; typeof a == \"object\"; \"number\" !== typeof a; typeof a === undefined; typeof a === typeof b;\nif (!(a in b)) { /* intentionally empty */ } if (!(a instanceof B)) { /* intentionally empty */ } if ((!a) in b) { /* intentionally empty */ } if (!(a in b)) { /* intentionally empty */ }\nif (x === -0) { /* intentionally empty */ } if (-0 < x) { /* intentionally empty */ } if (x === +0) { /* intentionally empty */ } if (x + -0 === y) { /* intentionally empty */ }\n",
         "input": "if (a === NaN || NaN != a || a < Number.NaN || a === NaN2) {}\nswitch (NaN) { case NaN: break; case 1: }\ntypeof a === \"strnig\"; typeof a == \"object\"; \"number\" !== typeof a; typeof a === undefined; typeof a === typeof b;\nif (!a in b) {} if (!a instanceof B) {} if ((!a) in b) {} if (!(a in b)) {}\nif (x === -0) {} if (-0 < x) {} if (x === +0) {} if (x + -0 === y) {}\n",
         "language": "js",
         "other_lines": [
@@ -17149,7 +17157,7 @@
       "example": {
         "config": null,
         "fixed": "with (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise((resolve) => resolve()); new Promise(function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
-        "input": "debugger;\nwith (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
+        "input": "debugger;\nwith (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\ndelete y;\n",
         "language": "js",
         "other_lines": [
           1,
@@ -17169,10 +17177,15 @@
             "column": 30,
             "length": 10,
             "line": 3
+          },
+          {
+            "column": 1,
+            "length": 8,
+            "line": 8
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "no-delete-var",
       "languages": [
         "js"
@@ -18344,7 +18357,7 @@
       "example": {
         "config": null,
         "fixed": "with (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise((resolve) => resolve()); new Promise(function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
-        "input": "debugger;\nwith (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
+        "input": "debugger;\nwith (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\ndelete y;\n",
         "language": "js",
         "other_lines": [
           1,
@@ -18352,7 +18365,8 @@
           3,
           4,
           5,
-          7
+          7,
+          8
         ],
         "spans": [
           {
@@ -18452,7 +18466,7 @@
       "example": {
         "config": null,
         "fixed": "with (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise((resolve) => resolve()); new Promise(function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
-        "input": "debugger;\nwith (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
+        "input": "debugger;\nwith (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\ndelete y;\n",
         "language": "js",
         "other_lines": [
           1,
@@ -18460,7 +18474,8 @@
           3,
           4,
           5,
-          6
+          6,
+          8
         ],
         "spans": [
           {
@@ -18854,7 +18869,7 @@
       "description": "Reports `!a in b` and `!a instanceof B`, where the `!` is written without parentheses on the left operand. `!(a in b)` and `(!a) in b` are not reported.",
       "example": {
         "config": null,
-        "fixed": "if (a === NaN || NaN != a || a < Number.NaN || a === NaN2) { /* intentionally empty */ }\nswitch (NaN) { case NaN: break; case 1: }\ntypeof a === \"strnig\"; typeof a == \"object\"; \"number\" !== typeof a; typeof a === undefined; typeof a === typeof b;\nif (!a in b) { /* intentionally empty */ } if (!a instanceof B) { /* intentionally empty */ } if ((!a) in b) { /* intentionally empty */ } if (!(a in b)) { /* intentionally empty */ }\nif (x === -0) { /* intentionally empty */ } if (-0 < x) { /* intentionally empty */ } if (x === +0) { /* intentionally empty */ } if (x + -0 === y) { /* intentionally empty */ }\n",
+        "fixed": "if (a === NaN || NaN != a || a < Number.NaN || a === NaN2) { /* intentionally empty */ }\nswitch (NaN) { case NaN: break; case 1: }\ntypeof a === \"strnig\"; typeof a == \"object\"; \"number\" !== typeof a; typeof a === undefined; typeof a === typeof b;\nif (!(a in b)) { /* intentionally empty */ } if (!(a instanceof B)) { /* intentionally empty */ } if ((!a) in b) { /* intentionally empty */ } if (!(a in b)) { /* intentionally empty */ }\nif (x === -0) { /* intentionally empty */ } if (-0 < x) { /* intentionally empty */ } if (x === +0) { /* intentionally empty */ } if (x + -0 === y) { /* intentionally empty */ }\n",
         "input": "if (a === NaN || NaN != a || a < Number.NaN || a === NaN2) {}\nswitch (NaN) { case NaN: break; case 1: }\ntypeof a === \"strnig\"; typeof a == \"object\"; \"number\" !== typeof a; typeof a === undefined; typeof a === typeof b;\nif (!a in b) {} if (!a instanceof B) {} if ((!a) in b) {} if (!(a in b)) {}\nif (x === -0) {} if (-0 < x) {} if (x === +0) {} if (x + -0 === y) {}\n",
         "language": "js",
         "other_lines": [
@@ -18876,7 +18891,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "suggestion",
       "id": "no-unsafe-negation",
       "languages": [
         "js"
@@ -19119,7 +19134,7 @@
       "example": {
         "config": null,
         "fixed": "with (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise((resolve) => resolve()); new Promise(function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
-        "input": "debugger;\nwith (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\n",
+        "input": "debugger;\nwith (a) { b; }\nvar x; delete x; delete x.y; delete (x);\nswitch (a) { case 1: let b = 1; const c = 2; function d() {} class E {} var f = 1; break; default: { let g; } }\nnew Promise(async (resolve) => resolve()); new Promise(async function () {}); new Promise((resolve) => resolve()); new Promise();\na.hasOwnProperty(\"b\"); a?.isPrototypeOf(b); a[\"propertyIsEnumerable\"](\"c\"); Object.prototype.hasOwnProperty.call(a, \"b\"); a.hasOwnProperty;\nvar NaN, undefined, eval; function arguments() {} try {} catch (Infinity) {}\ndelete y;\n",
         "language": "js",
         "other_lines": [
           1,
@@ -19127,7 +19142,8 @@
           4,
           5,
           6,
-          7
+          7,
+          8
         ],
         "spans": [
           {
@@ -19878,7 +19894,7 @@
       "description": "Reports a comparison with `NaN` (`NaN` or `Number.NaN` on either side of `==`, `!=`, `===`, `!==`, `<`, `>`...), and `NaN` as the `switch` discriminant or as a `case` test. `isNaN(a)` and `Number.isNaN(a)` are not reported.",
       "example": {
         "config": null,
-        "fixed": "if (a === NaN || NaN != a || a < Number.NaN || a === NaN2) { /* intentionally empty */ }\nswitch (NaN) { case NaN: break; case 1: }\ntypeof a === \"strnig\"; typeof a == \"object\"; \"number\" !== typeof a; typeof a === undefined; typeof a === typeof b;\nif (!a in b) { /* intentionally empty */ } if (!a instanceof B) { /* intentionally empty */ } if ((!a) in b) { /* intentionally empty */ } if (!(a in b)) { /* intentionally empty */ }\nif (x === -0) { /* intentionally empty */ } if (-0 < x) { /* intentionally empty */ } if (x === +0) { /* intentionally empty */ } if (x + -0 === y) { /* intentionally empty */ }\n",
+        "fixed": "if (a === NaN || NaN != a || a < Number.NaN || a === NaN2) { /* intentionally empty */ }\nswitch (NaN) { case NaN: break; case 1: }\ntypeof a === \"strnig\"; typeof a == \"object\"; \"number\" !== typeof a; typeof a === undefined; typeof a === typeof b;\nif (!(a in b)) { /* intentionally empty */ } if (!(a instanceof B)) { /* intentionally empty */ } if ((!a) in b) { /* intentionally empty */ } if (!(a in b)) { /* intentionally empty */ }\nif (x === -0) { /* intentionally empty */ } if (-0 < x) { /* intentionally empty */ } if (x === +0) { /* intentionally empty */ } if (x + -0 === y) { /* intentionally empty */ }\n",
         "input": "if (a === NaN || NaN != a || a < Number.NaN || a === NaN2) {}\nswitch (NaN) { case NaN: break; case 1: }\ntypeof a === \"strnig\"; typeof a == \"object\"; \"number\" !== typeof a; typeof a === undefined; typeof a === typeof b;\nif (!a in b) {} if (!a instanceof B) {} if ((!a) in b) {} if (!(a in b)) {}\nif (x === -0) {} if (-0 < x) {} if (x === +0) {} if (x + -0 === y) {}\n",
         "language": "js",
         "other_lines": [
@@ -19942,7 +19958,7 @@
       "description": "Reports a `typeof` comparison whose other side is a string that `typeof` never returns (a typo such as `'strnig'`, or `'null'`), or the identifier `undefined` instead of the string `'undefined'`. A string template, a variable and a valid type name are not reported.",
       "example": {
         "config": null,
-        "fixed": "if (a === NaN || NaN != a || a < Number.NaN || a === NaN2) { /* intentionally empty */ }\nswitch (NaN) { case NaN: break; case 1: }\ntypeof a === \"strnig\"; typeof a == \"object\"; \"number\" !== typeof a; typeof a === undefined; typeof a === typeof b;\nif (!a in b) { /* intentionally empty */ } if (!a instanceof B) { /* intentionally empty */ } if ((!a) in b) { /* intentionally empty */ } if (!(a in b)) { /* intentionally empty */ }\nif (x === -0) { /* intentionally empty */ } if (-0 < x) { /* intentionally empty */ } if (x === +0) { /* intentionally empty */ } if (x + -0 === y) { /* intentionally empty */ }\n",
+        "fixed": "if (a === NaN || NaN != a || a < Number.NaN || a === NaN2) { /* intentionally empty */ }\nswitch (NaN) { case NaN: break; case 1: }\ntypeof a === \"strnig\"; typeof a == \"object\"; \"number\" !== typeof a; typeof a === undefined; typeof a === typeof b;\nif (!(a in b)) { /* intentionally empty */ } if (!(a instanceof B)) { /* intentionally empty */ } if ((!a) in b) { /* intentionally empty */ } if (!(a in b)) { /* intentionally empty */ }\nif (x === -0) { /* intentionally empty */ } if (-0 < x) { /* intentionally empty */ } if (x === +0) { /* intentionally empty */ } if (x + -0 === y) { /* intentionally empty */ }\n",
         "input": "if (a === NaN || NaN != a || a < Number.NaN || a === NaN2) {}\nswitch (NaN) { case NaN: break; case 1: }\ntypeof a === \"strnig\"; typeof a == \"object\"; \"number\" !== typeof a; typeof a === undefined; typeof a === typeof b;\nif (!a in b) {} if (!a instanceof B) {} if ((!a) in b) {} if (!(a in b)) {}\nif (x === -0) {} if (-0 < x) {} if (x === +0) {} if (x + -0 === y) {}\n",
         "language": "js",
         "other_lines": [
@@ -24891,7 +24907,7 @@
       "description": "Reports an `assert` whose test is a tuple, usually the condition and the message written inside the parentheses.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "x = 1\nassert x, \"message\"\nassert x, \"message\"\nassert (x)\nassert ()\n",
         "input": "x = 1\nassert (x, \"message\")\nassert x, \"message\"\nassert (x)\nassert ()\n",
         "language": "python",
         "other_lines": [],
@@ -24903,7 +24919,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "assert-tuple",
       "languages": [
         "python"
@@ -28236,36 +28252,24 @@
       "description": "Reports a `%` format whose number of placeholders differs from the number of values in the tuple.",
       "example": {
         "config": null,
-        "fixed": null,
-        "input": "a = b = c = 1\n\"%\" % a\n\"%z\" % a\n\"%s %(x)s\" % a\n\"%(x)s\" % (a,)\n\"%s %s\" % {\"x\": 1}\n\"%(x)s\" % {\"x\": 1, \"y\": 2}\n\"%(x)s %(y)s\" % {\"x\": 1}\n\"%s %s\" % (a,)\n\"%*s\" % {\"x\": 1}\n\"%s\" % a\n\"%s %s\" % (*a,)\n\"%(x)s\" % {\"x\": 1, **a}\n\"%%\" % ()\nb\"%s\" % (a, b)\n",
+        "fixed": "x = \"%s\" % (a)\ny = \"%s %s\" % (a,)\n",
+        "input": "x = \"%s\" % (a, b)\ny = \"%s %s\" % (a,)\n",
         "language": "python",
-        "other_lines": [
-          2,
-          3,
-          4,
-          5,
-          7,
-          8
-        ],
+        "other_lines": [],
         "spans": [
           {
-            "column": 1,
-            "length": 18,
-            "line": 6
+            "column": 5,
+            "length": 13,
+            "line": 1
           },
           {
-            "column": 1,
+            "column": 5,
             "length": 14,
-            "line": 9
-          },
-          {
-            "column": 1,
-            "length": 16,
-            "line": 10
+            "line": 2
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "percent-format-positional-count-mismatch",
       "languages": [
         "python"
@@ -28836,7 +28840,7 @@
       "description": "Reports a `.format` call with keyword arguments that no field names.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "a = b = c = 1\n\"{\".format(a)\n\"{} {0}\".format(a)\n\"{} {}\".format(a)\n\"{}\".format(a)\n\"{x}\".format(y=1)\n\"{x}\".format(x=1)\n\"{:{}}\".format(a, b)\n\"{:{:{}}}\".format(a, b, c)\n\"{} {x}\".format(*a, **b)\n\"{}\".format(a, *b)\n\"{0[a].b}\".format(a)\n\"{!}\".format(a)\n\"{0[}\".format(a)\n",
         "input": "a = b = c = 1\n\"{\".format(a)\n\"{} {0}\".format(a)\n\"{} {}\".format(a)\n\"{}\".format(a, b)\n\"{x}\".format(y=1)\n\"{x}\".format(x=1, y=2)\n\"{:{}}\".format(a, b)\n\"{:{:{}}}\".format(a, b, c)\n\"{} {x}\".format(*a, **b)\n\"{}\".format(a, *b)\n\"{0[a].b}\".format(a)\n\"{!}\".format(a)\n\"{0[}\".format(a)\n",
         "language": "python",
         "other_lines": [
@@ -28861,7 +28865,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "string-dot-format-extra-named-arguments",
       "languages": [
         "python"
@@ -28886,7 +28890,7 @@
       "description": "Reports a `.format` call with positional arguments that no field uses.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "a = b = c = 1\n\"{\".format(a)\n\"{} {0}\".format(a)\n\"{} {}\".format(a)\n\"{}\".format(a)\n\"{x}\".format(y=1)\n\"{x}\".format(x=1)\n\"{:{}}\".format(a, b)\n\"{:{:{}}}\".format(a, b, c)\n\"{} {x}\".format(*a, **b)\n\"{}\".format(a, *b)\n\"{0[a].b}\".format(a)\n\"{!}\".format(a)\n\"{0[}\".format(a)\n",
         "input": "a = b = c = 1\n\"{\".format(a)\n\"{} {0}\".format(a)\n\"{} {}\".format(a)\n\"{}\".format(a, b)\n\"{x}\".format(y=1)\n\"{x}\".format(x=1, y=2)\n\"{:{}}\".format(a, b)\n\"{:{:{}}}\".format(a, b, c)\n\"{} {x}\".format(*a, **b)\n\"{}\".format(a, *b)\n\"{0[a].b}\".format(a)\n\"{!}\".format(a)\n\"{0[}\".format(a)\n",
         "language": "python",
         "other_lines": [
@@ -28907,7 +28911,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "string-dot-format-extra-positional-arguments",
       "languages": [
         "python"
@@ -28932,7 +28936,7 @@
       "description": "Reports a `\"...\".format(...)` call whose string does not parse, such as an unmatched `{` or `}`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "a = b = c = 1\n\"{\".format(a)\n\"{} {0}\".format(a)\n\"{} {}\".format(a)\n\"{}\".format(a)\n\"{x}\".format(y=1)\n\"{x}\".format(x=1)\n\"{:{}}\".format(a, b)\n\"{:{:{}}}\".format(a, b, c)\n\"{} {x}\".format(*a, **b)\n\"{}\".format(a, *b)\n\"{0[a].b}\".format(a)\n\"{!}\".format(a)\n\"{0[}\".format(a)\n",
         "input": "a = b = c = 1\n\"{\".format(a)\n\"{} {0}\".format(a)\n\"{} {}\".format(a)\n\"{}\".format(a, b)\n\"{x}\".format(y=1)\n\"{x}\".format(x=1, y=2)\n\"{:{}}\".format(a, b)\n\"{:{:{}}}\".format(a, b, c)\n\"{} {x}\".format(*a, **b)\n\"{}\".format(a, *b)\n\"{0[a].b}\".format(a)\n\"{!}\".format(a)\n\"{0[}\".format(a)\n",
         "language": "python",
         "other_lines": [
@@ -28990,7 +28994,7 @@
       "description": "Reports a `.format` call without an argument for a field of its string.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "a = b = c = 1\n\"{\".format(a)\n\"{} {0}\".format(a)\n\"{} {}\".format(a)\n\"{}\".format(a)\n\"{x}\".format(y=1)\n\"{x}\".format(x=1)\n\"{:{}}\".format(a, b)\n\"{:{:{}}}\".format(a, b, c)\n\"{} {x}\".format(*a, **b)\n\"{}\".format(a, *b)\n\"{0[a].b}\".format(a)\n\"{!}\".format(a)\n\"{0[}\".format(a)\n",
         "input": "a = b = c = 1\n\"{\".format(a)\n\"{} {0}\".format(a)\n\"{} {}\".format(a)\n\"{}\".format(a, b)\n\"{x}\".format(y=1)\n\"{x}\".format(x=1, y=2)\n\"{:{}}\".format(a, b)\n\"{:{:{}}}\".format(a, b, c)\n\"{} {x}\".format(*a, **b)\n\"{}\".format(a, *b)\n\"{0[a].b}\".format(a)\n\"{!}\".format(a)\n\"{0[}\".format(a)\n",
         "language": "python",
         "other_lines": [
@@ -29040,7 +29044,7 @@
       "description": "Reports a `.format` string that has both automatic fields (`{}`) and numbered ones (`{0}`).",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "a = b = c = 1\n\"{\".format(a)\n\"{} {0}\".format(a)\n\"{} {}\".format(a)\n\"{}\".format(a)\n\"{x}\".format(y=1)\n\"{x}\".format(x=1)\n\"{:{}}\".format(a, b)\n\"{:{:{}}}\".format(a, b, c)\n\"{} {x}\".format(*a, **b)\n\"{}\".format(a, *b)\n\"{0[a].b}\".format(a)\n\"{!}\".format(a)\n\"{0[}\".format(a)\n",
         "input": "a = b = c = 1\n\"{\".format(a)\n\"{} {0}\".format(a)\n\"{} {}\".format(a)\n\"{}\".format(a, b)\n\"{x}\".format(y=1)\n\"{x}\".format(x=1, y=2)\n\"{:{}}\".format(a, b)\n\"{:{:{}}}\".format(a, b, c)\n\"{} {x}\".format(*a, **b)\n\"{}\".format(a, *b)\n\"{0[a].b}\".format(a)\n\"{!}\".format(a)\n\"{0[}\".format(a)\n",
         "language": "python",
         "other_lines": [
@@ -30373,7 +30377,7 @@
       "description": "Reports a call without parentheses whose last argument is a call with a braces block (`expect { x }.to change { y }`); also a `do` block that binds to the outer call while a block method is an argument.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "puts [1].map { |x| x }\nraise Exception, \"m\"\nraise StandardError\nfoo (1)\nfoo (a ? b : c)\nfoo(1)\nh[x.object_id]\nh.key?(x.id)\n1.times { f }\n2.times { f }\nStruct.new(:hash, :name)\nputs \"#{x.to_s} #{y}\"\nputs x.to_s, y\ntrue\na && a\na == b\n",
         "input": "puts [1].map { |x| x }\nraise Exception, \"m\"\nraise StandardError\nfoo (1)\nfoo (a ? b : c)\nfoo(1)\nh[x.object_id]\nh.key?(x.id)\n1.times { f }\n2.times { f }\nStruct.new(:hash, :name)\nputs \"#{x.to_s} #{y}\"\nputs x.to_s, y\nx == x\na && a\na == b\n",
         "language": "ruby",
         "other_lines": [
@@ -30420,7 +30424,7 @@
       "description": "Reports a comparison, logical or bitwise operator (`== != === <=> =~ > >= < <= | ^ && ||`) whose two sides are the same code (`x == x`).",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "puts [1].map { |x| x }\nraise Exception, \"m\"\nraise StandardError\nfoo (1)\nfoo (a ? b : c)\nfoo(1)\nh[x.object_id]\nh.key?(x.id)\n1.times { f }\n2.times { f }\nStruct.new(:hash, :name)\nputs \"#{x.to_s} #{y}\"\nputs x.to_s, y\ntrue\na && a\na == b\n",
         "input": "puts [1].map { |x| x }\nraise Exception, \"m\"\nraise StandardError\nfoo (1)\nfoo (a ? b : c)\nfoo(1)\nh[x.object_id]\nh.key?(x.id)\n1.times { f }\n2.times { f }\nStruct.new(:hash, :name)\nputs \"#{x.to_s} #{y}\"\nputs x.to_s, y\nx == x\na && a\na == b\n",
         "language": "ruby",
         "other_lines": [
@@ -30446,7 +30450,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "binary-operator-with-identical-operands",
       "languages": [
         "ruby"
@@ -30676,7 +30680,7 @@
       "description": "Reports a hash looked up with `x.object_id` as the key (`h[x.object_id]`, `key?`, `fetch`).",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "puts [1].map { |x| x }\nraise Exception, \"m\"\nraise StandardError\nfoo (1)\nfoo (a ? b : c)\nfoo(1)\nh[x.object_id]\nh.key?(x.id)\n1.times { f }\n2.times { f }\nStruct.new(:hash, :name)\nputs \"#{x.to_s} #{y}\"\nputs x.to_s, y\ntrue\na && a\na == b\n",
         "input": "puts [1].map { |x| x }\nraise Exception, \"m\"\nraise StandardError\nfoo (1)\nfoo (a ? b : c)\nfoo(1)\nh[x.object_id]\nh.key?(x.id)\n1.times { f }\n2.times { f }\nStruct.new(:hash, :name)\nputs \"#{x.to_s} #{y}\"\nputs x.to_s, y\nx == x\na && a\na == b\n",
         "language": "ruby",
         "other_lines": [
@@ -31022,7 +31026,7 @@
       "description": "Reports a condition that is a logical operation (`&&`, `||`) with an assignment as the right operand not in parentheses (`if a && b = c`). An assignment as the whole condition is `no-assignment-in-condition`.",
       "example": {
         "config": null,
-        "fixed": "if a == a\n  b\nend\nh = { a: 2 }\ncase x\nwhen 1 then y\nend\nif a && (b = c)\n  d\nend\nbegin\n  run\nrescue\nend\nx = 1\n# not part of the clause\nbegin\n  run\nrescue\n  # ignored on purpose\nend\nbegin\n  run\nrescue # trails the keyword\nend\ndef f\n  run\n  # before the clause\nrescue NameError\nend\n",
+        "fixed": "if true\n  b\nend\nh = { a: 2 }\ncase x\nwhen 1 then y\nend\nif a && (b = c)\n  d\nend\nbegin\n  run\nrescue\nend\nx = 1\n# not part of the clause\nbegin\n  run\nrescue\n  # ignored on purpose\nend\nbegin\n  run\nrescue # trails the keyword\nend\ndef f\n  run\n  # before the clause\nrescue NameError\nend\n",
         "input": "if a == a\n  b\nend\nh = { a: 1, a: 2 }\ncase x\nwhen 1 then y\nwhen 1 then z\nend\nif a && b = c\n  d\nend\nbegin\n  run\nrescue\nend\nx = 1\n# not part of the clause\nbegin\n  run\nrescue\n  # ignored on purpose\nend\nbegin\n  run\nrescue # trails the keyword\nend\ndef f\n  run\n  # before the clause\nrescue NameError\nend\n",
         "language": "ruby",
         "other_lines": [
@@ -31059,7 +31063,7 @@
       "description": "Reports a space between a method name and a `(` that holds its only argument (`puts (x)`). A call whose argument goes on after the parentheses (`puts (1 + 2) * 3`) is not reported.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "puts [1].map { |x| x }\nraise Exception, \"m\"\nraise StandardError\nfoo (1)\nfoo (a ? b : c)\nfoo(1)\nh[x.object_id]\nh.key?(x.id)\n1.times { f }\n2.times { f }\nStruct.new(:hash, :name)\nputs \"#{x.to_s} #{y}\"\nputs x.to_s, y\ntrue\na && a\na == b\n",
         "input": "puts [1].map { |x| x }\nraise Exception, \"m\"\nraise StandardError\nfoo (1)\nfoo (a ? b : c)\nfoo(1)\nh[x.object_id]\nh.key?(x.id)\n1.times { f }\n2.times { f }\nStruct.new(:hash, :name)\nputs \"#{x.to_s} #{y}\"\nputs x.to_s, y\nx == x\na && a\na == b\n",
         "language": "ruby",
         "other_lines": [
@@ -31157,7 +31161,7 @@
       "description": "Reports `raise Exception` and `raise Exception.new`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "puts [1].map { |x| x }\nraise Exception, \"m\"\nraise StandardError\nfoo (1)\nfoo (a ? b : c)\nfoo(1)\nh[x.object_id]\nh.key?(x.id)\n1.times { f }\n2.times { f }\nStruct.new(:hash, :name)\nputs \"#{x.to_s} #{y}\"\nputs x.to_s, y\ntrue\na && a\na == b\n",
         "input": "puts [1].map { |x| x }\nraise Exception, \"m\"\nraise StandardError\nfoo (1)\nfoo (a ? b : c)\nfoo(1)\nh[x.object_id]\nh.key?(x.id)\n1.times { f }\n2.times { f }\nStruct.new(:hash, :name)\nputs \"#{x.to_s} #{y}\"\nputs x.to_s, y\nx == x\na && a\na == b\n",
         "language": "ruby",
         "other_lines": [
@@ -31204,7 +31208,7 @@
       "description": "Reports `to_s` on the last expression of a `#{...}` and on an argument of `puts`, `print` or `warn`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "puts [1].map { |x| x }\nraise Exception, \"m\"\nraise StandardError\nfoo (1)\nfoo (a ? b : c)\nfoo(1)\nh[x.object_id]\nh.key?(x.id)\n1.times { f }\n2.times { f }\nStruct.new(:hash, :name)\nputs \"#{x.to_s} #{y}\"\nputs x.to_s, y\ntrue\na && a\na == b\n",
         "input": "puts [1].map { |x| x }\nraise Exception, \"m\"\nraise StandardError\nfoo (1)\nfoo (a ? b : c)\nfoo(1)\nh[x.object_id]\nh.key?(x.id)\n1.times { f }\n2.times { f }\nStruct.new(:hash, :name)\nputs \"#{x.to_s} #{y}\"\nputs x.to_s, y\nx == x\na && a\na == b\n",
         "language": "ruby",
         "other_lines": [
@@ -31302,7 +31306,7 @@
       "description": "Reports a `Struct.new` member that has the name of a method of `Struct` (`:hash`, `:size`, `:count`).",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "puts [1].map { |x| x }\nraise Exception, \"m\"\nraise StandardError\nfoo (1)\nfoo (a ? b : c)\nfoo(1)\nh[x.object_id]\nh.key?(x.id)\n1.times { f }\n2.times { f }\nStruct.new(:hash, :name)\nputs \"#{x.to_s} #{y}\"\nputs x.to_s, y\ntrue\na && a\na == b\n",
         "input": "puts [1].map { |x| x }\nraise Exception, \"m\"\nraise StandardError\nfoo (1)\nfoo (a ? b : c)\nfoo(1)\nh[x.object_id]\nh.key?(x.id)\n1.times { f }\n2.times { f }\nStruct.new(:hash, :name)\nputs \"#{x.to_s} #{y}\"\nputs x.to_s, y\nx == x\na && a\na == b\n",
         "language": "ruby",
         "other_lines": [
@@ -31560,7 +31564,7 @@
       "description": "Reports `0.times` and `1.times` with a block.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "puts [1].map { |x| x }\nraise Exception, \"m\"\nraise StandardError\nfoo (1)\nfoo (a ? b : c)\nfoo(1)\nh[x.object_id]\nh.key?(x.id)\n1.times { f }\n2.times { f }\nStruct.new(:hash, :name)\nputs \"#{x.to_s} #{y}\"\nputs x.to_s, y\ntrue\na && a\na == b\n",
         "input": "puts [1].map { |x| x }\nraise Exception, \"m\"\nraise StandardError\nfoo (1)\nfoo (a ? b : c)\nfoo(1)\nh[x.object_id]\nh.key?(x.id)\n1.times { f }\n2.times { f }\nStruct.new(:hash, :name)\nputs \"#{x.to_s} #{y}\"\nputs x.to_s, y\nx == x\na && a\na == b\n",
         "language": "ruby",
         "other_lines": [
@@ -31959,7 +31963,7 @@
       "description": "Reports `export`, `local`, `declare`, `readonly` or `typeset` with a command substitution as the value, as in `local x=$(cmd)`.",
       "example": {
         "config": null,
-        "fixed": "rm \"$(cat list)\"\nrm \"$(cat list)\"\nrm a\"$(b)\" \"`c`\"\nrm '$(literal)' \"$(ok)\"\necho $((1 + 2))\ndiff <(sort a) <(sort b); echo <(date)\nrm \"$file\" \"${dir}/x\" \"$file\" '$file' \"$1\" $?\nrm \"--opt=$value\" \"x $y\"\ncp $@ dir\ncp \"$@\" dir \"${arr[@]}\" ${arr[@]}\ncp \"$*\" dir \"${arr[*]}\"\nnow=`date`\necho \"`date`\" \"`date`\" 'a`b`'\n[ -n \"`foo`\" ]\n[ \"$x\" -eq 0 ]\n[[ $x = $y ]] && [[ -n $(foo) ]]\nexport out=$(make)\nlocal out=\"$(make)\" x=1\ndeclare plain=1\nfor f in $files; do :; done\n",
+        "fixed": "rm \"$(cat list)\"\nrm \"$(cat list)\"\nrm a\"$(b)\" \"`c`\"\nrm '$(literal)' \"$(ok)\"\necho $((1 + 2))\ndiff <(sort a) <(sort b); echo <(date)\nrm \"$file\" \"${dir}/x\" \"$file\" '$file' \"$1\" $?\nrm \"--opt=$value\" \"x $y\"\ncp \"$@\" dir\ncp \"$@\" dir \"${arr[@]}\" \"${arr[@]}\"\ncp \"$*\" dir \"${arr[*]}\"\nnow=`date`\necho \"`date`\" \"`date`\" 'a`b`'\n[ -n \"`foo`\" ]\n[ \"$x\" -eq 0 ]\n[[ $x = $y ]] && [[ -n $(foo) ]]\nexport out=$(make)\nlocal out=\"$(make)\" x=1\ndeclare plain=1\nfor f in $files; do :; done\n",
         "input": "rm $(cat list)\nrm \"$(cat list)\"\nrm a$(b) `c`\nrm '$(literal)' \"$(ok)\"\necho $((1 + 2))\ndiff <(sort a) <(sort b); echo <(date)\nrm $file ${dir}/x \"$file\" '$file' $1 $?\nrm --opt=$value \"x $y\"\ncp $@ dir\ncp \"$@\" dir \"${arr[@]}\" ${arr[@]}\ncp $* dir ${arr[*]}\nnow=`date`\necho `date` \"`date`\" 'a`b`'\n[ -n `foo` ]\n[ $x -eq 0 ]\n[[ $x = $y ]] && [[ -n $(foo) ]]\nexport out=$(make)\nlocal out=\"$(make)\" x=1\ndeclare plain=1\nfor f in $files; do :; done\n",
         "language": "shell",
         "other_lines": [
@@ -32778,7 +32782,7 @@
       "description": "Reports an unquoted `$@` or `${array[@]}` in the arguments of a command.",
       "example": {
         "config": null,
-        "fixed": "rm \"$(cat list)\"\nrm \"$(cat list)\"\nrm a\"$(b)\" \"`c`\"\nrm '$(literal)' \"$(ok)\"\necho $((1 + 2))\ndiff <(sort a) <(sort b); echo <(date)\nrm \"$file\" \"${dir}/x\" \"$file\" '$file' \"$1\" $?\nrm \"--opt=$value\" \"x $y\"\ncp $@ dir\ncp \"$@\" dir \"${arr[@]}\" ${arr[@]}\ncp \"$*\" dir \"${arr[*]}\"\nnow=`date`\necho \"`date`\" \"`date`\" 'a`b`'\n[ -n \"`foo`\" ]\n[ \"$x\" -eq 0 ]\n[[ $x = $y ]] && [[ -n $(foo) ]]\nexport out=$(make)\nlocal out=\"$(make)\" x=1\ndeclare plain=1\nfor f in $files; do :; done\n",
+        "fixed": "rm \"$(cat list)\"\nrm \"$(cat list)\"\nrm a\"$(b)\" \"`c`\"\nrm '$(literal)' \"$(ok)\"\necho $((1 + 2))\ndiff <(sort a) <(sort b); echo <(date)\nrm \"$file\" \"${dir}/x\" \"$file\" '$file' \"$1\" $?\nrm \"--opt=$value\" \"x $y\"\ncp \"$@\" dir\ncp \"$@\" dir \"${arr[@]}\" \"${arr[@]}\"\ncp \"$*\" dir \"${arr[*]}\"\nnow=`date`\necho \"`date`\" \"`date`\" 'a`b`'\n[ -n \"`foo`\" ]\n[ \"$x\" -eq 0 ]\n[[ $x = $y ]] && [[ -n $(foo) ]]\nexport out=$(make)\nlocal out=\"$(make)\" x=1\ndeclare plain=1\nfor f in $files; do :; done\n",
         "input": "rm $(cat list)\nrm \"$(cat list)\"\nrm a$(b) `c`\nrm '$(literal)' \"$(ok)\"\necho $((1 + 2))\ndiff <(sort a) <(sort b); echo <(date)\nrm $file ${dir}/x \"$file\" '$file' $1 $?\nrm --opt=$value \"x $y\"\ncp $@ dir\ncp \"$@\" dir \"${arr[@]}\" ${arr[@]}\ncp $* dir ${arr[*]}\nnow=`date`\necho `date` \"`date`\" 'a`b`'\n[ -n `foo` ]\n[ $x -eq 0 ]\n[[ $x = $y ]] && [[ -n $(foo) ]]\nexport out=$(make)\nlocal out=\"$(make)\" x=1\ndeclare plain=1\nfor f in $files; do :; done\n",
         "language": "shell",
         "other_lines": [
@@ -32806,7 +32810,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "quote-at-expansion",
       "languages": [
         "shell"
@@ -32944,7 +32948,7 @@
       "description": "Reports an unquoted `$*` or `${array[*]}` in the arguments of a command.",
       "example": {
         "config": null,
-        "fixed": "rm \"$(cat list)\"\nrm \"$(cat list)\"\nrm a\"$(b)\" \"`c`\"\nrm '$(literal)' \"$(ok)\"\necho $((1 + 2))\ndiff <(sort a) <(sort b); echo <(date)\nrm \"$file\" \"${dir}/x\" \"$file\" '$file' \"$1\" $?\nrm \"--opt=$value\" \"x $y\"\ncp $@ dir\ncp \"$@\" dir \"${arr[@]}\" ${arr[@]}\ncp \"$*\" dir \"${arr[*]}\"\nnow=`date`\necho \"`date`\" \"`date`\" 'a`b`'\n[ -n \"`foo`\" ]\n[ \"$x\" -eq 0 ]\n[[ $x = $y ]] && [[ -n $(foo) ]]\nexport out=$(make)\nlocal out=\"$(make)\" x=1\ndeclare plain=1\nfor f in $files; do :; done\n",
+        "fixed": "rm \"$(cat list)\"\nrm \"$(cat list)\"\nrm a\"$(b)\" \"`c`\"\nrm '$(literal)' \"$(ok)\"\necho $((1 + 2))\ndiff <(sort a) <(sort b); echo <(date)\nrm \"$file\" \"${dir}/x\" \"$file\" '$file' \"$1\" $?\nrm \"--opt=$value\" \"x $y\"\ncp \"$@\" dir\ncp \"$@\" dir \"${arr[@]}\" \"${arr[@]}\"\ncp \"$*\" dir \"${arr[*]}\"\nnow=`date`\necho \"`date`\" \"`date`\" 'a`b`'\n[ -n \"`foo`\" ]\n[ \"$x\" -eq 0 ]\n[[ $x = $y ]] && [[ -n $(foo) ]]\nexport out=$(make)\nlocal out=\"$(make)\" x=1\ndeclare plain=1\nfor f in $files; do :; done\n",
         "input": "rm $(cat list)\nrm \"$(cat list)\"\nrm a$(b) `c`\nrm '$(literal)' \"$(ok)\"\necho $((1 + 2))\ndiff <(sort a) <(sort b); echo <(date)\nrm $file ${dir}/x \"$file\" '$file' $1 $?\nrm --opt=$value \"x $y\"\ncp $@ dir\ncp \"$@\" dir \"${arr[@]}\" ${arr[@]}\ncp $* dir ${arr[*]}\nnow=`date`\necho `date` \"`date`\" 'a`b`'\n[ -n `foo` ]\n[ $x -eq 0 ]\n[[ $x = $y ]] && [[ -n $(foo) ]]\nexport out=$(make)\nlocal out=\"$(make)\" x=1\ndeclare plain=1\nfor f in $files; do :; done\n",
         "language": "shell",
         "other_lines": [
@@ -32999,7 +33003,7 @@
       "description": "Reports an unquoted `$var` or `${var}` in the arguments of a command. The rule does not know which variables hold only a number or a single word.",
       "example": {
         "config": null,
-        "fixed": "rm \"$(cat list)\"\nrm \"$(cat list)\"\nrm a\"$(b)\" \"`c`\"\nrm '$(literal)' \"$(ok)\"\necho $((1 + 2))\ndiff <(sort a) <(sort b); echo <(date)\nrm \"$file\" \"${dir}/x\" \"$file\" '$file' \"$1\" $?\nrm \"--opt=$value\" \"x $y\"\ncp $@ dir\ncp \"$@\" dir \"${arr[@]}\" ${arr[@]}\ncp \"$*\" dir \"${arr[*]}\"\nnow=`date`\necho \"`date`\" \"`date`\" 'a`b`'\n[ -n \"`foo`\" ]\n[ \"$x\" -eq 0 ]\n[[ $x = $y ]] && [[ -n $(foo) ]]\nexport out=$(make)\nlocal out=\"$(make)\" x=1\ndeclare plain=1\nfor f in $files; do :; done\n",
+        "fixed": "rm \"$(cat list)\"\nrm \"$(cat list)\"\nrm a\"$(b)\" \"`c`\"\nrm '$(literal)' \"$(ok)\"\necho $((1 + 2))\ndiff <(sort a) <(sort b); echo <(date)\nrm \"$file\" \"${dir}/x\" \"$file\" '$file' \"$1\" $?\nrm \"--opt=$value\" \"x $y\"\ncp \"$@\" dir\ncp \"$@\" dir \"${arr[@]}\" \"${arr[@]}\"\ncp \"$*\" dir \"${arr[*]}\"\nnow=`date`\necho \"`date`\" \"`date`\" 'a`b`'\n[ -n \"`foo`\" ]\n[ \"$x\" -eq 0 ]\n[[ $x = $y ]] && [[ -n $(foo) ]]\nexport out=$(make)\nlocal out=\"$(make)\" x=1\ndeclare plain=1\nfor f in $files; do :; done\n",
         "input": "rm $(cat list)\nrm \"$(cat list)\"\nrm a$(b) `c`\nrm '$(literal)' \"$(ok)\"\necho $((1 + 2))\ndiff <(sort a) <(sort b); echo <(date)\nrm $file ${dir}/x \"$file\" '$file' $1 $?\nrm --opt=$value \"x $y\"\ncp $@ dir\ncp \"$@\" dir \"${arr[@]}\" ${arr[@]}\ncp $* dir ${arr[*]}\nnow=`date`\necho `date` \"`date`\" 'a`b`'\n[ -n `foo` ]\n[ $x -eq 0 ]\n[[ $x = $y ]] && [[ -n $(foo) ]]\nexport out=$(make)\nlocal out=\"$(make)\" x=1\ndeclare plain=1\nfor f in $files; do :; done\n",
         "language": "shell",
         "other_lines": [

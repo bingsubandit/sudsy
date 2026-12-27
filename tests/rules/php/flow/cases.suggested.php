@@ -17,6 +17,7 @@ function h($x) {
     switch ($x) {
         case 1:
             j();
+        // falls through
         case 2:
             k();
             break;

@@ -9,12 +9,13 @@
 //! reads: tag:statement
 
 use crate::{Edit, remove_node, tree::significant_range};
-use core_syntax::{Grammar, SyntaxElement, SyntaxNode};
+use core_syntax::{Grammar, SyntaxElement, SyntaxNode, TextRange};
 
-fn slot_node(node: &SyntaxNode, g: &Grammar, name: &str) -> Option<SyntaxNode> {
+/// The range of the branch in the grammar slot `name`: a node, or a single token (`1` in `a ? 1 : 2`).
+fn slot_range(node: &SyntaxNode, g: &Grammar, name: &str) -> Option<TextRange> {
     match g.slot(node, name)? {
-        SyntaxElement::Node(n) => Some(n),
-        SyntaxElement::Token(_) => None,
+        SyntaxElement::Node(n) => Some(significant_range(&n, g)),
+        SyntaxElement::Token(t) => Some(t.text_range()),
     }
 }
 
@@ -35,7 +36,7 @@ pub fn replace_by_branch(
     };
     let test = test.trim_matches(|c: char| c == '(' || c == ')' || c.is_whitespace());
     let keep_then = truth(test)?;
-    let then = slot_node(node, g, "then")?;
+    let then = slot_range(node, g, "then")?;
     let whole = significant_range(node, g);
     let has_comment = node
         .descendants_with_tokens()
@@ -48,13 +49,13 @@ pub fn replace_by_branch(
     let kept = if keep_then {
         then
     } else {
-        match slot_node(node, g, "else") {
+        match slot_range(node, g, "else") {
             Some(e) => e,
             None if statement => return remove_node::statement(node, g, text),
             None => return None,
         }
     };
-    let code = text[significant_range(&kept, g)].trim();
+    let code = text[kept].trim();
     let atom = code
         .chars()
         .all(|c| c.is_alphanumeric() || matches!(c, '_' | '.' | '"' | '\''));

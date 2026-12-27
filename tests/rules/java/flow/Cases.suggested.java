@@ -21,6 +21,7 @@ class A {
         switch (x) {
             case 1:
                 m();
+            // falls through
             case 2:
                 n();
                 break;
