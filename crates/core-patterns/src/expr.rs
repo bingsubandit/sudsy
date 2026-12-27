@@ -37,6 +37,20 @@ impl Names {
     }
 }
 
+/// The `words` atom as written: `regex` matches the text from its start to the end of a word (the
+/// run of letters, digits and `_` at the end of the match), `list` holds the words it may be, `after`
+/// (optional) must match the text that follows the match; `ignore-case` compares ASCII letters without
+/// case. No capture group is built, which keeps the regexes small.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Words {
+    pub regex: String,
+    pub after: Option<String>,
+    pub list: Vec<String>,
+    #[serde(default, rename = "ignore-case")]
+    pub ignore_case: bool,
+}
+
 /// The rule as written in the file.
 #[derive(Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -60,6 +74,9 @@ pub struct Spec {
     /// joined by `/`, are an item of the `list` option.
     #[serde(rename = "top-level-in-option")]
     pub top_level_in_option: Option<top_level::InOption>,
+    /// The word that `regex` ends with is one of `list`: a set lookup instead of a regex alternation
+    /// of the words.
+    pub words: Option<Words>,
     /// The node is the Nth (from 1) of the children of its parent that have its kind.
     pub nth: Option<usize>,
     pub inside: Option<Box<Spec>>,
@@ -185,6 +202,8 @@ pub enum Expr {
     /// The entries of the top-level mapping, with the capture groups of each regex.
     TopLevel(Vec<(String, Re, Vec<String>)>),
     TopLevelInOption(top_level::InOption),
+    /// The regex that ends at a word, the regex of the rest, the set (lower case when the flag is set).
+    Words(Re, Option<Re>, std::collections::HashSet<String>, bool),
     Nth(usize),
     Inside(Box<Expr>),
     Has(Box<Expr>),
@@ -419,6 +438,27 @@ impl Expr {
                 Re::new(text)
             }
         };
+        if let Some(w) = &spec.words {
+            let re = regex(&w.regex).map_err(|e| format!("words regex `{}`: {e}", w.regex))?;
+            let fold = |s: &String| {
+                if w.ignore_case {
+                    s.to_ascii_lowercase()
+                } else {
+                    s.clone()
+                }
+            };
+            let after = w
+                .after
+                .as_deref()
+                .map(|a| regex(a).map_err(|e| format!("words after `{a}`: {e}")))
+                .transpose()?;
+            all.push(Expr::Words(
+                re,
+                after,
+                w.list.iter().map(fold).collect(),
+                w.ignore_case,
+            ));
+        }
         if let Some(text) = &spec.pattern {
             all.push(Expr::Pattern(Pattern::compile(text, parser)?));
         }
@@ -618,7 +658,7 @@ impl Expr {
         }
         match all.len() {
             0 => Err(
-                "a rule needs at least one of pattern, kind, regex, path, owned-file, nth, inside, not-inside, \
+                "a rule needs at least one of pattern, kind, regex, words, path, owned-file, nth, inside, not-inside, \
                       has, not-has, parent, child, key-path, top-level, top-level-in-option, option, in-option, parent-kind-not-in-option, all, any, not, role, operator, fields, \
                       items, single, same, empty, bare, commented, cell-output, inner, regex-option, rethrows"
                     .into(),
@@ -683,6 +723,25 @@ impl Expr {
                 .then(Captures::new),
             Expr::TopLevel(entries) => top_level::matches(entries, node, cx),
             Expr::TopLevelInOption(spec) => top_level::in_option(spec, node, cx),
+            Expr::Words(re, after, set, fold) => {
+                let range = cx.ranges.significant_range(node, cx.grammar);
+                let text = &cx.text[range];
+                let ascii = cx.ranges.ascii(cx.text);
+                let end = re.match_end_in(text, ascii)?;
+                if let Some(after) = after
+                    && !after.is_match_in(&text[end..], ascii)
+                {
+                    return None;
+                }
+                let head = &text[..end];
+                let word = trailing_word(head);
+                let found = if *fold {
+                    set.contains(&word.to_ascii_lowercase())
+                } else {
+                    set.contains(word)
+                };
+                found.then(Captures::new)
+            }
             Expr::Nth(n) => {
                 let mut same = node
                     .parent()?
@@ -874,6 +933,7 @@ impl Expr {
             | Expr::KeyPath(_)
             | Expr::TopLevel(_)
             | Expr::TopLevelInOption(_)
+            | Expr::Words(..)
             | Expr::Nth(_)
             | Expr::ChildToken(_)
             | Expr::Option(_)
@@ -940,6 +1000,7 @@ impl Expr {
             | Expr::OwnedFile(_)
             | Expr::KeyPath(_)
             | Expr::TopLevelInOption(_)
+            | Expr::Words(..)
             | Expr::Nth(_)
             | Expr::Option(_)
             | Expr::InOption(_)
@@ -962,5 +1023,42 @@ impl Expr {
             | Expr::CellOutput
             | Expr::Inner(_) => {}
         }
+    }
+}
+
+/// The run of letters, digits and `_` at the end of `head`.
+fn trailing_word(head: &str) -> &str {
+    let start = head
+        .bytes()
+        .rposition(|b| !(b.is_ascii_alphanumeric() || b == b'_'))
+        .map_or(0, |i| i + 1);
+    &head[start..]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Spec, trailing_word};
+
+    #[test]
+    fn the_word_is_the_end_of_the_match() {
+        assert_eq!(trailing_word("[string]$Foo_1"), "Foo_1");
+        assert_eq!(trailing_word("foreach ($_"), "_");
+        assert_eq!(trailing_word("$"), "");
+    }
+
+    #[test]
+    fn a_words_atom_reads_regex_after_list_and_case() {
+        let spec: Spec = serde_saphyr::from_str(
+            "words: { regex: '^\\$\\w+', after: '^ =', list: [Error, Host], ignore-case: true }",
+        )
+        .unwrap();
+        let w = spec.words.unwrap();
+        assert_eq!(
+            (w.regex.as_str(), w.after.as_deref()),
+            ("^\\$\\w+", Some("^ ="))
+        );
+        assert_eq!(w.list, ["Error", "Host"]);
+        assert!(w.ignore_case);
+        assert!(serde_saphyr::from_str::<Spec>("words: { regex: x, list: [], other: 1 }").is_err());
     }
 }

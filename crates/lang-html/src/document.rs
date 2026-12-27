@@ -57,7 +57,7 @@ rule! {
     NoDuplicateId {
         id: "no-duplicate-id",
         category: Correctness,
-        default: Off,
+        default: Warn,
         description: "Reports an `id` that an earlier element of the document already has.",
         why: "Ids must be unique. Scripts, links, labels and styles find the first element only, \
               so the second one is silently unreachable.\n\
@@ -72,6 +72,9 @@ rule! {
                 let (Some(id), Some(range)) = (a.value, a.value_range) else {
                     continue;
                 };
+                if core_syntax::template_actions::GO.occurs_in(id) {
+                    continue;
+                }
                 seen.check_name(ctx, id, range, || format!("duplicate id `{id}`"), "first used here");
             }
         }
@@ -186,7 +189,7 @@ rule! {
     NoMissingReferences {
         id: "no-missing-references",
         category: Correctness,
-        default: Off,
+        default: Warn,
         description: "Reports an attribute that refers to an `id` (`for`, `aria-labelledby`, `list`, \
               `headers`, `form`, ...) when no element of the document has that id.",
         why: "A reference to nothing silently does nothing: a label that labels no control, a \
@@ -208,6 +211,9 @@ rule! {
                 let (Some(value), Some(range)) = (a.value, a.value_range) else {
                     continue;
                 };
+                if core_syntax::template_actions::GO.occurs_in(value) {
+                    continue;
+                }
                 for id in value.split_ascii_whitespace().filter(|id| !ids.contains(id)) {
                     let offset = id.as_ptr() as usize - value.as_ptr() as usize;
                     let at = TextRange::at(

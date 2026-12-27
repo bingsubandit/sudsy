@@ -49,3 +49,4 @@ foreach ($Event in 1) { }
 function Show-It($Error, [string]$Credential) { }
 #                ^^^^^^ no-automatic-variable-assignment
 #                        ^^^^^^^^^^^^^^^^^^^ no-plain-text-password
+$stackTrace = $_.ScriptStackTrace

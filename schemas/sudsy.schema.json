@@ -617,8 +617,35 @@
               "description": "Reports an `apt-get install` of a package without a version."
             },
             "apt-get-yes": {
-              "$ref": "#/definitions/rule",
-              "description": "Reports an `apt-get install` that does not answer apt's prompts."
+              "description": "Reports an `apt-get install` that does not answer apt's prompts.",
+              "oneOf": [
+                {
+                  "$ref": "#/definitions/level"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "level": {
+                      "$ref": "#/definitions/level"
+                    },
+                    "options": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "dry-runs": {
+                          "default": false,
+                          "description": "Report an install that is a dry run too, as hadolint does.",
+                          "type": "boolean"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "level"
+                  ],
+                  "type": "object"
+                }
+              ]
             },
             "area-alt": {
               "$ref": "#/definitions/rule",
@@ -3387,8 +3414,35 @@
               "description": "Reports a `for` loop over the output of `ls`."
             },
             "json-cmd-entrypoint": {
-              "$ref": "#/definitions/rule",
-              "description": "Reports a `CMD`, `ENTRYPOINT` or `HEALTHCHECK CMD` in shell form."
+              "description": "Reports a `CMD` or `ENTRYPOINT` in shell form.",
+              "oneOf": [
+                {
+                  "$ref": "#/definitions/level"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "level": {
+                      "$ref": "#/definitions/level"
+                    },
+                    "options": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "healthcheck": {
+                          "default": false,
+                          "description": "Report the shell form of a HEALTHCHECK CMD too, as hadolint does.",
+                          "type": "boolean"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "level"
+                  ],
+                  "type": "object"
+                }
+              ]
             },
             "key-name-casing": {
               "description": "Reports a key that does not follow one of the allowed naming conventions of the option `allowed` (default `camelCase`; also `PascalCase`, `snake_case`, `kebab-case`, `SCREAMING_SNAKE_CASE`).",
@@ -4698,7 +4752,7 @@
               "description": "Reports `bind:value` on a checkbox or a radio button."
             },
             "no-broad-catch": {
-              "description": "Reports a `catch`, `except` or `rescue` clause that catches everything (a clause with no type, when the `bare` option is set) or one of the broad `types`, when it does not raise the error again and has no call that matches `handled`.",
+              "description": "Reports a `catch`, `except` or `rescue` clause that catches everything (a clause with no type, when the `bare` option is set) or one of the broad `types`, when it does not raise the error again and has no call that matches `handled` or `rethrown`.",
               "oneOf": [
                 {
                   "$ref": "#/definitions/level"
@@ -4720,6 +4774,11 @@
                         "handled": {
                           "default": "^[A-Za-z_][A-Za-z0-9_.]*[.]exception[(]|exc_info[ ]*=[ ]*[^F ]",
                           "description": "A call that handles the error (logs its traceback)",
+                          "type": "string"
+                        },
+                        "rethrown": {
+                          "default": "\\b\\B",
+                          "description": "A call that raises the error again, as a statement of the clause or one side of `||` (Ruby: raise is a method, not a throw node)",
                           "type": "string"
                         },
                         "types": {
@@ -5344,8 +5403,35 @@
               "description": "Reports a second non-null assertion in a row (`a!!.b`) and a `!` right before an optional chain (`a!?.b`, `a!?.()`)."
             },
             "no-fallthrough": {
-              "$ref": "#/definitions/rule",
-              "description": "Reports a `case` whose statements can reach the next `case` or `default`, and an empty one that is followed by a blank line, without a comment that says `falls through` before the next one (or at the end of its block)."
+              "description": "Reports a `case` whose statements can reach the next `case` or `default`, and an empty one that is followed by a blank line, without a comment that says `falls through` before the next one (or at the end of its block).",
+              "oneOf": [
+                {
+                  "$ref": "#/definitions/level"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "level": {
+                      "$ref": "#/definitions/level"
+                    },
+                    "options": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "allow_empty_case": {
+                          "default": false,
+                          "description": "Do not report an empty case that is followed by a blank line or a comment line (ESLint `allowEmptyCase`). The language's `rule` row may set it.",
+                          "type": "boolean"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "level"
+                  ],
+                  "type": "object"
+                }
+              ]
             },
             "no-floating-version": {
               "description": "Reports a dependency whose version is a range or wildcard that resolves to the newest match on the day of the build (`1.*` in a NuGet `PackageReference`, `1.+` or `latest.release` in a Gradle dependency notation).",
@@ -9543,7 +9629,7 @@
             },
             "valid-v-on": {
               "$ref": "#/definitions/rule",
-              "description": "Reports a `v-on` with no handler and no modifier (`@click`)."
+              "description": "Reports a `v-on` with no handler and no modifier (`@click`) in a Vue file."
             },
             "valid-v-once": {
               "$ref": "#/definitions/rule",

@@ -32,3 +32,4 @@ $null = 1
 $global:LASTEXITCODE = 1
 foreach ($Event in 1) { }
 function Show-It($Error, [string]$Credential) { }
+$stackTrace = $_.ScriptStackTrace

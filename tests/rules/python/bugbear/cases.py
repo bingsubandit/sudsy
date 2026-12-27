@@ -22,11 +22,6 @@ def immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytea
     pass
 
 
-assert False
-^^^^^^^^^^^^ assert-false
-assert False, "message"
-^^^^^^^^^^^^^^^^^^^^^^^ assert-false
-assert 0
 getattr(x, "name")
 ^^^^^^^^^^^^^^^^^^ get-attr-with-constant
 getattr(x, "__private")
@@ -47,3 +42,8 @@ except (ValueError,):
     pass
 except (ValueError, TypeError):
     pass
+assert False
+^^^^^^^^^^^^ assert-false
+assert False, "message"
+^^^^^^^^^^^^^^^^^^^^^^^ assert-false
+assert 0

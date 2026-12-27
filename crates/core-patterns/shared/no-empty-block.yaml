@@ -2,8 +2,8 @@ id: no-empty-block
 message: the block is empty (put code or a comment in it)
 description: >-
   Reports a block with no statement and no comment as the body of an `if`, `else`, loop, `try` or
-  `finally` (`if (a) { }`, `for (;;) { }`). A comment inside counts as content. A bare `{ }` and a
-  function body are not reported, and an empty `catch` is the rule `no-empty-catch`. With
+  `finally` (`if (a) { }`, `for (;;) { }`). A comment inside counts as content. A bare `{ }`, a
+  function body and a class body are not reported, and an empty `catch` is the rule `no-empty-catch`. With
   `comment_handles` off a comment does not count. With `waiting_loops` an empty loop whose condition
   is a call is a wait and is left alone, and so is a loop whose head matches `ignored_loop_heads`.
 why: >-
@@ -31,7 +31,7 @@ rule:
         - parent: { parent: { role: [conditional, loop, try] } }
   not:
     any:
-      - parent: { role: catch }
+      - parent: { role: [catch, function, type-declaration] }
       - all:
           - { option: waiting_loops }
           - parent: { role: loop, fields: { condition: { role: call } } }

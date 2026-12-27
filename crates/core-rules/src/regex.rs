@@ -8,6 +8,22 @@ use regex_syntax::ParserBuilder;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock};
 
+/// The words of a pattern that is only literal text, alone or split by `|` (`proto3`, `a|b`);
+/// nothing for a pattern with other syntax, or with an empty alternative.
+fn literal_words(source: &str) -> Vec<String> {
+    const SYNTAX: &str = "\\.+*?()[]{}^$#&-~";
+    if source.is_empty() || source.contains(|c: char| SYNTAX.contains(c)) {
+        return Vec::new();
+    }
+    let mut words = source.split('|').map(str::to_string);
+    let all: Vec<String> = words.by_ref().collect();
+    if all.iter().any(String::is_empty) {
+        Vec::new()
+    } else {
+        all
+    }
+}
+
 /// The regex that matches nothing: the default of a `regex` option that is off.
 const NEVER: &str = r"\b\B";
 
@@ -26,6 +42,9 @@ pub struct Re {
     /// `None` inside: the full form exceeds the regex size limit.
     full: OnceLock<Option<meta::Regex>>,
     local: OnceLock<bool>,
+    /// The pattern is literal words, alone or split by `|`: the text holds one of them (no
+    /// automaton is built). Empty when the pattern has other syntax.
+    literals: Vec<String>,
 }
 
 impl Re {
@@ -36,7 +55,7 @@ impl Re {
     /// too large on first use matches non-ASCII text with its ASCII form instead of failing.
     pub fn new(source: &str) -> Result<Re, String> {
         let re = Self::unbuilt(source);
-        if re.ascii().is_none() || counts_more_than_a_literal(source) {
+        if re.literals.is_empty() && (re.ascii().is_none() || counts_more_than_a_literal(source)) {
             let full = build(source, true)?;
             re.full.get_or_init(|| Some(full));
         }
@@ -67,6 +86,7 @@ impl Re {
 
     fn unbuilt(source: &str) -> Re {
         Re {
+            literals: literal_words(source),
             source: source.into(),
             ascii: OnceLock::new(),
             full: OnceLock::new(),
@@ -153,6 +173,13 @@ impl Re {
         text: &str,
         in_ascii_file: bool,
     ) -> Option<Vec<Option<(usize, usize)>>> {
+        if !self.literals.is_empty() {
+            return self
+                .literals
+                .iter()
+                .any(|w| text.contains(w.as_str()))
+                .then(Vec::new);
+        }
         if (in_ascii_file || text.len() <= ASCII_LIMIT && text.is_ascii())
             && let Some(re) = self.ascii()
         {
@@ -164,9 +191,33 @@ impl Re {
         }
     }
 
+    /// The end of the first match, with the text handling of [`Re::is_match_in`]; no captures are built.
+    pub fn match_end_in(&self, text: &str, in_ascii_file: bool) -> Option<usize> {
+        if !self.literals.is_empty() {
+            return self
+                .literals
+                .iter()
+                .filter_map(|w| text.find(w.as_str()).map(|i| i + w.len()))
+                .min();
+        }
+        if (in_ascii_file || text.len() <= ASCII_LIMIT && text.is_ascii())
+            && let Some(re) = self.ascii()
+        {
+            return re.find(text).map(|m| m.end());
+        }
+        match self.full.get_or_init(|| build(&self.source, true).ok()) {
+            Some(full) => full.find(text),
+            None => self.ascii()?.find(text),
+        }
+        .map(|m| m.end())
+    }
+
     /// [`Re::is_match`] on text that is a part of a file known to be ASCII (`in_ascii_file`), so
     /// that it need not be scanned.
     pub fn is_match_in(&self, text: &str, in_ascii_file: bool) -> bool {
+        if !self.literals.is_empty() {
+            return self.literals.iter().any(|w| text.contains(w.as_str()));
+        }
         // Long text goes to the full regex: scanning it for ASCII would cost more than an
         // anchored match.
         if (in_ascii_file || text.len() <= ASCII_LIMIT && text.is_ascii())
@@ -236,6 +287,20 @@ fn counts_more_than_a_literal(source: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::Re;
+
+    /// A pattern with no regex syntax is a substring test: no automaton is built.
+    #[test]
+    fn a_literal_pattern_is_a_substring_test() {
+        let re = Re::new("proto3 =").unwrap();
+        assert!(re.is_match("syntax proto3 = x"));
+        assert!(!re.is_match("syntax proto2 = x"));
+        assert_eq!(re.match_end_in("a proto3 = b", false), Some(10));
+        assert!(re.groups_in("proto3 =", true).is_some());
+        assert!(!Re::new("a.c").unwrap().is_match("abbc"));
+        let any = Re::new("1|b").unwrap();
+        assert!(any.is_match("x1") && any.is_match("ab") && !any.is_match("xyz"));
+        assert_eq!(any.match_end_in("ab1", false), Some(2));
+    }
 
     /// Both paths give what `regex::Regex` gives, on ASCII and other text, for patterns that
     /// compile without Unicode and ones that need it.

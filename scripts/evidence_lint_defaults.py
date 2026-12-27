@@ -35,40 +35,18 @@ BAR = {
 }  # percent, percent, findings per 1,000 lines
 LANGCRATE = {"js": "js"}
 BUGOFF = {  # off for a bug named in docs/ai/bugs.md, which says when to turn it back on
-    "cpp/unreachable-code",
-    "java/no-fallthrough",
-    "dockerfile/apt-get-yes",
-    "dockerfile/copy-many-needs-directory",
-    "dockerfile/json-cmd-entrypoint",
-    "php/unreachable-code",
-    "kotlin/unreachable-code",
-    "kotlin/no-duplicate-case",
-    "sql/null-comparison",
-    "protobuf/enum-first-value-zero",
-    "makefile/timestamp-expanded",
-    "html/no-duplicate-id",
-    "html/no-missing-references",
     "html/no-dupe-keys",
-    "html/valid-v-on",
     "html/attribute-allowed-values",
-    "ruby/no-broad-catch",
-    "ruby/useless-access-modifier",
     "csharp/no-duplicate-case",
     "powershell/no-empty-catch",
     "js/unreachable-code",
-    "dockerfile/no-secret-in-env",
-    "html/no-object-in-text-mustaches",
-    "html/no-void-end-tag",
-    "procfile/no-duplicate-process-name",
-    "powershell/no-automatic-variable-assignment",
-    "python/unreachable-code",
-    "js/no-empty-block",
 }
 COSTOFF = {  # precision and density meet the bar, the rule does not fit the +40% lint budget (instructions and allocations) of its language bench
     "batch/no-duplicate-label": "+2.9M instructions, +47% of the batch lint bench",
     "batch/no-execution-policy-bypass": "+1.5M instructions and 984 allocations, +25% and +247% of the batch lint bench",
     "batch/no-shift-in-block": "+1.9M instructions and 238 allocations, +32% and +60% of the batch lint bench",
     "batch/quote-cd-variable": "+2.6M instructions and 266 allocations, +42% and +67% of the batch lint bench",
+    "powershell/no-automatic-variable-assignment": "+0.2M instructions and 840 allocations, +1.4% and +2.8% of the github-actions lint-query bench (the first default-on PowerShell rule: its regions are parsed)",
     "go/redefines-builtin-id": "builds the scope model: +22.7M instructions and 4,731 allocations, +167% and +486% of the go lint bench",
 }
 BAD = {

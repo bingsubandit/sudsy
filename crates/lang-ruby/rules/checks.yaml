@@ -129,7 +129,7 @@ why: >-
 
   To fix, delete it, or move the methods it was meant to cover under it.
 example: "class A\n  private\nend"
-severity: off
+severity: warn
 category: suspicious
 ---
 id: raise-exception

@@ -15,3 +15,4 @@ if (a) debugger;
 //     ^^^^^^^^^ no-debugger
 for (a = a; ; ) {}
 //       ^ no-self-assign
+//              ^^ no-empty-block

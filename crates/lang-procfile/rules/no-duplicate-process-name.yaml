@@ -1,6 +1,6 @@
 id: no-duplicate-process-name
 family: unique-names
-params: { container: document, item: item, name: "name", related: first listed here }
+params: { container: document, item: item, name: "name", related: first listed here, branch: '^(?:\{%-?|<%)\s*(?:else|elif|elsif)\b' }
 message: "process `{name}` is already listed"
 description: >-
   Reports a process name that appears twice, on the second line. overmind stops with "Process
@@ -11,5 +11,5 @@ why: >-
 
   To fix, rename or delete one of the lines.
 example: "web: bundle exec puma\nweb: bundle exec rails s   # reported: already listed above"
-severity: off
+severity: warn
 category: correctness

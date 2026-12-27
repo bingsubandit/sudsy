@@ -22,4 +22,3 @@ options:
 presets: [phpstan]
 lint-defaults:
   no-assignment-in-condition: warn
-  unreachable-code: off

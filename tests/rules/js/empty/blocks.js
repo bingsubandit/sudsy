@@ -27,3 +27,6 @@ var x = [1, , 2, ,], y = [[], [,]];
 var r = /a[]/, s = /[]]/, t = /[^]/, u = /\[]/, v = /[\]]/, w = new RegExp("[]");
 //      ^^^^^ no-empty-character-class
 //                 ^^^^^ no-empty-character-class
+if (a) function g() {}
+if (a) f(() => {});
+for (;;) cb = class {};

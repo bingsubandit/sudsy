@@ -19,3 +19,10 @@ fun h(x: Int) {
     }
     k()
 }
+fun w(c: Boolean, x: Int) {
+    while (c) {
+        when (x) { 1 -> break }
+        f()
+    }
+    g()
+}

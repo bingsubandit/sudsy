@@ -112,7 +112,9 @@ pub const FAMILY: Family = Family {
 /// (`group` is required) must all have the name of the group's first item (the receiver of the
 /// methods of a type); a later one with another name is reported with `{previous}`, the first
 /// name. `ignore` is a regular expression of names that are left out (neither compared nor
-/// remembered).
+/// remembered). `branch` is a regular expression of the text of a child (a stray
+/// line such as a template `{% else %}`): it starts the other branch of a conditional, so the names
+/// of the branch before it are forgotten.
 struct UniqueNames {
     meta: &'static RuleMeta,
     message: String,
@@ -134,6 +136,8 @@ struct UniqueNames {
     consistent: bool,
     ignore: Option<String>,
     ignored: crate::RegexCache,
+    branch: Option<String>,
+    branches: crate::RegexCache,
 }
 
 fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String> {
@@ -161,6 +165,8 @@ fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String
         consistent: p.flag("consistent")?,
         ignore: p.optional("ignore"),
         ignored: crate::RegexCache::default(),
+        branch: p.optional("branch"),
+        branches: crate::RegexCache::default(),
     };
     if rule.consistent && rule.group.is_none() {
         return Err("`consistent` needs a `group`".into());
@@ -205,6 +211,18 @@ impl Rule for UniqueNames {
 
     fn check(&self, node: &SyntaxNode, ctx: &mut RuleContext<'_>) {
         let grammar = ctx.file.grammar;
+        if let Some(branch) = &self.branch {
+            let text = ctx.file.text;
+            let mut seen: Seen<'_> = HashMap::default();
+            for child in node.children() {
+                if self.branches.is_match(branch, &text[child.text_range()]) {
+                    seen.clear();
+                } else if self.is_item(grammar, child.kind()) {
+                    self.visit(&child, ctx, &mut seen);
+                }
+            }
+            return;
+        }
         if !self.deep && !self.report_item && self.lead.is_none() {
             return self.check_green(node, ctx);
         }

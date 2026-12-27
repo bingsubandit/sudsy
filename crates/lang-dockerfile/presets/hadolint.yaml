@@ -13,7 +13,10 @@ dockerfile:
       expose-port-range: error
       single-healthcheck: error
       pip-pin-versions: warn
-      apt-get-yes: warn
+      apt-get-yes:
+        level: warn
+        options:
+          dry-runs: true
       delete-apt-lists: warn
       merge-consecutive-run: warn
       pipefail-shell: warn
@@ -26,7 +29,10 @@ dockerfile:
       copy-from-unknown-stage: warn
       copy-from-own-stage: error
       duplicate-stage-name: error
-      json-cmd-entrypoint: warn
+      json-cmd-entrypoint:
+        level: warn
+        options:
+          healthcheck: true
       no-apt: warn
       gem-pin-versions: warn
       no-from-platform: warn

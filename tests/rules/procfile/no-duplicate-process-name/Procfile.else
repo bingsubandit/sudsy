@@ -1,0 +1,8 @@
+{% if x %}
+^^^^^^^^^^ stray-line
+web: a
+{% else %}
+^^^^^^^^^^ stray-line
+web: b
+{% endif %}
+^^^^^^^^^^^ stray-line

@@ -62,4 +62,3 @@ lint-defaults:
   img-alt: warn
   interactive-supports-focus: warn
   label-has-control: warn
-  no-void-end-tag: off

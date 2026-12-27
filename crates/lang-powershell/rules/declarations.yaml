@@ -83,7 +83,11 @@ severity: off
 category: correctness
 rule:
   any: [{ kind: AssignStmt }, { kind: ParamDecl }, { kind: Foreach }]
-  regex: '(?is)^(foreach\s*\(\s*|(\[[^\]]*\]\s*)*)\$(args|ConsoleFileName|Error|Event|EventArgs|EventSubscriber|ExecutionContext|false|foreach|HOME|Host|input|IsCoreCLR|IsLinux|IsMacOS|IsWindows|Matches|MyInvocation|NestedPromptLevel|PID|PROFILE|PSBoundParameters|PSCmdlet|PSCommandPath|PSCulture|PSDebugContext|PSEdition|PSHOME|PSItem|PSScriptRoot|PSSenderInfo|PSUICulture|PSVersionTable|PWD|Sender|ShellId|StackTrace|this|true|_)\b(\s*[-+*/%?]*=([^=]|$)|\s+in\b|\s*$)'
+  words:
+    regex: '^(?:(?i-u:foreach)[ \t\r\n]*\([ \t\r\n]*|(?:\[[\t\r\n -\\^-~]*\][ \t\r\n]*)*)\$[A-Za-z0-9_]+'
+    after: '^(?:[ \t\r\n]*[-+*/%?]*=|[ \t\r\n]+(?i-u:in)(?-u:\b)|[ \t\r\n]*$)'
+    ignore-case: true
+    list: [ConsoleFileName, Error, Event, EventArgs, EventSubscriber, ExecutionContext, HOME, Host, IsCoreCLR, IsLinux, IsMacOS, IsWindows, Matches, MyInvocation, NestedPromptLevel, PID, PROFILE, PSBoundParameters, PSCmdlet, PSCommandPath, PSCulture, PSDebugContext, PSEdition, PSHOME, PSItem, PSScriptRoot, PSSenderInfo, PSUICulture, PSVersionTable, PWD, Sender, ShellId, _, args, false, foreach, input, this, true]
 ---
 id: null-comparison-side
 message: put $null on the left of the comparison; with an array on the left `$x -eq $null` filters instead of testing

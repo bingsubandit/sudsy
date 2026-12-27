@@ -8224,7 +8224,7 @@
     {
       "category": "suspicious",
       "default_level": "warn",
-      "description": "Reports a block with no statement and no comment as the body of an `if`, `else`, loop, `try` or `finally` (`if (a) { }`, `for (;;) { }`). A comment inside counts as content. A bare `{ }` and a function body are not reported, and an empty `catch` is the rule `no-empty-catch`. With `comment_handles` off a comment does not count. With `waiting_loops` an empty loop whose condition is a call is a wait and is left alone, and so is a loop whose head matches `ignored_loop_heads`.",
+      "description": "Reports a block with no statement and no comment as the body of an `if`, `else`, loop, `try` or `finally` (`if (a) { }`, `for (;;) { }`). A comment inside counts as content. A bare `{ }`, a function body and a class body are not reported, and an empty `catch` is the rule `no-empty-catch`. With `comment_handles` off a comment does not count. With `waiting_loops` an empty loop whose condition is a call is a wait and is left alone, and so is a loop whose head matches `ignored_loop_heads`.",
       "example": {
         "config": null,
         "fixed": "package a\n\nfunc f(ok bool, ch chan int, g func() bool) {\n\tif ok { /* intentionally empty */ }\n\tif ok {\n\t\t// nothing\n\t} else { /* intentionally empty */ }\n\tfor ok { /* intentionally empty */ }\n\tfor i := 0; i < 3; i++ { /* intentionally empty */ }\n\tfor i := range ch { /* intentionally empty */ }\n\tfor g() {\n\t}\n\tfor range ch {\n\t}\n\t{\n\t}\n\tgo func() {}()\n\tselect {\n\t}\n}\n\nfunc empty() {}\n\nfunc forever() {\n\tfor { /* intentionally empty */ }\n}\n",
@@ -9943,8 +9943,8 @@
     },
     {
       "category": "correctness",
-      "default_level": "off",
-      "description": "Reports an `apt-get install` that does not answer apt's prompts. The flags that do are `-y`, `--yes`, `--assume-yes` and `-qq` (also `-q=2` and `--quiet` twice), which implies yes; they may stand anywhere in the command (`apt-get -y install` is fine). Other `apt-get` commands are not checked.",
+      "default_level": "warn",
+      "description": "Reports an `apt-get install` that does not answer apt's prompts. The flags that do are `-y`, `--yes`, `--assume-yes` and `-qq` (also `-q=2` and `--quiet` twice), which implies yes; they may stand anywhere in the command (`apt-get -y install` is fine). Other `apt-get` commands are not checked, and neither is a dry run (`-s`, `--simulate`, `--dry-run`).",
       "example": {
         "config": null,
         "fixed": "FROM debian:12\nRUN apt-get update && apt-get install --no-install-recommends -y curl\nRUN apt-get install --no-install-recommends -y curl=7.88 wget=1.21\nRUN apt-get install -y --no-install-recommends curl\nRUN apt-get install --no-install-recommends -qq -y -t stable curl=7.88\nRUN apt-get -y install --no-install-recommends foo/stable\nRUN apt-get install --no-install-recommends -yq ./a.deb\nRUN apt-get install --no-install-recommends --yes \\\n    curl \\\n    git\nRUN apt-get update\n\n# a blank line or a comment before an instruction does not hide it\nRUN apt-get install --no-install-recommends -y curl=7.88\n",
@@ -9972,7 +9972,14 @@
       "languages": [
         "dockerfile"
       ],
-      "options": [],
+      "options": [
+        {
+          "default": false,
+          "description": "Report an install that is a dry run too, as hadolint does.",
+          "name": "dry-runs",
+          "type": "bool"
+        }
+      ],
       "presets": [
         "dockerfile/hadolint"
       ],
@@ -10005,7 +10012,6 @@
           19,
           24,
           26,
-          27,
           28,
           33
         ],
@@ -10053,7 +10059,6 @@
           14,
           24,
           26,
-          27,
           28,
           30,
           33
@@ -10150,39 +10155,21 @@
     },
     {
       "category": "correctness",
-      "default_level": "off",
+      "default_level": "error",
       "description": "Reports a `COPY` with several sources whose destination does not end with `/` (`COPY a b /app`). The JSON form, a single source and a heredoc (`<<`) are not checked.",
       "example": {
         "config": null,
-        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
-        "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "fixed": "FROM alpine:3.20\nHEALTHCHECK CMD curl -f http://localhost/\nCOPY a b \\\n  /dest/\nCOPY a b \\\n  /dest\nENV GOPRIVATE='github.com/x/*'\nENV A=1 GOPRIVATE=x\nARG GOPRIVATE\nRUN apt-get install -s curl\nRUN apt-get install --dry-run curl\nRUN apt-get install -y curl\n",
+        "input": "FROM alpine:3.20\nHEALTHCHECK CMD curl -f http://localhost/\nCOPY a b \\\n  /dest/\nCOPY a b \\\n  /dest\nENV GOPRIVATE='github.com/x/*'\nENV A=1 GOPRIVATE=x\nARG GOPRIVATE\nRUN apt-get install -s curl\nRUN apt-get install --dry-run curl\nRUN apt-get install curl\n",
         "language": "dockerfile",
         "other_lines": [
-          1,
-          2,
-          3,
-          4,
-          6,
-          9,
-          11,
-          12,
-          13,
-          15,
-          16,
-          17,
-          18,
-          22,
-          25,
-          28,
-          29,
-          30,
-          33
+          12
         ],
         "spans": [
           {
             "column": 1,
-            "length": 14,
-            "line": 19
+            "length": 1,
+            "line": 5
           }
         ]
       },
@@ -10377,7 +10364,6 @@
           19,
           24,
           26,
-          27,
           28,
           30,
           33
@@ -10610,43 +10596,21 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
-      "description": "Reports a `CMD`, `ENTRYPOINT` or `HEALTHCHECK CMD` in shell form. That is `CMD node server.js` instead of the JSON array form `CMD [\"node\", \"server.js\"]`. The same instruction after `ONBUILD` is not reported.",
+      "default_level": "warn",
+      "description": "Reports a `CMD` or `ENTRYPOINT` in shell form. That is `CMD node server.js` instead of the JSON array form `CMD [\"node\", \"server.js\"]`. The same instruction after `ONBUILD` is not reported, and neither is the `CMD` of a `HEALTHCHECK`, which Docker documents in shell form (the `healthcheck` option reports it too, as hadolint does).",
       "example": {
         "config": null,
-        "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
-        "input": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nMAINTAINER a@b.c\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
+        "fixed": "FROM alpine:3.20\nHEALTHCHECK CMD curl -f http://localhost/\nRUN apt-get install -y -s curl\n",
+        "input": "FROM alpine:3.20\nHEALTHCHECK CMD curl -f http://localhost/\nRUN apt-get install -s curl\n",
         "language": "dockerfile",
         "other_lines": [
-          1,
-          2,
-          3,
-          4,
-          6,
-          9,
-          12,
-          15,
-          16,
-          17,
-          18,
-          19,
-          22,
-          25,
-          28,
-          29,
-          30,
-          33
+          3
         ],
         "spans": [
           {
-            "column": 1,
-            "length": 18,
-            "line": 11
-          },
-          {
-            "column": 1,
-            "length": 18,
-            "line": 13
+            "column": 13,
+            "length": 29,
+            "line": 2
           }
         ]
       },
@@ -10655,7 +10619,14 @@
       "languages": [
         "dockerfile"
       ],
-      "options": [],
+      "options": [
+        {
+          "default": false,
+          "description": "Report the shell form of a HEALTHCHECK CMD too, as hadolint does.",
+          "name": "healthcheck",
+          "type": "bool"
+        }
+      ],
       "presets": [
         "dockerfile/hadolint"
       ],
@@ -10687,7 +10658,6 @@
           19,
           24,
           26,
-          27,
           28,
           30
         ],
@@ -11286,8 +11256,8 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
-      "description": "Reports an `ARG` or `ENV` whose name suggests a secret. The name contains `api_key`, `client_key`, `password`, `private`, `secret` or `token` (any case), or is one of a list of well-known credential variables such as `AWS_ACCESS_KEY_ID`. Only the name is read, so `PASSWORD_FILE` and `PRIVATE_NET` are reported too, and the value is not looked at.",
+      "default_level": "warn",
+      "description": "Reports an `ARG` or `ENV` whose name suggests a secret. The name contains `api_key`, `client_key`, `password`, `private`, `secret` or `token` (any case), or is one of a list of well-known credential variables such as `AWS_ACCESS_KEY_ID`. Only the name is read, so `PASSWORD_FILE` and `PRIVATE_NET` are reported too, and the value is not looked at. `GOPRIVATE`, a list of Go module paths, is not reported.",
       "example": {
         "config": null,
         "fixed": "FROM alpine:latest\nFROM --platform=linux/amd64 alpine:3\nFROM --platform=$TARGETPLATFORM alpine:3\nFROM --platform=$BUILDPLATFORM alpine:3 AS scratch\nFROM alpine:3@sha256:abc\nWORKDIR app\nWORKDIR /app\nWORKDIR $HOME\nEXPOSE 8080 70000\nEXPOSE 80/tcp 443\nCMD node server.js\nCMD [\"node\", \"server.js\"]\nENTRYPOINT /run.sh\nONBUILD CMD echo hi\nONBUILD ONBUILD RUN x\nONBUILD MAINTAINER x\nLABEL maintainer=\"a@b.c\"\nCOPY --from=0 / /\nCOPY a b /dest\nCOPY a b /dest/\nCOPY a /dest\nADD app.js /app/\nADD app.tar.gz /app/\nADD https://example.com/f /app/\nUSER app\nUSER 1000:1000\nUSER $UID\nENV DB_PASSWORD=x\nENV A=1 NPM_TOKEN=y\nARG GITHUB_TOKEN\nARG VERSION=1\nARG USERNAME=vscode\nENV AWS_ACCESS_KEY_ID=x\n",
@@ -11810,7 +11780,6 @@
           16,
           19,
           24,
-          27,
           28,
           30,
           33
@@ -11861,7 +11830,6 @@
           19,
           24,
           26,
-          27,
           30,
           33
         ],
@@ -11909,7 +11877,6 @@
           19,
           24,
           26,
-          27,
           28,
           30,
           33
@@ -16153,7 +16120,14 @@
         "js",
         "php"
       ],
-      "options": [],
+      "options": [
+        {
+          "default": false,
+          "description": "Do not report an empty case that is followed by a blank line or a comment line (ESLint `allowEmptyCase`). The language's `rule` row may set it.",
+          "name": "allow_empty_case",
+          "type": "bool"
+        }
+      ],
       "presets": [
         "js/eslint-recommended",
         "js/biome-recommended"
@@ -17366,8 +17340,8 @@
       "description": "Reports `[]` in a regex literal. `[^]` (any character) and a `[]` in the string given to `new RegExp` are not reported.",
       "example": {
         "config": null,
-        "fixed": "if (a) { /* intentionally empty */ } else { /* kept */ }\ntry { f(); } catch (e) { /* intentionally ignored */ } finally { /* intentionally empty */ }\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) { /* intentionally empty */ }\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, , 2, ,], y = [[], [,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\n",
-        "input": "if (a) {} else { /* kept */ }\ntry { f(); } catch (e) {} finally {}\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) {}\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, , 2, ,], y = [[], [,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\n",
+        "fixed": "if (a) { /* intentionally empty */ } else { /* kept */ }\ntry { f(); } catch (e) { /* intentionally ignored */ } finally { /* intentionally empty */ }\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) { /* intentionally empty */ }\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, , 2, ,], y = [[], [,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\nif (a) function g() {}\nif (a) f(() => {});\nfor (;;) cb = class {};\n",
+        "input": "if (a) {} else { /* kept */ }\ntry { f(); } catch (e) {} finally {}\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) {}\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, , 2, ,], y = [[], [,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\nif (a) function g() {}\nif (a) f(() => {});\nfor (;;) cb = class {};\n",
         "language": "js",
         "other_lines": [
           1,
@@ -17472,8 +17446,8 @@
       "description": "Reports a destructuring pattern with nothing in it: `{}` or `[]` in a declaration, a parameter, an assignment target or nested in another pattern (`var {a: {}} = x`). A default value in a pattern (`{a = {}}`) is not an empty pattern.",
       "example": {
         "config": null,
-        "fixed": "if (a) { /* intentionally empty */ } else { /* kept */ }\ntry { f(); } catch (e) { /* intentionally ignored */ } finally { /* intentionally empty */ }\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) { /* intentionally empty */ }\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, , 2, ,], y = [[], [,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\n",
-        "input": "if (a) {} else { /* kept */ }\ntry { f(); } catch (e) {} finally {}\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) {}\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, , 2, ,], y = [[], [,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\n",
+        "fixed": "if (a) { /* intentionally empty */ } else { /* kept */ }\ntry { f(); } catch (e) { /* intentionally ignored */ } finally { /* intentionally empty */ }\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) { /* intentionally empty */ }\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, , 2, ,], y = [[], [,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\nif (a) function g() {}\nif (a) f(() => {});\nfor (;;) cb = class {};\n",
+        "input": "if (a) {} else { /* kept */ }\ntry { f(); } catch (e) {} finally {}\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) {}\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, , 2, ,], y = [[], [,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\nif (a) function g() {}\nif (a) f(() => {});\nfor (;;) cb = class {};\n",
         "language": "js",
         "other_lines": [
           1,
@@ -18477,8 +18451,8 @@
       "description": "Reports a hole in an array literal, at the extra comma: `[1, , 2]` and `[, 1]`. A single trailing comma (`[1, ]`) is not a hole.",
       "example": {
         "config": null,
-        "fixed": "if (a) { /* intentionally empty */ } else { /* kept */ }\ntry { f(); } catch (e) { /* intentionally ignored */ } finally { /* intentionally empty */ }\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) { /* intentionally empty */ }\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, , 2, ,], y = [[], [,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\n",
-        "input": "if (a) {} else { /* kept */ }\ntry { f(); } catch (e) {} finally {}\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) {}\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, , 2, ,], y = [[], [,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\n",
+        "fixed": "if (a) { /* intentionally empty */ } else { /* kept */ }\ntry { f(); } catch (e) { /* intentionally ignored */ } finally { /* intentionally empty */ }\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) { /* intentionally empty */ }\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, , 2, ,], y = [[], [,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\nif (a) function g() {}\nif (a) f(() => {});\nfor (;;) cb = class {};\n",
+        "input": "if (a) {} else { /* kept */ }\ntry { f(); } catch (e) {} finally {}\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) {}\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, , 2, ,], y = [[], [,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\nif (a) function g() {}\nif (a) f(() => {});\nfor (;;) cb = class {};\n",
         "language": "js",
         "other_lines": [
           1,
@@ -18868,8 +18842,8 @@
       "description": "Reports a `catch` clause whose only statement is `throw` of the caught error, as in `catch (e) { throw e; }`. It is also reported when the `try` has a `finally`. A `catch` that does more, or that throws something else, is not reported.",
       "example": {
         "config": null,
-        "fixed": "if (a) { /* intentionally empty */ } else { /* kept */ }\ntry { f(); } catch (e) { /* intentionally ignored */ } finally { /* intentionally empty */ }\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) { /* intentionally empty */ }\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, , 2, ,], y = [[], [,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\n",
-        "input": "if (a) {} else { /* kept */ }\ntry { f(); } catch (e) {} finally {}\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) {}\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, , 2, ,], y = [[], [,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\n",
+        "fixed": "if (a) { /* intentionally empty */ } else { /* kept */ }\ntry { f(); } catch (e) { /* intentionally ignored */ } finally { /* intentionally empty */ }\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) { /* intentionally empty */ }\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, , 2, ,], y = [[], [,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\nif (a) function g() {}\nif (a) f(() => {});\nfor (;;) cb = class {};\n",
+        "input": "if (a) {} else { /* kept */ }\ntry { f(); } catch (e) {} finally {}\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) {}\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, , 2, ,], y = [[], [,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\nif (a) function g() {}\nif (a) f(() => {});\nfor (;;) cb = class {};\n",
         "language": "js",
         "other_lines": [
           1,
@@ -21380,12 +21354,12 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a variable whose value runs `date` and that is not simply expanded (`:=`, `::=`): every use runs `date` again and the values differ within one build.",
       "example": {
         "config": null,
         "fixed": null,
-        "input": "A = $(shell date +%s)\nB := $(shell date +%s)\nC ?= a date\nD = date\nE += $(shell date)\nF ::= $(shell date)\nG != date\nfoo: H = $(shell date)\n",
+        "input": "A = $(shell date +%s)\nB := $(shell date +%s)\nC ?= a date\nD = date\nE += $(shell date)\nF ::= $(shell date)\nG != date\nfoo: H = $(shell date)\nH = built date=now\nI = made dates\n",
         "language": "makefile",
         "other_lines": [],
         "spans": [
@@ -22486,8 +22460,8 @@
       "description": "Reports a function named `Verb-Noun` whose verb is not one that `Get-Verb` returns. A name without a dash is not checked.",
       "example": {
         "config": null,
-        "fixed": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { <# intentionally ignored #> }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n",
-        "input": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n",
+        "fixed": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { <# intentionally ignored #> }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n$stackTrace = $_.ScriptStackTrace\n",
+        "input": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n$stackTrace = $_.ScriptStackTrace\n",
         "language": "powershell",
         "other_lines": [
           3,
@@ -22596,8 +22570,8 @@
       "description": "Reports an assignment to an automatic variable, a parameter or a `foreach` variable that has the name of one (`$Error`, `$Event`, `$input`, `$PSItem`, `$_`, `$PWD`, `$Host`, `$this`, `$true` and so on). `$null = ...` is not reported.",
       "example": {
         "config": null,
-        "fixed": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { <# intentionally ignored #> }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n",
-        "input": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n",
+        "fixed": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { <# intentionally ignored #> }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n$stackTrace = $_.ScriptStackTrace\n",
+        "input": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n$stackTrace = $_.ScriptStackTrace\n",
         "language": "powershell",
         "other_lines": [
           1,
@@ -22734,8 +22708,8 @@
       "description": "Reports a `[switch]` parameter with the default value `$true`.",
       "example": {
         "config": null,
-        "fixed": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { <# intentionally ignored #> }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n",
-        "input": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n",
+        "fixed": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { <# intentionally ignored #> }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n$stackTrace = $_.ScriptStackTrace\n",
+        "input": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n$stackTrace = $_.ScriptStackTrace\n",
         "language": "powershell",
         "other_lines": [
           1,
@@ -22855,8 +22829,8 @@
       "description": "Reports a variable in the `global:` scope, other than the special variables that PowerShell and its tools use (`$global:LASTEXITCODE`, `$global:ErrorActionPreference`, `$global:PSDefaultParameterValues` and so on).",
       "example": {
         "config": null,
-        "fixed": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { <# intentionally ignored #> }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n",
-        "input": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n",
+        "fixed": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { <# intentionally ignored #> }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n$stackTrace = $_.ScriptStackTrace\n",
+        "input": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n$stackTrace = $_.ScriptStackTrace\n",
         "language": "powershell",
         "other_lines": [
           1,
@@ -22956,8 +22930,8 @@
       "description": "Reports a `[string]` parameter whose name contains `password`, `passphrase` or `cred`.",
       "example": {
         "config": null,
-        "fixed": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { <# intentionally ignored #> }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n",
-        "input": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n",
+        "fixed": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { <# intentionally ignored #> }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n$stackTrace = $_.ScriptStackTrace\n",
+        "input": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n$stackTrace = $_.ScriptStackTrace\n",
         "language": "powershell",
         "other_lines": [
           1,
@@ -23205,8 +23179,8 @@
       "description": "Reports a `-eq` or `-ne` comparison (or a case variant, as `-ceq`) with `$null` on the right.",
       "example": {
         "config": null,
-        "fixed": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { <# intentionally ignored #> }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n",
-        "input": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n",
+        "fixed": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { <# intentionally ignored #> }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n$stackTrace = $_.ScriptStackTrace\n",
+        "input": "function Fetch-Data {\n    param(\n        [string]$Password,\n        [Parameter(Mandatory)][string] $UserPassphrase = 'x',\n        [securestring]$Secret,\n        [string]$Name,\n        [switch]$Force = $true,\n        [switch]$Quiet\n    )\n    try { Get-Item x } catch { }\n    try { Get-Item x } catch {\n        # ignored\n    }\n    try { Get-Item x } catch { Write-Error $_ }\n    try { 1 } catch { try { 2 } catch { throw } }\n}\nfunction Get-Thing { }\nfunction Fetch { }\nfunction global:Make-Thing { }\n$global:count = 1\n$x = $global:count + 1\nSet-Item $env:Path -Value $Global:Foo\n$script:count = 1\n$input = 1\n$true = 0\n$count = 1\n$x -eq $null\n$null -eq $x\nif ($a -ne $null -and $b -ceq $null) { }\n$x -eq $nullable\n$null = 1\n$global:LASTEXITCODE = 1\nforeach ($Event in 1) { }\nfunction Show-It($Error, [string]$Credential) { }\n$stackTrace = $_.ScriptStackTrace\n",
         "language": "powershell",
         "other_lines": [
           1,
@@ -23522,7 +23496,7 @@
     },
     {
       "category": "correctness",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a process name that appears twice, on the second line. overmind stops with \"Process names must be unique\" and honcho asserts. No fix.",
       "example": {
         "config": null,
@@ -24798,27 +24772,27 @@
       "description": "Reports an `assert` whose test is the literal `False`, with or without a message.",
       "example": {
         "config": null,
-        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\nassert False\nassert False, \"message\"\nassert 0\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\n",
-        "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\nassert False\nassert False, \"message\"\nassert 0\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\n",
+        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
+        "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
         "language": "python",
         "other_lines": [
           7,
           11,
-          18,
+          15,
+          19,
           22,
-          25,
-          30
+          27
         ],
         "spans": [
           {
             "column": 1,
             "length": 12,
-            "line": 15
+            "line": 31
           },
           {
             "column": 1,
             "length": 23,
-            "line": 16
+            "line": 32
           }
         ]
       },
@@ -25760,16 +25734,16 @@
       "description": "Reports a call in the default value of a parameter. Calls in a lambda, and calls of immutable builtins such as `tuple`, are not reported.",
       "example": {
         "config": null,
-        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\nassert False\nassert False, \"message\"\nassert 0\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\n",
-        "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\nassert False\nassert False, \"message\"\nassert 0\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\n",
+        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
+        "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
         "language": "python",
         "other_lines": [
           15,
-          16,
-          18,
+          19,
           22,
-          25,
-          30
+          27,
+          31,
+          32
         ],
         "spans": [
           {
@@ -25984,23 +25958,23 @@
       "description": "Reports `getattr(x, \"name\")` with a literal name that is a valid identifier and two arguments.",
       "example": {
         "config": null,
-        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\nassert False\nassert False, \"message\"\nassert 0\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\n",
-        "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\nassert False\nassert False, \"message\"\nassert 0\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\n",
+        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
+        "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
         "language": "python",
         "other_lines": [
           7,
           11,
-          15,
-          16,
+          19,
           22,
-          25,
-          30
+          27,
+          31,
+          32
         ],
         "spans": [
           {
             "column": 1,
             "length": 18,
-            "line": 18
+            "line": 15
           }
         ]
       },
@@ -27086,17 +27060,17 @@
       "description": "Reports a parameter whose default is a list, dict or set: a literal, a comprehension, or a call of `list()`, `dict()`, `set()`, `collections.deque()` and the like. A parameter annotated with an immutable type is left alone.",
       "example": {
         "config": null,
-        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\nassert False\nassert False, \"message\"\nassert 0\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\n",
-        "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\nassert False\nassert False, \"message\"\nassert 0\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\n",
+        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
+        "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
         "language": "python",
         "other_lines": [
           11,
           15,
-          16,
-          18,
+          19,
           22,
-          25,
-          30
+          27,
+          31,
+          32
         ],
         "spans": [
           {
@@ -27423,7 +27397,7 @@
     {
       "category": "suspicious",
       "default_level": "warn",
-      "description": "Reports a `catch`, `except` or `rescue` clause that catches everything (a clause with no type, when the `bare` option is set) or one of the broad `types`, when it does not raise the error again and has no call that matches `handled`. Each language lists the broad types in its grammar's `rule` row.",
+      "description": "Reports a `catch`, `except` or `rescue` clause that catches everything (a clause with no type, when the `bare` option is set) or one of the broad `types`, when it does not raise the error again and has no call that matches `handled` or `rethrown`. Each language lists the broad types in its grammar's `rule` row.",
       "example": {
         "config": null,
         "fixed": null,
@@ -27466,6 +27440,12 @@
           "default": "^[A-Za-z_][A-Za-z0-9_.]*[.]exception[(]|exc_info[ ]*=[ ]*[^F ]",
           "description": "A call that handles the error (logs its traceback)",
           "name": "handled",
+          "type": "string"
+        },
+        {
+          "default": "\\b\\B",
+          "description": "A call that raises the error again, as a statement of the clause or one side of `||` (Ruby: raise is a method, not a throw node)",
+          "name": "rethrown",
           "type": "string"
         }
       ],
@@ -28556,23 +28536,23 @@
       "description": "Reports an `except` clause that names a tuple of one exception, `except (E,):`.",
       "example": {
         "config": null,
-        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\nassert False\nassert False, \"message\"\nassert 0\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\n",
-        "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\nassert False\nassert False, \"message\"\nassert 0\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\n",
+        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
+        "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
         "language": "python",
         "other_lines": [
           7,
           11,
           15,
-          16,
-          18,
+          19,
           22,
-          25
+          31,
+          32
         ],
         "spans": [
           {
             "column": 8,
             "length": 13,
-            "line": 30
+            "line": 27
           }
         ]
       },
@@ -28703,23 +28683,23 @@
       "description": "Reports a statement `setattr(x, \"name\", v)` with a literal name that is a valid identifier.",
       "example": {
         "config": null,
-        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\nassert False\nassert False, \"message\"\nassert 0\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\n",
-        "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\nassert False\nassert False, \"message\"\nassert 0\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\n",
+        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
+        "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
         "language": "python",
         "other_lines": [
           7,
           11,
           15,
-          16,
-          18,
-          25,
-          30
+          22,
+          27,
+          31,
+          32
         ],
         "spans": [
           {
             "column": 1,
             "length": 21,
-            "line": 22
+            "line": 19
           }
         ]
       },
@@ -30300,23 +30280,23 @@
       "description": "Reports a call of `zip` with several arguments (or a starred one) and no `strict` keyword, for a `target_version` of 3.10 and later.",
       "example": {
         "config": null,
-        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\nassert False\nassert False, \"message\"\nassert 0\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\n",
-        "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\nassert False\nassert False, \"message\"\nassert 0\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\n",
+        "fixed": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept ValueError:\n    pass\nexcept (ValueError, TypeError):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
+        "input": "import collections\nfrom typing import Sequence\n\nx = a = b = 1\n\n\ndef f(a=[], b={}, c=set(), d=list(), e=collections.deque(), g=[x for x in a]):\n    pass\n\n\ndef immutable(a: Sequence[int] = [], b: tuple = (), c=(), d=frozenset(), e=bytearray()):\n    pass\n\n\ngetattr(x, \"name\")\ngetattr(x, \"__private\")\ngetattr(x, \"class\")\ngetattr(x, \"name\", None)\nsetattr(x, \"name\", 1)\ny = setattr(x, \"name\", 1)\nsetattr(x, \"class\", 1)\nzip(a, b)\nzip(a)\nzip(a, b, strict=True)\ntry:\n    pass\nexcept (ValueError,):\n    pass\nexcept (ValueError, TypeError):\n    pass\nassert False\nassert False, \"message\"\nassert 0\n",
         "language": "python",
         "other_lines": [
           7,
           11,
           15,
-          16,
-          18,
-          22,
-          30
+          19,
+          27,
+          31,
+          32
         ],
         "spans": [
           {
             "column": 1,
             "length": 9,
-            "line": 25
+            "line": 22
           }
         ]
       },
@@ -31438,37 +31418,19 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a bare `private`, `protected`, `public` or `module_function` that repeats the visibility already in force, or is followed by no method definition.",
       "example": {
         "config": null,
-        "fixed": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  private\n  private_class_method def self.baz; end\n  def qux; end\nend\nclass C\n  def run\n    super\n  end\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
-        "input": "class A < Exception; end\nclass B < StandardError\n  def initialize(msg)\n    super(msg)\n  end\n  def foo=(_v)\n    return 1\n  end\n  def bar(a, b = 1)\n    super\n  end\n  private\n  def self.baz; end\n  private\n  def qux; end\n  public\nend\nclass C\n  def run\n    super\n  end\n  private\nend\nclass D < B\n  def initialize\n  end\nend\n[1].each { X = 1 }\n",
+        "fixed": null,
+        "input": "class A\n  params do\n    private\n\n    def a; end\n  end\n\n  private\n\n  def b; end\nend\n\nclass B\n  private\n\n  def_node_matcher :ok?, \"(send nil? :x)\"\nend\n\nclass C\n  included do\n    private\n  end\nend\n",
         "language": "ruby",
-        "other_lines": [
-          1,
-          3,
-          7,
-          13,
-          19,
-          25,
-          28
-        ],
+        "other_lines": [],
         "spans": [
           {
-            "column": 3,
+            "column": 5,
             "length": 7,
-            "line": 14
-          },
-          {
-            "column": 3,
-            "length": 6,
-            "line": 16
-          },
-          {
-            "column": 3,
-            "length": 7,
-            "line": 22
+            "line": 21
           }
         ]
       },
@@ -34535,7 +34497,7 @@
     },
     {
       "category": "correctness",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports `= NULL`, `<> NULL` and `!= NULL`.",
       "example": {
         "config": null,
@@ -41332,8 +41294,8 @@
       "description": "Reports `bind:value` on a checkbox or a radio button.",
       "example": {
         "config": null,
-        "fixed": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} {id} {id} bind:group class:on>\n<input bind:value class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
-        "input": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} id={id} {id} bind:group={group} class:on={on}>\n<input bind:value={value} class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
+        "fixed": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} {id} {id} bind:group class:on>\n<input bind:value class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<a onclick={() => go()} class={{ on: a }}>x</a>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
+        "input": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} id={id} {id} bind:group={group} class:on={on}>\n<input bind:value={value} class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<a onclick={() => go()} class={{ on: a }}>x</a>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
         "language": "svelte",
         "other_lines": [
           1,
@@ -41343,10 +41305,10 @@
           8,
           9,
           10,
-          11,
           12,
           13,
-          15
+          14,
+          16
         ],
         "spans": [
           {
@@ -42015,8 +41977,8 @@
       "description": "Reports two `on:` directives of one element that have the same event and the same handler (modifiers do not count); both are reported.",
       "example": {
         "config": null,
-        "fixed": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} {id} {id} bind:group class:on>\n<input bind:value class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
-        "input": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} id={id} {id} bind:group={group} class:on={on}>\n<input bind:value={value} class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
+        "fixed": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} {id} {id} bind:group class:on>\n<input bind:value class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<a onclick={() => go()} class={{ on: a }}>x</a>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
+        "input": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} id={id} {id} bind:group={group} class:on={on}>\n<input bind:value={value} class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<a onclick={() => go()} class={{ on: a }}>x</a>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
         "language": "svelte",
         "other_lines": [
           1,
@@ -42026,10 +41988,10 @@
           8,
           9,
           10,
-          11,
           12,
           13,
-          15
+          14,
+          16
         ],
         "spans": [
           {
@@ -42072,8 +42034,8 @@
       "description": "Reports a `style:` directive that repeats the property of an earlier one on the element. `|important` is not part of the property.",
       "example": {
         "config": null,
-        "fixed": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} {id} {id} bind:group class:on>\n<input bind:value class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
-        "input": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} id={id} {id} bind:group={group} class:on={on}>\n<input bind:value={value} class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
+        "fixed": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} {id} {id} bind:group class:on>\n<input bind:value class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<a onclick={() => go()} class={{ on: a }}>x</a>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
+        "input": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} id={id} {id} bind:group={group} class:on={on}>\n<input bind:value={value} class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<a onclick={() => go()} class={{ on: a }}>x</a>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
         "language": "svelte",
         "other_lines": [
           1,
@@ -42083,10 +42045,10 @@
           8,
           9,
           10,
-          11,
           12,
           13,
-          15
+          14,
+          16
         ],
         "spans": [
           {
@@ -42124,8 +42086,8 @@
       "description": "Reports two `use:` directives of one element that have the same action and the same parameter.",
       "example": {
         "config": null,
-        "fixed": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} {id} {id} bind:group class:on>\n<input bind:value class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
-        "input": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} id={id} {id} bind:group={group} class:on={on}>\n<input bind:value={value} class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
+        "fixed": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} {id} {id} bind:group class:on>\n<input bind:value class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<a onclick={() => go()} class={{ on: a }}>x</a>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
+        "input": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} id={id} {id} bind:group={group} class:on={on}>\n<input bind:value={value} class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<a onclick={() => go()} class={{ on: a }}>x</a>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
         "language": "svelte",
         "other_lines": [
           1,
@@ -42135,10 +42097,10 @@
           8,
           9,
           10,
-          11,
           12,
           13,
-          15
+          14,
+          16
         ],
         "spans": [
           {
@@ -42276,7 +42238,7 @@
     },
     {
       "category": "correctness",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports an `id` that an earlier element of the document already has.",
       "example": {
         "config": null,
@@ -42647,7 +42609,7 @@
     },
     {
       "category": "correctness",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports an attribute that refers to an `id` (`for`, `aria-labelledby`, `list`, `headers`, `form`, ...) when no element of the document has that id.",
       "example": {
         "config": null,
@@ -42802,8 +42764,8 @@
       "description": "Reports a `<style>` that is inside an element.",
       "example": {
         "config": null,
-        "fixed": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} {id} {id} bind:group class:on>\n<input bind:value class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
-        "input": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} id={id} {id} bind:group={group} class:on={on}>\n<input bind:value={value} class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
+        "fixed": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} {id} {id} bind:group class:on>\n<input bind:value class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<a onclick={() => go()} class={{ on: a }}>x</a>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
+        "input": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} id={id} {id} bind:group={group} class:on={on}>\n<input bind:value={value} class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<a onclick={() => go()} class={{ on: a }}>x</a>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
         "language": "svelte",
         "other_lines": [
           1,
@@ -42814,15 +42776,15 @@
           8,
           9,
           10,
-          11,
-          13,
-          15
+          12,
+          14,
+          16
         ],
         "spans": [
           {
             "column": 7,
             "length": 5,
-            "line": 12
+            "line": 13
           }
         ]
       },
@@ -42848,12 +42810,12 @@
     },
     {
       "category": "correctness",
-      "default_level": "off",
-      "description": "Reports an object, an array, a function or a class written in `{ }` among text. It reads the first token of the expression, so an arrow function is not found.",
+      "default_level": "warn",
+      "description": "Reports an object, an array, a function or a class written in `{ }` among text. It reads the first token of the expression, so an arrow function is not found. A value in an attribute (`onclick={() => go()}`, `class={{ on: a }}`) is code and is not reported.",
       "example": {
         "config": null,
-        "fixed": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} {id} {id} bind:group class:on>\n<input bind:value class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
-        "input": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} id={id} {id} bind:group={group} class:on={on}>\n<input bind:value={value} class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
+        "fixed": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} {id} {id} bind:group class:on>\n<input bind:value class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<a onclick={() => go()} class={{ on: a }}>x</a>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
+        "input": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} id={id} {id} bind:group={group} class:on={on}>\n<input bind:value={value} class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<a onclick={() => go()} class={{ on: a }}>x</a>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
         "language": "svelte",
         "other_lines": [
           1,
@@ -42863,10 +42825,10 @@
           6,
           8,
           9,
-          11,
           12,
           13,
-          15
+          14,
+          16
         ],
         "spans": [
           {
@@ -42963,8 +42925,8 @@
       "description": "Reports `<head>`, `<body>`, `<window>`, `<document>`, `<element>` and `<options>`, which are plain elements in Svelte.",
       "example": {
         "config": null,
-        "fixed": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} {id} {id} bind:group class:on>\n<input bind:value class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
-        "input": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} id={id} {id} bind:group={group} class:on={on}>\n<input bind:value={value} class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
+        "fixed": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} {id} {id} bind:group class:on>\n<input bind:value class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<a onclick={() => go()} class={{ on: a }}>x</a>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
+        "input": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} id={id} {id} bind:group={group} class:on={on}>\n<input bind:value={value} class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<a onclick={() => go()} class={{ on: a }}>x</a>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
         "language": "svelte",
         "other_lines": [
           3,
@@ -42974,10 +42936,10 @@
           8,
           9,
           10,
-          11,
           12,
           13,
-          15
+          14,
+          16
         ],
         "spans": [
           {
@@ -43385,8 +43347,8 @@
       "description": "Reports a `style:` directive that names a property CSS does not know (`style:marginLeft`). Custom properties (`style:--x`) and vendor-prefixed ones are not reported. The property table is the CSS language's.",
       "example": {
         "config": null,
-        "fixed": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} {id} {id} bind:group class:on>\n<input bind:value class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
-        "input": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} id={id} {id} bind:group={group} class:on={on}>\n<input bind:value={value} class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
+        "fixed": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} {id} {id} bind:group class:on>\n<input bind:value class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<a onclick={() => go()} class={{ on: a }}>x</a>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
+        "input": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} id={id} {id} bind:group={group} class:on={on}>\n<input bind:value={value} class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<a onclick={() => go()} class={{ on: a }}>x</a>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
         "language": "svelte",
         "other_lines": [
           1,
@@ -43396,10 +43358,10 @@
           6,
           9,
           10,
-          11,
           12,
           13,
-          15
+          14,
+          16
         ],
         "spans": [
           {
@@ -43527,8 +43489,8 @@
       "description": "Reports a `{#snippet children()}` with no parameters inside a component.",
       "example": {
         "config": null,
-        "fixed": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} {id} {id} bind:group class:on>\n<input bind:value class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
-        "input": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} id={id} {id} bind:group={group} class:on={on}>\n<input bind:value={value} class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
+        "fixed": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} {id} {id} bind:group class:on>\n<input bind:value class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<a onclick={() => go()} class={{ on: a }}>x</a>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
+        "input": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} id={id} {id} bind:group={group} class:on={on}>\n<input bind:value={value} class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<a onclick={() => go()} class={{ on: a }}>x</a>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
         "language": "svelte",
         "other_lines": [
           1,
@@ -43538,10 +43500,10 @@
           8,
           9,
           10,
-          11,
           12,
           13,
-          15
+          14,
+          16
         ],
         "spans": [
           {
@@ -43579,8 +43541,8 @@
       "description": "Reports a string literal in `{ }` (`{\"text\"}`).",
       "example": {
         "config": null,
-        "fixed": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} {id} {id} bind:group class:on>\n<input bind:value class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
-        "input": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} id={id} {id} bind:group={group} class:on={on}>\n<input bind:value={value} class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
+        "fixed": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} {id} {id} bind:group class:on>\n<input bind:value class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<a onclick={() => go()} class={{ on: a }}>x</a>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
+        "input": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} id={id} {id} bind:group={group} class:on={on}>\n<input bind:value={value} class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<a onclick={() => go()} class={{ on: a }}>x</a>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
         "language": "svelte",
         "other_lines": [
           1,
@@ -43590,10 +43552,10 @@
           6,
           8,
           10,
-          11,
           12,
           13,
-          15
+          14,
+          16
         ],
         "spans": [
           {
@@ -43837,11 +43799,11 @@
     {
       "category": "correctness",
       "default_level": "warn",
-      "description": "Reports an end tag of a void element (`</br>`, `</img>`).",
+      "description": "Reports an end tag of a void element (`</br>`, `</img>`). A name in PascalCase (`</Input>`) is a component of Vue or Svelte and is not reported.",
       "example": {
         "config": null,
-        "fixed": "<!DOCTYPE html>\n<title>x</title>\n<br>\n<p>x</p>\n",
-        "input": "<!DOCTYPE html>\n<title>x</title>\n<br></br>\n<p>x</p>\n",
+        "fixed": "<!DOCTYPE html>\n<title>x</title>\n<br>\n<p>x</p>\n<Input></Input>\n",
+        "input": "<!DOCTYPE html>\n<title>x</title>\n<br></br>\n<p>x</p>\n<Input></Input>\n",
         "language": "html",
         "other_lines": [],
         "spans": [
@@ -44553,8 +44515,8 @@
       "description": "Reports `name={name}` where the shorthand `{name}` would do. The fix writes the shorthand.",
       "example": {
         "config": null,
-        "fixed": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} {id} {id} bind:group class:on>\n<input bind:value class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
-        "input": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} id={id} {id} bind:group={group} class:on={on}>\n<input bind:value={value} class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
+        "fixed": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} {id} {id} bind:group class:on>\n<input bind:value class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<a onclick={() => go()} class={{ on: a }}>x</a>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
+        "input": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} id={id} {id} bind:group={group} class:on={on}>\n<input bind:value={value} class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<a onclick={() => go()} class={{ on: a }}>x</a>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
         "language": "svelte",
         "other_lines": [
           1,
@@ -44564,10 +44526,10 @@
           8,
           9,
           10,
-          11,
           12,
           13,
-          15
+          14,
+          16
         ],
         "spans": [
           {
@@ -44603,8 +44565,8 @@
       "description": "Reports `bind:name={name}`, `class:name={name}` and `style:name={name}` where the shorthand (`bind:name`) would do. The fix writes the shorthand.",
       "example": {
         "config": null,
-        "fixed": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} {id} {id} bind:group class:on>\n<input bind:value class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
-        "input": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} id={id} {id} bind:group={group} class:on={on}>\n<input bind:value={value} class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
+        "fixed": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} {id} {id} bind:group class:on>\n<input bind:value class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<a onclick={() => go()} class={{ on: a }}>x</a>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
+        "input": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} id={id} {id} bind:group={group} class:on={on}>\n<input bind:value={value} class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<a onclick={() => go()} class={{ on: a }}>x</a>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
         "language": "svelte",
         "other_lines": [
           1,
@@ -44613,10 +44575,10 @@
           8,
           9,
           10,
-          11,
           12,
           13,
-          15
+          14,
+          16
         ],
         "spans": [
           {
@@ -44662,8 +44624,8 @@
       "description": "Reports an HTML comment with no space after `<!--` or before `-->` (`<!--text-->`).",
       "example": {
         "config": null,
-        "fixed": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} {id} {id} bind:group class:on>\n<input bind:value class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
-        "input": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} id={id} {id} bind:group={group} class:on={on}>\n<input bind:value={value} class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
+        "fixed": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} {id} {id} bind:group class:on>\n<input bind:value class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<a onclick={() => go()} class={{ on: a }}>x</a>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
+        "input": "<head></head>\n<svelte:head><title>t</title></svelte:head>\n<input on:click={a} on:click={a} on:click|once={c} use:tip use:tip use:other style:color=\"a\" style:color|important={b}>\n<input type=\"checkbox\" bind:value={v} bind:checked={v} id={id} {id} bind:group={group} class:on={on}>\n<input bind:value={value} class:big>\n<C>{#snippet children()}hi{/snippet}</C>\n<C>{#snippet children(x)}{x}{/snippet}</C>\n<p style:marginLeft=\"1px\" style:margin-left=\"1px\" style:--x=\"1\"></p>\n<p>{\"text\"} {'it'} {`tpl`} {`a${b}`} {\"a'b\"} {text}</p>\n<p>{{ a: 1 }} {[1]} {function () {}} {text}</p>\n<a onclick={() => go()} class={{ on: a }}>x</a>\n<!--bad--> <!-- ok --> <!---->\n<div><style>a { color: red }</style></div>\n<a href=\"https://x.org\" target=\"_blank\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>\n<a href=\"https://x.org\" target=\"_blank\" rel=\"noreferrer\">x</a>\n<a href=\"/local\" target=\"_blank\">x</a>\n",
         "language": "svelte",
         "other_lines": [
           1,
@@ -44674,15 +44636,15 @@
           8,
           9,
           10,
-          12,
           13,
-          15
+          14,
+          16
         ],
         "spans": [
           {
             "column": 1,
             "length": 10,
-            "line": 11
+            "line": 12
           }
         ]
       },
@@ -45819,8 +45781,8 @@
     },
     {
       "category": "correctness",
-      "default_level": "off",
-      "description": "Reports a `v-on` with no handler and no modifier (`@click`). `@click.prevent` alone is not reported.",
+      "default_level": "warn",
+      "description": "Reports a `v-on` with no handler and no modifier (`@click`) in a Vue file. `@click.prevent` alone is not reported.",
       "example": {
         "config": null,
         "fixed": "<template>\n  <div v-if v-bind v-model v-html v-text v-show v-once=\"x\" v-pre=\"x\" v-cloak=\"x\" v-memo v-is />\n  <b v-for=\"xs\" :key=\"1\" :a=\"\" :a.x=\"1\" #a.m v-if:a=\"1\" @click />\n  <b v-for=\"x in xs\" :key=\"x\" @click.once=\"x\" :b.camel=\"x\" @click.prevent @keyup=\"k\" />\n  <input type=\"file\" v-model=\"f\" /><div v-if=\"a\" #item></div>\n  <p v-if=\"ok\" :a>\n    <template #default=\"p\"><C #item=\"{ a }\" /></template>\n  </p>\n</template>\n",

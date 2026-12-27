@@ -81,17 +81,17 @@ category: correctness
 ---
 id: valid-v-on
 family: template
-params: { name: v-on, value: unless-modifier }
+params: { name: v-on, value: unless-modifier, only: vue }
 message: "`v-on` needs a handler, unless it has a modifier"
 description: >-
-  Reports a `v-on` with no handler and no modifier (`@click`). `@click.prevent` alone is not
+  Reports a `v-on` with no handler and no modifier (`@click`) in a Vue file. `@click.prevent` alone is not
   reported.
 why: >-
   A listener with no handler does nothing, so the click, or the key, has no effect.
 
   To fix, write `@click="go"`.
 example: "<b @click>   <b @click=\"go\">"
-severity: off
+severity: warn
 category: correctness
 ---
 id: valid-v-model

@@ -64,6 +64,3 @@ options:
   - member_chain_force_links: [4]
   - member_chain_indent: [1]
 presets: [ktlint]
-lint-defaults:
-  no-duplicate-case: off
-  unreachable-code: off

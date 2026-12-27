@@ -1,0 +1,8 @@
+json-cmd-entrypoint:
+  level: warn
+  options:
+    healthcheck: true
+apt-get-yes:
+  level: warn
+  options:
+    dry-runs: true

@@ -24,5 +24,3 @@ mapping:
   Float: float_lit
   Punct: "= . - + / ( ) [ ] < >"
   Keyword: '"syntax" "edition" "import" "package" "option" "enum" "message" "extend" "service" "rpc" "oneof" "reserved" "extensions" "group" weak public export local stream returns map to max optional required repeated'
-lint-defaults:
-  enum-first-value-zero: off

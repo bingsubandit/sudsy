@@ -63,8 +63,9 @@ rule:
   nth: 1
   any:
     - { option: proto2 }
-    - { inside: { kind: Document, has: { any: [{ kind: Edition }, { kind: Syntax, regex: 'proto3' }] }, not-has: { kind: OptionDecl, regex: 'enum_type\s*=\s*CLOSED' } } }
-token: { kind: [Int], not-regex: '^(?:0[xX])?0*$' }
+    - { inside: { kind: Document, child: { kind: Syntax, regex: 'proto3' } } }
+    - { inside: { kind: Document, child: { kind: Edition }, not: { child: { kind: OptionDecl, regex: 'enum_type[ \t\r\n]*=[ \t\r\n]*CLOSED' } } } }
+token: { kind: [Int], regex: '1|2|3|4|5|6|7|8|9|a|b|c|d|e|f|A|B|C|D|E|F' }
 ---
 id: enum-value-prefix
 message: 'the value `$0` should start with `${NAME:upper-snake}_`'

@@ -132,11 +132,21 @@ rule! {
     }
 }
 
+/// Does the value hold the word `date` as a command (`$(shell date)`, `a date`), not `date=...` or `dates`?
+fn runs_date(value: &str) -> bool {
+    value.match_indices(" date").any(|(i, w)| {
+        value[i + w.len()..]
+            .chars()
+            .next()
+            .is_none_or(|c| !(c.is_alphanumeric() || matches!(c, '_' | '-' | '=' | '.')))
+    })
+}
+
 rule! {
     pub TimestampExpanded {
         id: "timestamp-expanded",
         category: Suspicious,
-        default: Off,
+        default: Warn,
         description: "Reports a variable whose value runs `date` and that is not simply expanded (`:=`, \
                   `::=`): every use runs `date` again and the values differ within one build.",
         why: "A recursively expanded variable (`=`) runs its text each time it is used, so a build \
@@ -148,6 +158,9 @@ rule! {
     }
 
     fn check(&self, node: &SyntaxNode, ctx: &mut RuleContext<'_>) {
+        if !ctx.file.text[node.text_range()].contains(" date") {
+            return;
+        }
         let mut tokens = node.tokens();
         let (Some(name), Some(op), Some(value)) = (
             tokens.find(|t| t.kind() == k::WORD),
@@ -156,7 +169,7 @@ rule! {
         ) else {
             return;
         };
-        if !matches!(op.text(), ":=" | "::=") && value.text().trim().contains(" date") {
+        if !matches!(op.text(), ":=" | "::=") && runs_date(value.text().trim()) {
             ctx.report(
                 name.text_range(),
                 format!("variable `{}` possibly contains a timestamp and should be simply expanded", name.text()),

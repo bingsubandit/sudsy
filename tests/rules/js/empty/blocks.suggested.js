@@ -12,3 +12,6 @@ var {} = o, [] = p, [,] = q, { a: {} } = r;
 ({} = o);
 var x = [1, , 2, ,], y = [[], [,]];
 var r = /a[]/, s = /[]]/, t = /[^]/, u = /\[]/, v = /[\]]/, w = new RegExp("[]");
+if (a) function g() {}
+if (a) f(() => {});
+for (;;) cb = class {};

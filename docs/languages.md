@@ -388,6 +388,7 @@ The status and the numbers of every language are in the generated table "Languag
   - Format, rustfmt: 85% of the files identical (781 of 918 files).
   - Lint: 30 rules, no reference tool to compare with.
 <!-- /generated -->
+
 - Files: `*.rs`.
 - **Formatter:** rustfmt's default style, with the style of the file's edition (`style_edition`). rustfmt is the reference.
 - **Linter:** off for now; Rust is on by default and ships format-only.
@@ -399,6 +400,7 @@ The status and the numbers of every language are in the generated table "Languag
   - Format: Sudsy does not format the language.
   - Lint, revive: 97% of its findings also reported (46,327 of 47,483 findings).
 <!-- /generated -->
+
 - Files: `*.go`.
 - **Formatter:** none yet; files stay as written. gofmt ships with Go and is the reference.
 - **Linter:** revive 1.17.1 with its default rule set; the catalog is [ai/parity/revive.yaml](ai/parity/revive.yaml).
@@ -412,6 +414,7 @@ The status and the numbers of every language are in the generated table "Languag
   - Format, gersemi: 90% of the files identical (8,187 of 9,038 files).
   - Lint, cmake-lint: 97% of its findings also reported (124,892 of 128,501 findings).
 <!-- /generated -->
+
 - Files: `CMakeLists.txt` and `*.cmake`.
 - **Formatter:** gersemi 0.29.2 (its defaults: 80 columns, 4 spaces, `favour-inlining`). Corpus: LLVM, CMake, Qt, VTK, OpenCV, extra-cmake-modules and protobuf.
 - **Options:** `leading_argument_commands` (commands whose first argument stays on the line when the call breaks; default `[set]`).

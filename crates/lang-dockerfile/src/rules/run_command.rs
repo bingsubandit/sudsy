@@ -117,7 +117,9 @@ impl Rule for RunCommand {
         let Some(cmds) = run_commands(node, ctx.file.embedded) else {
             return;
         };
-        if self.check.hit(&cmds) && !self.cache_dir.as_deref().is_some_and(|d| mounted(node, d)) {
+        if self.check.hit(&cmds, ctx.options)
+            && !self.cache_dir.as_deref().is_some_and(|d| mounted(node, d))
+        {
             let range = significant_range(node, ctx.file.grammar);
             let at = self.fix.as_ref().and_then(|_| {
                 let text = &ctx.file.text[range];

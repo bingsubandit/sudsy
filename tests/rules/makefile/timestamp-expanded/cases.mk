@@ -10,3 +10,5 @@ F ::= $(shell date)
 G != date
 foo: H = $(shell date)
 ^^^ timestamp-expanded
+H = built date=now
+I = made dates

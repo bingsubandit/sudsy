@@ -1,7 +1,8 @@
 id: no-void-end-tag
 message: "`<$NAME>` is a void element and has no end tag"
 description: >-
-  Reports an end tag of a void element (`</br>`, `</img>`).
+  Reports an end tag of a void element (`</br>`, `</img>`). A name in PascalCase (`</Input>`) is a
+  component of Vue or Svelte and is not reported.
 why: >-
   A void element has no content and no end tag, and the browser ignores `</br>`, but a stray `</p>`
   or `</br>` is one of the most common signs of markup that was converted wrongly.
@@ -11,6 +12,7 @@ example: '<br></br>   <br>'
 category: correctness
 rule:
   kind: EndTag
+  not: { regex: '^</[A-Z][a-z]' }
   regex: '(?i)^</(?<NAME>area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)\b'
 fix: ''
 fix-kind: safe

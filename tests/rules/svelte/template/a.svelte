@@ -28,6 +28,7 @@
 // ^^^^^^^^^^ no-object-in-text-mustaches
 //            ^^^^^ no-object-in-text-mustaches
 //                  ^^^^^^^^^^^^^^^^ no-object-in-text-mustaches
+<a onclick={() => go()} class={{ on: a }}>x</a>
 <!--bad--> <!-- ok --> <!---->
 ^^^^^^^^^^ spaced-html-comment
 <div><style>a { color: red }</style></div>

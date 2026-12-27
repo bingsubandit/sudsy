@@ -8,6 +8,7 @@
 //!   must match `pinned` and must not match `unpinned`; `skip-flag-args`: flags whose value is
 //!   not a package.
 //! - `unless`: words (flags with a dash) that exempt the command: `-r .`.
+//! - `unless-option`: the name of a bool option of the rule; when it is on, `unless` exempts nothing.
 //! - `cleaned-by`: alternatives `a b c | d e`, each a command name with arguments it must have (an
 //!   argument written `^/dir` matches any argument that starts with `/dir`); the host needs one of
 //!   them after the selected command.
@@ -124,6 +125,7 @@ pub struct CommandCheck {
     unpinned: Option<Re>,
     skip_flag_args: Vec<String>,
     unless: Vec<String>,
+    unless_option: Option<String>,
     cleaned_by: Vec<Vec<String>>,
 }
 
@@ -162,6 +164,7 @@ impl CommandCheck {
             unpinned: regex(p, "unpinned")?,
             skip_flag_args: words(p, "skip-flag-args"),
             unless: words(p, "unless"),
+            unless_option: p.optional("unless-option"),
             cleaned_by: p
                 .optional("cleaned-by")
                 .map(|v| {
@@ -200,11 +203,17 @@ impl CommandCheck {
         None
     }
 
-    /// Whether a command of `cmds` is selected and breaks the check.
-    pub fn hit(&self, cmds: &[Cmd]) -> bool {
+    /// Whether a command of `cmds` is selected and breaks the check; the `unless` words exempt a
+    /// command unless the rule's `unless-option` is on in `options`.
+    pub fn hit(&self, cmds: &[Cmd], options: &crate::RuleOptions) -> bool {
+        let exempt = !self
+            .unless_option
+            .as_deref()
+            .is_some_and(|o| options.bool(o));
         cmds.iter().enumerate().any(|(i, c)| {
             self.selected(c)
-                && (self.broken(c) || (!self.cleaned_by.is_empty() && !self.cleaned(cmds, i + 1)))
+                && (self.broken(c, exempt)
+                    || (!self.cleaned_by.is_empty() && !self.cleaned(cmds, i + 1)))
         })
     }
 
@@ -220,8 +229,8 @@ impl CommandCheck {
         })
     }
 
-    fn broken(&self, c: &Cmd) -> bool {
-        if self.exempt(c) {
+    fn broken(&self, c: &Cmd, exempt: bool) -> bool {
+        if exempt && self.exempt(c) {
             return false;
         }
         if !self.needs.is_empty() {
