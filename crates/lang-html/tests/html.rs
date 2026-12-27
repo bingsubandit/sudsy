@@ -320,6 +320,13 @@ fn script_template_literal_lines_stay_when_the_script_is_not_formatted() {
 }
 
 #[test]
+fn svelte_regex_literal_with_slashes_is_no_comment() {
+    let input = "{#each a as p}\n  {@const url = p.u?.replace(/^https?:\\/\\//, \"\")}\n  <p>{url}</p>\n{/each}\n";
+    let f = Formatting::new(lang_html::svelte_provider(), "a.svelte");
+    assert_eq!(core_format::testing::assert_formats(&f, input), input);
+}
+
+#[test]
 fn unparsed_svelte_expression_keeps_its_lines_relative_to_the_tag() {
     let input = "<Field>\n  {#snippet children({ a })}\n    <Field a>\n      {@render b?.({\n        a,\n        value: value as T[U],\n      })}\n    </Field>\n  {/snippet}\n</Field>\n";
     let f = Formatting::new(lang_html::svelte_provider(), "a.svelte");

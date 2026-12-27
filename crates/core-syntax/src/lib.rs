@@ -33,6 +33,7 @@ pub mod kind;
 pub mod number;
 pub mod parse;
 pub mod regex;
+pub mod regex_literal;
 pub mod roles;
 pub mod scan;
 pub mod shape;

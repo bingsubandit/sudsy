@@ -62,6 +62,18 @@ pub fn arrow_body(
     Ok(Some(doc::group(doc::concat(vec![head, body]))))
 }
 
+impl Braced {
+    /// The form of the arrow `node`: the block form when its call that hugs it marked it
+    /// ([`FormatCtx::with_block_form`]), the plain one otherwise.
+    pub fn of(self, cx: &FormatCtx<'_>, node: &SyntaxNode) -> Doc {
+        if cx.is_block_form(node.text_range()) {
+            self.block
+        } else {
+            self.plain
+        }
+    }
+}
+
 /// The options of [`braced_arrow`].
 pub struct BracedStyle {
     /// Bodies of these kinds stay on the head's line as they are (they lay out their own lines).

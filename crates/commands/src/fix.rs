@@ -137,6 +137,26 @@ fn apply_named(
     Ok((next, None, named))
 }
 
+/// Rounds of fixing after the first format, at most: the formatter can write a form that a rule
+/// flags (`(a?.b()!)?.()` loses its parentheses and `a?.b()!?.()` has an extra assertion), and a
+/// second run of `fix` must find nothing to change.
+const FIX_ROUNDS: usize = 3;
+
+/// `text` formatted; a text that does not parse stays as it is.
+fn format_parsed(db: &Database, like: File, text: &str) -> Result<String, Failed> {
+    let step = transient(db, like, text);
+    let linted = lint_query(db, step)
+        .as_ref()
+        .map_err(|f| Failed::from(f.clone()))?;
+    if !linted.parses {
+        return Ok(text.to_string());
+    }
+    Ok(format(db, step)
+        .as_ref()
+        .map_err(|f| Failed::from(f.clone()))?
+        .clone())
+}
+
 fn fix_file(db: &Database, project: &Project, path: &Path, mode: &Mode) -> Result<Fixed, Failed> {
     let file = load(db, project, path).map_err(Failed::File)?;
     let (before, had_bom) = (file.text(db).clone(), file.had_bom(db));
@@ -149,16 +169,20 @@ fn fix_file(db: &Database, project: &Project, path: &Path, mode: &Mode) -> Resul
         Mode::Ids(wanted) => apply_named(db, file, &shown, wanted)?,
     };
     // Then format (by id: only a file that got a fix); a file that does not parse is left as it is.
+    // The kinds mode fixes and formats again while a format makes a rule flag the text.
     if matches!(mode, Mode::Kinds { .. }) || named.applied > 0 {
-        let fixed = transient(db, file, &text);
-        let linted = lint_query(db, fixed)
-            .as_ref()
-            .map_err(|f| Failed::from(f.clone()))?;
-        if linted.parses {
-            text = format(db, fixed)
-                .as_ref()
-                .map_err(|f| Failed::from(f.clone()))?
-                .clone();
+        text = format_parsed(db, file, &text)?;
+        if let Mode::Kinds { allow_unsafe } = mode {
+            for _ in 0..FIX_ROUNDS {
+                let again = fix_text(db, transient(db, file, &text), |fix| {
+                    fix.kind.applies(*allow_unsafe)
+                })?
+                .text;
+                if again == text {
+                    break;
+                }
+                text = format_parsed(db, file, &again)?;
+            }
         }
     }
     let changed = text != before;

@@ -134,6 +134,13 @@ fn a_hugged_closure_that_starts_too_wide_moves_the_links_below_the_head() {
     );
 }
 
+/// shared: bracket_list hugging a closure at the end of a call keeps the braces of its body
+#[test]
+fn a_hugged_chain_closure_keeps_its_braces_so_the_second_format_agrees() {
+    let src = "fn next() {\n    if a {\n        self.queue.extend(neighbors.iter().map(|(neighbor, edge)| {\n            (Some((current.clone(), edge.clone())), neighbor.clone())\n        }));\n    }\n}\n";
+    assert_eq!(fmt(src), src);
+}
+
 /// shared: bracket_list hugging
 #[test]
 fn a_multi_line_string_is_no_hugged_argument_of_a_call() {

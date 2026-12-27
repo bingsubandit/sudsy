@@ -150,6 +150,19 @@ fn bash_the_upstream_grammar_rejects() {
     );
 }
 
+/// Valid bash that was refused: a brace expansion as the command (`{` opens a group only as a word
+/// of its own), several quoted strings in a case pattern, a parameter in place of the loop
+/// variable.
+#[test]
+fn brace_expansion_command_quoted_case_pattern_and_for_expansion() {
+    let input =
+        "{{,us-}ascii,arabic}\ncase $x in\n*'(#'[0-9]*')') :;;\nesac\nfor $cf in a; do :; done\n";
+    assert_eq!(
+        fmt(input),
+        "{{,us-}ascii,arabic}\ncase $x in\n*'(#'[0-9]*')') : ;;\nesac\nfor $cf in a; do :; done\n"
+    );
+}
+
 /// A redirect before the command word: a here-string followed by arguments, a here-document
 /// operator in front of the command.
 #[test]

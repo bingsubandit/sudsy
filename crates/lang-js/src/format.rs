@@ -209,29 +209,25 @@ impl NodeFormatter for JsFormatter {
                         && (p.parent().is_none() || cx.first_token(&p).is_some_and(|f| f != *t))
                 })
         });
-        if let Some(t) = &lead {
-            cx.hold_leading(t);
-        }
-        let mut doc = None;
-        for module in MODULES {
-            if let Some(d) = module(node, cx)? {
-                doc = Some(d);
-                break;
+        cx.with_held_leading(node, lead.is_some(), || {
+            let mut doc = None;
+            for module in MODULES {
+                if let Some(d) = module(node, cx)? {
+                    doc = Some(d);
+                    break;
+                }
             }
-        }
-        let doc = parens::wrap(node, cx, doc.unwrap_or_else(|| literal::verbatim(cx, node)));
-        let doc = match &hoisted {
-            Some(last) => core_format::doc::concat(vec![doc, cx.held_trailing(last)]),
-            None => doc,
-        };
-        let doc = match &before_semi {
-            Some(t) => core_format::doc::concat(vec![doc, cx.held_trailing(t)]),
-            None => doc,
-        };
-        Ok(Some(match &lead {
-            Some(t) => core_format::doc::concat(vec![cx.held_leading(t), doc]),
-            None => doc,
-        }))
+            let doc = parens::wrap(node, cx, doc.unwrap_or_else(|| literal::verbatim(cx, node)));
+            let doc = match &hoisted {
+                Some(last) => core_format::doc::concat(vec![doc, cx.held_trailing(last)]),
+                None => doc,
+            };
+            Ok(match &before_semi {
+                Some(t) => core_format::doc::concat(vec![doc, cx.held_trailing(t)]),
+                None => doc,
+            })
+        })
+        .map(Some)
     }
 
     fn rewrite_rounds(&self) -> usize {

@@ -24,6 +24,7 @@ enum TokenType {
     EXTGLOB_PATTERN,
     BARE_DOLLAR,
     BRACE_START,
+    GROUP_START,
     IMMEDIATE_DOUBLE_HASH,
     EXTERNAL_EXPANSION_SYM_HASH,
     EXTERNAL_EXPANSION_SYM_BANG,
@@ -1144,7 +1145,7 @@ expansion_word:
     }
 
 brace_start:
-    if (valid_symbols[BRACE_START] && !in_error_recovery(valid_symbols)) {
+    if ((valid_symbols[BRACE_START] || valid_symbols[GROUP_START]) && !in_error_recovery(valid_symbols)) {
         while (iswspace(lexer->lookahead)) {
             skip(lexer);
         }
@@ -1155,6 +1156,18 @@ brace_start:
 
         advance(lexer);
         lexer->mark_end(lexer);
+
+        // `{` opens a group only as a word of its own: `{a,b}` and `{{,a}b,c}` are brace expansions
+        if (valid_symbols[GROUP_START] &&
+            (lexer->eof(lexer) || iswspace(lexer->lookahead) || lexer->lookahead == ';' || lexer->lookahead == '&' ||
+             lexer->lookahead == '|' || lexer->lookahead == '<' || lexer->lookahead == '>' || lexer->lookahead == '(' ||
+             lexer->lookahead == ')')) {
+            lexer->result_symbol = GROUP_START;
+            return true;
+        }
+        if (!valid_symbols[BRACE_START]) {
+            return false;
+        }
 
         while (isdigit(lexer->lookahead)) {
             advance(lexer);

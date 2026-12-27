@@ -16,6 +16,7 @@
 //! reads: grammar:language
 
 use crate::provider::{LanguageProvider, ParseResult, ProviderError, SourceFile};
+use core_syntax::grammar::CommentSyntax;
 use std::any::Any;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
@@ -32,29 +33,56 @@ pub const MAX_NESTING: usize = 1000;
 /// opens)`). Only a block that could pass the limit is read byte by byte, from the last place
 /// the depth was known exactly.
 pub fn check_nesting(text: &str) -> Result<(), String> {
-    check_nesting_outside(text, &[])
+    check_nesting_outside(text, &[], &CommentSyntax::default())
 }
 
 /// [`check_nesting`] that, when the plain count is over the limit, counts again without the
-/// brackets inside strings quoted by one of `quotes` (a backslash escapes the next byte): a JSON
-/// notebook holds long outputs of `[` in its strings.
-pub fn check_nesting_outside(text: &str, quotes: &[u8]) -> Result<(), String> {
+/// brackets inside strings quoted by one of `quotes` (a backslash escapes the next byte) and
+/// inside the comments of `comments`: a JSON notebook holds long outputs of `[` in its strings,
+/// a test file the terminal output it expects (`\x1b[0m`, an opener nothing closes).
+pub fn check_nesting_outside(
+    text: &str,
+    quotes: &[u8],
+    comments: &CommentSyntax,
+) -> Result<(), String> {
     match plain_nesting(text) {
-        Err(_) if !quotes.is_empty() => structural_nesting(text, quotes),
+        Err(_) if !quotes.is_empty() => structural_nesting(text, quotes, comments),
         found => found,
     }
 }
 
-/// The count of [`check_nesting_outside`] that skips strings.
-fn structural_nesting(text: &str, quotes: &[u8]) -> Result<(), String> {
+/// The count of [`check_nesting_outside`] that skips strings and comments.
+fn structural_nesting(text: &str, quotes: &[u8], comments: &CommentSyntax) -> Result<(), String> {
+    let bytes = text.as_bytes();
+    let line = comments.line.as_deref().map(str::as_bytes);
+    let block = comments
+        .block
+        .as_ref()
+        .map(|(open, close)| (open.as_bytes(), close.as_bytes()));
     let (mut depth, mut quote, mut escaped) = (0usize, None, false);
-    for (i, &b) in text.as_bytes().iter().enumerate() {
+    let mut i = 0;
+    while i < bytes.len() {
+        let b = bytes[i];
         match (quote, b) {
             (Some(_), _) if escaped => escaped = false,
             (Some(_), b'\\') => escaped = true,
             (Some(q), _) if b == q => quote = None,
             (Some(_), _) => {}
             (None, _) if quotes.contains(&b) => quote = Some(b),
+            (None, _) if line.is_some_and(|m| bytes[i..].starts_with(m)) => {
+                i += bytes[i..]
+                    .iter()
+                    .position(|&c| c == b'\n')
+                    .unwrap_or(bytes.len() - i);
+                continue;
+            }
+            (None, _) if block.is_some_and(|(open, _)| bytes[i..].starts_with(open)) => {
+                let (open, close) = block.unwrap_or_default();
+                let rest = &bytes[i + open.len()..];
+                let len = (0..rest.len()).find(|&j| rest[j..].starts_with(close));
+                i += open.len() + len.map_or(rest.len(), |j| j + close.len());
+                continue;
+            }
             (None, b'(' | b'[' | b'{') => depth += 1,
             (None, b')' | b']' | b'}') => depth = depth.saturating_sub(1),
             _ => {}
@@ -64,6 +92,7 @@ fn structural_nesting(text: &str, quotes: &[u8]) -> Result<(), String> {
                 "nesting is deeper than {MAX_NESTING} levels (at byte {i})"
             ));
         }
+        i += 1;
     }
     Ok(())
 }
@@ -112,8 +141,12 @@ pub fn parse(
     provider: &dyn LanguageProvider,
     file: &SourceFile,
 ) -> Result<ParseResult, ProviderError> {
-    check_nesting_outside(&file.text, provider.string_quotes())
-        .map_err(ProviderError::Unparsable)?;
+    check_nesting_outside(
+        &file.text,
+        provider.string_quotes(),
+        &provider.grammar().comments,
+    )
+    .map_err(ProviderError::Unparsable)?;
     match catch(|| provider.parse(file)) {
         Ok(result) => result,
         Err(message) => Err(ProviderError::Unparsable(message)),
@@ -191,9 +224,30 @@ mod tests {
             "(".repeat(10)
         );
         assert!(check_nesting(&text).is_err());
-        assert!(check_nesting_outside(&text, b"\"").is_ok());
+        assert!(check_nesting_outside(&text, b"\"", &CommentSyntax::default()).is_ok());
         let deep = format!("\"x\"{}", "[".repeat(MAX_NESTING + 1));
-        assert!(check_nesting_outside(&deep, b"\"").is_err());
+        assert!(check_nesting_outside(&deep, b"\"", &CommentSyntax::default()).is_err());
+    }
+
+    #[test]
+    fn brackets_in_comments_and_quotes_of_the_language_do_not_count() {
+        let hash = CommentSyntax {
+            line: Some("#".into()),
+            block: None,
+        };
+        let c = CommentSyntax {
+            line: Some("//".into()),
+            block: Some(("/*".into(), "*/".into())),
+        };
+        let opens = "[".repeat(2000);
+        // (an apostrophe in a comment opens no string; a quote in a string is not its end)
+        let text = format!("x = \"{opens}\" # it's {opens}\ny = '{opens}'\n");
+        assert!(check_nesting(&text).is_err());
+        assert!(check_nesting_outside(&text, b"\"'", &hash).is_ok());
+        let text = format!("a(); /* {opens} */ // {opens}\nb = `{opens}`;");
+        assert!(check_nesting_outside(&text, b"\"'`", &c).is_ok());
+        let deep = format!("# '\n{}", "(".repeat(MAX_NESTING + 1));
+        assert!(check_nesting_outside(&deep, b"\"'", &hash).is_err());
     }
 
     #[test]

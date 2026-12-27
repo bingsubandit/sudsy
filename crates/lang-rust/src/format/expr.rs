@@ -72,7 +72,7 @@ pub(super) fn rule(cx: &FormatCtx<'_>, node: &SyntaxNode) -> Option<R> {
         k::MATCH_EXPR | k::WHILE_EXPR | k::FOR_EXPR => headed(cx, node),
         k::MATCH_ARM_LIST => item::braced(cx, node),
         k::MATCH_ARM => arrow(cx, node, Some(k::FAT_ARROW), ARM_KEEP, Some(",")).map(|b| b.plain),
-        k::CLOSURE_EXPR => arrow(cx, node, None, CLOSURE_KEEP, None).map(|b| b.plain),
+        k::CLOSURE_EXPR => arrow(cx, node, None, CLOSURE_KEEP, None).map(|b| b.of(cx, node)),
         k::OR_PAT => or_pat(cx, node),
         k::TYPE_BOUNDS => bounds(cx, node),
         k::RECORD_EXPR_FIELD_LIST | k::RECORD_PAT_FIELD_LIST => list::list(

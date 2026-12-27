@@ -391,6 +391,8 @@ pub struct FormatCtx<'a> {
     any_held_leading: std::sync::atomic::AtomicBool,
     /// The chain printed behind the head of an arm or a closure (see [`FormatCtx::with_hugged`]).
     hugged: Mutex<Option<TextRange>>,
+    /// The closure printed with the braces of its body (see [`FormatCtx::with_block_form`]).
+    block_form: Mutex<Option<TextRange>>,
     /// The body printed as the statement of a block it was wrapped into (see [`FormatCtx::with_statement`]).
     statement: Mutex<Option<TextRange>>,
     /// A provider's per-run data derived from the options (see [`FormatCtx::cached`]).
@@ -439,6 +441,7 @@ impl<'a> FormatCtx<'a> {
             consumed: Mutex::new(HashMap::new()),
             any_held_leading: std::sync::atomic::AtomicBool::new(false),
             hugged: Mutex::new(None),
+            block_form: Mutex::new(None),
             statement: Mutex::new(None),
             cache: std::sync::OnceLock::new(),
             comment_align: std::sync::OnceLock::new(),
@@ -908,6 +911,24 @@ impl<'a> FormatCtx<'a> {
         let out = f();
         *self.hugged.lock().expect("hugged lock") = before;
         out
+    }
+
+    /// Prints `f` with the closure at `range` marked as one that keeps the braces of its body
+    /// ([`FormatCtx::is_block_form`]): the last argument of a call that hugs it.
+    pub fn with_block_form<T>(&self, range: TextRange, f: impl FnOnce() -> T) -> T {
+        let before = self
+            .block_form
+            .lock()
+            .expect("block form lock")
+            .replace(range);
+        let out = f();
+        *self.block_form.lock().expect("block form lock") = before;
+        out
+    }
+
+    /// Is the closure at `range` the one [`FormatCtx::with_block_form`] marked?
+    pub fn is_block_form(&self, range: TextRange) -> bool {
+        *self.block_form.lock().expect("block form lock") == Some(range)
     }
 
     /// Is the chain at `range` the one [`FormatCtx::with_hugged`] marked?

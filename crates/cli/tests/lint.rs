@@ -231,6 +231,18 @@ fn fix_unsafe_applies_every_fix_and_a_second_run_changes_nothing() {
 }
 
 #[test]
+fn fix_fixes_again_what_the_format_made_a_rule_flag() {
+    // The formatter drops the parentheses of `(a?.b()!)?.()`, which leaves `a?.b()!?.()` with an
+    // extra assertion that a rule fixes: one run ends there, a second changes nothing.
+    let t = tempfile::tempdir().unwrap();
+    write(t.path(), "a.ts", "(a?.b()!)?.();\n");
+    let o = sudsy(t.path(), &["fix", "a.ts"]);
+    assert_eq!(read(t.path(), "a.ts"), "a?.b()?.();\n", "{}", err(&o));
+    let again = sudsy(t.path(), &["fix", "a.ts"]);
+    assert!(err(&again).contains("0 file(s) changed"), "{}", err(&again));
+}
+
+#[test]
 fn check_reports_unformatted_files_and_rule_violations() {
     let t = tempfile::tempdir().unwrap();
     write(

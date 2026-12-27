@@ -1,7 +1,7 @@
 # Markdown (`lang-markdown`)
 
 ## Parser
-tree-sitter-md 0.5, forked in `grammars/tree-sitter-md` (FORK.md there: escapes in a line, HTML blocks in list items, `\$` in math spans) (CommonMark and GFM tables, task lists, strikethrough, front matter) through `core-treesitter` as a composite language ([../architecture/adding-a-language.md](../architecture/adding-a-language.md#composite-languages)): the block grammar parses the file, its inline grammar is injected into every `inline` and `pipe_table_cell` node. Mapping `crates/lang-markdown/src/mapping.rs`, tree shape `grammars/markdown.grammar`.
+tree-sitter-md 0.5, forked in `grammars/tree-sitter-md` (FORK.md there: escapes in a line, HTML blocks in list items, `\$` in math spans) (CommonMark and GFM tables, task lists, strikethrough, front matter) through `core-treesitter` as a composite language ([../architecture/adding-a-language.md](../architecture/adding-a-language.md#composite-languages)): the block grammar parses the file, its inline grammar is injected into every `inline` and `pipe_table_cell` node. Mapping `crates/lang-markdown/src/mapping.rs`, tree shape `grammars/markdown.grammar`. A row of only empty cells (`| | |`) is a table row, never a delimiter row.
 
 Files: `*.md`, `*.markdown`.
 

@@ -29,6 +29,8 @@ Hand-written lexer and parser (`crates/lang-rust/src/lexer.rs`, `parser/`) on th
 | `member_chain_width` | int 0-1000 | `60` | The links of a member chain on one line are at most this many columns wide, else the chain breaks (`fitted` style; 0: no limit). |
 <!-- /generated -->
 
+A call whose last argument is a closure with a braced body hugs it with the braces kept (`shapes::bracket_list` marks the closure with `FormatCtx::with_block_form`), so the next format reads the same layout.
+
 ## Parity with rustfmt
 
 Measured on the 918 corpus files that rustfmt formats with the file's own edition (Cargo.toml `edition`, the 2024 style for edition 2024; `scripts/parity.sh format rustfmt`, ratchet in `tests/parity/rustfmt/differences.yaml`): 781 identical, the second format differs on no file, none is refused (the share is in [../../languages.md](../../languages.md)). Format time in [../performance/numbers.md](../performance/numbers.md). Causes left, by hunks (about 570 in 137 files; each is a missing rustfmt rule, none is called out of reach):

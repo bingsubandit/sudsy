@@ -2,6 +2,7 @@ enabled_by_default: true
 vscode-languages: [python]
 extensions: [py, pyi, pyw]
 formatter: PythonFormatter
+string-quotes: '"'''
 foreign:
   - kind: Python 2
     reason: Python 2 is not supported

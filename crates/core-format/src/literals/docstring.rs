@@ -10,6 +10,11 @@ use crate::doc::{self, Doc, concat, hardline};
 
 /// The docstring `prefix` `quote` `body` `quote`, laid out at the indentation of its statement.
 pub fn docstring(prefix: &str, quote: &str, body: &str) -> Doc {
+    if has_continuation(body) {
+        // (Black leaves such a docstring alone: re-indenting the continued line changes its value)
+        let body = body.replace("\r\n", "\n");
+        return doc::text(format!("{prefix}{quote}{body}{quote}"));
+    }
     let empty = body.is_empty();
     let body = clean(body);
     // Blank lines after a single line of text go: `"""text\n"""` is `"""text"""`.
@@ -67,6 +72,17 @@ pub fn docstring(prefix: &str, quote: &str, body: &str) -> Doc {
     concat(parts)
 }
 
+/// Does a backslash end a line of the docstring (`\\` and blanks before a line break)? The line
+/// that follows is part of the value, indentation included.
+fn has_continuation(body: &str) -> bool {
+    body.contains('\\')
+        && body
+            .split('\n')
+            .rev()
+            .skip(1)
+            .any(|l| l.trim_end().ends_with('\\'))
+}
+
 /// A space keeps the closing quotes from merging with the text: it ends in an unescaped quote
 /// character or in a backslash.
 fn needs_space(l: &str, quote: &str) -> bool {
@@ -83,6 +99,9 @@ fn ends_with_odd_backslash(l: &str) -> bool {
 /// A docstring as the safety check compares it: every line without its indentation and trailing
 /// blanks, the whole without blank edges (the formatter changes them).
 pub fn compare_value(text: &str) -> String {
+    if has_continuation(text) {
+        return text.replace("\r\n", "\n");
+    }
     text.split('\n')
         .map(str::trim)
         .collect::<Vec<_>>()

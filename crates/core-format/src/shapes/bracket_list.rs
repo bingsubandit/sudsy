@@ -862,7 +862,24 @@ pub fn overflow(
                 || kinds.sole.contains(&kind)
                 || (kinds.sole_calls.contains(&kind) && hugs_inside())))
     {
-        return cx.format(n).map(Some);
+        // (a closure with a braced body at the end of a hugged call keeps the braces: they decide the
+        // layout of the next format, so the hug must not print less than the source has)
+        let closure = inner
+            .children()
+            .last()
+            .and_then(|args| args.children().last())
+            .filter(|l| {
+                kinds.arrow == Some(l.kind())
+                    && l.children()
+                        .last()
+                        .is_some_and(|b| kinds.last.contains(&b.kind()))
+            });
+        return match closure {
+            Some(l) if kinds.sole_calls.contains(&kind) => cx
+                .with_block_form(l.text_range(), || cx.format(n))
+                .map(Some),
+            _ => cx.format(n).map(Some),
+        };
     }
     Ok(None)
 }

@@ -13,3 +13,6 @@ Changes (valid Bash the upstream grammar rejects or mis-parses):
 - `grammar.js` `_statement_not_pipeline`: no `list`, so `a >b && f | c | s | x && r` at the end of the text is a list of a pipeline, not a pipeline whose last element is a list.
 - `grammar.js` `herestring_redirect`: more than one literal after `<<<` (`jq <<<"$j" 'x'`: the words after the first are arguments, as `file_redirect` does with its destinations); tree-sitter reduces the command at `<<<`, so the arguments of the `command` rule were unreachable.
 - `grammar.js` `redirected_statement` and `_heredoc_command`: a here-document operator may open a statement (`<<EOF cat > f`), and redirects may follow the arguments after its delimiter.
+- `grammar.js` `compound_statement` and `src/scanner.c` (`brace_start`): the `{` of a group is the external `_group_start`, emitted only for a `{` that is a word of its own (blank, `;`, `&`, `|`, `<`, `>`, `(`, `)` or the end after it), so a brace expansion may be the command (`{{,us-}ascii,arabic}`).
+- `grammar.js` `_extglob_blob`: several quoted strings in a case pattern (`*'(#'[0-9]*')')`).
+- `grammar.js` `for_statement`: the variable may be an expansion (`for $cf in $(ls)`, which bash parses and then refuses to run).

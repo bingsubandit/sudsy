@@ -112,6 +112,14 @@ fn raw_docstring_loses_its_leading_blank() {
     );
 }
 
+/// A backslash continuation in a docstring: the continued line is part of the value, so the
+/// docstring stays as written (Black and ruff).
+#[test]
+fn docstring_with_a_backslash_continuation_stays_as_written() {
+    let input = "def f():\n    \"\"\"a =>\\\n  b\n   c\"\"\"\n";
+    assert_eq!(fmt(input), input);
+}
+
 #[test]
 fn statements() {
     assert_eq!(

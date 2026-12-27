@@ -87,7 +87,7 @@ The parser already reports a stray end tag, a raw `<` in text and a self-closed 
 
 
 ## Svelte
-`.svelte` files are the `svelte` language (`Mode::Svelte`: `{expression}` and `{@html x}` are a `Mustache`, `{#if}` / `{:else}` / `{/if}` are `BlockTag`s inside a `Block` node, `{name}` is an attribute shorthand; braces are matched over strings and comments). The formatter follows prettier-plugin-svelte:
+`.svelte` files are the `svelte` language (`Mode::Svelte`: `{expression}` and `{@html x}` are a `Mustache`, `{#if}` / `{:else}` / `{/if}` are `BlockTag`s inside a `Block` node, `{name}` is an attribute shorthand; braces are matched over strings and comments). The formatter follows prettier-plugin-svelte: A `/` in a brace starts a regex literal after `(`, `,`, `=`, `:` and operators, so `//` and quotes inside it end no expression early.
 - Case is kept. The root is sorted as the plugin does by default: `<svelte:options>`, scripts, markup, styles (a comment moves with the node below it), one blank line between; `<script>` and `<style>` content is indented (`indent_script_and_style`, default `true`).
 - A block `{#if}` / `{#each}` / `{#await}` / `{#key}` / `{#snippet}` is a `Block` of branches: each tag on its own line with its content indented below; the condition of `if`, `else if` and `key` is formatted as an expression.
 - `{expression}` is formatted (`{@html x}`, `{@const a = b}` hug the braces); attribute values `name={expression}` hug like Vue's, `name={name}` becomes `{name}`, `bind:name={name}` `bind:name`, and `name="{expr}"` `name={expr}`.

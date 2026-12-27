@@ -86,6 +86,7 @@ module.exports = grammar({
     $.extglob_pattern,
     $._bare_dollar,
     $._brace_start,
+    $._group_start,
     $._immediate_double_hash,
     $._external_expansion_sym_hash,
     $._external_expansion_sym_bang,
@@ -200,7 +201,7 @@ module.exports = grammar({
 
     for_statement: $ => seq(
       choice('for', 'select'),
-      field('variable', $._simple_variable_name),
+      field('variable', choice($._simple_variable_name, $.simple_expansion, $.expansion)),
       choice(
         seq(
           'in',
@@ -392,7 +393,7 @@ module.exports = grammar({
 
     compound_statement: $ => choice(
       seq(
-        '{',
+        alias($._group_start, '{'),
         optional($._terminated_statement),
         token(prec(-1, '}')),
       ),
@@ -1108,8 +1109,10 @@ module.exports = grammar({
       $.extglob_pattern,
       seq(
         $.extglob_pattern,
-        choice($.string, $.raw_string, $.expansion, $.command_substitution),
-        optional($.extglob_pattern),
+        repeat1(seq(
+          choice($.string, $.raw_string, $.expansion, $.command_substitution),
+          optional($.extglob_pattern),
+        )),
       ),
     ),
 

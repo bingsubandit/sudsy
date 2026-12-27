@@ -1338,9 +1338,8 @@ static bool parse_pipe_table(Scanner *s, TSLexer *lexer,
             advance(s, lexer);
         }
         if (lexer->lookahead == '|') {
-            delimiter_cell_count++;
-            advance(s, lexer);
-            continue;
+            // a delimiter cell has at least one `-`: `| | |` is a row of empty cells
+            return false;
         }
         if (lexer->lookahead == ':') {
             advance(s, lexer);

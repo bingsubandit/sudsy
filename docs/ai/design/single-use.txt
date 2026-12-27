@@ -151,6 +151,7 @@ concept property-summary-omits-restricted-accessor # users: csharp
 concept query-scope # users: sql (shared)
 concept quoted-strings # users: yaml
 concept redundant-pattern # users: gitignore
+concept regex-literal-skip # users: html (shared)
 concept require-yield # users: js
 concept scalar-layout # users: yaml
 concept scalar-type-resolution # users: yaml

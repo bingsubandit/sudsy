@@ -233,6 +233,14 @@ fn keeps_a_table_whose_row_has_more_cells_than_its_header() {
     assert_eq!(fmt(md), md);
 }
 
+/// Rows of empty cells are rows, not a header and its delimiter row.
+#[test]
+fn rows_of_only_empty_cells_are_table_rows() {
+    let out = fmt("| a | b |\n|---|---|\n| 1 | 2 |\n| | |\n| | |\n");
+    assert!(out.starts_with("| a "), "{out}");
+    assert_eq!(out.lines().count(), 5, "{out}");
+}
+
 #[test]
 fn an_html_block_right_after_a_paragraph_stays_on_the_next_line() {
     assert_eq!(

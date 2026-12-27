@@ -522,6 +522,13 @@ fn adapter_provider(name: &str, v: &Value) -> String {
     } else {
         format!("{with}.with_embed_fill_glued(&{glued:?})")
     };
+    // `string-quotes`: the quote characters of the strings (`LanguageProvider::string_quotes`).
+    let quotes = text(v, "string-quotes", "");
+    let with = if quotes.is_empty() {
+        with
+    } else {
+        format!("{with}.with_string_quotes({:?}.as_bytes())", quotes)
+    };
     let with = with_embedded_rules(&with, v);
     let statics = format!("{statics}{}", format_rows(name, v));
     format!(

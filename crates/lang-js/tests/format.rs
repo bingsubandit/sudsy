@@ -591,6 +591,14 @@ fn a_type_cast_after_return_keeps_its_parentheses() {
 }
 
 #[test]
+fn own_line_comment_before_a_sequence_body_is_printed_once() {
+    assert_eq!(
+        fmt("x = () =>\n  // c\n  (a, b);\n"),
+        "x = () =>\n  // c\n  (a, b);\n"
+    );
+}
+
+#[test]
 fn comment_after_the_dot_of_a_chain_link_ends_the_line_before() {
     fmt(
         "function f() {\n  return String(x).\n    replace(/a/g, 'b'). // c1\n    replace(/c/g, function (m) {\n      return 1;\n    });\n}\n",

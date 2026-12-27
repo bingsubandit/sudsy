@@ -10,3 +10,4 @@ Changes (valid Markdown the upstream grammar rejects):
 - Block `src/scanner.c` `parse_minus` and `parse_plus`: the closing `---` or `+++` of front matter may end the file without a line break (a Hugo page that ends on its front matter).
 - Inline `grammar.js` `_digits`: a trailing `_` of a digit run is an emphasis delimiter, not part of the run (`_1_` and `*a1*` restyled to `_a1_` were read as text).
 - Inline `src/scanner.c` `parse_leaf_delimiter`: looking for the closing `$` of a math span skips a backslash escape (`[$a](#\$a)`); without it the span opened and the token for its end was missing.
+- Block `src/scanner.c` `parse_pipe_table`: a delimiter row has at least one `-` in each cell, so two rows of empty cells (`| | |`) are not a header and its delimiter row.

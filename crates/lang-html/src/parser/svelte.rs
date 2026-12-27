@@ -26,14 +26,18 @@ impl P<'_> {
                         j += 1;
                     }
                 }
-                b'/' if self.at(j + 1) == b'/' => {
-                    j = self.src[j..].find('\n').map_or(self.b.len(), |n| j + n);
-                }
-                b'/' if self.at(j + 1) == b'*' => {
-                    j = self.src[j + 2..]
-                        .find("*/")
-                        .map_or(self.b.len(), |n| j + n + 3);
-                }
+                b'/' => match core_syntax::regex_literal::end(self.b, j) {
+                    Some(end) => j = end,
+                    None if self.at(j + 1) == b'/' => {
+                        j = self.src[j..].find('\n').map_or(self.b.len(), |n| j + n);
+                    }
+                    None if self.at(j + 1) == b'*' => {
+                        j = self.src[j + 2..]
+                            .find("*/")
+                            .map_or(self.b.len(), |n| j + n + 3);
+                    }
+                    None => {}
+                },
                 _ => {}
             }
             j += 1;
