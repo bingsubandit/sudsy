@@ -5,7 +5,7 @@
 <p align="center"><b>A true polyglot formatter and linter for every repo.</b><br>
 One binary and one config file in place of Prettier, ESLint, ruff, buf, terraform fmt and the rest.<br>
 Extensible: add your own rules as YAML patterns or Wasm plugins.<br>
-<b><!-- generated:support-headline -->Ready for 36 languages, early support for 2 more.<!-- /generated --></b></p>
+<b><!-- generated:support-headline -->Ready for 37 languages, early support for 1 more.<!-- /generated --></b></p>
 
 <p align="center">
 <a href="https://github.com/bingsubandit/sudsy/releases"><img alt="release" src="https://img.shields.io/github/v/release/bingsubandit/sudsy"></a>
@@ -18,7 +18,7 @@ Extensible: add your own rules as YAML patterns or Wasm plugins.<br>
 <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
 </p>
 
-> **Early release (v0.0.x).** <!-- generated:support-ready -->Ready: HTML, JavaScript / TypeScript, CSS / SCSS / Less, JSON / JSONC, Markdown, Python, YAML, Shell, Dockerfile, SQL, Jupyter Notebook, Java, Batchfile, GitHub Actions, C#, PowerShell, Makefile, Kubernetes manifests, TOML, XML, Rust, Go, CMake, Kotlin, Vue / Svelte, Terraform (HCL), Angular templates, Gradle, INI / EditorConfig / .gitignore, Helm templates, Ansible, Ruby, Procfile, Mako, GraphQL and Protobuf. The rest are in progress.<!-- /generated --> See the [status table](#language-support). Config may change in minor versions before 1.0.
+> **Early release (v0.0.x).** <!-- generated:support-ready -->Ready: HTML, JavaScript / TypeScript, CSS / SCSS / Less, JSON / JSONC, Markdown, Python, YAML, Shell, Dockerfile, SQL, Jupyter Notebook, Java, Batchfile, GitHub Actions, C / C++, C#, PowerShell, Makefile, Kubernetes manifests, TOML, XML, Rust, Go, CMake, Kotlin, Vue / Svelte, Terraform (HCL), Angular templates, Gradle, INI / EditorConfig / .gitignore, Helm templates, Ansible, Ruby, Procfile, Mako, GraphQL and Protobuf. The rest are in progress.<!-- /generated --> See the [status table](#language-support). Config may change in minor versions before 1.0.
 
 ## Install
 
@@ -87,6 +87,7 @@ Each number is measured on real-world code against the default rule set of the r
 | Java                            | █████████░ 91% google-java-format                                     | ████████░░ 88% Checkstyle                                                                  | Ready                                                  |
 | Batchfile                       | ██████████ 100% stable · █████████░ 96% agreement · no reference tool | ████████░░ 85% Blinter                                                                     | Ready                                                  |
 | GitHub Actions                  | █████████░ 99% stable · no reference tool                             | ████████░░ 87% actionlint                                                                  | Ready                                                  |
+| C / C++                         | ████████░░ 85% clang-format                                           | 44 rules · no reference tool                                                               | Ready                                                  |
 | C#                              | ████████░░ 85% CSharpier                                              | ████████░░ 87% StyleCop<br>░░░░░░░░░░ 0% Roslynator                                        | Ready                                                  |
 | PowerShell                      | █████████░ 92% Invoke-Formatter                                       | ████████░░ 88% PSScriptAnalyzer                                                            | Ready                                                  |
 | Makefile                        | ████████░░ 88% mbake                                                  | ██████████ 100% checkmake                                                                  | Ready                                                  |
@@ -100,16 +101,15 @@ Each number is measured on real-world code against the default rule set of the r
 | Vue / Svelte                    | █████████░ 91% Prettier                                               | ████████░░ 88% eslint-plugin-vue<br>██████████ 100% eslint-plugin-svelte                   | Ready                                                  |
 | Terraform (HCL)                 | █████████░ 99% terraform fmt                                          | █████████░ 93% tflint                                                                      | Ready                                                  |
 | Angular templates               | █████████░ 99% Prettier                                               | █████████░ 99% angular-eslint                                                              | Ready                                                  |
-| Gradle                          | ██████████ 100% stable · ████████░░ 87% agreement · no reference tool | 48 rules · ████████░░ 85% checklist · █████████░ 97% precision · no reference tool         | Ready, off by default (`languages: { gradle: on }`)    |
+| Gradle                          | ██████████ 100% stable · ████████░░ 87% agreement · no reference tool | 48 rules · ████████░░ 85% checklist · █████████░ 97% precision · no reference tool         | Ready                                                  |
 | INI / EditorConfig / .gitignore | ██████████ 100% stable · no reference tool                            | 39 rules · no reference tool                                                               | Ready                                                  |
 | Helm templates                  | ██████████ 100% stable · █████████░ 95% agreement · no reference tool | 34 rules · ████████░░ 88% checklist · ██████████ 100% precision · no reference tool        | Ready                                                  |
 | Ansible                         | ████████░░ 89% Prettier                                               | ████████░░ 86% ansible-lint                                                                | Ready                                                  |
 | Ruby                            | ████████░░ 86% RuboCop                                                | █████████░ 96% RuboCop                                                                     | Ready                                                  |
 | Procfile                        | ██████████ 100% stable · █████████░ 97% agreement · no reference tool | 37 rules · ██████████ 100% checklist · ██████████ 100% precision · no reference tool       | Ready                                                  |
-| Mako                            | ██████████ 100% stable · █████████░ 96% agreement · no reference tool | 33 rules · ████████░░ 85% checklist · ██████████ 100% precision · no reference tool        | Ready, off by default (`languages: { mako: on }`)      |
+| Mako                            | ██████████ 100% stable · █████████░ 96% agreement · no reference tool | 33 rules · ████████░░ 85% checklist · ██████████ 100% precision · no reference tool        | Ready                                                  |
 | GraphQL                         | █████████░ 99% Prettier                                               | 37 rules · no reference tool                                                               | Ready                                                  |
 | Protobuf                        | █████████░ 99% buf format                                             | ████████░░ 89% buf                                                                         | Ready                                                  |
-| C / C++                         | ████████░░ 85% clang-format                                           | ░░░░░░░░░░ 3% Cppcheck                                                                     | In progress, off by default (`languages: { c: on }`)   |
 | PHP                             | ████████░░ 88% PHP-CS-Fixer                                           | ███░░░░░░░ 36% PHPStan                                                                     | In progress, off by default (`languages: { php: on }`) |
 
 Notes: clang-format (C / C++): line wrapping is not compared. PHP-CS-Fixer (PHP): measured with the `@PER-CS` rule set (the default of PHP-CS-Fixer 3 is `@PSR12`, which `@PER-CS` contains).
@@ -140,6 +140,7 @@ Corpora, tool versions and the main differences per language: [docs/languages.md
 | SQL                     | 14            | sqlfluff           | [68](https://docs.sqlfluff.com/en/stable/configuration/default_configuration.html)                                    |
 | Jupyter Notebook        | 11            | ruff format        | [11](https://docs.astral.sh/ruff/settings/#format)                                                                    |
 | Java                    | 23            | google-java-format | [8](https://github.com/google/google-java-format#from-the-command-line)                                               |
+| C / C++                 | 54            | clang-format       | [257](https://clang.llvm.org/docs/ClangFormatStyleOptions.html)                                                       |
 | C#                      | 93            | CSharpier          | [4](https://csharpier.com/docs/Configuration)                                                                         |
 | PowerShell              | 5             | Invoke-Formatter   | [33](https://github.com/PowerShell/PSScriptAnalyzer/tree/1.25.0/docs/Rules)                                           |
 | Makefile                | 12            | mbake              | [17](https://github.com/EbodShojaei/bake#configuration)                                                               |
@@ -156,7 +157,6 @@ Corpora, tool versions and the main differences per language: [docs/languages.md
 | Ruby                    | 6             | RuboCop            | [224](https://docs.rubocop.org/rubocop/cops_layout.html)                                                              |
 | GraphQL                 | 6             | Prettier           | [5](https://prettier.io/docs/options)                                                                                 |
 | Protobuf                | 4             | buf format         | [0](https://buf.build/docs/reference/cli/buf/format/)                                                                 |
-| C / C++                 | 54            | clang-format       | [257](https://clang.llvm.org/docs/ClangFormatStyleOptions.html)                                                       |
 | PHP                     | 7             | PHP-CS-Fixer       | [390](https://cs.symfony.com/doc/rules/index.html)                                                                    |
 
 <!-- /generated -->

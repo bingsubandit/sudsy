@@ -478,6 +478,9 @@ pub fn lex(src: &str, dialect: Dialect) -> Lexed {
                 });
             tok!(kind, len);
         } else {
+            if c == b'@' && dir == 0 {
+                out.errors.push((i as u32, 1, "stray `@` (Objective-C?)"));
+            }
             tok!(k::OTHER, 1);
         }
     }

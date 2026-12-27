@@ -280,6 +280,20 @@ The status and the numbers of every language are in the generated table "Languag
 - **Options:** the YAML options. Config section: `github-actions`, on top of `yaml`.
 - **Reproduce (needs a source checkout):** `scripts/parity.sh coverage actionlint` (lint), `scripts/parity.sh stability github-actions` (stable).
 
+## C / C++
+
+<!-- generated:measured-c-c -->
+- **Measured:** Ready.
+  - Format, clang-format: 85% of the files identical (5,660 of 6,639 files).
+  - Lint: 44 rules, no reference tool to compare with.
+  - clang-format: line wrapping is not compared.
+<!-- /generated -->
+
+- Layout by `format.rules` (indent, blanks, braces, keyword and operator spacing, comments); source line breaks and `*`/`&` spacing stay as written.
+- **Linter:** off by default; C / C++ is on by default and ships format-only. `preset:cpp/cppcheck` turns the rules on.
+- **Parser:** a lexer with a token-level structure. There is no full grammar.
+- **Not done:** a clang-format compatible layout. The format number ignores line wrapping (where a statement, a list or an enum breaks, and the indent of the continuation lines); the rest is compared exactly, and the byte-identical share is printed next to it.
+
 ## C#
 
 <!-- generated:measured-c -->
@@ -582,19 +596,6 @@ The status and the numbers of every language are in the generated table "Languag
 - **Options:** only the shared ones.
 - **Differences:** Sudsy keeps empty statements (`;`). buf drops them.
 - **Reproduce (needs a source checkout):** `scripts/parity.sh format buf`, `scripts/parity.sh coverage buf`.
-
-## C / C++
-
-<!-- generated:measured-c-c -->
-- **Measured:** In progress.
-  - Format, clang-format: 85% of the files identical (5,660 of 6,639 files).
-  - Lint, Cppcheck: 3% of its findings also reported (21 of 625 findings).
-  - clang-format: line wrapping is not compared.
-<!-- /generated -->
-
-- Layout by `format.rules` (indent, blanks, braces, keyword and operator spacing, comments); source line breaks and `*`/`&` spacing stay as written. There are no lint rules.
-- **Parser:** a lexer with a token-level structure. There is no full grammar.
-- **Not done:** a clang-format compatible layout. The format number ignores line wrapping (where a statement, a list or an enum breaks, and the indent of the continuation lines); the rest is compared exactly, and the byte-identical share is printed next to it.
 
 ## PHP
 

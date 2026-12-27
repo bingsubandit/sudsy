@@ -54,8 +54,24 @@ pub(crate) fn layout(
     };
     let text = node.text().to_string();
     let from = usize::from(start.text_range().start() - node.text_range().start());
-    let to = usize::from(last.text_range().end() - node.text_range().start());
-    let head_text = relay::relay(&text[from..to], Place::NONE, None);
+    let mut to = usize::from(last.text_range().end() - node.text_range().start());
+    // (a comment between the name and a body without parameters belongs to the header)
+    if params == 0
+        && let Some(body_start) = first(cx, &els[at])
+    {
+        let comment_end = (node.descendants_with_tokens())
+            .filter_map(|e| e.into_token())
+            .filter(|t| {
+                t.text_range().start() >= last.text_range().end()
+                    && t.text_range().end() <= body_start.text_range().start()
+                    && cx.grammar.is_trivia(t.kind())
+                    && t.text().starts_with("/*")
+            })
+            .map(|t| usize::from(t.text_range().end() - node.text_range().start()))
+            .max();
+        to = to.max(comment_end.unwrap_or(0));
+    }
+    let head_text = relay::relay(text[from..to].trim_end(), Place::NONE, None);
     let head_text = match head_text.strip_prefix('#') {
         Some(rest) if tight_hash => format!("#{}", rest.trim_start_matches([' ', '\t'])),
         _ => head_text,

@@ -237,7 +237,7 @@ fn lexing() {
 
 #[test]
 fn never_an_error_but_an_unterminated_comment() {
-    let ok = "@ ` \\ ) } ] ' \" x\n#else\n#endif\n#if\n";
+    let ok = "` \\ ) } ] ' \" x\n#else\n#endif\n#if\n";
     assert!(
         provider(Dialect::Cpp)
             .parse(&SourceFile::new("a.cc", 1, ok))
@@ -474,6 +474,11 @@ fn trailing_comments_directives_and_template_headers() {
     let define = fmt("#define  A(x)   \\\n  foo(x);   \\\n  bar(x);\n");
     assert!(define.starts_with("#define A(x)"), "{define}");
     assert!(define.lines().next().unwrap().ends_with('\\'), "{define}");
+    // a comment between the name and a body without parameters stays
+    assert_eq!(
+        fmt("#define A /*c*/  1 +   2\n#define B /*LINTED*/break;\n"),
+        "#define A /*c*/ 1 + 2\n#define B /*LINTED*/ break;\n"
+    );
     // a template header joins its declaration when that fits
     assert_eq!(
         fmt("template <class T>\nint f(T t);\n"),
@@ -1716,4 +1721,10 @@ fn a_lambda_brace_on_its_own_line_does_not_move_the_body_on_a_second_format() {
 fn an_operator_name_takes_no_space_before_its_parameters_inside_a_type_operator() {
     let src = "using A = decltype(operator co_await(x));\nusing B = decltype(y.operator co_await());\nbool c = noexcept(::operator new(0));\nusing D = A<decltype(operator co_await(x))>;\nvoid f() noexcept(noexcept(::operator new(0))) {}\n";
     assert_eq!(fmt(src), src);
+}
+
+#[test]
+fn a_stray_at_sign_outside_a_directive_is_a_parse_error() {
+    assert!(!lang_cpp::parse("@interface A\n@end\n", Dialect::C).errors.is_empty());
+    assert!(lang_cpp::parse("#define A @\nint x;\n", Dialect::C).errors.is_empty());
 }

@@ -60,8 +60,14 @@ pub fn provider(dialect: Dialect) -> ParserProvider {
         pattern_files: provider_api::pattern_files!(),
         families: &[],
     };
-    let provider =
-        ParserProvider::new(spec, move |file| parse_file(file, dialect)).with_format_parse();
+    let provider = ParserProvider::new(spec, move |file| parse_file(file, dialect))
+        .with_format_parse()
+        .with_foreign(&[(
+            "Objective-C",
+            "Objective-C is not supported",
+            &[r"(?m)^\s*@(interface|implementation|protocol|end|property|class|import)\b"],
+        )])
+        .with_lint_defaults(&[("unchecked-allocation", "off"), ("shift-overflow", "off")]);
     match dialect {
         Dialect::Cpp => provider,
         Dialect::C | Dialect::CFile => provider.with_dialect("c", "cpp"),

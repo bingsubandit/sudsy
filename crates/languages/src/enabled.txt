@@ -1,13 +1,13 @@
 lang-batch on
 lang-cmake on
-lang-cpp off
+lang-cpp on
 lang-csharp on
 lang-css on
 lang-dockerfile on
 lang-editorconfig on
 lang-gitignore on
 lang-go on
-lang-gradle off
+lang-gradle on
 lang-graphql on
 lang-hcl on
 lang-helm on
@@ -18,7 +18,7 @@ lang-js on
 lang-json on
 lang-kotlin on
 lang-makefile on
-lang-mako off
+lang-mako on
 lang-markdown on
 lang-php off
 lang-powershell on

@@ -62,7 +62,7 @@ pub fn format_file(
     options: &ResolvedOptions,
     directives: &DirectiveTable,
 ) -> Result<String, FileFormatError> {
-    if generated_skipped(provider, file, options) || other_host(provider, &file.id) {
+    if left_as_written(provider, file, options) {
         return Ok(file.text.clone());
     }
     // (the tree for formatting carries what only the layout reads)
@@ -78,6 +78,15 @@ pub fn format_file(
     };
     let parsed = crate::guard::parse(provider, file)?;
     format_parsed(provider, file, &parsed, options, directives)
+}
+
+/// Does the file stay as written: generated, or a template of a host the language does not format?
+fn left_as_written(
+    provider: &dyn LanguageProvider,
+    file: &SourceFile,
+    options: &ResolvedOptions,
+) -> bool {
+    generated_skipped(provider, file, options) || other_host(provider, &file.id)
 }
 
 /// Is the file a template of a host the language does not format (`LanguageProvider::format_hosts`)?
@@ -165,7 +174,7 @@ pub fn format_settled(
     directives: &DirectiveTable,
     embedder: Option<&dyn Embedder>,
 ) -> Result<(String, Option<SourceFile>), FileFormatError> {
-    if generated_skipped(provider, file, options) {
+    if left_as_written(provider, file, options) {
         return Ok((file.text.clone(), None));
     }
     if let Some(error) = blocking(&parsed.errors, &file.text) {

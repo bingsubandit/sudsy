@@ -77,9 +77,21 @@ impl NodeFormatter for YamlFormatter {
     }
 
     /// A block scalar that ends the file without a line break keeps its end: parsers differ on
-    /// whether the end of the input counts as the line break of `|` and `>`.
+    /// whether the end of the input counts as the line break of `|` and `>`. With `-` (strip) the
+    /// final break is no part of the value, so it is added.
     fn exact_end(&self, root: &SyntaxNode) -> bool {
         core_format::context::ends_unterminated_in(root, &[k::BLOCK_CONTENT])
+            && !std::iter::successors(root.last_token(), |t| t.prev_token())
+                .find(|t| t.kind() == k::BLOCK_CONTENT)
+                .and_then(|t| t.parent())
+                .and_then(|p| {
+                    p.children_with_tokens()
+                        .filter_map(|e| e.into_token())
+                        .find(|t| t.kind() == k::BLOCK_HEADER)
+                })
+                .is_some_and(|h| {
+                    crate::scalar::block_header(h.text()).chomp == crate::scalar::Chomp::Strip
+                })
     }
 
     fn comment_style(&self, options: &ResolvedOptions) -> CommentStyle {

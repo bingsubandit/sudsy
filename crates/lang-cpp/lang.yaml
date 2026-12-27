@@ -1,4 +1,4 @@
-enabled_by_default: false
+enabled_by_default: true
 vscode-languages: [c, cpp]
 options:
   - line_width: 80
@@ -327,5 +327,3 @@ options:
         relay: [Directive]
         relay_head: [ParenGroup]
 presets: [google, chromium, mozilla, webkit, gnu, microsoft, cppcheck]
-lint-defaults:
-  unchecked-allocation: warn

@@ -1,4 +1,4 @@
-enabled_by_default: false
+enabled_by_default: true
 vscode-languages: [mako]
 extensions: [mako]
 formatter: FORMAT
@@ -6,6 +6,13 @@ format-hosts: [html, htm, xhtml, xml, svg]
 embed-fill-glued: [Expression]
 embedded-rules:
   python: { no-wildcard-imports: error }
+  html:
+    {
+      no-duplicate-id: "off",
+      empty-title: "off",
+      attribute-allowed-values: "off",
+      no-missing-references: "off"
+    }
 parse: parser::parse_file
 rules: "&[]"
 families: "&[core_rules::blank_lines::FAMILY, core_rules::unique::FAMILY]"

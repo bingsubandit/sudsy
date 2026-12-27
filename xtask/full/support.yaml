@@ -298,10 +298,6 @@
         note: "line wrapping is not compared"
       }
     ]
-  lint:
-    [
-      { tool: cppcheck, name: Cppcheck }
-    ]
 - language: Ruby
   popularity: [{ name: Ruby, gh: 449257, so: 5.9 }]
   ids: [ruby]

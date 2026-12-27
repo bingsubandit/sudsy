@@ -7,7 +7,7 @@
 - A language is on by default only when it is Ready and has no open P0 or P1 bug (`enabled_by_default` in its `lang.yaml`); the others are skipped with one `note:` line that names them and the line to add, `languages: { php: on }` in `sudsy.yaml`. `languages:` also takes `off`, to turn off a language that is on. `sudsy init` lists the languages it found that are off by default and takes `--enable <language>`.
 - 38 languages now (36 in 0.0.4): 32 ready, 6 with early support. New with early support: Helm chart templates (`templates/**/*.yaml`, `.yml`, `.tpl`; Go template actions are laid out, the text between them stays as written, so the format cannot change meaning) and Rust (a hand-written parser for every edition, `*.rs`; the formatter leaves files as written for now).
 - C/C++ format matches clang-format on 80% of the files of the parity corpus; comment lists, directive lines in braced lists and `case` comments are laid out like clang-format.
-- PHP (88% of PHP-CS-Fixer on format, 36% of PHPStan on lint), Gradle, Mako and C/C++ stay "in progress" in the support table.
+- Gradle and Mako are on by default (format and lint). C and C++ are on by default for format only: their lint rules are off until you turn them on (`preset:cpp/cppcheck`). PHP (88% of PHP-CS-Fixer on format, 36% of PHPStan on lint) stays "in progress" and off.
 
 ### Format
 

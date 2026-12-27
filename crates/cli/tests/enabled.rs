@@ -198,3 +198,40 @@ fn init_enable_rejects_an_unknown_language_and_writes_nothing() {
     );
     assert!(!t.path().join("sudsy.yaml").exists());
 }
+
+#[test]
+fn c_and_cpp_format_by_default_without_lint_and_objective_c_is_left_alone() {
+    let t = tempfile::tempdir().unwrap();
+    let c = "int  main( ){ int top = 1 << 31;  return top; }\n";
+    let objc = "@interface Foo : NSObject\n@property (nonatomic) int y;\n@end\n";
+    write(t.path(), "a.c", c);
+    write(t.path(), "b.hpp", "class  A{ };\n");
+    write(t.path(), "o.h", objc);
+    let out = sudsy(t.path(), &["lint"]);
+    let text = String::from_utf8_lossy(&out.stdout).into_owned() + &stderr(&out);
+    assert_eq!(out.status.code(), Some(0), "{text}");
+    assert!(text.contains("no findings"), "{text}");
+    let out = sudsy(t.path(), &["format"]);
+    assert_eq!(out.status.code(), Some(0), "{}", stderr(&out));
+    assert_ne!(read(t.path(), "a.c"), c, "the C file is formatted");
+    assert_eq!(read(t.path(), "o.h"), objc, "the Objective-C header stays");
+    assert!(stderr(&out).contains("Objective-C"), "{}", stderr(&out));
+}
+
+#[test]
+fn gradle_and_mako_are_on_by_default_and_a_template_of_a_text_host_keeps_its_blanks() {
+    let t = tempfile::tempdir().unwrap();
+    write(t.path(), "build.gradle", "plugins {\nid 'java'\n}\n");
+    let blanks = "a\n\n\nb ${x}\n";
+    write(t.path(), "script.py.mako", blanks);
+    let page = "<html><title>${t}</title><p id=\"${i}\"></p><p id=\"${i}\"></p></html>\n";
+    write(t.path(), "page.mako", page);
+    let out = sudsy(t.path(), &["lint"]);
+    let text = String::from_utf8_lossy(&out.stdout).into_owned() + &stderr(&out);
+    assert!(!text.contains("empty-title"), "{text}");
+    assert!(!text.contains("no-duplicate-id"), "{text}");
+    let out = sudsy(t.path(), &["format"]);
+    assert_eq!(out.status.code(), Some(0), "{}", stderr(&out));
+    assert!(read(t.path(), "build.gradle").contains("    id 'java'"));
+    assert_eq!(read(t.path(), "script.py.mako"), blanks);
+}

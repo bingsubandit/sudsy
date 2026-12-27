@@ -30,7 +30,8 @@ type Rules = Rc<Vec<ActiveRule<'static>>>;
 /// The rules that are on for each embedded language of a file, activated once per language and
 /// only when a region of that language is looked at. A `no-lint` region runs only the rules its
 /// host names for the language ([`LanguageProvider::embedded_rules`]), at the host's level
-/// unless the language's config sets one.
+/// unless the language's config sets one; the levels the host names also stand for the rules of
+/// its lintable regions (`off` turns a rule off in that host only).
 pub(crate) struct EmbeddedRules<'h> {
     host: &'h dyn LanguageProvider,
     /// `(language, lint flag of the region, fragment flag, its rules)`.
@@ -59,11 +60,7 @@ impl<'h> EmbeddedRules<'h> {
         {
             return Ok(rules.clone());
         }
-        let named = if lint {
-            &[][..]
-        } else {
-            self.host.embedded_rules(language)
-        };
+        let named = self.host.embedded_rules(language);
         if !lint && named.is_empty() {
             let none = Rc::new(Vec::new());
             let entry = (language.to_string(), lint, fragment, none.clone());

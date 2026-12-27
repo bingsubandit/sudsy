@@ -416,7 +416,7 @@ fn limits(v: &Value) -> String {
 }
 
 /// `with` and the `embedded-rules` map of lang.yaml: per embedded language, the rules run in its
-/// `no-lint` regions and their levels (`LanguageProvider::embedded_rules`).
+/// `no-lint` regions and their levels (`off`: a rule that stays off in this host) (`LanguageProvider::embedded_rules`).
 fn with_embedded_rules(with: &str, v: &Value) -> String {
     let Some(map) = v.get("embedded-rules").and_then(Value::as_object) else {
         return with.to_string();
@@ -424,7 +424,8 @@ fn with_embedded_rules(with: &str, v: &Value) -> String {
     let level = |l: &Value| match l.as_str() {
         Some("error") => "Error",
         Some("warn") => "Warn",
-        other => panic!("embedded-rules: level `{other:?}` is not warn or error"),
+        Some("off") => "Off",
+        other => panic!("embedded-rules: level `{other:?}` is not off, warn or error"),
     };
     let languages = map.iter().map(|(language, rules)| {
         let rules = rules.as_object().into_iter().flatten();

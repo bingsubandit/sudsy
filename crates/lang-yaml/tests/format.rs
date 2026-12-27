@@ -329,6 +329,9 @@ fn a_block_scalar_at_the_end_of_a_file_gets_no_final_newline() {
     // Parsers differ on whether the end of the input is the line break of `|`; a newline added
     // there would change the value in those that say no.
     assert_eq!(fmt("a: |\n  x", &[]), "a: |\n  x");
+    // A strip block scalar has no final break in its value, so the file gets one.
+    assert_eq!(fmt("a: |-\n  x", &[]), "a: |-\n  x\n");
+    assert_eq!(fmt("a: |+\n  x", &[]), "a: |+\n  x");
     assert_eq!(fmt("a: >\n  x\n", &[]), "a: >\n  x\n");
     assert_eq!(fmt("a:   1", &[]), "a: 1\n");
 }

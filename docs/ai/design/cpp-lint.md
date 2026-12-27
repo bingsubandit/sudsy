@@ -1,6 +1,6 @@
 # C/C++ lint plan
 
-Reference tool: Cppcheck (user decision 2026-12-01). clang-tidy was measured and dropped: its no-config default is `clang-diagnostic-*`, 5,613 of 6,594 corpus files fail on missing headers ([../development/parity.md](../development/parity.md)). Catalog: [../parity/cppcheck.yaml](../parity/cppcheck.yaml). Leg: `scripts/parity.sh coverage cppcheck`, preset `cpp/cppcheck`.
+Reference tool: Cppcheck (user decision 2026-12-01). clang-tidy was measured and dropped: its no-config default is `clang-diagnostic-*`, 5,613 of 6,594 corpus files fail on missing headers ([../development/parity.md](../development/parity.md)). Catalog: [../parity/cppcheck.yaml](../parity/cppcheck.yaml). Leg: `scripts/parity.sh coverage cppcheck`, preset `cpp/cppcheck`. C and C++ are on by default for format only (user decision 2026-12-27): `lint-defaults` of `lang.yaml` turns every default-on rule off, the preset turns them on; the Cppcheck leg is not in `support.yaml`.
 
 ## Evidence
 
