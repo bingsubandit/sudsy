@@ -4136,7 +4136,7 @@
       "description": "Reports `+` and `-` inside `calc()` that lack whitespace on one or both sides (`calc(1px+2px)`), on the operator.",
       "example": {
         "config": null,
-        "fixed": "a {\n  width: calc(-#{$x} + 10px);\n  width: calc(10px + -#{$x});\n  width: calc(10px - -$x);\n  width: calc(10px  - #{$x});\n}\n",
+        "fixed": "a {\n  width: calc(-#{$x} + 10px);\n  width: calc(10px + -#{$x});\n  width: calc(10px - -$x);\n  width: calc(10px - #{$x});\n}\n",
         "input": "a {\n  width: calc(-#{$x} + 10px);\n  width: calc(10px + -#{$x});\n  width: calc(10px - -$x);\n  width: calc(10px -#{$x});\n}\n",
         "language": "css",
         "other_lines": [],
@@ -4224,7 +4224,7 @@
       "description": "Reports a `linear-gradient()` that starts with a side keyword (`top`, `left bottom`) instead of `to top` or an angle.",
       "example": {
         "config": null,
-        "fixed": "a {\n  width: calc(1px + 2px);\n  width: calc(1px  + 2px);\n  width: calc(1px +  2px);\n  width: calc(1px + 2px);\n  width: calc(1px*2);\n  width: calc(-1px + 2px);\n  width: calc((1px + 2px) * 3);\n  width: calc(var(--a) + 1px);\n  width: CALC(1px + 2px);\n  background: linear-gradient(top, red, blue);\n  background: linear-gradient(to top, red, blue);\n  background: linear-gradient(45deg, red, blue);\n  background: -webkit-linear-gradient(top, red, blue);\n  transform: translateX(1px) ROTATE(1deg);\n}\n",
+        "fixed": "a {\n  width: calc(1px + 2px);\n  width: calc(1px + 2px);\n  width: calc(1px + 2px);\n  width: calc(1px + 2px);\n  width: calc(1px*2);\n  width: calc(-1px + 2px);\n  width: calc((1px + 2px) * 3);\n  width: calc(var(--a) + 1px);\n  width: CALC(1px + 2px);\n  background: linear-gradient(top, red, blue);\n  background: linear-gradient(to top, red, blue);\n  background: linear-gradient(45deg, red, blue);\n  background: -webkit-linear-gradient(top, red, blue);\n  transform: translateX(1px) ROTATE(1deg);\n}\n",
         "input": "a {\n  width: calc(1px+2px);\n  width: calc(1px +2px);\n  width: calc(1px+ 2px);\n  width: calc(1px + 2px);\n  width: calc(1px*2);\n  width: calc(-1px + 2px);\n  width: calc((1px+2px) * 3);\n  width: calc(var(--a)+1px);\n  width: CALC(1px + 2px);\n  background: linear-gradient(top, red, blue);\n  background: linear-gradient(to top, red, blue);\n  background: linear-gradient(45deg, red, blue);\n  background: -webkit-linear-gradient(top, red, blue);\n  transform: translateX(1px) ROTATE(1deg);\n}\n",
         "language": "css",
         "other_lines": [
@@ -4271,7 +4271,7 @@
       "description": "Reports a function name with capitals (`RGB()`). Names such as `translateX` that are written in camel case in the specification keep theirs.",
       "example": {
         "config": null,
-        "fixed": "a {\n  width: calc(1px + 2px);\n  width: calc(1px  + 2px);\n  width: calc(1px +  2px);\n  width: calc(1px + 2px);\n  width: calc(1px*2);\n  width: calc(-1px + 2px);\n  width: calc((1px + 2px) * 3);\n  width: calc(var(--a) + 1px);\n  width: CALC(1px + 2px);\n  background: linear-gradient(top, red, blue);\n  background: linear-gradient(to top, red, blue);\n  background: linear-gradient(45deg, red, blue);\n  background: -webkit-linear-gradient(top, red, blue);\n  transform: translateX(1px) ROTATE(1deg);\n}\n",
+        "fixed": "a {\n  width: calc(1px + 2px);\n  width: calc(1px + 2px);\n  width: calc(1px + 2px);\n  width: calc(1px + 2px);\n  width: calc(1px*2);\n  width: calc(-1px + 2px);\n  width: calc((1px + 2px) * 3);\n  width: calc(var(--a) + 1px);\n  width: CALC(1px + 2px);\n  background: linear-gradient(top, red, blue);\n  background: linear-gradient(to top, red, blue);\n  background: linear-gradient(45deg, red, blue);\n  background: -webkit-linear-gradient(top, red, blue);\n  transform: translateX(1px) ROTATE(1deg);\n}\n",
         "input": "a {\n  width: calc(1px+2px);\n  width: calc(1px +2px);\n  width: calc(1px+ 2px);\n  width: calc(1px + 2px);\n  width: calc(1px*2);\n  width: calc(-1px + 2px);\n  width: calc((1px+2px) * 3);\n  width: calc(var(--a)+1px);\n  width: CALC(1px + 2px);\n  background: linear-gradient(top, red, blue);\n  background: linear-gradient(to top, red, blue);\n  background: linear-gradient(45deg, red, blue);\n  background: -webkit-linear-gradient(top, red, blue);\n  transform: translateX(1px) ROTATE(1deg);\n}\n",
         "language": "css",
         "other_lines": [
@@ -22521,7 +22521,8 @@
           27,
           29,
           33,
-          34
+          34,
+          35
         ],
         "spans": [
           {
@@ -22651,6 +22652,11 @@
             "column": 18,
             "length": 6,
             "line": 34
+          },
+          {
+            "column": 1,
+            "length": 33,
+            "line": 35
           }
         ]
       },
@@ -22770,7 +22776,8 @@
           27,
           29,
           33,
-          34
+          34,
+          35
         ],
         "spans": [
           {
@@ -22889,7 +22896,8 @@
           27,
           29,
           33,
-          34
+          34,
+          35
         ],
         "spans": [
           {
@@ -22990,7 +22998,8 @@
           25,
           27,
           29,
-          33
+          33,
+          35
         ],
         "spans": [
           {
@@ -23240,7 +23249,8 @@
           24,
           25,
           33,
-          34
+          34,
+          35
         ],
         "spans": [
           {
@@ -31635,8 +31645,8 @@
       "description": "Reports a double-quoted argument that holds `$@` or `${array[@]}` among other text, as in `\"files: $@\"`.",
       "example": {
         "config": null,
-        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
-        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "language": "shell",
         "other_lines": [
           1,
@@ -31648,9 +31658,10 @@
           13,
           15,
           17,
-          18,
-          21,
-          24
+          19,
+          20,
+          23,
+          26
         ],
         "spans": [
           {
@@ -31666,7 +31677,7 @@
           {
             "column": 9,
             "length": 10,
-            "line": 20
+            "line": 22
           }
         ]
       },
@@ -31696,8 +31707,8 @@
       "description": "Reports `$BASH_SOURCE`, `$FUNCNAME` and the other bash arrays used without a subscript.",
       "example": {
         "config": null,
-        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
-        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "language": "shell",
         "other_lines": [
           1,
@@ -31711,15 +31722,16 @@
           13,
           15,
           17,
-          18,
+          19,
           20,
-          21
+          22,
+          23
         ],
         "spans": [
           {
             "column": 7,
             "length": 9,
-            "line": 24
+            "line": 26
           }
         ]
       },
@@ -31749,8 +31761,8 @@
       "description": "Reports `var=value cmd \"$var\"`, where `$var` is used in the arguments of the command that the assignment is a prefix of.",
       "example": {
         "config": null,
-        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
-        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "language": "shell",
         "other_lines": [
           1,
@@ -31764,15 +31776,16 @@
           13,
           15,
           17,
-          18,
+          19,
           20,
-          24
+          22,
+          26
         ],
         "spans": [
           {
             "column": 11,
             "length": 2,
-            "line": 21
+            "line": 23
           }
         ]
       },
@@ -31808,8 +31821,8 @@
       "description": "Reports a command prefix `var= cmd`, at the start of the command.",
       "example": {
         "config": null,
-        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
-        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "language": "shell",
         "other_lines": [
           1,
@@ -31822,10 +31835,11 @@
           13,
           15,
           17,
-          18,
+          19,
           20,
-          21,
-          24
+          22,
+          23,
+          26
         ],
         "spans": [
           {
@@ -31978,11 +31992,11 @@
     {
       "category": "suspicious",
       "default_level": "off",
-      "description": "Reports a command substitution that only runs `echo` on words, as in `$(echo $a $b)`.",
+      "description": "Reports a command substitution that only runs `echo` on words, as in `$(echo $a $b)` or `$(echo \"$a\")`; an option of `echo` (`-n`) is not reported.",
       "example": {
         "config": null,
-        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
-        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "language": "shell",
         "other_lines": [
           1,
@@ -31994,17 +32008,22 @@
           8,
           11,
           13,
-          17,
-          18,
+          19,
           20,
-          21,
-          24
+          22,
+          23,
+          26
         ],
         "spans": [
           {
             "column": 3,
             "length": 10,
             "line": 15
+          },
+          {
+            "column": 3,
+            "length": 13,
+            "line": 17
           }
         ]
       },
@@ -32034,8 +32053,8 @@
       "description": "Reports an `eval` whose argument expands an array with `[@]`.",
       "example": {
         "config": null,
-        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
-        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "language": "shell",
         "other_lines": [
           1,
@@ -32049,15 +32068,16 @@
           13,
           15,
           17,
-          18,
-          21,
-          24
+          19,
+          20,
+          23,
+          26
         ],
         "spans": [
           {
             "column": 9,
             "length": 10,
-            "line": 20
+            "line": 22
           }
         ]
       },
@@ -32193,8 +32213,8 @@
       "description": "Reports a `for` loop over the output of `cat`, `sort`, `sed`, `head` or `tail`.",
       "example": {
         "config": null,
-        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
-        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "language": "shell",
         "other_lines": [
           1,
@@ -32208,15 +32228,16 @@
           13,
           15,
           17,
-          20,
-          21,
-          24
+          19,
+          22,
+          23,
+          26
         ],
         "spans": [
           {
             "column": 1,
             "length": 32,
-            "line": 18
+            "line": 20
           }
         ]
       },
@@ -32682,8 +32703,8 @@
       "description": "Reports an unquoted `$var` or `${var}` among the elements of an array assignment, as in `arr=($x y)`.",
       "example": {
         "config": null,
-        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
-        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "language": "shell",
         "other_lines": [
           1,
@@ -32695,10 +32716,11 @@
           13,
           15,
           17,
-          18,
+          19,
           20,
-          21,
-          24
+          22,
+          23,
+          26
         ],
         "spans": [
           {
@@ -32851,8 +32873,8 @@
       "description": "Reports a word made of two double-quoted strings with unquoted text between them, where a quoted part has a blank, as in `\"say \"hi\" now\"`.",
       "example": {
         "config": null,
-        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
-        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "language": "shell",
         "other_lines": [
           2,
@@ -32865,10 +32887,11 @@
           13,
           15,
           17,
-          18,
+          19,
           20,
-          21,
-          24
+          22,
+          23,
+          26
         ],
         "spans": [
           {
@@ -33090,8 +33113,8 @@
       "description": "Reports an unquoted `$(...)` among the elements of an array assignment, as in `arr=($(cmd))`.",
       "example": {
         "config": null,
-        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
-        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "language": "shell",
         "other_lines": [
           1,
@@ -33104,10 +33127,11 @@
           13,
           15,
           17,
-          18,
+          19,
           20,
-          21,
-          24
+          22,
+          23,
+          26
         ],
         "spans": [
           {
@@ -33239,8 +33263,8 @@
       "description": "Reports a `[[ ]]` or `[ -n ]` / `[ -z ]` test of the output of a pipeline or command that ends in `grep`.",
       "example": {
         "config": null,
-        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
-        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "language": "shell",
         "other_lines": [
           1,
@@ -33253,16 +33277,17 @@
           11,
           13,
           15,
-          18,
+          17,
           20,
-          21,
-          24
+          22,
+          23,
+          26
         ],
         "spans": [
           {
             "column": 1,
             "length": 20,
-            "line": 17
+            "line": 19
           }
         ]
       },
@@ -33448,8 +33473,8 @@
       "description": "Reports a `==`, `!=` or `=` in `[[ ]]` whose right side is an unquoted expansion.",
       "example": {
         "config": null,
-        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
-        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "language": "shell",
         "other_lines": [
           1,
@@ -33462,10 +33487,11 @@
           11,
           15,
           17,
-          18,
+          19,
           20,
-          21,
-          24
+          22,
+          23,
+          26
         ],
         "spans": [
           {
@@ -33501,8 +33527,8 @@
       "description": "Reports `unset name[i]` with an unquoted subscript.",
       "example": {
         "config": null,
-        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
-        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "fixed": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo \"$y\")\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
+        "input": "a=\"x \"\\\"\"$v\"\\\"\" y\"\nd=($(cmd \"$a\"))\nl+=($dl)\nx=($dl \"q\" \"$m\")\nflunk \"failed: $@\"\necho \"a ${s[@]} b\"\necho \"$@\" \"${s[@]}\"\nPGHOST= psql\nIFS= read -r line\nPGHOST=db psql\nunset words[0]\nunset \"words[0]\"\n[[ $a == $b ]]\n[[ $a == \"$b\" ]]\nx=$(echo $y)\nx=$(echo \"a\" | tr a b)\nx=$(echo \"a b\")\nx=$(echo -n a)\n[[ $(ps | grep x) ]]\nfor l in $(cat file); do :; done\nfor l in \"$@\"; do :; done\neval \"f ${args[@]}\"\nA=1 echo \"$A\"\nA=1 cmd \"$B\"\nA=1 cmd \"$A_\"\necho \"$FUNCNAME\" \"${FUNCNAME[0]}\"\n",
         "language": "shell",
         "other_lines": [
           1,
@@ -33515,10 +33541,11 @@
           13,
           15,
           17,
-          18,
+          19,
           20,
-          21,
-          24
+          22,
+          23,
+          26
         ],
         "spans": [
           {
@@ -38486,7 +38513,7 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><title>x</title></head>\n<body>\n<P CLASS=\"a\" id = \"b\" title='c' data-x=d>x</P>\n<a href=\"x\"class=\"y\">t</a>\n<p title='say \"hi\"' style=\"color: red\">ok</p>\n<p style=\"display: none\">ok</p>\n<br/>\n<br>\n<div />\n<svg viewBox=\"0 0 1 1\"><linearGradient gradientUnits=\"x\"></linearGradient></svg>\n</body>\n</html>\n",
+        "input": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><title>x</title></head>\n<body>\n<P CLASS=\"a\" id = \"b\" title='c' data-x=d>x</P>\n<a href=\"x\"class=\"y\">t</a>\n<p title='say \"hi\"' style=\"color: red\">ok</p>\n<p style=\"display: none\">ok</p>\n<br/>\n<br>\n<div />\n<svg viewBox=\"0 0 1 1\"><linearGradient gradientUnits=\"x\"></linearGradient><use href=\"#a\" /></svg>\n</body>\n</html>\n",
         "language": "html",
         "other_lines": [
           6,
@@ -38539,7 +38566,7 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><title>x</title></head>\n<body>\n<P CLASS=\"a\" id = \"b\" title='c' data-x=d>x</P>\n<a href=\"x\"class=\"y\">t</a>\n<p title='say \"hi\"' style=\"color: red\">ok</p>\n<p style=\"display: none\">ok</p>\n<br/>\n<br>\n<div />\n<svg viewBox=\"0 0 1 1\"><linearGradient gradientUnits=\"x\"></linearGradient></svg>\n</body>\n</html>\n",
+        "input": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><title>x</title></head>\n<body>\n<P CLASS=\"a\" id = \"b\" title='c' data-x=d>x</P>\n<a href=\"x\"class=\"y\">t</a>\n<p title='say \"hi\"' style=\"color: red\">ok</p>\n<p style=\"display: none\">ok</p>\n<br/>\n<br>\n<div />\n<svg viewBox=\"0 0 1 1\"><linearGradient gradientUnits=\"x\"></linearGradient><use href=\"#a\" /></svg>\n</body>\n</html>\n",
         "language": "html",
         "other_lines": [
           6,
@@ -38646,7 +38673,7 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><title>x</title></head>\n<body>\n<P CLASS=\"a\" id = \"b\" title='c' data-x=d>x</P>\n<a href=\"x\"class=\"y\">t</a>\n<p title='say \"hi\"' style=\"color: red\">ok</p>\n<p style=\"display: none\">ok</p>\n<br/>\n<br>\n<div />\n<svg viewBox=\"0 0 1 1\"><linearGradient gradientUnits=\"x\"></linearGradient></svg>\n</body>\n</html>\n",
+        "input": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><title>x</title></head>\n<body>\n<P CLASS=\"a\" id = \"b\" title='c' data-x=d>x</P>\n<a href=\"x\"class=\"y\">t</a>\n<p title='say \"hi\"' style=\"color: red\">ok</p>\n<p style=\"display: none\">ok</p>\n<br/>\n<br>\n<div />\n<svg viewBox=\"0 0 1 1\"><linearGradient gradientUnits=\"x\"></linearGradient><use href=\"#a\" /></svg>\n</body>\n</html>\n",
         "language": "html",
         "other_lines": [
           6,
@@ -38726,7 +38753,7 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><title>x</title></head>\n<body>\n<P CLASS=\"a\" id = \"b\" title='c' data-x=d>x</P>\n<a href=\"x\"class=\"y\">t</a>\n<p title='say \"hi\"' style=\"color: red\">ok</p>\n<p style=\"display: none\">ok</p>\n<br/>\n<br>\n<div />\n<svg viewBox=\"0 0 1 1\"><linearGradient gradientUnits=\"x\"></linearGradient></svg>\n</body>\n</html>\n",
+        "input": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><title>x</title></head>\n<body>\n<P CLASS=\"a\" id = \"b\" title='c' data-x=d>x</P>\n<a href=\"x\"class=\"y\">t</a>\n<p title='say \"hi\"' style=\"color: red\">ok</p>\n<p style=\"display: none\">ok</p>\n<br/>\n<br>\n<div />\n<svg viewBox=\"0 0 1 1\"><linearGradient gradientUnits=\"x\"></linearGradient><use href=\"#a\" /></svg>\n</body>\n</html>\n",
         "language": "html",
         "other_lines": [
           5,
@@ -39354,7 +39381,7 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><title>x</title></head>\n<body>\n<P CLASS=\"a\" id = \"b\" title='c' data-x=d>x</P>\n<a href=\"x\"class=\"y\">t</a>\n<p title='say \"hi\"' style=\"color: red\">ok</p>\n<p style=\"display: none\">ok</p>\n<br/>\n<br>\n<div />\n<svg viewBox=\"0 0 1 1\"><linearGradient gradientUnits=\"x\"></linearGradient></svg>\n</body>\n</html>\n",
+        "input": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><title>x</title></head>\n<body>\n<P CLASS=\"a\" id = \"b\" title='c' data-x=d>x</P>\n<a href=\"x\"class=\"y\">t</a>\n<p title='say \"hi\"' style=\"color: red\">ok</p>\n<p style=\"display: none\">ok</p>\n<br/>\n<br>\n<div />\n<svg viewBox=\"0 0 1 1\"><linearGradient gradientUnits=\"x\"></linearGradient><use href=\"#a\" /></svg>\n</body>\n</html>\n",
         "language": "html",
         "other_lines": [
           6,
@@ -40103,7 +40130,7 @@
     {
       "category": "correctness",
       "default_level": "off",
-      "description": "Reports a heading that breaks the outline of the document: the first heading is not an `<h1>`, a level is skipped going down (`<h1>` then `<h3>`), or the page has more than one `<h1>` (each one is reported).",
+      "description": "Reports a heading that breaks the outline of the document: the first heading is not an `<h1>`, a level is skipped going down (`<h1>` then `<h3>`), or the page has more than one `<h1>` (the second and later ones are reported).",
       "example": {
         "config": null,
         "fixed": null,
@@ -40118,11 +40145,6 @@
             "column": 2,
             "length": 2,
             "line": 9
-          },
-          {
-            "column": 2,
-            "length": 2,
-            "line": 10
           },
           {
             "column": 2,
@@ -40144,7 +40166,14 @@
         "svelte",
         "vue"
       ],
-      "options": [],
+      "options": [
+        {
+          "default": false,
+          "description": "Report the first `<h1>` too once the page has a second one, not only the second and later ones.",
+          "name": "first_h1_counts",
+          "type": "bool"
+        }
+      ],
       "presets": [
         "html/html-eslint-recommended"
       ],
@@ -40668,7 +40697,6 @@
         "other_lines": [
           5,
           9,
-          10,
           11,
           13
         ],
@@ -40772,7 +40800,6 @@
         "other_lines": [
           4,
           9,
-          10,
           11,
           13
         ],
@@ -42513,7 +42540,7 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><title>x</title></head>\n<body>\n<P CLASS=\"a\" id = \"b\" title='c' data-x=d>x</P>\n<a href=\"x\"class=\"y\">t</a>\n<p title='say \"hi\"' style=\"color: red\">ok</p>\n<p style=\"display: none\">ok</p>\n<br/>\n<br>\n<div />\n<svg viewBox=\"0 0 1 1\"><linearGradient gradientUnits=\"x\"></linearGradient></svg>\n</body>\n</html>\n",
+        "input": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><title>x</title></head>\n<body>\n<P CLASS=\"a\" id = \"b\" title='c' data-x=d>x</P>\n<a href=\"x\"class=\"y\">t</a>\n<p title='say \"hi\"' style=\"color: red\">ok</p>\n<p style=\"display: none\">ok</p>\n<br/>\n<br>\n<div />\n<svg viewBox=\"0 0 1 1\"><linearGradient gradientUnits=\"x\"></linearGradient><use href=\"#a\" /></svg>\n</body>\n</html>\n",
         "language": "html",
         "other_lines": [
           5,
@@ -43108,11 +43135,11 @@
     {
       "category": "correctness",
       "default_level": "off",
-      "description": "Reports an element that is self-closed with `/>` and is not a void element (`<div />`). Void elements (see `void-style`), `<svg>` and `<math>` are not reported, and neither is anything in `.vue`, `.svelte` and `*.component.html` files, where a component may be self-closed.",
+      "description": "Reports an element that is self-closed with `/>` and is not a void element (`<div />`). Void elements (see `void-style`), `<svg>` and `<math>` and everything inside them are not reported, and neither is anything in `.vue`, `.svelte` and `*.component.html` files, where a component may be self-closed.",
       "example": {
         "config": null,
         "fixed": null,
-        "input": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><title>x</title></head>\n<body>\n<P CLASS=\"a\" id = \"b\" title='c' data-x=d>x</P>\n<a href=\"x\"class=\"y\">t</a>\n<p title='say \"hi\"' style=\"color: red\">ok</p>\n<p style=\"display: none\">ok</p>\n<br/>\n<br>\n<div />\n<svg viewBox=\"0 0 1 1\"><linearGradient gradientUnits=\"x\"></linearGradient></svg>\n</body>\n</html>\n",
+        "input": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><title>x</title></head>\n<body>\n<P CLASS=\"a\" id = \"b\" title='c' data-x=d>x</P>\n<a href=\"x\"class=\"y\">t</a>\n<p title='say \"hi\"' style=\"color: red\">ok</p>\n<p style=\"display: none\">ok</p>\n<br/>\n<br>\n<div />\n<svg viewBox=\"0 0 1 1\"><linearGradient gradientUnits=\"x\"></linearGradient><use href=\"#a\" /></svg>\n</body>\n</html>\n",
         "language": "html",
         "other_lines": [
           5,
@@ -43823,10 +43850,10 @@
     {
       "category": "correctness",
       "default_level": "warn",
-      "description": "Reports an end tag of a void element (`</br>`, `</img>`). A name in PascalCase (`</Input>`) is a component of Vue or Svelte and is not reported.",
+      "description": "Reports an end tag of a void element (`</br>`, `</img>`). A name in PascalCase (`</Input>`) in a `.vue`, `.svelte` or `*.component.html` file is a component and is not reported.",
       "example": {
         "config": null,
-        "fixed": "<!DOCTYPE html>\n<title>x</title>\n<br>\n<p>x</p>\n<Input></Input>\n",
+        "fixed": "<!DOCTYPE html>\n<title>x</title>\n<br>\n<p>x</p>\n<Input>\n",
         "input": "<!DOCTYPE html>\n<title>x</title>\n<br></br>\n<p>x</p>\n<Input></Input>\n",
         "language": "html",
         "other_lines": [],
@@ -43835,6 +43862,11 @@
             "column": 5,
             "length": 5,
             "line": 3
+          },
+          {
+            "column": 8,
+            "length": 8,
+            "line": 5
           }
         ]
       },
@@ -46084,7 +46116,7 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><title>x</title></head>\n<body>\n<P CLASS=\"a\" id = \"b\" title='c' data-x=d>x</P>\n<a href=\"x\"class=\"y\">t</a>\n<p title='say \"hi\"' style=\"color: red\">ok</p>\n<p style=\"display: none\">ok</p>\n<br/>\n<br>\n<div />\n<svg viewBox=\"0 0 1 1\"><linearGradient gradientUnits=\"x\"></linearGradient></svg>\n</body>\n</html>\n",
+        "input": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><title>x</title></head>\n<body>\n<P CLASS=\"a\" id = \"b\" title='c' data-x=d>x</P>\n<a href=\"x\"class=\"y\">t</a>\n<p title='say \"hi\"' style=\"color: red\">ok</p>\n<p style=\"display: none\">ok</p>\n<br/>\n<br>\n<div />\n<svg viewBox=\"0 0 1 1\"><linearGradient gradientUnits=\"x\"></linearGradient><use href=\"#a\" /></svg>\n</body>\n</html>\n",
         "language": "html",
         "other_lines": [
           5,
@@ -49506,7 +49538,7 @@
       "example": {
         "config": null,
         "fixed": null,
-        "input": "function F {\n    $unused = 1\n    $read = 2\n    \"$read\"\n    $member = @{}\n    $member.x = 1\n    $list = @(1)\n    $list[0] = 2\n    $a, $b = 1, 2\n    $script:s = 1\n    $ErrorActionPreference = 'Stop'\n    $count = 1\n    $count++\n    $block = 1\n    $f = { $block }\n    & $f\n    $Mixed = 1\n    \"$mixed\"\n    ${with space} = 1\n    ${with space}\n    $q = 1\n    $script:t = $q\n    $splat = @{}\n    Get-Item @splat\n    $u = 1\n}\n",
+        "input": "function F {\n    $unused = 1\n    $read = 2\n    \"$read\"\n    $member = @{}\n    $member.x = 1\n    $list = @(1)\n    $list[0] = 2\n    $a, $b = 1, 2\n    $script:s = 1\n    $ErrorActionPreference = 'Stop'\n    $count = 1\n    $count++\n    $block = 1\n    $f = { $block }\n    & $f\n    $Mixed = 1\n    \"$mixed\"\n    ${with space} = 1\n    ${with space}\n    $q = 1\n    $script:t = $q\n    $splat = @{}\n    Get-Item @splat\n    $u = 1\n    # a comment before the assignment\n    $v = 1\n}\n",
         "language": "powershell",
         "other_lines": [],
         "spans": [
@@ -49519,6 +49551,11 @@
             "column": 5,
             "length": 2,
             "line": 25
+          },
+          {
+            "column": 5,
+            "length": 2,
+            "line": 27
           }
         ]
       },

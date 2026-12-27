@@ -4,7 +4,42 @@ differences:
   windows-run-powershell: "choice  the file has a `SHELL` line that starts powershell on a Windows base image: its RUN lines run under PowerShell, hadolint parses them as sh"
   rm-fr: "choice  `rm -fr /var/lib/apt/lists` counts as the cleanup (hadolint accepts only the flag order `-rf`)"
   user-variable: gap  a variable as the user is accepted whether or not an ARG defines it (hadolint reports it)
+  secret-looking-name: gap  a name that only contains a secret-looking word (`GOPRIVATE`, `USERNAME`) is not reported by no-secret-in-env; hadolint reports it
+  gem-flag-argument: gap  `gem install --no-document rails` is not reported by gem-pin-versions; hadolint reads the package as the argument of the flag and skips it
+  npm-short-alias: gap  `npm i express` is reported by npm-pin-versions; hadolint checks only `npm install` and `npm add`
+  registry-port-tag: "gap  hadolint cannot parse a `FROM` image with a registry port and a tag (`localhost:5000/img:1`) and reports only the syntax error; Sudsy lints the file"
 files:
+  false-positives/cases hadolint:no-secret-in-env 7: secret-looking-name
+  false-positives/cases hadolint:no-secret-in-env 8: secret-looking-name
+  false-positives/cases hadolint:no-secret-in-env 9: secret-looking-name
+  false-positives/cases.fixed hadolint:no-secret-in-env 7: secret-looking-name
+  false-positives/cases.fixed hadolint:no-secret-in-env 8: secret-looking-name
+  false-positives/cases.fixed hadolint:no-secret-in-env 9: secret-looking-name
+  instructions/cases hadolint:no-secret-in-env 32: secret-looking-name
+  instructions/cases hadolint:numeric-user-id 27: user-variable
+  instructions/cases.unsafe hadolint:no-secret-in-env 32: secret-looking-name
+  instructions/cases.unsafe hadolint:numeric-user-id 27: user-variable
+  pip-npm-gem-go/cases sudsy:gem-pin-versions 17: gem-flag-argument
+  pip-npm-gem-go/cases sudsy:npm-pin-versions 14: npm-short-alias
+  run-stage/cases.unsafe hadolint:delete-apt-lists 31: rm-fr
+  stages/cases sudsy:copy-from-own-stage 30: registry-port-tag
+  stages/cases sudsy:copy-from-unknown-stage 16: registry-port-tag
+  stages/cases sudsy:copy-from-unknown-stage 19: registry-port-tag
+  stages/cases sudsy:duplicate-stage-name 5: registry-port-tag
+  stages/cases sudsy:duplicate-stage-name 7: registry-port-tag
+  stages/cases sudsy:json-cmd-entrypoint 27: registry-port-tag
+  stages/cases sudsy:json-cmd-entrypoint 28: registry-port-tag
+  stages/cases sudsy:last-user-not-root 14: registry-port-tag
+  stages/cases sudsy:last-user-not-root 33: registry-port-tag
+  stages/cases sudsy:numeric-user-id 12: registry-port-tag
+  stages/cases sudsy:numeric-user-id 13: registry-port-tag
+  stages/cases sudsy:numeric-user-id 31: registry-port-tag
+  stages/cases sudsy:numeric-user-id 33: registry-port-tag
+  stages/cases sudsy:single-cmd 24: registry-port-tag
+  stages/cases sudsy:single-entrypoint 26: registry-port-tag
+  stages/cases sudsy:single-healthcheck 28: registry-port-tag
+  stages/cases sudsy:untagged-base-image 1: registry-port-tag
+  stages/cases sudsy:untagged-base-image 9: registry-port-tag
   run-stage/cases hadolint:delete-apt-lists 29: rm-fr
   dockerfile/dotnet-docker/samples/AspNetCoreRazorApp/Dockerfile.windowsservercore-iis hadolint:SC1072 7: windows-run-escape
   dockerfile/dotnet-docker/src/aspnet/10.0/nanoserver-ltsc2022/amd64/Dockerfile hadolint:SC1072 9: windows-run-escape
@@ -45,7 +80,6 @@ files:
   dockerfile/python/3.15/windows/windowsservercore-ltsc2025/Dockerfile hadolint:SC1065 17: windows-run-powershell
   dockerfile/python/3.16-rc/windows/windowsservercore-ltsc2022/Dockerfile hadolint:SC1065 21: windows-run-powershell
   dockerfile/python/3.16-rc/windows/windowsservercore-ltsc2025/Dockerfile hadolint:SC1065 21: windows-run-powershell
-  instructions/cases hadolint:numeric-user-id 26: user-variable
 intentional:
   windows-run-busybox: tool-wrong
   windows-run-escape: tool-wrong

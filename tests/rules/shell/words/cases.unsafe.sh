@@ -14,6 +14,8 @@ unset "words[0]"
 [[ $a == "$b" ]]
 x=$(echo "$y")
 x=$(echo "a" | tr a b)
+x=$(echo "a b")
+x=$(echo -n a)
 [[ $(ps | grep x) ]]
 for l in $(cat file); do :; done
 for l in "$@"; do :; done

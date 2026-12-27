@@ -1,7 +1,17 @@
 differences:
   script-self-closed: "gap  `<script />` does not parse (the element swallows the rest of the file): the parser's `syntax-error` is the only finding, html-validate also reports `no-self-closing` and `require-sri`"
   aria-hidden: "gap  html-validate skips what is inside an `aria-hidden` element; `input-missing-label` does not"
+  template-placeholders: "gap  a template action (`{{ a }}`, `{{ if x }}`) in an id, a class or between attributes is skipped by Sudsy; html-validate compares the raw text, so a repeated `id=\"{{ a }}\"`, class or the `{{` `if` `}}` words read as attribute names are repeats"
+  blank-id-repeat: "gap  a repeated empty id is reported by Sudsy (valid-id covers it in html-validate, which skips it); a repeated id of blanks only is skipped by Sudsy (a template expression blanked out stands for an unknown name), html-validate reports it"
 files:
+  no-duplicate-class/templates html-validate:no-duplicate-class 1: template-placeholders
+  no-duplicate-keys/templates html-validate:no-duplicate-keys 1: template-placeholders
+  no-duplicate-keys/templates html-validate:no-duplicate-keys 3: template-placeholders
+  no-duplicate-keys/templates.unsafe html-validate:no-duplicate-keys 1: template-placeholders
+  no-duplicate-keys/templates.unsafe html-validate:no-duplicate-keys 3: template-placeholders
+  placeholders/ids html-validate:no-duplicate-id 4: template-placeholders
+  structure/document html-validate:no-duplicate-id 14: blank-id-repeat
+  structure/document sudsy:no-duplicate-id 12: blank-id-repeat
   syntax-error/script-self-closed html-validate:no-self-closing 3: script-self-closed
   syntax-error/script-self-closed html-validate:require-sri 3: script-self-closed
   accessibility/elements sudsy:input-missing-label 14: aria-hidden

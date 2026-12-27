@@ -18,6 +18,7 @@ use crate::dom;
 use crate::generated::kind as k;
 use crate::meta;
 use core_rules::heading_outline::{self, Outline, Several};
+use core_rules::options::{Check, Opt, OptionDecl};
 use core_rules::unique::Repeats;
 use core_rules::{FileContext, Rule, RuleContext, rule};
 use core_syntax::{SyntaxNode, SyntaxNodeExt, TextRange, TextSize};
@@ -154,9 +155,16 @@ rule! {
 const OUTLINE: Outline = Outline {
     first_is_top: true,
     skips: true,
-    several: Several::All,
+    several: Several::Later,
     label: |n| format!("<h{n}>"),
     many: "more than one `<h1></h1>` on the page",
+};
+
+const FIRST_H1_COUNTS: OptionDecl = OptionDecl {
+    name: "first_h1_counts",
+    default: Opt::Bool(false),
+    check: Check::Any,
+    description: "Report the first `<h1>` too once the page has a second one, not only the second and later ones.",
 };
 
 rule! {
@@ -166,12 +174,13 @@ rule! {
         default: Off,
         description: "Reports a heading that breaks the outline of the document: the first heading is \
               not an `<h1>`, a level is skipped going down (`<h1>` then `<h3>`), or the page has \
-              more than one `<h1>` (each one is reported).",
+              more than one `<h1>` (the second and later ones are reported).",
         why: "Headings make the table of contents that screen reader users and search engines \
               build. A skipped level suggests a section that is missing, and several `<h1>` \
               leave the main topic unclear.\n\
               To fix, use the level that follows the one above, and style the size with CSS.",
         example: "<h1>A</h1><h3>B</h3>   // reported at the `<h3>`",
+        options: [FIRST_H1_COUNTS],
     }
 
     fn check_file(&self, file: &FileContext<'_>, ctx: &mut RuleContext<'_>) {
@@ -181,7 +190,8 @@ rule! {
                 [b'h', d @ b'1'..=b'6'] => Some(((d - b'0') as usize, range)),
                 _ => None,
             });
-        heading_outline::check(headings, &OUTLINE, ctx);
+        let several = if ctx.options.bool("first_h1_counts") { Several::All } else { Several::Later };
+        heading_outline::check(headings, &Outline { several, ..OUTLINE }, ctx);
     }
 }
 

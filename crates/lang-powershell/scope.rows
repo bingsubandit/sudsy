@@ -7,7 +7,7 @@ bare
 methods ScriptBlock Program
 // A function that reads `$PSBoundParameters` may hand every parameter on.
 dynamic psboundparameters
-conventions null erroractionpreference warningpreference verbosepreference debugpreference informationpreference progresspreference confirmpreference whatifpreference
+conventions null input stacktrace erroractionpreference warningpreference verbosepreference debugpreference informationpreference progresspreference confirmpreference whatifpreference
 Program var-scope
 Function var-scope
 ScriptBlock var-scope

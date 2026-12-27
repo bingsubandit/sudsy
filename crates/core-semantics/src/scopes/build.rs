@@ -869,7 +869,7 @@ fn access(
     match flow {
         Flow::Write => (Access::WRITE, false),
         Flow::ReadWrite => (rw, false),
-        Flow::Assign(plain) if op_text == Some(*plain) && !table.target_is_read(node) => {
+        Flow::Assign(plain) if op_text == Some(*plain) && !table.target_is_read(node, grammar) => {
             (Access::WRITE, false)
         }
         Flow::Assign(_) => (rw, false),

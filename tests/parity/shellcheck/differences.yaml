@@ -1,3 +1,43 @@
+differences:
+  read-target-unused: "gap  an operand of `read` counts as a use of the variable for Sudsy; shellcheck reports a variable that only `read` sets and nothing reads"
+  unused-each-binding: "gap  Sudsy reports every assignment of a variable nothing reads (each `for f in` of a file); shellcheck reports the last one"
+  append-is-use: "gap  Sudsy reports a variable that is only appended to (`l+=(...)`) and never read; shellcheck counts the append as a read"
+  uppercase-unassigned: "gap  shellcheck reports an upper case name that is read and never assigned (`A=1 cmd \"$A\"`) unless it is a known environment name; Sudsy leaves every upper case name alone"
+  test-guarded-variable: "gap  shellcheck does not report a variable that a `-z` or `-n` test reads anywhere in the file; Sudsy reports its reads where nothing assigns it"
+files:
+  commands/cases shellcheck:unused-variable 12: read-target-unused
+  commands/cases.unsafe shellcheck:unused-variable 12: read-target-unused
+  loops-and-tests/cases sudsy:unassigned-variable 3: test-guarded-variable
+  loops-and-tests/cases sudsy:unused-variable 10: unused-each-binding
+  loops-and-tests/cases sudsy:unused-variable 11: unused-each-binding
+  loops-and-tests/cases sudsy:unused-variable 12: unused-each-binding
+  loops-and-tests/cases.unsafe sudsy:unassigned-variable 3: test-guarded-variable
+  loops-and-tests/cases.unsafe sudsy:unused-variable 10: unused-each-binding
+  loops-and-tests/cases.unsafe sudsy:unused-variable 11: unused-each-binding
+  loops-and-tests/cases.unsafe sudsy:unused-variable 12: unused-each-binding
+  scope/cases shellcheck:unused-variable 9: read-target-unused
+  words/cases shellcheck:unassigned-variable 23: uppercase-unassigned
+  words/cases shellcheck:unused-variable 9: read-target-unused
+  words/cases sudsy:unused-variable 3: append-is-use
+  words/cases sudsy:unused-variable 4: unused-each-binding
+  words/cases sudsy:unused-variable 15: unused-each-binding
+  words/cases.unsafe shellcheck:unassigned-variable 23: uppercase-unassigned
+  words/cases.unsafe shellcheck:unused-variable 9: read-target-unused
+  words/cases.unsafe sudsy:unused-variable 3: append-is-use
+  words/cases.unsafe sudsy:unused-variable 4: unused-each-binding
+  words/cases.unsafe sudsy:unused-variable 15: unused-each-binding
+  words/cases shellcheck:unassigned-variable 24: uppercase-unassigned
+  words/cases shellcheck:unassigned-variable 25: uppercase-unassigned
+  words/cases sudsy:unused-variable 16: unused-each-binding
+  words/cases sudsy:unused-variable 17: unused-each-binding
+  words/cases sudsy:unused-variable 20: unused-each-binding
+  words/cases sudsy:unused-variable 21: unused-each-binding
+  words/cases.unsafe shellcheck:unassigned-variable 24: uppercase-unassigned
+  words/cases.unsafe shellcheck:unassigned-variable 25: uppercase-unassigned
+  words/cases.unsafe sudsy:unused-variable 16: unused-each-binding
+  words/cases.unsafe sudsy:unused-variable 17: unused-each-binding
+  words/cases.unsafe sudsy:unused-variable 20: unused-each-binding
+  words/cases.unsafe sudsy:unused-variable 21: unused-each-binding
 target: 86.6
 measured: {covered: 201, total: 232, main: '7514c1f3'}  # of the target; `main`: the origin/main commit the measured tree is based on
 missed:  # rule -> findings that count as missing, layout left after `sudsy format` included; covered + these = total (COVERAGE_WRITE=1 scripts/parity.sh coverage <tool> writes both)

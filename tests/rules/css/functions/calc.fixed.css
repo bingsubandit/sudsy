@@ -1,7 +1,7 @@
 a {
   width: calc(1px + 2px);
-  width: calc(1px  + 2px);
-  width: calc(1px +  2px);
+  width: calc(1px + 2px);
+  width: calc(1px + 2px);
   width: calc(1px + 2px);
   width: calc(1px*2);
   width: calc(-1px + 2px);

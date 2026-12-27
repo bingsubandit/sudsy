@@ -25,6 +25,9 @@ x=$(echo $y)
 # ^^^^^^^^^^ echo-in-substitution
 #        ^^ quote-variable
 x=$(echo "a" | tr a b)
+x=$(echo "a b")
+# ^^^^^^^^^^^^^ echo-in-substitution
+x=$(echo -n a)
 [[ $(ps | grep x) ]]
 ^^^^^^^^^^^^^^^^^^^^ test-grep-output
 for l in $(cat file); do :; done

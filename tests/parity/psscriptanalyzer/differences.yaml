@@ -1,6 +1,11 @@
 differences:
   scalar-variable-type: gap  the left operand of a null comparison is a variable of a scalar type, which the module knows and Sudsy (no types) does not
   parameter-report-line: gap  a parameter is reported at its first attribute line; the module reports it at the variable
+  global-read-by-name: gap  `$global:count` reads the name `count` for the module, so a later top-level `$count = 1` is used; Sudsy keeps the scope qualifier apart
+  platform-native-alias: gap  the module does not report an alias (`ls`, `cp`) that a native command of the platform has
+  noun-list: gap  the module singularizes with its own noun rules (`Metadata`, `Windows`, `SSHRemotingOnWindows`); Sudsy has a plain list
+  scoped-parameter: gap  a parameter with a `$private:` scope or of an `[ArgumentCompleter]` script block is reported by the module and not by Sudsy
+  unused-read-model: gap  what counts as a read of a variable or parameter differs from the module (sibling Pester blocks, a name read as a string, child-scope writes, a `$PSBoundParameters` scope)
 files:
   corpus/PSScriptAnalyzer/Tests/Engine/LibraryUsage.tests.ps1 sudsy:null-comparison-side 179: scalar-variable-type
   corpus/PSScriptAnalyzer/Tests/Engine/ModuleHelp.Tests.ps1 sudsy:null-comparison-side 230: scalar-variable-type
@@ -14,6 +19,42 @@ files:
   corpus/Pester/src/functions/It.ps1 psscriptanalyzer:no-automatic-variable-assignment 130: parameter-report-line
   corpus/Pester/src/functions/Context.ps1 sudsy:no-automatic-variable-assignment 93: parameter-report-line
   corpus/Pester/src/functions/Describe.ps1 sudsy:no-automatic-variable-assignment 101: parameter-report-line
+  corpus/PSScriptAnalyzer/Tests/Engine/ModuleHelp.Tests.ps1 psscriptanalyzer:unused-variable 86: unused-read-model
+  corpus/Pester/src/Main.ps1 psscriptanalyzer:unused-variable 461: unused-read-model
+  corpus/Pester/src/Pester.Runtime.ps1 psscriptanalyzer:unused-parameter 1150: scoped-parameter
+  corpus/Pester/src/Pester.Runtime.ps1 psscriptanalyzer:unused-parameter 2912: scoped-parameter
+  corpus/Pester/src/Pester.Runtime.ps1 psscriptanalyzer:unused-parameter 2967: scoped-parameter
+  corpus/Pester/src/functions/Describe.ps1 psscriptanalyzer:unused-parameter 151: scoped-parameter
+  corpus/PowerShell/build.psm1 psscriptanalyzer:unused-parameter 1776: scoped-parameter
+  corpus/PowerShell/tools/UpdateDotnetRuntime.ps1 psscriptanalyzer:singular-nouns 258: noun-list
+  corpus/PowerShell/tools/ci.psm1 psscriptanalyzer:unused-variable 648: unused-read-model
+  corpus/PowerShell/tools/findMissingNotices.ps1 psscriptanalyzer:unused-variable 377: unused-read-model
+  corpus/PowerShell/tools/packaging/packaging.psm1 psscriptanalyzer:unused-variable 1035: unused-read-model
+  corpus/PowerShell/tools/packaging/packaging.psm1 psscriptanalyzer:unused-variable 2974: unused-read-model
+  corpus/PowerShell/tools/packaging/releaseTests/sbom.tests.ps1 psscriptanalyzer:unused-variable 80: unused-read-model
+  corpus/PowerShell/tools/packaging/releaseTests/sbom.tests.ps1 psscriptanalyzer:unused-variable 89: unused-read-model
+  corpus/PSScriptAnalyzer/Tests/Engine/Settings.tests.ps1 sudsy:unused-parameter 54: unused-read-model
+  corpus/Pester/src/Pester.Utility.ps1 sudsy:unused-parameter 25: unused-read-model
+  corpus/Pester/src/functions/Output.ps1 sudsy:unused-variable 1084: unused-read-model
+  corpus/PowerShell/build.psm1 sudsy:unused-variable 4867: unused-read-model
+  corpus/PowerShell/test/tools/CodeCoverageAutomation/Start-CodeCoverageRun.ps1 sudsy:unused-variable 334: unused-read-model
+  corpus/PowerShell/test/tools/Modules/HelpersCommon/HelpersCommon.psm1 sudsy:singular-nouns 263: noun-list
+  corpus/PowerShell/test/tools/Modules/HelpersDebugger/HelpersDebugger.psm1 sudsy:unused-variable 14: unused-read-model
+  corpus/PowerShell/test/tools/Modules/HelpersDebugger/HelpersDebugger.psm1 sudsy:unused-variable 17: unused-read-model
+  corpus/PowerShell/test/tools/Modules/HelpersDebugger/HelpersDebugger.psm1 sudsy:unused-variable 52: unused-read-model
+  corpus/PowerShell/test/tools/Modules/HelpersRemoting/HelpersRemoting.psm1 sudsy:singular-nouns 386: noun-list
+  corpus/PowerShell/test/tools/Modules/UnixSocket/UnixSocket.psm1 sudsy:unused-variable 45: unused-read-model
+  corpus/PowerShell/test/tools/Modules/WebListener/WebListener.psm1 sudsy:unused-variable 130: unused-read-model
+  corpus/PowerShell/tools/UpdateDotnetRuntime.ps1 sudsy:unused-variable 282: unused-read-model
+  corpus/PowerShell/tools/ci.psm1 sudsy:unused-variable 699: unused-read-model
+  corpus/PowerShell/tools/packaging/packaging.psm1 sudsy:no-cmdlet-aliases 1839: platform-native-alias
+  corpus/PowerShell/tools/packaging/packaging.psm1 sudsy:no-cmdlet-aliases 1901: platform-native-alias
+  corpus/PowerShell/tools/packaging/packaging.psm1 sudsy:no-cmdlet-aliases 1902: platform-native-alias
+  corpus/PowerShell/tools/releaseTools.psm1 sudsy:unused-variable 186: unused-read-model
+  declarations-cases.ps1 sudsy:unused-variable 26: global-read-by-name
+  declarations-cases.suggested.ps1 sudsy:unused-variable 26: global-read-by-name
+  no-cmdlet-aliases-cases.ps1 sudsy:no-cmdlet-aliases 3: platform-native-alias
+  no-cmdlet-aliases-cases.ps1 sudsy:no-cmdlet-aliases 8: platform-native-alias
 target: 87.1
 
 measured: {covered: 933, total: 1071, main: 'eb292297'}  # of the target; `main`: the origin/main commit the measured tree is based on

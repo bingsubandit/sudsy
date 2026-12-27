@@ -1,6 +1,6 @@
 id: function-calc-no-unspaced-operator
 family: check
-params: { check: calc-operators, fix-regex: '^(?<OP>[+-])(?<REST>.*)$', fix: ' $OP $REST', fix-title: 'Put spaces around the operator' }
+params: { check: calc-operators, fix-regex: '^(?<OP>[+-])(?<REST>.*)$', fix: ' $OP $REST', fix-trim-before: true, fix-trim-after: true, fix-title: 'Put spaces around the operator' }
 fix-kind: safe
 message: "put a space on each side of `{name}`"
 description: >-

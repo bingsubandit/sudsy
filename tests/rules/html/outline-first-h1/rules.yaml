@@ -1,0 +1,4 @@
+heading-level:
+  level: warn
+  options:
+    first_h1_counts: true

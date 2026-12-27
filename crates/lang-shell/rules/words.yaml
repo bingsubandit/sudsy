@@ -120,7 +120,7 @@ rule:
 id: echo-in-substitution
 message: use the argument of echo directly instead of $(echo ...)
 description: >-
-  Reports a command substitution that only runs `echo` on words, as in `$(echo $a $b)`.
+  Reports a command substitution that only runs `echo` on words, as in `$(echo $a $b)` or `$(echo "$a")`; an option of `echo` (`-n`) is not reported.
 why: >-
   It runs a subshell to print what the shell already has. Unquoted, it also splits and globs the
   words and, with some shells, interprets backslashes.
@@ -129,7 +129,7 @@ why: >-
 example: 'x=$(echo $y)'
 severity: off
 category: suspicious
-rule: { kind: Subst, regex: '^\$\(\s*echo\s+[^|;&<>()`"'']*\)$' }
+rule: { kind: Subst, regex: '^\$\(\s*echo\s+[^\s\-|;&<>()`][^|;&<>()`]*\)$' }
 ---
 id: test-grep-output
 message: use grep -q and its exit status instead of testing the output of grep

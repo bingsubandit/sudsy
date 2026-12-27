@@ -353,14 +353,15 @@ impl Table {
     }
 
     /// Whether an assignment node reads its target name (see [`Table::element_writes`]).
-    pub(crate) fn target_is_read(&self, node: &SyntaxNode) -> bool {
+    pub(crate) fn target_is_read(&self, node: &SyntaxNode, grammar: &Grammar) -> bool {
         if self.element_writes.is_empty() {
             return false;
         }
+        // (a comment before the statement is part of the node: it is no target)
         let mut code = node
             .children_with_tokens()
             .filter_map(|e| e.into_token())
-            .filter(|t| !t.text().trim().is_empty());
+            .filter(|t| !t.text().trim().is_empty() && !grammar.has_tag(t.kind(), "comment"));
         code.next().is_some_and(|first| {
             !(self.is_name_token(first.kind()) && self.name_of(first.text()).is_some())
                 || code

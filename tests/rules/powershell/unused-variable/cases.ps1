@@ -25,4 +25,7 @@ function F {
     Get-Item @splat
     $u = 1
 #   ^^ unused-variable
+    # a comment before the assignment
+    $v = 1
+#   ^^ unused-variable
 }

@@ -17,7 +17,10 @@ html:
       deprecated: warn
       element-required-attributes: warn
       element-required-content: warn
-      heading-level: warn
+      heading-level:
+        level: warn
+        options:
+          first_h1_counts: true
       img-alt: warn
       missing-doctype: warn
       no-deprecated-attr: warn

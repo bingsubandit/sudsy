@@ -23,6 +23,9 @@ pub struct TextFix {
     /// form, and the words of the shell that runs a line that is not a plain word list.
     json: Option<(String, Vec<String>)>,
     pub title: String,
+    /// `fix-trim-before`, `fix-trim-after`: the edit also takes the spaces and tabs before and
+    /// after its range (a template that writes the blanks itself does not double them).
+    trim: (bool, bool),
     /// Built on the first fix: the regex and its group names.
     built: OnceLock<Option<(Re, Vec<String>)>>,
 }
@@ -37,7 +40,9 @@ impl TextFix {
             _ => return Err("`fix-regex` and `fix` go together".into()),
         };
         let (on, title) = (p.optional("fix-on"), p.optional("fix-title"));
-        let fix = Self::new(&re, template, on, title)?;
+        let mut fix = Self::new(&re, template, on, title)?;
+        let flag = |p: &mut Params, name: &str| p.optional(name).is_some_and(|v| v == "true");
+        fix.trim = (flag(p, "fix-trim-before"), flag(p, "fix-trim-after"));
         fix.with_map(p.optional("fix-map-on"), p.optional("fix-map"))
             .map(Some)
     }
@@ -117,7 +122,8 @@ impl TextFix {
         message: impl Into<String>,
     ) -> &'a mut Diagnostic {
         let fix = fix.and_then(|f| {
-            let edits = f.edits(&ctx.file.text[range], range)?;
+            let mut edits = f.edits(&ctx.file.text[range], range)?;
+            f.trim_blanks(&mut edits, ctx.file.text);
             Some((f.title.clone(), edits))
         });
         ctx.report_fix(range, message, fix)
@@ -149,8 +155,23 @@ impl TextFix {
             map: None,
             json: None,
             title: title.unwrap_or_else(|| "Fix".into()),
+            trim: (false, false),
             built: OnceLock::new(),
         })
+    }
+
+    /// Widens each edit over the blanks around it as `fix-trim-before` and `fix-trim-after` ask.
+    fn trim_blanks(&self, edits: &mut [Edit], text: &str) {
+        for e in edits {
+            let (mut a, mut b) = (usize::from(e.range.start()), usize::from(e.range.end()));
+            if self.trim.0 {
+                a = text[..a].trim_end_matches([' ', '\t']).len();
+            }
+            if self.trim.1 {
+                b = text.len() - text[b..].trim_start_matches([' ', '\t']).len();
+            }
+            e.range = TextRange::new((a as u32).into(), (b as u32).into());
+        }
     }
 
     /// The edit for the report at `range` whose text is `text`.

@@ -63,7 +63,6 @@ files:
   corpus/starter-workflows/deployments/google-cloudrun-source.yml sudsy:expression-types 75: script-line
 target: 87.0
 fixes:  # lint rule -> where and what to change
-  syntax-check: "rows in crates/lang-github-actions/src/shape.rs (core_rules::shape): missing messages are one-off sections (snapshot, environment string forms), typed defaults, anchors"
   expression/types: "no expression parser with types yet: needs a shared expression language (parse, types of contexts and functions)"
   expression/context: "which contexts a key allows: a table per key path read by the same expression checker"
   syntax-check/yaml: "anchors and aliases: unused anchor, recursive alias, merge key; a YAML-level check, shared with other YAML dialects"

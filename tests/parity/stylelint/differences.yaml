@@ -1,7 +1,14 @@
 differences:
   tailwind-at-rules: gap  Tailwind's at-rules (`@tailwind`, `@apply`, ...) are known to at-rule-no-unknown (stylelint reports them)
   element-id: gap  color-no-invalid-hex leaves the id of `element(#id)` alone (stylelint reports it as a hex colour)
+  empty-block-comment: gap  comment-space exempts an empty comment; stylelint reports `/**/` (nothing between the delimiters)
+  css-modules: gap  `@value`, `composes`, `:export` and the properties of an `:export` block are CSS-modules syntax that Sudsy leaves alone; stylelint reports them as unknown
 files:
+  empty/comments stylelint:comment-space 1: empty-block-comment
+  unknown/names stylelint:at-rule-no-unknown 16: css-modules
+  unknown/names stylelint:property-no-unknown 17: css-modules
+  unknown/names stylelint:property-no-unknown 18: css-modules
+  unknown/names stylelint:selector-pseudo-class-no-unknown 18: css-modules
   unknown/tailwind stylelint:at-rule-no-unknown 1: tailwind-at-rules
   unknown/tailwind stylelint:color-no-invalid-hex 4: element-id
 target: 94.8

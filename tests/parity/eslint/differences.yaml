@@ -7,7 +7,26 @@ differences:
   self-assign-bracket-key: gap  `a["b"] = a.b` is not a self assignment for Sudsy (the tokens differ); ESLint compares a string key with the member name
   else-return-chain: "gap  an `else` that ends a chain of `else if` branches after a nested `if`/`else` that returns in every branch is reported; ESLint (`allowElseIf: true`) does not (three.js OperatorNode.js 344)"
   empty-catch-position: gap  an empty `catch` is reported at the `catch` clause; ESLint `no-empty` reports its block (PSScriptAnalyzer and Checkstyle report the clause, so the position is not changed)
+  bare-block: gap  a bare `{}` block statement, also a labelled one, is not reported by `no-empty-block`; ESLint `no-empty` reports it
+  unreachable-run-split: gap  ESLint starts a new `no-unreachable` report at a loop statement and after a declaration it does not report (`var u;`, a function declaration); Sudsy reports one run from its first statement
 files:
+  comparisons/assign.suggested eslint:no-assignment-in-condition 4: cond-parens
+  comparisons/assign.suggested eslint:no-self-assign 1: self-assign-bracket-key
+  comparisons/assign.suggested eslint:no-self-assign 2: self-assign-destructuring
+  comparisons/assign.suggested sudsy:no-self-assign 2: self-assign-destructuring
+  comparisons/compare.suggested eslint:no-constant-comparison 3: constant-comparison-scope
+  comparisons/constant.suggested eslint:no-constant-condition 2: constant-comparison-scope
+  comparisons/constant.suggested sudsy:no-constant-comparison 2: constant-comparison-scope
+  comparisons/constant.suggested eslint:no-empty-block 3: bare-block
+  comparisons/constant.unsafe eslint:no-constant-condition 2: constant-comparison-scope
+  comparisons/constant.unsafe sudsy:no-constant-comparison 2: constant-comparison-scope
+  empty/blocks eslint:unreachable-code 16: unreachable-run-split
+  empty/blocks eslint:unreachable-code 17: unreachable-run-split
+  empty/blocks.suggested eslint:no-empty-block 6: switch-block
+  empty/blocks.suggested eslint:unreachable-code 16: unreachable-run-split
+  empty/blocks.suggested eslint:unreachable-code 17: unreachable-run-split
+  statements/debugger.unsafe eslint:no-empty-block 6: empty-catch-position
+  statements/debugger.unsafe sudsy:no-empty-block 6: empty-catch-position
   comparisons/assign eslint:no-assignment-in-condition 4: cond-parens
   comparisons/assign.fixed eslint:no-assignment-in-condition 4: cond-parens
   comparisons/assign.fixed eslint:no-self-assign 1: self-assign-bracket-key

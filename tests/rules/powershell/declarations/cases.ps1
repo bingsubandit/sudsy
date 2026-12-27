@@ -50,3 +50,4 @@ function Show-It($Error, [string]$Credential) { }
 #                ^^^^^^ no-automatic-variable-assignment
 #                        ^^^^^^^^^^^^^^^^^^^ no-plain-text-password
 $stackTrace = $_.ScriptStackTrace
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ no-automatic-variable-assignment

@@ -2316,7 +2316,7 @@
             },
             "echo-in-substitution": {
               "$ref": "#/definitions/rule",
-              "description": "Reports a command substitution that only runs `echo` on words, as in `$(echo $a $b)`."
+              "description": "Reports a command substitution that only runs `echo` on words, as in `$(echo $a $b)` or `$(echo \"$a\")`; an option of `echo` (`-n`) is not reported."
             },
             "element-case": {
               "$ref": "#/definitions/rule",
@@ -3001,8 +3001,35 @@
               "description": "Reports a heading that is more than one level deeper than the heading before it (an `h4` right after an `h2`)."
             },
             "heading-level": {
-              "$ref": "#/definitions/rule",
-              "description": "Reports a heading that breaks the outline of the document: the first heading is not an `<h1>`, a level is skipped going down (`<h1>` then `<h3>`), or the page has more than one `<h1>` (each one is reported)."
+              "description": "Reports a heading that breaks the outline of the document: the first heading is not an `<h1>`, a level is skipped going down (`<h1>` then `<h3>`), or the page has more than one `<h1>` (the second and later ones are reported).",
+              "oneOf": [
+                {
+                  "$ref": "#/definitions/level"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "level": {
+                      "$ref": "#/definitions/level"
+                    },
+                    "options": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "first_h1_counts": {
+                          "default": false,
+                          "description": "Report the first `<h1>` too once the page has a second one, not only the second and later ones.",
+                          "type": "boolean"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "level"
+                  ],
+                  "type": "object"
+                }
+              ]
             },
             "heading-style": {
               "description": "Reports a heading written in another style than the document's: `#` before the text (ATX) or the text over a line of `=` or `-` (setext).",

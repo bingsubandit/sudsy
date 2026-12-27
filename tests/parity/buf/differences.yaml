@@ -12,8 +12,11 @@ differences:
   empty-statements: gap  empty statements (`;`) are kept; buf drops them
   statement-comments: gap  comments inside a statement before its `;` stay line comments on their own lines; buf joins them into block comments on the statement's line
   option-comments: gap  comments separated by blank lines between the file options travel with the next statement; buf keeps them where they stand
+  unresolved-import-aborts: "gap  buf stops at an import it cannot resolve and reports nothing; Sudsy still lints the file (the import-used fixture imports a missing file)"
   literal-field-blank: gap  a blank line before a comment between the fields of a message literal is dropped; buf keeps it
 files:
+  import-used/no-project sudsy:file-lower-snake-case 1: unresolved-import-aborts
+  import-used/no-project sudsy:package-version-suffix 2: unresolved-import-aborts
   real-world: empty-statements:1, statement-comments:1, option-comments:1, literal-field-blank:0
 target: 89.7
 unclassified: 0
