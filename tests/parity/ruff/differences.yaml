@@ -58,6 +58,7 @@ files:
   format-strings/percent ruff:printf-string-formatting 12: printf-invalid-format
   format-strings/percent ruff:printf-string-formatting 13: printf-invalid-format
   invalid-syntax/cases sudsy:multiple-statements-on-one-line-colon 11: syntax-error-file
+  invalid-syntax/cases.suggested sudsy:multiple-statements-on-one-line-colon 11: syntax-error-file
   not-in-test/cases ruff:no-useless-expression 2: useless-operator-statement
   not-in-test/cases ruff:no-useless-expression 3: useless-operator-statement
   not-in-test/cases ruff:no-useless-expression 5: useless-operator-statement
@@ -70,7 +71,8 @@ files:
   sentinel-default/cases sudsy:multiple-statements-on-one-line-colon 21: def-one-line
   sentinel-default/cases.unsafe sudsy:multiple-statements-on-one-line-colon 31: def-one-line
   statements/cases sudsy:no-useless-expression 23: useless-print-chevron
-  statements/cases.suggested sudsy:no-useless-expression 23: useless-print-chevron
+  statements/cases.suggested sudsy:no-useless-expression 25: useless-print-chevron
+  statements/cases.unsafe sudsy:no-useless-expression 25: useless-print-chevron
   corpus/black/src/black/__init__.py ruff:unsorted-imports 1: import-sorting
   corpus/black/src/black/files.py ruff:quoted-annotation 440: quoted-annotation-cases
   corpus/black/src/blib2to3/pgen2/grammar.py ruff:no-print 158: print-through-import
