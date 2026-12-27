@@ -107,6 +107,7 @@ has codegen && gate "selfcheck test" bash scripts/test-selfcheck.sh
 has codegen && gate "tarball retry test" bash scripts/test-tarball-retry.sh
 has codegen && gate "finish-windows test" bash scripts/test-finish-windows.sh
 has codegen && gate "bench trap test" bash scripts/test-bench-trap.sh
+has codegen && gate "nightly report test" bash scripts/test-nightly-report.sh
 if [ ${#ws[@]} -gt 0 ]; then
   gate "cargo clippy" cargo clippy "${ws[@]}" --all-targets -- -D warnings
   # nextest runs the tests of all binaries in parallel (cargo test runs one binary after another);
