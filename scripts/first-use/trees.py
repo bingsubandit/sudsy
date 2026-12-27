@@ -22,7 +22,9 @@ def env_of(lang):
         r = TOOLS / "ruby"
         e.update(LD_LIBRARY_PATH=f"{r}/lib", GEM_HOME=str(r / "gems"))
     e["FIRSTUSE_TOOLS"] = str(TOOLS)
-    if lang in ("js", "css"):
+    e["FIRSTUSE_TMP"] = str(TOOLS)
+    e.update(LANGS[lang].get("env", {}))
+    if lang in ("js", "css", "html", "vue", "svelte", "markdown", "angular"):
         e["NODE_PATH"] = str(TOOLS / "node/node_modules")
     if lang == "go":
         e.update(
@@ -51,6 +53,12 @@ LANGS = {
         cmd=lambda: node_dump("dump-css.js"),
         batch=True,
     ),
+    "html": dict(exts=[".html", ".htm"], cmd=lambda: node_dump("dump-web.js"), batch=True),
+    "angular": dict(exts=[".component.html"], cmd=lambda: node_dump("dump-web.js"), batch=True, env=dict(FIRSTUSE_ANGULAR="1")),
+    "vue": dict(exts=[".vue"], cmd=lambda: node_dump("dump-web.js"), batch=True),
+    "svelte": dict(exts=[".svelte"], cmd=lambda: node_dump("dump-web.js"), batch=True),
+    "markdown": dict(exts=[".md", ".markdown"], cmd=lambda: node_dump("dump-web.js"), batch=True),
+    "sql": dict(exts=[".sql"], cmd=lambda: [str(TOOLS / "py/bin/python"), str(HERE / "dump-sql.py")], batch=True),
     "shell": dict(
         exts=[".sh", ".bash"],
         cmd=lambda: [str(TOOLS / "shfmt"), "--to-json", "-ln", "bash"],
@@ -183,7 +191,8 @@ def main():
             p.relative_to(before)
             for p in before.rglob("*")
             if p.is_file()
-            and p.suffix.lower() in exts
+            and any(p.name.lower().endswith(x) for x in exts)
+            and not (lang == "html" and p.name.lower().endswith(".component.html") and "angular" in only)
             and (after / p.relative_to(before)).is_file()
         )
         if not files:

@@ -651,3 +651,18 @@ fn readme_is_formatted_by_this_build() {
         String::from_utf8_lossy(&out.stdout)
     );
 }
+
+/// A slot's parameters are formatted as parameters: a rest element that breaks the object gets no
+/// trailing comma (a syntax error there).
+#[test]
+fn a_vue_slot_rest_element_gets_no_trailing_comma() {
+    let t = tempfile::tempdir().unwrap();
+    write(
+        t.path(),
+        "a.vue",
+        "<template>\n<C v-slot=\"{ href, navigate, route: linkRoute, isActive, isExactActive, isActiveSomething, isExactActiveSomething, ...rest }\"><a /></C>\n</template>\n",
+    );
+    assert_eq!(sudsy(t.path(), &[]).status.code(), Some(0));
+    let vue = read(t.path(), "a.vue");
+    assert!(vue.contains("...rest\n") && !vue.contains("...rest,"), "{vue}");
+}

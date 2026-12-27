@@ -1,0 +1,7 @@
+overrides:
+  - files: ["**/postgres/**"]
+    sql: { format: { dialect: postgres } }
+  - files: ["**/mysql/**"]
+    sql: { format: { dialect: mysql } }
+  - files: ["**/tsql/**"]
+    sql: { format: { dialect: tsql } }

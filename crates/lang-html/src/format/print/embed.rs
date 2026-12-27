@@ -376,6 +376,9 @@ impl P<'_> {
             if key == "v-for" {
                 return v_for(value, expr).map(|o| (o, false));
             }
+            if lower.starts_with('#') || key == "v-slot" || key == "slot-scope" {
+                return slot_params(value, expr).map(|o| (o, false));
+            }
             if lower.starts_with('@') || key == "v-on" {
                 return handler(embed, language, self.o.expression_mode, value, width);
             }
@@ -622,6 +625,14 @@ impl P<'_> {
             None => raw,
         }
     }
+}
+
+/// A slot's parameters (`{ a, ...rest }`): formatted as the parameter of an arrow function, so a
+/// rest element gets no trailing comma. A value that is no single parameter stays as written.
+fn slot_params(value: &str, expr: impl Fn(&str) -> Option<String>) -> Option<String> {
+    let out = expr(&format!("({}) => 0", value.trim()))?;
+    let inner = out.strip_prefix('(')?.strip_suffix(") => 0")?;
+    (!inner.starts_with('\n')).then(|| inner.to_string())
 }
 
 /// `item in items`, `(item, index) of list`: the loop variables as written (parenthesized when
