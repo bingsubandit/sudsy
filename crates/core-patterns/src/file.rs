@@ -1305,6 +1305,9 @@ impl Rule for LazyFamily {
     fn applies_to_file(&self, text: &str, ranges: &TraversalCache) -> bool {
         self.rule().applies_to_file(text, ranges)
     }
+    fn text_hits(&self, text: &str, ascii: &mut dyn FnMut() -> bool, out: &mut Vec<u32>) -> bool {
+        self.rule().text_hits(text, ascii, out)
+    }
     fn reads_embedded(&self) -> bool {
         self.rule().reads_embedded()
     }
@@ -1619,6 +1622,13 @@ impl Rule for PatternRule {
                 .ok()
                 .and_then(Body::required)
                 .is_none_or(|re| !ranges.ascii(text) || re.is_match_in(text, true))
+    }
+
+    fn text_hits(&self, text: &str, ascii: &mut dyn FnMut() -> bool, out: &mut Vec<u32>) -> bool {
+        let Some(re) = self.compiled().ok().and_then(Body::required) else {
+            return false;
+        };
+        re.starts(text, text.len() / 32 + 16, ascii, out)
     }
 
     fn unavailable(&self) -> Option<String> {

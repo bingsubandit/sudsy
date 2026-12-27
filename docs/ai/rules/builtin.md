@@ -174,7 +174,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `if-compare-wildcard` | batch | suspicious | off | none | Reports an `IF` line with a `==` comparison and a `*` or `?` after or before it. Equivalent: blinter W065. |
 | `nested-for` | batch | style | off | none | Reports a `FOR` that is inside the body of another `FOR`. Equivalent: blinter W023 (partial), blinter W039 (partial). |
 | `no-duplicate-label` | batch | correctness | off | none | Reports a label that is defined twice in a file (compared without case). Equivalent: blinter W013. |
-| `no-execution-policy-bypass` | batch | suspicious | off | none | Reports a command that starts PowerShell with `-ExecutionPolicy Bypass`. Equivalent: blinter SEC009. |
+| `no-execution-policy-bypass` | batch | suspicious | warn | none | Reports a command that starts PowerShell with `-ExecutionPolicy Bypass`. Equivalent: blinter SEC009. |
 | `no-forced-registry-delete` | batch | suspicious | off | none | Reports `reg delete` with `/f`, which deletes without a prompt. Equivalent: blinter SEC004. |
 | `no-if-not-errorlevel-zero` | batch | correctness | warn | none | Reports `if not errorlevel 0`. Equivalent: blinter W017. |
 | `no-late-at-sign` | batch | style | off | unsafe | Reports an `@` in front of a command on any line but the first. Equivalent: blinter S029. |
@@ -185,7 +185,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `no-shift-in-block` | batch | suspicious | off | none | Reports a `shift` inside a block of several lines (`( ... )` after `if`, `for` or alone). Equivalent: blinter W052. |
 | `no-unconfirmed-delete-tree` | batch | suspicious | off | none | Reports `rmdir /s /q` (a directory tree deleted without asking), `format` with `/q`, and `shutdown` with a switch. Equivalent: blinter SEC003. |
 | `parse-time-variable-in-block` | batch | suspicious | off | none | Reports a `%errorlevel%`, `%random%`, `%time%` or `%date%` inside a parenthesised block. Equivalent: blinter W071 (partial). |
-| `quote-cd-variable` | batch | suspicious | off | none | Reports `%CD%` written in an argument without quotes. Equivalent: blinter SEC025. |
+| `quote-cd-variable` | batch | suspicious | warn | none | Reports `%CD%` written in an argument without quotes. Equivalent: blinter SEC025. |
 | `quote-if-operand` | batch | suspicious | off | none | Reports an `IF` that compares a plain `%name%` with `==` and does not put it in quotes (or brackets). Equivalent: blinter W005. |
 | `quote-if-operands-both` | batch | suspicious | off | none | Reports an `IF` that compares a plain `%name%` with `==` where the line has blanks around `==`, or the other side is an unquoted word of two or more characters. Equivalent: blinter E007, blinter W021. |
 | `stderr-redirect-last` | batch | suspicious | off | none | Reports a command that has more words or redirections after `2>&1` or `>&2`. Equivalent: blinter W066. |

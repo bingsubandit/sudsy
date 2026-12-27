@@ -42,10 +42,8 @@ BUGOFF = {  # off for a bug named in docs/ai/bugs.md, which says when to turn it
     "js/unreachable-code",
 }
 COSTOFF = {  # precision and density meet the bar, the rule does not fit the +40% lint budget (instructions and allocations) of its language bench
-    "batch/no-duplicate-label": "+2.9M instructions, +47% of the batch lint bench",
-    "batch/no-execution-policy-bypass": "+1.5M instructions and 984 allocations, +25% and +247% of the batch lint bench",
-    "batch/no-shift-in-block": "+1.9M instructions and 238 allocations, +32% and +60% of the batch lint bench",
-    "batch/quote-cd-variable": "+2.6M instructions and 266 allocations, +42% and +67% of the batch lint bench",
+    "batch/no-duplicate-label": "+0.74M instructions (+11% of the batch lint bench); with the other three it passes +40% on the CI baseline. When fixed: turn back on",
+    "batch/no-shift-in-block": "+0.76M instructions (+11% of the batch lint bench); with the other three it passes +40% on the CI baseline. When fixed: turn back on",
     "go/redefines-builtin-id": "go lint +3.0 M instructions and 184 allocations, +30% and +19% on the CI base (the CI bench measured +62% for the walk before the last cut; builds only declarations, no references)",
     "powershell/no-automatic-variable-assignment": "github-actions lint-query +1.0M instructions and 838 allocations, +2.1% and +2.8% (the first default-on PowerShell rule: its regions are parsed); ps1 lint +3.1M instructions and 2,195 allocations, +28% and +41%",
 }

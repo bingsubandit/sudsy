@@ -11,7 +11,7 @@ use crate::rule::{Rule, RuleContext, RuleMeta};
 use crate::slot_path::{Found, SlotPath, green_children};
 use crate::tree::significant_range;
 use crate::{Edit, Family, Params};
-use core_syntax::{Grammar, SyntaxKind, SyntaxNode, TextRange};
+use core_syntax::{Grammar, SyntaxKind, SyntaxNode, TextRange, code_span_green};
 use rowan::GreenNodeData;
 use rustc_hash::FxHashMap as HashMap;
 use std::borrow::Cow;
@@ -241,20 +241,110 @@ impl Rule for UniqueNames {
         if !self.deep && !self.report_item && self.lead.is_none() {
             return self.check_green(node, ctx);
         }
-        // Most containers hold fewer than two items: count before reading any name.
-        let mut n = 0;
-        self.each(node, grammar, &mut |_| n += 1);
-        if n < 2 {
-            return;
+        if self.lead.is_none() {
+            return self.check_deep_green(node, ctx);
         }
+        // Most containers hold fewer than two items: the first waits until a second one shows
+        // that the container has a name worth reading.
         let mut seen: Seen<'_> = HashMap::default();
-        self.each(node, grammar, &mut |item| self.visit(item, ctx, &mut seen));
+        let mut first: Option<SyntaxNode> = None;
+        let mut count = 0;
+        self.each(node, grammar, &mut |item| {
+            count += 1;
+            if count == 1 {
+                first = Some(item.clone());
+                return;
+            }
+            if let Some(f) = first.take() {
+                self.visit(&f, ctx, &mut seen);
+            }
+            self.visit(item, ctx, &mut seen);
+        });
     }
 }
 
 type Seen<'t> = HashMap<(Cow<'t, str>, Cow<'t, str>), (TextRange, bool, Cow<'t, str>)>;
 
 impl UniqueNames {
+    /// [`UniqueNames::each`] on the green tree: the item nodes below `green` (at `start`) with
+    /// their start offsets.
+    fn each_green<'g>(
+        &self,
+        grammar: &Grammar,
+        green: &'g GreenNodeData,
+        start: u32,
+        out: &mut dyn FnMut(u32, &'g GreenNodeData),
+    ) {
+        for (at, child) in green_children(green, start) {
+            let rowan::NodeOrToken::Node(child) = child else {
+                continue;
+            };
+            let kind = SyntaxKind(child.kind().0);
+            if self.is_item(grammar, kind) {
+                out(at, child);
+            } else if self.deep && !grammar.has_tag(kind, self.tags[0]) {
+                self.each_green(grammar, child, at, out);
+            }
+        }
+    }
+
+    /// [`Rule::check`] on the green tree, no red node per item (one for an item whose name cannot
+    /// be read there).
+    fn check_deep_green(&self, node: &SyntaxNode, ctx: &mut RuleContext<'_>) {
+        let grammar = ctx.file.grammar;
+        let green = node.green();
+        let start = u32::from(node.text_range().start());
+        // The first item waits until a second one shows that the container has a name worth reading.
+        let mut seen: Seen<'_> = HashMap::default();
+        let mut first = None;
+        let mut count = 0;
+        self.each_green(grammar, &green, start, &mut |at, item| {
+            count += 1;
+            if count == 1 {
+                first = Some((at, item));
+                return;
+            }
+            if let Some((at, item)) = first.take() {
+                self.green_note(node, ctx, &mut seen, at, item);
+            }
+            self.green_note(node, ctx, &mut seen, at, item);
+        });
+    }
+
+    /// Notes the item `item` at `at` below `node`, read from the green tree.
+    fn green_note<'t>(
+        &self,
+        node: &SyntaxNode,
+        ctx: &mut RuleContext<'t>,
+        seen: &mut Seen<'t>,
+        at: u32,
+        item: &GreenNodeData,
+    ) {
+        let grammar = ctx.file.grammar;
+        match self.read_green(grammar, ctx.file.text, item, at) {
+            Some(Some((found, group))) => {
+                let range = self.report_item.then(|| {
+                    let start = rowan::TextSize::from(at);
+                    code_span_green(item, start, grammar)
+                        .unwrap_or_else(|| TextRange::at(start, item.text_len()))
+                });
+                self.note(ctx, seen, found, group, range, None);
+            }
+            Some(None) => {}
+            None => {
+                let kind = SyntaxKind(item.kind().0);
+                let red = node.descendants().find(|n| {
+                    n.kind() == kind
+                        && u32::from(n.text_range().start()) == at
+                        && n.text_range().len() == item.text_len()
+                });
+                if let Some(red) = red {
+                    self.visit(&red, ctx, seen);
+                }
+            }
+        }
+    }
+
     /// [`Rule::check`] for the rules that read names from the green tree where the paths allow
     /// it: no red node per child. The first item waits until a second one shows that the
     /// container has a name worth reading.
@@ -284,19 +374,17 @@ impl UniqueNames {
         }
     }
 
-    /// The `index`th item (from 1) of `node`, at `at` in the file.
-    fn green_item<'t>(
+    /// The name (and group) of the item `child` at `at`, read from the green tree: `None` when the
+    /// paths cannot be read there, `Some(None)` when the item has no name.
+    #[allow(clippy::type_complexity)]
+    fn read_green<'t>(
         &self,
-        node: &SyntaxNode,
-        ctx: &mut RuleContext<'t>,
-        seen: &mut Seen<'t>,
-        at: u32,
+        grammar: &Grammar,
+        text: &'t str,
         child: &GreenNodeData,
-        index: usize,
-    ) {
-        let grammar = ctx.file.grammar;
-        let text = ctx.file.text;
-        let read = match &self.group {
+        at: u32,
+    ) -> Option<Option<(Found<'t>, Option<Found<'t>>)>> {
+        match &self.group {
             Some(g) if self.shared_start => self.name.find_green_with(g, grammar, child, at, text),
             Some(g) => self
                 .name
@@ -309,9 +397,23 @@ impl UniqueNames {
                 .name
                 .find_green(grammar, child, at, text)
                 .map(|n| n.map(|n| (n, None))),
-        };
+        }
+    }
+
+    /// The `index`th item (from 1) of `node`, at `at` in the file.
+    fn green_item<'t>(
+        &self,
+        node: &SyntaxNode,
+        ctx: &mut RuleContext<'t>,
+        seen: &mut Seen<'t>,
+        at: u32,
+        child: &GreenNodeData,
+        index: usize,
+    ) {
+        let grammar = ctx.file.grammar;
+        let read = self.read_green(grammar, ctx.file.text, child, at);
         match read {
-            Some(Some((found, group))) => self.note(ctx, seen, found, group, None),
+            Some(Some((found, group))) => self.note(ctx, seen, found, group, None, None),
             Some(None) => {}
             None => {
                 let item = node
@@ -329,6 +431,21 @@ impl UniqueNames {
     fn visit<'t>(&self, item: &SyntaxNode, ctx: &mut RuleContext<'t>, seen: &mut Seen<'t>) {
         let grammar = ctx.file.grammar;
         let text = ctx.file.text;
+        let at = u32::from(item.text_range().start());
+        match self.read_green(grammar, text, &item.green(), at) {
+            Some(Some((found, group))) => {
+                return self.note(
+                    ctx,
+                    seen,
+                    found,
+                    group,
+                    self.report_item.then(|| significant_range(item, grammar)),
+                    Some(item),
+                );
+            }
+            Some(None) => return,
+            None => {}
+        }
         let Some(found) = self.name.find(grammar, item, text) else {
             return;
         };
@@ -336,7 +453,14 @@ impl UniqueNames {
             .group
             .as_ref()
             .and_then(|g| g.find(grammar, item, text));
-        self.note(ctx, seen, found, group, Some(item));
+        self.note(
+            ctx,
+            seen,
+            found,
+            group,
+            self.report_item.then(|| significant_range(item, grammar)),
+            Some(item),
+        );
     }
 
     /// Notes one name: reports it when an earlier item had it. `item` is needed for `report: item`
@@ -347,6 +471,7 @@ impl UniqueNames {
         seen: &mut Seen<'t>,
         found: Found<'t>,
         group: Option<Found<'t>>,
+        item_range: Option<TextRange>,
         item: Option<&SyntaxNode>,
     ) {
         let grammar = ctx.file.grammar;
@@ -362,10 +487,10 @@ impl UniqueNames {
             name.clone()
         };
         let mut range = found.range;
+        if let Some(item_range) = item_range {
+            range = item_range;
+        }
         if let Some(item) = item {
-            if self.report_item {
-                range = significant_range(item, grammar);
-            }
             let lead = self.lead.as_deref().and_then(|k| grammar.kind_by_name(k));
             if let Some(kind) = lead
                 && let Some(t) = item

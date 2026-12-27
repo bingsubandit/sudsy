@@ -460,6 +460,19 @@ pub trait Rule: Send + Sync {
         self.applies_to_text(text)
     }
 
+    /// For a file the rule applies to (`ascii` tells whether it is ASCII, scanned on the first ask): appends to `out` the sorted byte offsets such that
+    /// a node the rule reports contains one and returns true, or returns false with `out` as it
+    /// was (no such list: every node of its kinds is checked). The traversal then leaves out the
+    /// nodes that hold none.
+    fn text_hits(
+        &self,
+        _text: &str,
+        _ascii: &mut dyn FnMut() -> bool,
+        _out: &mut Vec<u32>,
+    ) -> bool {
+        false
+    }
+
     fn check(&self, _node: &SyntaxNode, _ctx: &mut RuleContext<'_>) {}
 
     /// File scope: once per file.

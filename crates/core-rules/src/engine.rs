@@ -11,7 +11,31 @@ use crate::rule::{BodyContext, FileContext, Rule, RuleContext, RuleMeta};
 use crate::suppress::Suppressions;
 use core_semantics::Layers;
 use core_syntax::SyntaxKind;
+use std::cell::Cell;
+use std::mem::ManuallyDrop;
 use std::path::{Path, PathBuf};
+
+/// Text-hit offsets, per rule a run `[rule index, count, offsets...]`.
+/// `ManuallyDrop`: no thread-exit destructor to register (an allocation of its own), the buffer lives as long as the thread.
+type HitBuf = ManuallyDrop<Vec<u32>>;
+
+/// The text hits of rule `rule`, when it has a run.
+fn hits_of(buf: &[u32], rule: usize) -> Option<&[u32]> {
+    let mut at = 0;
+    while at < buf.len() {
+        let end = at + 2 + buf[at + 1] as usize;
+        if buf[at] as usize == rule {
+            return Some(&buf[at + 2..end]);
+        }
+        at = end;
+    }
+    None
+}
+
+thread_local! {
+    /// The text-hit buffers of the last traversal, taken and put back (a nested traversal finds it empty).
+    static HITS: Cell<HitBuf> = const { Cell::new(ManuallyDrop::new(Vec::new())) };
+}
 
 /// A rule that is on for a file: its severity and checked options.
 pub struct ActiveRule<'a> {
@@ -170,6 +194,15 @@ pub(crate) fn traverse(
     let mut by_kind: Vec<(SyntaxKind, Subscribed)> = Vec::new();
     // The groups of rules that share one run per node: the lead (first active) and the members.
     let mut clusters: Vec<Cluster> = Vec::new();
+    // The offsets of the rules' text hits and, per rule, where its run is (see `Rule::text_hits`);
+    // kept between files, so a file costs no allocation for them.
+    let mut hit_buf = HITS.take();
+    hit_buf.clear();
+    let mut ascii = {
+        let mut known = None;
+        move || *known.get_or_insert_with(|| file.text.is_ascii())
+    };
+    hit_buf.reserve(1 << 14);
     for (i, a) in active.iter().enumerate() {
         if !a.rule.applies_to_file(file.text, &ranges) {
             continue;
@@ -200,6 +233,15 @@ pub(crate) fn traverse(
                 }
             }
         }
+        if a.rule.cluster().is_none() {
+            let from = hit_buf.len();
+            hit_buf.extend([i as u32, 0]);
+            if a.rule.text_hits(file.text, &mut ascii, &mut hit_buf) {
+                hit_buf[from + 1] = (hit_buf.len() - from - 2) as u32;
+            } else {
+                hit_buf.truncate(from);
+            }
+        }
     }
     let mut run = |index: usize, f: &mut dyn FnMut(&dyn Rule, &mut RuleContext<'_>)| {
         let a = &active[index];
@@ -219,8 +261,16 @@ pub(crate) fn traverse(
         f(a.rule, &mut ctx);
     };
     for node in file.root.descendants() {
-        if let Ok(at) = by_kind.binary_search_by_key(&node.kind(), |e| e.0) {
+        let at = by_kind.binary_search_by_key(&node.kind(), |e| e.0).ok();
+        if let Some(at) = at {
             for i in by_kind[at].1.iter() {
+                if let Some(h) = hits_of(&hit_buf, i) {
+                    let span = node.text_range();
+                    let first = h.partition_point(|&o| o < u32::from(span.start()));
+                    if h.get(first).is_none_or(|&o| o >= u32::from(span.end())) {
+                        continue;
+                    }
+                }
                 run(i, &mut |rule, ctx| rule.check(&node, ctx));
             }
         }
@@ -256,6 +306,7 @@ pub(crate) fn traverse(
         }
         facts.end();
     }
+    HITS.set(hit_buf);
     FileReport { diagnostics, facts }
 }
 

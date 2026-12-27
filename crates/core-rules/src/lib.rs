@@ -83,6 +83,7 @@ pub mod number_precision;
 pub mod object_key;
 pub mod options;
 pub mod paths;
+mod plain;
 pub mod project;
 pub mod query_scope;
 pub mod redundant_return_type;

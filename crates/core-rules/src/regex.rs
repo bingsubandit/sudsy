@@ -2,6 +2,7 @@
 //!
 //! concept: none (helper: rule regex cache)
 
+use crate::plain::Plain;
 use regex_automata::meta;
 use regex_automata::util::syntax;
 use regex_syntax::ParserBuilder;
@@ -37,6 +38,9 @@ const ASCII_LIMIT: usize = 1024;
 #[derive(Debug)]
 pub struct Re {
     source: String,
+    /// The pattern is literal text and blanks: ASCII text is matched with no automaton.
+    plain: OnceLock<Option<Plain>>,
+    is_plain: bool,
     /// `None` inside: the pattern needs Unicode.
     ascii: OnceLock<Option<meta::Regex>>,
     /// `None` inside: the full form exceeds the regex size limit.
@@ -55,6 +59,9 @@ impl Re {
     /// too large on first use matches non-ASCII text with its ASCII form instead of failing.
     pub fn new(source: &str) -> Result<Re, String> {
         let re = Self::unbuilt(source);
+        if re.is_plain {
+            return Ok(re);
+        }
         if re.literals.is_empty() && (re.ascii().is_none() || counts_more_than_a_literal(source)) {
             let full = build(source, true)?;
             re.full.get_or_init(|| Some(full));
@@ -66,6 +73,9 @@ impl Re {
     /// that may never be used.
     pub fn lazy(source: &str) -> Result<Re, String> {
         let re = Self::unbuilt(source);
+        if re.is_plain {
+            return Ok(re);
+        }
         // A pattern valid without Unicode is valid with it; this skips the Unicode class tables.
         let plain = ParserBuilder::new()
             .unicode(false)
@@ -88,10 +98,21 @@ impl Re {
         Re {
             literals: literal_words(source),
             source: source.into(),
+            plain: OnceLock::new(),
+            is_plain: Plain::is_plain(source),
             ascii: OnceLock::new(),
             full: OnceLock::new(),
             local: OnceLock::new(),
         }
+    }
+
+    fn plain(&self) -> Option<&Plain> {
+        if !self.is_plain {
+            return None;
+        }
+        self.plain
+            .get_or_init(|| Plain::parse(&self.source))
+            .as_ref()
     }
 
     fn ascii(&self) -> Option<&meta::Regex> {
@@ -212,6 +233,25 @@ impl Re {
         .map(|m| m.end())
     }
 
+    /// Appends to `out` every byte offset in `text` (when `ascii` says it is ASCII) where a match starts (overlapping
+    /// matches included, in order). False (and `out` as it was) when there are more than `limit`
+    /// of them or the pattern is not [plain](crate::plain): finding every start with an automaton
+    /// costs more than the nodes it would spare. Also false for a literal word list, which
+    /// `is_match_in` already tests as substrings.
+    pub fn starts(
+        &self,
+        text: &str,
+        limit: usize,
+        ascii: &mut dyn FnMut() -> bool,
+        out: &mut Vec<u32>,
+    ) -> bool {
+        if !self.literals.is_empty() || !self.is_plain || !ascii() {
+            return false;
+        }
+        self.plain()
+            .is_some_and(|plain| plain.starts(text, limit, out))
+    }
+
     /// [`Re::is_match`] on text that is a part of a file known to be ASCII (`in_ascii_file`), so
     /// that it need not be scanned.
     pub fn is_match_in(&self, text: &str, in_ascii_file: bool) -> bool {
@@ -220,10 +260,13 @@ impl Re {
         }
         // Long text goes to the full regex: scanning it for ASCII would cost more than an
         // anchored match.
-        if (in_ascii_file || text.len() <= ASCII_LIMIT && text.is_ascii())
-            && let Some(re) = self.ascii()
-        {
-            return re.is_match(text);
+        if in_ascii_file || text.len() <= ASCII_LIMIT && text.is_ascii() {
+            if let Some(plain) = self.plain() {
+                return plain.is_match(text);
+            }
+            if let Some(re) = self.ascii() {
+                return re.is_match(text);
+            }
         }
         // The syntax was checked; only the size limit can fail here.
         match self.full.get_or_init(|| build(&self.source, true).ok()) {
@@ -300,6 +343,33 @@ mod tests {
         let any = Re::new("1|b").unwrap();
         assert!(any.is_match("x1") && any.is_match("ab") && !any.is_match("xyz"));
         assert_eq!(any.match_end_in("ab1", false), Some(2));
+    }
+
+    /// `starts` lists every start, overlapping ones too, for a plain pattern and an automaton one,
+    /// and gives up past the limit.
+    #[test]
+    fn starts_lists_overlapping_matches() {
+        assert!(
+            !Re::new("a{2}")
+                .unwrap()
+                .starts("aa", 9, &mut || true, &mut Vec::new())
+        );
+        {
+            let pattern = "a\\s+a";
+            let re = Re::new(pattern).unwrap();
+            let mut out = Vec::new();
+            assert!(
+                re.starts("a a ab a  a", 9, &mut || true, &mut out),
+                "{pattern}"
+            );
+            assert_eq!(out, [0, 2, 7], "{pattern}");
+            let mut out = vec![7];
+            assert!(
+                !re.starts("a a ab a  a", 2, &mut || true, &mut out),
+                "{pattern}"
+            );
+            assert_eq!(out, [7], "{pattern}");
+        }
     }
 
     /// Both paths give what `regex::Regex` gives, on ASCII and other text, for patterns that

@@ -55,6 +55,15 @@ pub fn first_code_token(node: &SyntaxNode, grammar: &crate::Grammar) -> Option<S
 /// The span from the first to the last token of `node` that is neither trivia nor empty, `None`
 /// without one. Walks the green tree, so no red element is allocated.
 pub fn code_span(node: &SyntaxNode, grammar: &crate::Grammar) -> Option<rowan::TextRange> {
+    code_span_green(&node.green(), node.text_range().start(), grammar)
+}
+
+/// [`code_span`] of a green node that starts at `base`.
+pub fn code_span_green(
+    green: &rowan::GreenNodeData,
+    base: rowan::TextSize,
+    grammar: &crate::Grammar,
+) -> Option<rowan::TextRange> {
     use rowan::{GreenNodeData, NodeOrToken};
     fn edge(
         n: &GreenNodeData,
@@ -82,11 +91,8 @@ pub fn code_span(node: &SyntaxNode, grammar: &crate::Grammar) -> Option<rowan::T
             n.children().find_map(&mut visit)
         }
     }
-    let green = node.green();
-    let whole = node.text_range();
-    let (first, _) = edge(&green, grammar, false, &mut 0)?;
-    let (last, len) = edge(&green, grammar, true, &mut u32::from(green.text_len()))?;
-    let base = whole.start();
+    let (first, _) = edge(green, grammar, false, &mut 0)?;
+    let (last, len) = edge(green, grammar, true, &mut u32::from(green.text_len()))?;
     Some(rowan::TextRange::new(
         base + rowan::TextSize::from(first),
         base + rowan::TextSize::from(last + len),

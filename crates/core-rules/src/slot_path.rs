@@ -35,20 +35,33 @@ struct Fixed {
     accepted: Vec<SyntaxKind>,
 }
 
-/// Per node kind of the grammar (by `SyntaxKind::index`): where a label is; `None` when the kind
-/// has no such label or it is not at a fixed position.
-type FixedByKind = Vec<Option<Fixed>>;
+/// Where a label is in a kind of node.
+enum Place {
+    /// The kind has no such label: a path through it finds nothing.
+    Absent,
+    /// The label is not at a fixed position: the red tree is needed.
+    Free,
+    At(Fixed),
+}
+
+/// Per node kind of the grammar (by `SyntaxKind::index`): where a label is.
+type FixedByKind = Vec<Place>;
 
 fn fixed_table(grammar: &Grammar, label: &str) -> FixedByKind {
     grammar
         .nodes()
         .iter()
         .map(|def| {
-            let at = grammar.field_at(def.kind, label)?;
-            Some(Fixed {
-                nth: at.fixed()?,
-                accepted: grammar.accepted(def.kind, at).to_vec(),
-            })
+            let Some(at) = grammar.field_at(def.kind, label) else {
+                return Place::Absent;
+            };
+            match at.fixed() {
+                Some(nth) => Place::At(Fixed {
+                    nth,
+                    accepted: grammar.accepted(def.kind, at).to_vec(),
+                }),
+                None => Place::Free,
+            }
         })
         .collect()
 }
@@ -154,7 +167,20 @@ impl Step {
             return None;
         }
         let table = if key { &self.key_at } else { &self.label_at };
-        table.get(kind.index() as usize)?.as_ref()
+        match table.get(kind.index() as usize)? {
+            Place::At(fixed) => Some(fixed),
+            _ => None,
+        }
+    }
+
+    /// Does the grammar give nodes of `kind` no such label?
+    #[inline]
+    fn lacks(&self, skip: &Skip, kind: SyntaxKind) -> bool {
+        kind.lang() == skip.lang
+            && matches!(
+                self.label_at.get(kind.index() as usize),
+                Some(Place::Absent)
+            )
     }
 }
 
@@ -441,6 +467,9 @@ fn visit_green<F: FnMut(u32, u32) -> bool>(
             Some(false)
         }
         None => {
+            if step.lacks(skip, SyntaxKind(node.kind().0)) {
+                return Some(false);
+            }
             let fixed = step.at(skip, SyntaxKind(node.kind().0), false)?;
             let (at, child) = fixed.child(skip, node, start)?;
             visit_child(at, child)

@@ -31,5 +31,7 @@ severity: off
 category: suspicious
 rule:
   kind: Simple
-  regex: '(?i)^shift\b'
+  all:
+    - regex: '(?i)shift'
+    - regex: '(?i)^shift\b'
   inside: { kind: Block, regex: '\n' }

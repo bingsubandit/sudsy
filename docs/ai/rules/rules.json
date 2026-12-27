@@ -9210,7 +9210,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports a command that starts PowerShell with `-ExecutionPolicy Bypass`.",
       "example": {
         "config": null,
@@ -9622,7 +9622,7 @@
     },
     {
       "category": "suspicious",
-      "default_level": "off",
+      "default_level": "warn",
       "description": "Reports `%CD%` written in an argument without quotes.",
       "example": {
         "config": null,
