@@ -74,12 +74,21 @@ impl Subject for Formatting {
 
     fn rewritten(&self, input: &str) -> String {
         let options = self.resolved();
-        let file = self.source(input);
+        let mut file = self.source(input);
+        file.for_format = self.provider.parses_for_format();
         let Ok(parsed) = self.provider.parse(&file) else {
             return input.to_string();
         };
-        match crate::format::rewrite_loop(&*self.provider, &file, &parsed, &options) {
-            Ok(Some((rewritten, _))) => rewritten.text,
+        // (the source the output was laid out from, after the rewrites and their last round)
+        match crate::format::format_settled(
+            &*self.provider,
+            &file,
+            &parsed,
+            &options,
+            &DirectiveTable::default(),
+            None,
+        ) {
+            Ok((_, Some(rewritten))) => rewritten.text,
             _ => input.to_string(),
         }
     }

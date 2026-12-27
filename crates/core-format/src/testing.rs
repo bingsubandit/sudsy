@@ -74,10 +74,17 @@ fn comments(subject: &dyn Subject, tree: &SyntaxNode) -> Vec<String> {
                 out.extend(rest.split_whitespace().map(|w| format!("//{w}")));
                 continue;
             }
-            out.push(if structured || g.has_tag(e.kind(), "indentable") {
+            // (a comment of a language that re-indents its block comments moves as a whole)
+            let indentable =
+                g.has_tag(e.kind(), "indentable") || g.has_tag(e.kind(), "indentable-doc");
+            out.push(if structured || indentable {
                 crate::safety::trimmed_lines(&text, subject.cuts_blank_lines())
             } else {
-                text.trim_end().to_string()
+                // (the printer ends no line with a blank, also inside a block comment)
+                text.lines()
+                    .map(str::trim_end)
+                    .collect::<Vec<_>>()
+                    .join("\n")
             });
             if structured {
                 walk.skip_subtree();

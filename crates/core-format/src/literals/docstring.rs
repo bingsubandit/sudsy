@@ -80,6 +80,17 @@ fn ends_with_odd_backslash(l: &str) -> bool {
     l.chars().rev().take_while(|c| *c == '\\').count() % 2 == 1
 }
 
+/// A docstring as the safety check compares it: every line without its indentation and trailing
+/// blanks, the whole without blank edges (the formatter changes them).
+pub fn compare_value(text: &str) -> String {
+    text.split('\n')
+        .map(str::trim)
+        .collect::<Vec<_>>()
+        .join("\n")
+        .trim()
+        .to_string()
+}
+
 /// The docstring with the leading tabs of its lines expanded to spaces.
 fn clean(body: &str) -> String {
     body.replace("\r\n", "\n")

@@ -544,16 +544,17 @@ fn width_before(t: &core_syntax::SyntaxToken, tab: usize) -> (usize, usize) {
     (col, indent)
 }
 
-/// The columns of `line` with every run of blanks as one and none behind a `*` or `&` (`* const`
-/// is `*const` in the output): the width of its code and comments before the trailing comments are
-/// aligned.
+/// The columns of `line` with every run of blanks as one and none behind a `*` or `&` that stands
+/// apart (`T * const` is `T *const` in the output; `T* p` keeps its blank): the width of its code
+/// and comments before the trailing comments are aligned.
 fn squeezed_width(line: &str) -> usize {
-    let mut prev = ' ';
+    let (mut prev, mut before) = (' ', ' ');
     line.chars()
         .filter(|&c| {
             let b = matches!(c, ' ' | '\t');
-            let skip = b && (matches!(prev, ' ' | '\t' | '*' | '&'));
-            prev = c;
+            let apart = matches!(before, ' ' | '\t' | '*' | '&');
+            let skip = b && (matches!(prev, ' ' | '\t') || (matches!(prev, '*' | '&') && apart));
+            (before, prev) = (prev, c);
             !skip
         })
         .count()

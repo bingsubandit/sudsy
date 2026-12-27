@@ -1356,6 +1356,64 @@ impl<'a> FormatCtx<'a> {
         ])
     }
 
+    /// [`FormatCtx::verbatim_range`] for a language whose blocks are set by indentation: a line
+    /// of the range that starts a statement is re-indented from the column the range starts in to
+    /// the printed indentation, keeping its depth relative to the first line (a block kept as
+    /// written under a head that moves from column 1 to 4 would otherwise leave the block it is in).
+    /// Other lines (inside a string or a bracket) stay as written.
+    pub fn verbatim_range_relative(&self, first: &SyntaxToken, last: &SyntaxToken) -> Doc {
+        let raw = self.raw_text(first, last);
+        if !raw.contains('\n') {
+            return self.verbatim_range(first, last);
+        }
+        let base = comments::column(first);
+        let start = first.text_range().start();
+        let mut parts = vec![self.leading_comments_doc(first)];
+        let (mut segment, mut offset) = (String::new(), 0usize);
+        for (i, line) in raw.split('\n').enumerate() {
+            let rest = line.trim_start_matches([' ', '\t']);
+            let width = line.len() - rest.len();
+            let at = start + TextSize::from((offset + width) as u32);
+            offset += line.len() + 1;
+            if i > 0 && !rest.is_empty() && self.starts_statement(first, at) {
+                parts.push(verbatim_text(&segment));
+                segment.clear();
+                parts.push(doc::hardline());
+                parts.push(doc::text(" ".repeat(width.saturating_sub(base))));
+                segment.push_str(rest);
+                continue;
+            }
+            if i > 0 {
+                segment.push('\n');
+            }
+            segment.push_str(line);
+        }
+        parts.push(verbatim_text(&segment));
+        parts.push(self.trailing_comments_doc(last));
+        doc::concat(parts)
+    }
+
+    /// Does a line of a block (a statement, a branch) start with the token at `at`?
+    fn starts_statement(&self, near: &SyntaxToken, at: TextSize) -> bool {
+        let Some(root) = near.parent_ancestors().last() else {
+            return false;
+        };
+        let Some(t) = root.token_at_offset(at).right_biased() else {
+            return false;
+        };
+        let line = |n: &SyntaxNode| {
+            self.grammar.has_tag(n.kind(), "statement") || self.grammar.has_tag(n.kind(), "branch")
+        };
+        // The first token of a statement or a branch, or a keyword of one (`else`, `finally`).
+        t.text_range().start() == at
+            && !self.grammar.is_trivia(t.kind())
+            && (t
+                .parent_ancestors()
+                .take_while(|n| self.first_token(n).as_ref() == Some(&t))
+                .any(|n| line(&n))
+                || t.parent().is_some_and(|n| line(&n)))
+    }
+
     /// [`FormatCtx::verbatim_range`] for the region a `Start` mark opens: what follows the mark
     /// (the comments after it too) stands as written, with the indentation of its first line.
     pub fn verbatim_region(&self, first: &SyntaxToken, last: &SyntaxToken) -> Doc {

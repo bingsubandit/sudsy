@@ -85,6 +85,33 @@ fn ignore() {
     );
 }
 
+/// A block kept by `# fmt: off` moves with its head: its lines keep their depth relative to it.
+#[test]
+fn fmt_off_block_moves_with_its_head() {
+    assert_eq!(
+        fmt("def t():\n # fmt: off\n if x:\n  pass\n else:\n  other\n # fmt: on\n f\n"),
+        "def t():\n    # fmt: off\n    if x:\n     pass\n    else:\n     other\n    # fmt: on\n    f\n"
+    );
+}
+
+/// The parentheses of `with ((a, b)):` are the one item's: `with (a, b):` has two items.
+#[test]
+fn with_one_parenthesized_item_keeps_its_parentheses() {
+    assert_eq!(
+        fmt("with ((a, b)): ...\nwith ((x := 1)): ...\n"),
+        "with ((a, b)):\n    ...\nwith (x := 1):\n    ...\n"
+    );
+}
+
+/// A raw docstring that starts with a blank loses it, as any other.
+#[test]
+fn raw_docstring_loses_its_leading_blank() {
+    assert_eq!(
+        fmt("def f():\n    r\"\"\" dtext\n    more\"\"\"\n"),
+        "def f():\n    r\"\"\"dtext\n    more\"\"\"\n"
+    );
+}
+
 #[test]
 fn statements() {
     assert_eq!(

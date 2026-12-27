@@ -139,8 +139,8 @@ struct Collector<'t> {
     tokens: &'t [Tok],
     nodes: Vec<Node>,
     /// The enclosing AST nodes: whether each owns the parentheses at the ends of its range
-    /// (`Arguments`), and its end.
-    open: Vec<(bool, u32)>,
+    /// (`Arguments`), and its range.
+    open: Vec<(bool, u32, u32)>,
     /// The range of each enclosing node that took the parentheses around it.
     claimed: Vec<Option<(u32, u32)>>,
     stmts: Vec<(u32, u32)>,
@@ -148,8 +148,16 @@ struct Collector<'t> {
 
 impl Collector<'_> {
     /// The ranges of the parentheses around the expression or pattern `start..end`, outermost
-    /// last. The closing parenthesis that ends a parent that owns its parentheses is not one.
-    fn parens(&self, start: u32, end: u32, limit: Option<u32>) -> Vec<(u32, u32)> {
+    /// last. The closing parenthesis that ends a parent that owns its parentheses is not one, and
+    /// a pair outside the parent's range is not either (the parentheses around the items of a
+    /// `with` belong to the statement: `with ((x := 1)):`).
+    fn parens(
+        &self,
+        start: u32,
+        end: u32,
+        limit: Option<u32>,
+        within: (u32, u32),
+    ) -> Vec<(u32, u32)> {
         let toks = self.tokens;
         let first = toks.partition_point(|t| t.start < start);
         let last = toks.partition_point(|t| t.end <= end);
@@ -157,7 +165,8 @@ impl Collector<'_> {
         let right = toks[last..]
             .iter()
             .take_while(|t| t.kind == k::RPAR && limit.is_none_or(|l| t.end < l));
-        left.zip(right).map(|(l, r)| (l.start, r.end)).collect()
+        let pairs = left.zip(right).map(|(l, r)| (l.start, r.end));
+        core_format::shapes::pairs_within(pairs, within).collect()
     }
 }
 
@@ -168,8 +177,9 @@ impl<'a> SourceOrderVisitor<'a> for Collector<'_> {
         let (start, end) = (range.start().to_u32(), range.end().to_u32());
         let name = format!("{kind:?}");
         let owns = matches!(kind, NodeKind::Arguments | NodeKind::PatternArguments);
-        let parent_limit = self.open.last().filter(|p| p.0).map(|p| p.1);
-        self.open.push((owns, end));
+        let parent_limit = self.open.last().filter(|p| p.0).map(|p| p.2);
+        let within = self.open.last().map_or((0, u32::MAX), |p| (p.1, p.2));
+        self.open.push((owns, start, end));
         self.claimed.push(None);
         let ours = (self.names.get(kind as usize, false, || name.clone()))
             .filter(|_| kind != NodeKind::ModModule);
@@ -191,7 +201,11 @@ impl<'a> SourceOrderVisitor<'a> for Collector<'_> {
             if let Some(c) = self.claimed.last_mut() {
                 *c = Some((start, end));
             }
-            for (s, e) in self.parens(start, end, parent_limit).into_iter().rev() {
+            for (s, e) in self
+                .parens(start, end, parent_limit, within)
+                .into_iter()
+                .rev()
+            {
                 self.nodes.push(Node {
                     start: s,
                     end: e,
@@ -210,7 +224,7 @@ impl<'a> SourceOrderVisitor<'a> for Collector<'_> {
             && let [first, .., last] = d.targets.as_slice()
         {
             let outer = |s: u32, e: u32, left: bool| {
-                let all = self.parens(s, e, None);
+                let all = self.parens(s, e, None, (0, u32::MAX));
                 all.last()
                     .map_or(if left { s } else { e }, |p| if left { p.0 } else { p.1 })
             };

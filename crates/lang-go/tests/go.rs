@@ -176,6 +176,16 @@ b`
     );
 }
 
+/// An explicit `;` between statements is no item of the statement list.
+#[test]
+fn a_semicolon_between_statements_fits_the_grammar() {
+    assert_parses(
+        &lang_go::provider(),
+        "a.go",
+        "package a\n\nfunc f() {\n\ta := 1; b := 2\n\tif x := 1; x > 0 { g(); h() }\n}\n",
+    );
+}
+
 #[test]
 fn syntax_errors_stay_lossless() {
     let parsed = assert_lossless(

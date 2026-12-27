@@ -38,7 +38,8 @@ mapping:
   EmptySemi: empty_statement
   Open: "( [ {"
   Close: ") ] }"
-  Punct: ", ; : . ..."
+  Punct: ", : . ..."
+  Semi: ";"
   Define: ":="
   Assign: "= %= &= &^= *= += -= /= <<= >>= ^= |="
   Op: "! != % & && &^ * + ++ - -- / < <- << <= == > >= >> ^ | || ~"

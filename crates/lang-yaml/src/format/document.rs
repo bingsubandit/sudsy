@@ -5,7 +5,7 @@
 //! tools: Prettier yaml, yamllint document-start
 
 use super::block::{Ctx, node_after, property_root};
-use super::comments::{gap, has_remaining_comments, leading, tok};
+use super::comments::{gap, has_leading_comments, has_remaining_comments, leading, tok};
 use super::{DocumentEnd, DocumentStart, Style, scalars};
 use crate::generated::kind as k;
 use crate::tree::{blank_lines_after, first_token, is_trivia, prev_significant};
@@ -43,8 +43,11 @@ pub(crate) fn stream(cx: &FormatCtx<'_>, st: &Style, node: &SyntaxNode) -> R {
                 out.push(gap(cx, st, &eof));
             }
             out.push(leading(cx, &eof));
-        } else if let Some(n) = keep_blank_lines(&eof).filter(|_| !last_ended) {
-            // The blank lines at the end of a `keep` scalar are part of its value.
+        } else if let Some(n) =
+            keep_blank_lines(&eof).filter(|_| !last_ended && !has_leading_comments(cx, &eof))
+        {
+            // The blank lines at the end of a `keep` scalar are part of its value; comments after
+            // it (taken by the collection) are printed with their own gap.
             out.push(doc::verbatim(
                 "
 "

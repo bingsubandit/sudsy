@@ -15,6 +15,15 @@ use crate::doc::{self, Doc};
 use crate::error::FormatError;
 use core_syntax::{Grammar, SyntaxElement, SyntaxNode, SyntaxToken};
 
+/// The pairs (outermost last) that lie inside `within`: a pair outside the parent's range belongs
+/// to the parent (the parentheses around the items of a Python `with`).
+pub fn pairs_within(
+    pairs: impl Iterator<Item = (u32, u32)>,
+    within: (u32, u32),
+) -> impl Iterator<Item = (u32, u32)> {
+    pairs.take_while(move |&(l, r)| l >= within.0 && r <= within.1)
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Need {
     Yes,

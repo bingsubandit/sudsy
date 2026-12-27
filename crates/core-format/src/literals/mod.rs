@@ -8,7 +8,7 @@
 mod docstring;
 pub mod prefixed;
 
-pub use docstring::docstring;
+pub use docstring::{compare_value as docstring_compare_value, docstring};
 
 use core_syntax::strings::StringSyntax;
 

@@ -1,0 +1,14 @@
+---
+source: crates/lang-yaml/tests/format.rs
+expression: "format! (\"{input}\\n-----\\n{out}\")"
+---
+k: |+
+  t
+
+ # Trail
+
+-----
+k: |+
+  t
+
+# Trail

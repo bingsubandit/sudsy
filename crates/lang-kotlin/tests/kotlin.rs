@@ -428,3 +428,37 @@ fn a_comment_after_an_annotation_leaves_the_value_after_the_operator() {
     let src = "@Suppress(\"A\") // c\nfun f(): Int = g(1)\n";
     assert_eq!(Subject::format(&formatting, src).unwrap(), src);
 }
+
+/// A lone `if` that the layout braces for its width: the meaning check compares with the source
+/// the output was laid out from (`Subject::rewritten`).
+#[test]
+fn a_lone_if_braced_by_the_layout_passes_the_checks() {
+    let formatting = Formatting::new(provider(), "A.kt");
+    let src = "fun f(a: Int) {\n    if (a.isInfinite() && (a xor b < 0)) throw IllegalArgumentException(\"Summing infinities of different signs and more words\")\n}\n";
+    let out = core_format::testing::assert_formats(&formatting, src);
+    assert!(out.contains("{\n        throw"), "{out}");
+}
+
+/// Entries that share a line in a body that spans lines: the `;` after the last one is the comma
+/// (nothing follows it) or goes on its own line, in the first format already.
+#[test]
+fn a_semicolon_after_entries_on_one_line_is_rewritten() {
+    assert_eq!(
+        fmt("enum class E {\n  A, B;\n}\n"),
+        "enum class E {\n    A,\n    B,\n}\n"
+    );
+    assert_eq!(
+        fmt("enum class E {\n  A, B;\n  fun f() = 1\n}\n"),
+        "enum class E {\n    A,\n    B,\n    ;\n\n    fun f() = 1\n}\n"
+    );
+}
+
+/// An `if` expression inside a longer expression whose last branch the layout wrapped: the braces
+/// are decided again on the output, so a second format changes nothing.
+#[test]
+fn an_if_expression_with_a_wrapped_branch_is_stable() {
+    let formatting = Formatting::new(provider(), "A.kt");
+    let src = "fun f(): Duration {\n    return (if (s1 == s2 && n1 == n2) Duration.ZERO else (s1 - s2).toDuration(DurationUnit.SECONDS)) + (n1 - n2).toDuration(DurationUnit.NANOSECONDS)\n}\n";
+    let out = Subject::format(&formatting, src).unwrap();
+    assert_eq!(Subject::format(&formatting, &out).unwrap(), out);
+}

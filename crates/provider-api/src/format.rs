@@ -150,8 +150,21 @@ pub fn format_parsed_with(
     directives: &DirectiveTable,
     embedder: Option<&dyn Embedder>,
 ) -> Result<String, FileFormatError> {
+    format_settled(provider, file, parsed, options, directives, embedder).map(|(out, _)| out)
+}
+
+/// The formatted text of a parsed file and the source it was formatted from, `None` when no
+/// rewrite changed the file (what the output must mean the same as, `Subject::rewritten`).
+pub fn format_settled(
+    provider: &dyn LanguageProvider,
+    file: &SourceFile,
+    parsed: &ParseResult,
+    options: &ResolvedOptions,
+    directives: &DirectiveTable,
+    embedder: Option<&dyn Embedder>,
+) -> Result<(String, Option<SourceFile>), FileFormatError> {
     if generated_skipped(provider, file, options) {
-        return Ok(file.text.clone());
+        return Ok((file.text.clone(), None));
     }
     if !parsed.errors.is_empty() {
         return Err(syntax_error(&file.text, &parsed.errors));
@@ -185,10 +198,11 @@ pub fn format_parsed_with(
             && reparsed.errors.is_empty()
             && let Some((again, reparsed)) = rewrite_loop(provider, &settled, &reparsed, options)?
         {
-            return format_checked(provider, &again, &reparsed, options, directives, embedder);
+            let out = format_checked(provider, &again, &reparsed, options, directives, embedder)?;
+            return Ok((out, Some(again)));
         }
     }
-    Ok(out)
+    Ok((out, rewritten.map(|(f, _)| f)))
 }
 
 /// The rewrite rounds on a parsed file: the file and its tree after the rewrites, `None` when

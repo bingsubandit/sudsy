@@ -58,7 +58,7 @@ pub(crate) fn value(t: &core_syntax::SyntaxToken) -> Cow<'_, str> {
 /// so that joining an implicit concatenation keeps it (the safety check compares this).
 pub(crate) fn node_value(n: &core_syntax::SyntaxNode) -> String {
     use crate::generated::kind as k;
-    let mut out = String::new();
+    let (mut head, mut out) = (String::new(), String::new());
     for (i, part) in n.children().enumerate() {
         let text: String = part
             .descendants_with_tokens()
@@ -74,7 +74,7 @@ pub(crate) fn node_value(n: &core_syntax::SyntaxNode) -> String {
         match prefixed::split(syntax(), &text) {
             Some((p, _, body)) => {
                 if i == 0 {
-                    out.push_str(&prefixed::prefix_value(p));
+                    head = prefixed::prefix_value(p);
                 }
                 out.push_str(&prefixed::field_quotes_value(&literals::unescape_quotes(
                     body,
@@ -84,15 +84,10 @@ pub(crate) fn node_value(n: &core_syntax::SyntaxNode) -> String {
             None => out.push_str(&text),
         }
     }
-    // A docstring is compared without the indentation and trailing blanks the formatter changes.
+    // A docstring is compared without the indentation and trailing blanks the formatter changes
+    // (of its body, not of the prefix before it).
     if n.parent().is_some_and(|p| p.kind() == k::STMT_EXPR) {
-        return out
-            .split('\n')
-            .map(str::trim)
-            .collect::<Vec<_>>()
-            .join("\n")
-            .trim()
-            .to_string();
+        out = literals::docstring_compare_value(&out);
     }
-    out
+    head + &out
 }

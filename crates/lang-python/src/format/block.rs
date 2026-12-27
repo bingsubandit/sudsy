@@ -244,7 +244,10 @@ pub(crate) fn verbatim_item(cx: &FormatCtx<'_>, s: &SyntaxNode) -> R {
     let last = semicolon(cx, s)
         .or_else(|| cx.last_token(s))
         .ok_or_else(|| shape_error("statement"))?;
-    Ok(concat(vec![leading, cx.verbatim_range(&first, &last)]))
+    Ok(concat(vec![
+        leading,
+        cx.verbatim_range_relative(&first, &last),
+    ]))
 }
 
 /// One statement with its leading comments and trailing comment.

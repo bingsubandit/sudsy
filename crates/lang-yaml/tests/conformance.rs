@@ -14,8 +14,9 @@ fn corpus() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tests/conformance/corpus/yaml-test-suite")
 }
 
-/// Error cases the parser reads on purpose, as libyaml does: a quoted scalar continued in column 0.
-const LENIENT: [&str; 1] = ["QB6E"];
+/// Error cases the parser reads on purpose, as libyaml does: a quoted scalar continued in column 0
+/// (QB6E), also after a tab (DK95/01).
+const LENIENT: [&str; 2] = ["QB6E", "DK95/01"];
 
 struct Case {
     name: String,
@@ -24,7 +25,8 @@ struct Case {
     error: bool,
 }
 
-/// Every case directory: `ID` or `ID/NN`, identified by an `in.yaml` file.
+/// Every case directory: `ID` or `ID/NN`, identified by an `in.yaml` file. The `name` folder holds
+/// symlinks to the same cases and is skipped.
 fn cases() -> Vec<Case> {
     let root = corpus();
     assert!(
@@ -35,7 +37,7 @@ fn cases() -> Vec<Case> {
     let mut dirs: Vec<PathBuf> = std::fs::read_dir(&root)
         .unwrap()
         .map(|e| e.unwrap().path())
-        .filter(|p| p.is_dir() && !p.ends_with(".git"))
+        .filter(|p| p.is_dir() && !p.ends_with(".git") && !p.ends_with("name"))
         .collect();
     dirs.sort();
     for d in dirs {

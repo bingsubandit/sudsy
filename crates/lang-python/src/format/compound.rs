@@ -301,6 +301,17 @@ fn header_is_target(cx: &FormatCtx<'_>, parent: &SyntaxNode, n: &SyntaxNode) -> 
         .is_some_and(|e| tok_kind(e) == Some(k::IN))
 }
 
+/// Is the context expression of the `with` item a tuple in parentheses of its own?
+fn is_parenthesized_tuple(item: &SyntaxNode) -> bool {
+    let mut e = item.children().next();
+    while let Some(n) = e.clone().filter(|n| n.kind() == k::PARENTHESIZED) {
+        e = n.children().next();
+    }
+    e.is_some_and(|n| {
+        n.kind() == k::EXPR_TUPLE && n.children_with_tokens().any(|c| c.kind() == k::LPAR)
+    })
+}
+
 /// The items of a `with`, in parentheses (one per line) when they do not fit.
 fn with_items_doc(
     cx: &FormatCtx<'_>,
@@ -325,6 +336,10 @@ fn with_items_doc(
         .map_or_else(Vec::new, |c| comments::leading_comments(cx.grammar, c));
     let comma_comment = comments::any_token_has_comments(cx.grammar, &commas);
     if items.len() == 1 && !open_comment && end.is_empty() && !comma_comment {
+        // `with ((a, b)):` is one item, `with (a, b):` two: the statement's parentheses stay.
+        if open.is_some() && is_parenthesized_tuple(&items[0]) {
+            return Ok(concat(vec![lit("("), expr::expr(cx, &items[0])?, lit(")")]));
+        }
         return expr::expr(cx, &items[0]);
     }
     if let Some(c) = close.as_ref().filter(|_| !end.is_empty()) {

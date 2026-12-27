@@ -47,8 +47,10 @@ token Op #operator
 token Assign #operator
 // `:=`
 token Define #operator
-// `, ; : . ...`
+// `, : . ...`
 token Punct #punctuation #list-item
+// `;` between statements and in headers.
+token Semi #punctuation #separator
 // `( [ {` and their closers.
 token Open #punctuation
 token Close #punctuation
@@ -120,7 +122,7 @@ node GotoStatement #statement #goto #opaque
 node ReturnStatement #statement #return = Keyword value:ExpressionList?
 node GoStatement #statement #opaque
 node DeferStatement #statement #opaque
-node IfStatement #scope #statement #conditional = Keyword init:#simple? Punct? condition:#expression then:Block Keyword? else:#statement?
+node IfStatement #scope #statement #conditional = Keyword init:#simple? Semi? condition:#expression then:Block Keyword? else:#statement?
 node ExpressionSwitchStatement #statement #scope
 node TypeSwitchStatement #statement #scope
 node ExpressionCase #scope

@@ -102,8 +102,8 @@ pub use omit_parens::{OmitHooks, can_omit, head_fits};
 pub use paren_list::paren_list;
 pub use parens::{
     Need, NoParenHooks, ParenHooks, ParenLayout, ParenPolicy, Unneeded, binary_needs,
-    ends_statement_line, first_char, in_comment_pair, is_dropped_close, paren_group, parenthesized,
-    unwrap, wrap,
+    ends_statement_line, first_char, in_comment_pair, is_dropped_close, pairs_within, paren_group,
+    parenthesized, unwrap, wrap,
 };
 pub use section::section;
 pub use signature::{

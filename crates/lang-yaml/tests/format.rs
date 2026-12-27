@@ -152,6 +152,11 @@ snap!(
     [("comment_indent", s("content"))]
 );
 snap!(
+    a_comment_after_a_keep_scalar_at_the_end_adds_no_blank_line,
+    "k: |+\n  t\n\n # Trail\n",
+    [("comment_indent", s("content"))]
+);
+snap!(
     flow_keys_are_never_broken,
     "[aaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb, cccccccccccccccccccc]: v\n",
     [("line_width", n(30))]

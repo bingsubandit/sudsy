@@ -723,19 +723,20 @@ pub fn trailing_comma_last_entry(
                 continue;
             }
             if let Some(semi) = own.clone().find(|t| t.text() == ";") {
-                if own_line {
-                    let (s, e) = (
-                        usize::from(semi.text_range().start()),
-                        usize::from(semi.text_range().end()),
-                    );
-                    // (nothing follows the entry in the body: the `;` is not needed)
-                    let sep = if entry.next_sibling().is_none() {
-                        ",".to_string()
-                    } else {
-                        format!(",\n{indent};")
-                    };
-                    edits.push((s, e, sep));
-                }
+                let (s, e) = (
+                    usize::from(semi.text_range().start()),
+                    usize::from(semi.text_range().end()),
+                );
+                // (nothing follows the entry in the body: the `;` is not needed; entries that
+                // share a line stand at the indentation of that line)
+                let sep = if entry.next_sibling().is_none() {
+                    ",".to_string()
+                } else {
+                    let line = &text[line_start..];
+                    let indent = &line[..line.len() - line.trim_start_matches([' ', '\t']).len()];
+                    format!(",\n{indent};")
+                };
+                edits.push((s, e, sep));
             } else {
                 let end = usize::from(last.text_range().end());
                 edits.push((end, end, ",".into()));
@@ -810,7 +811,7 @@ pub fn trailing_commas_before(
 /// Does the text have a line that starts with one of `keywords`, has a body after its
 /// parenthesized head on the same line that does not start a `{` block, and is followed by a
 /// deeper-indented line (a statement the layout wrapped, whose braces a rewrite that depends on
-/// the width decides again), or a line wider than `width` with an `else` and a keyword's
+/// the width decides again), or a line wider than `width` or ending in `(` with an `else` and a keyword's
 /// parenthesized head in it (an expression the layout moved to a later column)?
 pub fn has_wrapped_statement(text: &str, keywords: &[&str], width: usize) -> bool {
     let indent = |l: &str| l.len() - l.trim_start().len();
@@ -819,9 +820,9 @@ pub fn has_wrapped_statement(text: &str, keywords: &[&str], width: usize) -> boo
         let t = l.trim_start();
         // A trailing line comment does not count: the layout cannot move it.
         let code = l.split(" //").next().unwrap_or(l);
-        if width > 0
-            && code.len() > width
-            && code.chars().count() > width
+        // (or an expression with an `else` whose last branch the layout wrapped)
+        let wrapped = code.trim_end().ends_with('(');
+        if (wrapped || (width > 0 && code.len() > width && code.chars().count() > width))
             && t.contains(" else ")
             && keywords.iter().any(|k| {
                 t.match_indices(k)

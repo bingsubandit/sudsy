@@ -77,3 +77,12 @@ fn strings_stay() {
     let src = "$s = @\"\n  here $a\n\"@\n$t = 'a  b'\n$u = \"x $(1+  2)\"\n<#\n .SYNOPSIS\n   Help\n#>\nfoo\n";
     assert_eq!(fmt(src), src);
 }
+
+/// Blanks at the end of the lines of a block comment go, as at the end of any line.
+#[test]
+fn block_comment_lines_lose_trailing_blanks() {
+    assert_eq!(
+        fmt("<#\n.SYNOPSIS \n    Text.   \n#>\nf\n"),
+        "<#\n.SYNOPSIS\n    Text.\n#>\nf\n"
+    );
+}

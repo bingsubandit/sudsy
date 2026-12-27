@@ -496,6 +496,16 @@ fn a_name_behind_a_comment_on_a_continuation_line_is_stable() {
     assert!(once.contains("\n    common_view(Rng &&)"), "{once}");
 }
 
+/// The width of the commented parameters that decides the name break counts `T* p` as it is
+/// printed, with its blank: a first format and a second one agree.
+#[test]
+fn a_name_break_by_commented_parameters_ignores_the_star_spacing() {
+    let once = fmt(
+        "static int whereUsablePartialIndex(\n  int iTab,             /* The table for which we want an index */\n  u8 jointype,          /* The JT_* flags on the join */\n  WhereClause *pWC,     /* The WHERE clause of the query */\n  Expr *pWhere          /* The WHERE clause from the partial index */\n){\n  return 0;\n}\n",
+    );
+    assert_eq!(fmt(&once), once);
+}
+
 #[test]
 fn a_blank_line_before_else_keeps_it_on_its_own_line() {
     assert_eq!(
