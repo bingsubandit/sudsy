@@ -10,7 +10,7 @@ for (;;) { /* intentionally empty */ }
 class K { static {} }
 var {} = o, [] = p, [,] = q, { a: {} } = r;
 ({} = o);
-var x = [1, , 2, ,], y = [[], [,]];
+var x = [1, undefined, 2, undefined,], y = [[], [undefined,]];
 var r = /a[]/, s = /[]]/, t = /[^]/, u = /\[]/, v = /[\]]/, w = new RegExp("[]");
 if (a) function g() {}
 if (a) f(() => {});

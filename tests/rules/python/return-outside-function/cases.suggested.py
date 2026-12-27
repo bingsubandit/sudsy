@@ -1,4 +1,3 @@
-return 1
 
 
 def f():

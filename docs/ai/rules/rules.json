@@ -17402,7 +17402,7 @@
       "description": "Reports `[]` in a regex literal. `[^]` (any character) and a `[]` in the string given to `new RegExp` are not reported.",
       "example": {
         "config": null,
-        "fixed": "if (a) { /* intentionally empty */ } else { /* kept */ }\ntry { f(); } catch (e) { /* intentionally ignored */ } finally { /* intentionally empty */ }\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) { /* intentionally empty */ }\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, , 2, ,], y = [[], [,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\nif (a) function g() {}\nif (a) f(() => {});\nfor (;;) cb = class {};\n",
+        "fixed": "if (a) { /* intentionally empty */ } else { /* kept */ }\ntry { f(); } catch (e) { /* intentionally ignored */ } finally { /* intentionally empty */ }\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) { /* intentionally empty */ }\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, undefined, 2, undefined,], y = [[], [undefined,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\nif (a) function g() {}\nif (a) f(() => {});\nfor (;;) cb = class {};\n",
         "input": "if (a) {} else { /* kept */ }\ntry { f(); } catch (e) {} finally {}\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) {}\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, , 2, ,], y = [[], [,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\nif (a) function g() {}\nif (a) f(() => {});\nfor (;;) cb = class {};\n",
         "language": "js",
         "other_lines": [
@@ -17508,7 +17508,7 @@
       "description": "Reports a destructuring pattern with nothing in it: `{}` or `[]` in a declaration, a parameter, an assignment target or nested in another pattern (`var {a: {}} = x`). A default value in a pattern (`{a = {}}`) is not an empty pattern.",
       "example": {
         "config": null,
-        "fixed": "if (a) { /* intentionally empty */ } else { /* kept */ }\ntry { f(); } catch (e) { /* intentionally ignored */ } finally { /* intentionally empty */ }\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) { /* intentionally empty */ }\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, , 2, ,], y = [[], [,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\nif (a) function g() {}\nif (a) f(() => {});\nfor (;;) cb = class {};\n",
+        "fixed": "if (a) { /* intentionally empty */ } else { /* kept */ }\ntry { f(); } catch (e) { /* intentionally ignored */ } finally { /* intentionally empty */ }\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) { /* intentionally empty */ }\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, undefined, 2, undefined,], y = [[], [undefined,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\nif (a) function g() {}\nif (a) f(() => {});\nfor (;;) cb = class {};\n",
         "input": "if (a) {} else { /* kept */ }\ntry { f(); } catch (e) {} finally {}\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) {}\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, , 2, ,], y = [[], [,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\nif (a) function g() {}\nif (a) f(() => {});\nfor (;;) cb = class {};\n",
         "language": "js",
         "other_lines": [
@@ -18004,7 +18004,7 @@
       "description": "Reports a number literal that the 64-bit double it becomes does not hold exactly: `9007199254740993` (above 2^53), `0x20000000000001`, a value that is too large (`1e400`, becomes `Infinity`) or too small (`2e-400`, becomes `0`). `9007199254740992`, `0.1`, a number that has an exact double (`1e20`) and BigInt literals (`123n`) are not reported.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "var a = /a  b/, b = /a {2}b/, c = /[  ]/, d = /a  +/, e = /a   +/, f = new RegExp(\"a  b\"), g = RegExp(\"a b\"), h = /a\\  b/;\nvar i = 0o17, j = 08, k = 0, l = 0.5, m = 0o17;\nvar p = 9007199254740993, q = 0.1, r = 5123000000000000000000000000001, s = 0x20000000000001, t = 0x1fffffffffffff;\nvar u = 12345678901234567890, v = 0.30000000000000004, w = 1_000, x = 0.1000000000000000055511151231257827, y = 1e3;\n",
         "input": "var a = /a  b/, b = /a {2}b/, c = /[  ]/, d = /a  +/, e = /a   +/, f = new RegExp(\"a  b\"), g = RegExp(\"a b\"), h = /a\\  b/;\nvar i = 017, j = 08, k = 0, l = 0.5, m = 0o17;\nvar p = 9007199254740993, q = 0.1, r = 5123000000000000000000000000001, s = 0x20000000000001, t = 0x1fffffffffffff;\nvar u = 12345678901234567890, v = 0.30000000000000004, w = 1_000, x = 0.1000000000000000055511151231257827, y = 1e3;\n",
         "language": "js",
         "other_lines": [
@@ -18297,7 +18297,7 @@
       "description": "Reports a number literal that starts with `0` followed by another digit, such as `017` or `08`. `0`, `0.5` and the modern forms `0o17`, `0x1F` and `0b11` are not reported.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "var a = /a  b/, b = /a {2}b/, c = /[  ]/, d = /a  +/, e = /a   +/, f = new RegExp(\"a  b\"), g = RegExp(\"a b\"), h = /a\\  b/;\nvar i = 0o17, j = 08, k = 0, l = 0.5, m = 0o17;\nvar p = 9007199254740993, q = 0.1, r = 5123000000000000000000000000001, s = 0x20000000000001, t = 0x1fffffffffffff;\nvar u = 12345678901234567890, v = 0.30000000000000004, w = 1_000, x = 0.1000000000000000055511151231257827, y = 1e3;\n",
         "input": "var a = /a  b/, b = /a {2}b/, c = /[  ]/, d = /a  +/, e = /a   +/, f = new RegExp(\"a  b\"), g = RegExp(\"a b\"), h = /a\\  b/;\nvar i = 017, j = 08, k = 0, l = 0.5, m = 0o17;\nvar p = 9007199254740993, q = 0.1, r = 5123000000000000000000000000001, s = 0x20000000000001, t = 0x1fffffffffffff;\nvar u = 12345678901234567890, v = 0.30000000000000004, w = 1_000, x = 0.1000000000000000055511151231257827, y = 1e3;\n",
         "language": "js",
         "other_lines": [
@@ -18318,7 +18318,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "suggestion",
       "id": "no-octal",
       "languages": [
         "js"
@@ -18513,7 +18513,7 @@
       "description": "Reports a hole in an array literal, at the extra comma: `[1, , 2]` and `[, 1]`. A single trailing comma (`[1, ]`) is not a hole.",
       "example": {
         "config": null,
-        "fixed": "if (a) { /* intentionally empty */ } else { /* kept */ }\ntry { f(); } catch (e) { /* intentionally ignored */ } finally { /* intentionally empty */ }\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) { /* intentionally empty */ }\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, , 2, ,], y = [[], [,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\nif (a) function g() {}\nif (a) f(() => {});\nfor (;;) cb = class {};\n",
+        "fixed": "if (a) { /* intentionally empty */ } else { /* kept */ }\ntry { f(); } catch (e) { /* intentionally ignored */ } finally { /* intentionally empty */ }\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) { /* intentionally empty */ }\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, undefined, 2, undefined,], y = [[], [undefined,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\nif (a) function g() {}\nif (a) f(() => {});\nfor (;;) cb = class {};\n",
         "input": "if (a) {} else { /* kept */ }\ntry { f(); } catch (e) {} finally {}\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) {}\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, , 2, ,], y = [[], [,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\nif (a) function g() {}\nif (a) f(() => {});\nfor (;;) cb = class {};\n",
         "language": "js",
         "other_lines": [
@@ -18544,7 +18544,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "suggestion",
       "id": "no-sparse-arrays",
       "languages": [
         "js"
@@ -18904,7 +18904,7 @@
       "description": "Reports a `catch` clause whose only statement is `throw` of the caught error, as in `catch (e) { throw e; }`. It is also reported when the `try` has a `finally`. A `catch` that does more, or that throws something else, is not reported.",
       "example": {
         "config": null,
-        "fixed": "if (a) { /* intentionally empty */ } else { /* kept */ }\ntry { f(); } catch (e) { /* intentionally ignored */ } finally { /* intentionally empty */ }\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) { /* intentionally empty */ }\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, , 2, ,], y = [[], [,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\nif (a) function g() {}\nif (a) f(() => {});\nfor (;;) cb = class {};\n",
+        "fixed": "if (a) { /* intentionally empty */ } else { /* kept */ }\ntry { f(); } catch (e) { /* intentionally ignored */ } finally { /* intentionally empty */ }\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) { /* intentionally empty */ }\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, undefined, 2, undefined,], y = [[], [undefined,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\nif (a) function g() {}\nif (a) f(() => {});\nfor (;;) cb = class {};\n",
         "input": "if (a) {} else { /* kept */ }\ntry { f(); } catch (e) {} finally {}\ntry { f(); } catch (e) { throw e; }\ntry { f(); } catch (e) { throw e; } finally { g(); }\ntry { f(); } catch (e) { throw g; }\nswitch (a) {}\nfunction f() {}\nvar g = () => {};\nfor (;;) {}\nclass K { static {} }\nvar {} = o, [] = p, [,] = q, { a: {} } = r;\n({} = o);\nvar x = [1, , 2, ,], y = [[], [,]];\nvar r = /a[]/, s = /[]]/, t = /[^]/, u = /\\[]/, v = /[\\]]/, w = new RegExp(\"[]\");\nif (a) function g() {}\nif (a) f(() => {});\nfor (;;) cb = class {};\n",
         "language": "js",
         "other_lines": [
@@ -24928,7 +24928,7 @@
       "description": "Reports a `raise` with no exception in code that no `except` clause of its function contains.",
       "example": {
         "config": null,
-        "fixed": "raise NotImplemented\n\n\n\n",
+        "fixed": "raise NotImplemented\nraise NotImplemented(\"a\")\nraise NotImplementedError\nraise RuntimeError(\"No active exception to reraise\")\n",
         "input": "raise NotImplemented\nraise NotImplemented(\"a\")\nraise NotImplementedError\nraise\n",
         "language": "python",
         "other_lines": [
@@ -24943,7 +24943,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "bare-raise-outside-handler",
       "languages": [
         "python"
@@ -24998,7 +24998,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "suggestion",
       "id": "break-outside-loop",
       "languages": [
         "python"
@@ -25081,7 +25081,7 @@
       "description": "Reports an `if` whose only statement is another `if`, when neither has an `elif` or `else`.",
       "example": {
         "config": null,
-        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
+        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise RuntimeError(\"No active exception to reraise\")\n\nexec(\"x = 1\")\n\ncallable(x)\n",
         "input": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\nhasattr(x, \"__call__\")\n",
         "language": "python",
         "other_lines": [
@@ -25170,7 +25170,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "suggestion",
       "id": "continue-outside-loop",
       "languages": [
         "python"
@@ -25602,7 +25602,7 @@
       "description": "Reports `return None` in a function whose other returns, if any, return nothing or `None`. A function that is a generator, one whose only statement is `return None`, a property and a function annotated with anything but `None` are left alone.",
       "example": {
         "config": null,
-        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
+        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise RuntimeError(\"No active exception to reraise\")\n\nexec(\"x = 1\")\n\ncallable(x)\n",
         "input": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\nhasattr(x, \"__call__\")\n",
         "language": "python",
         "other_lines": [
@@ -26075,7 +26075,7 @@
       "description": "Reports a call of `hasattr` or `getattr` that asks for `\"__call__\"`.",
       "example": {
         "config": null,
-        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
+        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise RuntimeError(\"No active exception to reraise\")\n\nexec(\"x = 1\")\n\ncallable(x)\n",
         "input": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\nhasattr(x, \"__call__\")\n",
         "language": "python",
         "other_lines": [
@@ -27238,7 +27238,7 @@
       "description": "Reports an `if` that returns `True` or `False` and is followed, directly or in an `else`, by a return of the opposite boolean.",
       "example": {
         "config": null,
-        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
+        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise RuntimeError(\"No active exception to reraise\")\n\nexec(\"x = 1\")\n\ncallable(x)\n",
         "input": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\nhasattr(x, \"__call__\")\n",
         "language": "python",
         "other_lines": [
@@ -27391,7 +27391,7 @@
       "description": "Reports a `with` whose only statement is another `with`, when both are sync or both are async.",
       "example": {
         "config": null,
-        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
+        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise RuntimeError(\"No active exception to reraise\")\n\nexec(\"x = 1\")\n\ncallable(x)\n",
         "input": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\nhasattr(x, \"__call__\")\n",
         "language": "python",
         "other_lines": [
@@ -27531,7 +27531,7 @@
       "description": "Reports a `raise` or `throw` of one of the generic `types`, itself or a call of it. Each language lists the types in its grammar's `rule` row.",
       "example": {
         "config": null,
-        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
+        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise RuntimeError(\"No active exception to reraise\")\n\nexec(\"x = 1\")\n\ncallable(x)\n",
         "input": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\nhasattr(x, \"__call__\")\n",
         "language": "python",
         "other_lines": [
@@ -27724,7 +27724,7 @@
       "description": "Reports a call of `open` or `tempfile.NamedTemporaryFile` and the like that is not the context of a `with`, is not returned and is not given to `enter_context`.",
       "example": {
         "config": null,
-        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
+        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise RuntimeError(\"No active exception to reraise\")\n\nexec(\"x = 1\")\n\ncallable(x)\n",
         "input": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\nhasattr(x, \"__call__\")\n",
         "language": "python",
         "other_lines": [
@@ -28495,7 +28495,7 @@
       "description": "Reports a `raise` of `NotImplemented`, with or without a call.",
       "example": {
         "config": null,
-        "fixed": "raise NotImplemented\n\n\n\n",
+        "fixed": "raise NotImplemented\nraise NotImplemented(\"a\")\nraise NotImplementedError\nraise RuntimeError(\"No active exception to reraise\")\n",
         "input": "raise NotImplemented\nraise NotImplemented(\"a\")\nraise NotImplementedError\nraise\n",
         "language": "python",
         "other_lines": [
@@ -28689,7 +28689,7 @@
       "description": "Reports a `return` that is not inside a function.",
       "example": {
         "config": null,
-        "fixed": "return 1\n\n\ndef f():\n    return 1\n\n\n\n\n",
+        "fixed": "\n\ndef f():\n    return 1\n\n\n\n\n",
         "input": "return 1\n\n\ndef f():\n    return 1\n\n\nclass A:\n    return 2\n\n",
         "language": "python",
         "other_lines": [
@@ -28708,7 +28708,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "suggestion",
       "id": "return-outside-function",
       "languages": [
         "python"
@@ -29199,7 +29199,7 @@
       "description": "Reports a branch tested with `isinstance`, `issubclass` or `callable` that raises a builtin exception other than `TypeError` (`NotImplementedError` is accepted too).",
       "example": {
         "config": null,
-        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
+        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise RuntimeError(\"No active exception to reraise\")\n\nexec(\"x = 1\")\n\ncallable(x)\n",
         "input": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\nhasattr(x, \"__call__\")\n",
         "language": "python",
         "other_lines": [
@@ -30208,7 +30208,7 @@
       "description": "Reports `raise e` in an `except ... as e` clause.",
       "example": {
         "config": null,
-        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\ncallable(x)\n",
+        "fixed": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise RuntimeError(\"No active exception to reraise\")\n\nexec(\"x = 1\")\n\ncallable(x)\n",
         "input": "try:\n    pass\nexcept Exception:\n    pass\n\nif a:\n    if b:\n        pass\n\ntry:\n    pass\nexcept Exception:\n    pass\n\nbreakpoint()\n\ndef f(x):\n    if x:\n        return True\n    return False\n\nif a:\n    x = 1\nelif b:\n    x = 1\n\nf = open(\"a\")\n\nwith a:\n    with b:\n        pass\n\nraise Exception(\"x\")\n\nif not isinstance(x, int):\n    raise ValueError(\"x\")\n\ndef f(x):\n    if x:\n        return None\n    print(x)\n\nx = 1\nx\n\ntry:\n    pass\nexcept ValueError as e:\n    raise e\n\ndef f():\n    raise\n\nexec(\"x = 1\")\n\nhasattr(x, \"__call__\")\n",
         "language": "python",
         "other_lines": [
@@ -30305,7 +30305,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "suggestion",
       "id": "yield-outside-function",
       "languages": [
         "python"
@@ -30651,7 +30651,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "unsafe",
       "id": "float-comparison",
       "languages": [
         "ruby"
@@ -37502,11 +37502,11 @@
     {
       "category": "suspicious",
       "default_level": "warn",
-      "description": "Reports an anchor name that is defined again in the same document, on the second `&name`.",
+      "description": "Reports an anchor name that is defined again in the same document, on the second `&name`. The fix renames the second anchor to `name_2` (the first free number) and the aliases that refer to it.",
       "example": {
         "config": null,
-        "fixed": null,
-        "input": "- &a 1\n- &a 2\n",
+        "fixed": "- &a 1\n- &a_2 2\n- *a_2\n- &a_3 3\n- *a_3\n",
+        "input": "- &a 1\n- &a 2\n- *a\n- &a 3\n- *a\n",
         "language": "yaml",
         "other_lines": [],
         "spans": [
@@ -37514,10 +37514,15 @@
             "column": 3,
             "length": 2,
             "line": 2
+          },
+          {
+            "column": 3,
+            "length": 2,
+            "line": 4
           }
         ]
       },
-      "fix": null,
+      "fix": "suggestion",
       "id": "no-duplicate-anchors",
       "languages": [
         "github-actions",
@@ -41170,7 +41175,7 @@
       "description": "Reports a `{@debug}` tag.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "<p>{comment.body}</p>\n<p>{comment.body}</p>\n{@debug comment}\n",
         "input": "<p>{@html comment.body}</p>\n<p>{comment.body}</p>\n{@debug comment}\n",
         "language": "svelte",
         "other_lines": [
@@ -41212,7 +41217,7 @@
       "description": "Reports a `{@html}` tag.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "<p>{comment.body}</p>\n<p>{comment.body}</p>\n{@debug comment}\n",
         "input": "<p>{@html comment.body}</p>\n<p>{comment.body}</p>\n{@debug comment}\n",
         "language": "svelte",
         "other_lines": [
@@ -41226,7 +41231,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "suggestion",
       "id": "no-at-html-tags",
       "languages": [
         "angular",
@@ -42307,10 +42312,10 @@
     {
       "category": "correctness",
       "default_level": "warn",
-      "description": "Reports an `id` that an earlier element of the document already has.",
+      "description": "Reports an `id` that an earlier element of the document already has. The fix renames the second one to `id_2` (the first free number); references to it stay.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "<!DOCTYPE html>\n<title>x</title>\n<table><tr><td>a</td></tr></table>\n<table><tbody><tr><td>a</td></tr></tbody></table>\n<main></main>\n<main hidden></main>\n<main></main>\n<p id=\"a\"></p>\n<p id=\"a_2\"></p>\n<p id=\"b\" class=\"x y x\"></p>\n<p id=\"\"></p>\n<p id=\"\"></p>\n<p id=\"  \"></p>\n<p id=\"  \"></p>\n<ul><li>a</li></ul>\n<div><li>b</li></div>\n",
         "input": "<!DOCTYPE html>\n<title>x</title>\n<table><tr><td>a</td></tr></table>\n<table><tbody><tr><td>a</td></tr></tbody></table>\n<main></main>\n<main hidden></main>\n<main></main>\n<p id=\"a\"></p>\n<p id=\"a\"></p>\n<p id=\"b\" class=\"x y x\"></p>\n<p id=\"\"></p>\n<p id=\"\"></p>\n<p id=\"  \"></p>\n<p id=\"  \"></p>\n<ul><li>a</li></ul>\n<div><li>b</li></div>\n",
         "language": "html",
         "other_lines": [
@@ -42335,7 +42340,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "suggestion",
       "id": "no-duplicate-id",
       "languages": [
         "angular",
@@ -42732,7 +42737,7 @@
       "description": "Reports a second `<main>` element that is not `hidden`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "<!DOCTYPE html>\n<title>x</title>\n<table><tr><td>a</td></tr></table>\n<table><tbody><tr><td>a</td></tr></tbody></table>\n<main></main>\n<main hidden></main>\n<main></main>\n<p id=\"a\"></p>\n<p id=\"a_2\"></p>\n<p id=\"b\" class=\"x y x\"></p>\n<p id=\"\"></p>\n<p id=\"\"></p>\n<p id=\"  \"></p>\n<p id=\"  \"></p>\n<ul><li>a</li></ul>\n<div><li>b</li></div>\n",
         "input": "<!DOCTYPE html>\n<title>x</title>\n<table><tr><td>a</td></tr></table>\n<table><tbody><tr><td>a</td></tr></tbody></table>\n<main></main>\n<main hidden></main>\n<main></main>\n<p id=\"a\"></p>\n<p id=\"a\"></p>\n<p id=\"b\" class=\"x y x\"></p>\n<p id=\"\"></p>\n<p id=\"\"></p>\n<p id=\"  \"></p>\n<p id=\"  \"></p>\n<ul><li>a</li></ul>\n<div><li>b</li></div>\n",
         "language": "html",
         "other_lines": [
@@ -42916,7 +42921,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "suggestion",
       "id": "no-object-in-text-mustaches",
       "languages": [
         "angular",
@@ -44096,7 +44101,7 @@
       "description": "Reports a `<tr>` that is directly in a `<table>`.",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "<!DOCTYPE html>\n<title>x</title>\n<table><tr><td>a</td></tr></table>\n<table><tbody><tr><td>a</td></tr></tbody></table>\n<main></main>\n<main hidden></main>\n<main></main>\n<p id=\"a\"></p>\n<p id=\"a_2\"></p>\n<p id=\"b\" class=\"x y x\"></p>\n<p id=\"\"></p>\n<p id=\"\"></p>\n<p id=\"  \"></p>\n<p id=\"  \"></p>\n<ul><li>a</li></ul>\n<div><li>b</li></div>\n",
         "input": "<!DOCTYPE html>\n<title>x</title>\n<table><tr><td>a</td></tr></table>\n<table><tbody><tr><td>a</td></tr></tbody></table>\n<main></main>\n<main hidden></main>\n<main></main>\n<p id=\"a\"></p>\n<p id=\"a\"></p>\n<p id=\"b\" class=\"x y x\"></p>\n<p id=\"\"></p>\n<p id=\"\"></p>\n<p id=\"  \"></p>\n<p id=\"  \"></p>\n<ul><li>a</li></ul>\n<div><li>b</li></div>\n",
         "language": "html",
         "other_lines": [
@@ -44308,7 +44313,7 @@
       "description": "Reports an `{#each}` block with no key (`{#each items as item}`).",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "{#each items as item (item)}\n  <p>{item}</p>\n{/each}\n{#each items as item (item.id)}\n  <p>{item}</p>\n{/each}\n{#each items as { id, name }, i (id)}{name}{/each}\n",
         "input": "{#each items as item}\n  <p>{item}</p>\n{/each}\n{#each items as item (item.id)}\n  <p>{item}</p>\n{/each}\n{#each items as { id, name }, i (id)}{name}{/each}\n",
         "language": "svelte",
         "other_lines": [],
@@ -44320,7 +44325,7 @@
           }
         ]
       },
-      "fix": null,
+      "fix": "suggestion",
       "id": "require-each-key",
       "languages": [
         "angular",
@@ -44385,7 +44390,7 @@
       "description": "Reports an `<li>` whose parent is not a list (`<ul>`, `<ol>` or `<menu>`).",
       "example": {
         "config": null,
-        "fixed": null,
+        "fixed": "<!DOCTYPE html>\n<title>x</title>\n<table><tr><td>a</td></tr></table>\n<table><tbody><tr><td>a</td></tr></tbody></table>\n<main></main>\n<main hidden></main>\n<main></main>\n<p id=\"a\"></p>\n<p id=\"a_2\"></p>\n<p id=\"b\" class=\"x y x\"></p>\n<p id=\"\"></p>\n<p id=\"\"></p>\n<p id=\"  \"></p>\n<p id=\"  \"></p>\n<ul><li>a</li></ul>\n<div><li>b</li></div>\n",
         "input": "<!DOCTYPE html>\n<title>x</title>\n<table><tr><td>a</td></tr></table>\n<table><tbody><tr><td>a</td></tr></tbody></table>\n<main></main>\n<main hidden></main>\n<main></main>\n<p id=\"a\"></p>\n<p id=\"a\"></p>\n<p id=\"b\" class=\"x y x\"></p>\n<p id=\"\"></p>\n<p id=\"\"></p>\n<p id=\"  \"></p>\n<p id=\"  \"></p>\n<ul><li>a</li></ul>\n<div><li>b</li></div>\n",
         "language": "html",
         "other_lines": [

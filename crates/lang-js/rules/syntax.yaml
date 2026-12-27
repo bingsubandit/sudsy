@@ -53,6 +53,10 @@ example: "var n = 017;   # reported"
 severity: error
 category: suspicious
 rule: { kind: NumericLiteral, regex: '^0[0-9]' }
+fix-regex: '^0(?<D>[0-7]+)$'
+fix: '0o$D'
+fix-title: Write it as 0o
+fix-kind: suggestion
 ---
 id: no-empty-pattern
 message: "Unexpected empty pattern."
@@ -89,6 +93,10 @@ why: >-
 example: "var a = [1, , 2];   # the second comma is reported"
 category: suspicious
 rule: { kind: Elision, parent: { kind: ArrayExpression } }
+fix-regex: '^,$'
+fix: 'undefined,'
+fix-title: Write undefined in the hole
+fix-kind: suggestion
 ---
 id: no-case-declarations
 message: "Unexpected lexical declaration in case block."

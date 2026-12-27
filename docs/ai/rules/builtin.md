@@ -350,11 +350,11 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `no-namespace` | js | style | off | none | Reports a `namespace N {}` or `module N {}` declaration, also a dotted `namespace A.B {}`. Equivalent: typescript-eslint no-namespace (partial). |
 | `no-non-null-asserted-optional-chain` | js | suspicious | warn | none | Reports a non-null assertion on the end of an optional chain: `a?.b!` and `(a?.b)!`. Equivalent: typescript-eslint no-non-null-asserted-optional-chain. |
 | `no-non-null-assertion` | js | suspicious | off | none | Reports a non-null assertion (`a!`, `a!.b`) in a TypeScript file. Equivalent: typescript-eslint no-non-null-assertion. |
-| `no-octal` | js | suspicious | error | none | Reports a number literal that starts with `0` followed by another digit, such as `017` or `08`. Equivalent: eslint no-octal. |
+| `no-octal` | js | suspicious | error | suggestion | Reports a number literal that starts with `0` followed by another digit, such as `017` or `08`. Equivalent: eslint no-octal. |
 | `no-prototype-builtins` | js | suspicious | off | none | Reports a call of `hasOwnProperty`, `isPrototypeOf` or `propertyIsEnumerable` made on an object itself: `obj.hasOwnProperty(k)`, `obj?.hasOwnProperty(k)` and `obj['hasOwnProperty'](k)`. Equivalent: eslint no-prototype-builtins. |
 | `no-require-imports` | js | style | off | none | Reports a call of the global `require(...)` and an `import x = require(...)`. Equivalent: typescript-eslint no-require-imports (partial). |
 | `no-shadow-restricted-names` | js | suspicious | error | none | Reports a variable, function, class, parameter or function-expression name that is `NaN`, `Infinity`, `eval`, `arguments` or `undefined`. Equivalent: eslint no-shadow-restricted-names (partial). |
-| `no-sparse-arrays` | js | suspicious | warn | none | Reports a hole in an array literal, at the extra comma: `[1, , 2]` and `[, 1]`. Equivalent: eslint no-sparse-arrays. |
+| `no-sparse-arrays` | js | suspicious | warn | suggestion | Reports a hole in an array literal, at the extra comma: `[1, , 2]` and `[, 1]`. Equivalent: eslint no-sparse-arrays. |
 | `no-this-alias` | js | style | off | none | Reports `const self = this`, `let self = this` and `self = this`: a variable that holds `this`. Equivalent: typescript-eslint no-this-alias (partial). |
 | `no-unexpected-multiline` | js | suspicious | warn | none | Reports a line that begins with `(`, `[` or a template literal right after a line that ends an expression, where the two lines are one expression: `var d = a` followed by `(b);` calls `a(b)`. Equivalent: eslint no-unexpected-multiline. |
 | `no-unnecessary-type-constraint` | js | suspicious | warn | none | Reports a type parameter constrained to `any` or `unknown` (`<T extends unknown>`, also with a default). Equivalent: typescript-eslint no-unnecessary-type-constraint. |
@@ -487,11 +487,11 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `any-eq-parameter` | python | style | off | none | Reports an `__eq__` or `__ne__` method whose second parameter is annotated `Any`. Equivalent: ruff PYI032. |
 | `assert-false` | python | suspicious | warn | unsafe | Reports an `assert` whose test is the literal `False`, with or without a message. Equivalent: ruff B011. |
 | `assert-tuple` | python | correctness | warn | none | Reports an `assert` whose test is a tuple, usually the condition and the message written inside the parentheses. Equivalent: ruff F631. |
-| `bare-raise-outside-handler` | python | correctness | warn | none | Reports a `raise` with no exception in code that no `except` clause of its function contains. Equivalent: ruff PLE0704. |
-| `break-outside-loop` | python | correctness | warn | none | Reports a `break` that no loop of its function or class contains. Equivalent: ruff F701. |
+| `bare-raise-outside-handler` | python | correctness | warn | unsafe | Reports a `raise` with no exception in code that no `except` clause of its function contains. Equivalent: ruff PLE0704. |
+| `break-outside-loop` | python | correctness | warn | suggestion | Reports a `break` that no loop of its function or class contains. Equivalent: ruff F701. |
 | `cached-method` | python | suspicious | warn | none | Reports a method decorated with `functools.lru_cache` or `functools.cache`. Equivalent: ruff B019. |
 | `collapsible-if` | python | style | off | none | Reports an `if` whose only statement is another `if`, when neither has an `elif` or `else`. Equivalent: ruff SIM102. |
-| `continue-outside-loop` | python | correctness | warn | none | Reports a `continue` that no loop of its function or class contains. Equivalent: ruff F702. |
+| `continue-outside-loop` | python | correctness | warn | suggestion | Reports a `continue` that no loop of its function or class contains. Equivalent: ruff F702. |
 | `custom-type-var-return` | python | style | off | none | Reports a method whose `self` parameter is annotated with a type variable that the return annotation uses too, as in `def f(self: T) -> T`. Equivalent: ruff PYI019. |
 | `datetime-utc-alias` | python | style | off | none | Reports `datetime.timezone.utc`, also written `timezone.utc` after an import, when the `target_version` has `datetime.UTC` (3.11 and later). Equivalent: ruff UP017. |
 | `default-except-not-last` | python | correctness | warn | none | Reports a bare `except:` that is followed by another handler of the same `try`. Equivalent: ruff F707. |
@@ -559,7 +559,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `raise-without-from-inside-except` | python | suspicious | off | none | Reports a `raise` of an exception inside an `except` clause without `from`. Equivalent: ruff B904. |
 | `redundant-tuple-in-exception-handler` | python | style | off | safe | Reports an `except` clause that names a tuple of one exception, `except (E,):`. Equivalent: ruff B013. |
 | `regex-flag-alias` | python | style | off | none | Reports `re.A`, `re.I`, `re.L`, `re.M`, `re.S`, `re.U` and `re.X`, the short names of `re.ASCII`, `re.IGNORECASE`, `re.LOCALE`, `re.MULTILINE`, `re.DOTALL`, `re.UNICODE` and `re.VERBOSE`. Equivalent: ruff FURB167. |
-| `return-outside-function` | python | correctness | warn | none | Reports a `return` that is not inside a function. Equivalent: ruff F706. |
+| `return-outside-function` | python | correctness | warn | suggestion | Reports a `return` that is not inside a function. Equivalent: ruff F706. |
 | `set-attr-with-constant` | python | style | off | none | Reports a statement `setattr(x, "name", v)` with a literal name that is a valid identifier. Equivalent: ruff B010. |
 | `static-join` | python | style | off | none | Reports `"sep".join([a, b])` where the list or tuple is written out in the call. Equivalent: ruff FLY002. |
 | `string-dot-format-extra-named-arguments` | python | correctness | warn | none | Reports a `.format` call with keyword arguments that no field names. Equivalent: ruff F522. |
@@ -588,14 +588,14 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `useless-object-inheritance` | python | style | off | none | Reports a class that has the builtin `object` as a base. Equivalent: ruff UP004. |
 | `useless-semicolon` | python | style | off | none | Reports a `;` at the end of a line. Equivalent: ruff E703. |
 | `verbose-raise` | python | style | off | none | Reports `raise e` in an `except ... as e` clause. Equivalent: ruff TRY201. |
-| `yield-outside-function` | python | correctness | warn | none | Reports a `yield`, `yield from` or `await` outside a function. Equivalent: ruff F704. |
+| `yield-outside-function` | python | correctness | warn | suggestion | Reports a `yield`, `yield from` or `await` outside a function. Equivalent: ruff F704. |
 | `zip-without-explicit-strict` | python | suspicious | off | none | Reports a call of `zip` with several arguments (or a starred one) and no `strict` keyword, for a `target_version` of 3.10 and later. Equivalent: ruff B905. |
 | `ambiguous-block-association` | ruby | suspicious | warn | none | Reports a call without parentheses whose last argument is a call with a braces block (`expect { x }.to change { y }`); also a `do` block that binds to the outer call while a block method is an argument. Equivalent: rubocop Lint/AmbiguousBlockAssociation. |
 | `binary-operator-with-identical-operands` | ruby | suspicious | warn | none | Reports a comparison, logical or bitwise operator (`== != === <=> =~ > >= < <= \| ^ && \|\|`) whose two sides are the same code (`x == x`). Equivalent: rubocop Lint/BinaryOperatorWithIdenticalOperands. |
 | `boolean-symbol` | ruby | suspicious | warn | safe | Reports the symbol `:true` or `:false`. Equivalent: rubocop Lint/BooleanSymbol (partial). |
 | `constant-definition-in-block` | ruby | suspicious | warn | none | Reports a constant, class or module defined directly in a block. Equivalent: rubocop Lint/ConstantDefinitionInBlock. |
 | `empty-when` | ruby | suspicious | off | none | Reports a `when` with no statements and no comment. Equivalent: rubocop Lint/EmptyWhen. |
-| `float-comparison` | ruby | suspicious | warn | none | Reports `==`, `!=`, `eql?` or `equal?` with a float on one side (a literal, `to_f`, arithmetic on a float), and a float in a `when`. Equivalent: rubocop Lint/FloatComparison. |
+| `float-comparison` | ruby | suspicious | warn | unsafe | Reports `==`, `!=`, `eql?` or `equal?` with a float on one side (a literal, `to_f`, arithmetic on a float), and a float in a `when`. Equivalent: rubocop Lint/FloatComparison. |
 | `hash-compare-by-identity` | ruby | suspicious | warn | none | Reports a hash looked up with `x.object_id` as the key (`h[x.object_id]`, `key?`, `fetch`). Equivalent: rubocop Lint/HashCompareByIdentity. |
 | `ineffective-access-modifier` | ruby | correctness | warn | unsafe | Reports `private` or `protected` before `def self.name`, which does not affect it. Equivalent: rubocop Lint/IneffectiveAccessModifier. |
 | `inherit-exception` | ruby | suspicious | warn | none | Reports a class that inherits `Exception` directly (`class A < Exception`, `Class.new(Exception)`). Equivalent: rubocop Lint/InheritException. |
@@ -719,7 +719,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `kubernetes-unset-cpu-requirements` | github-actions, yaml | suspicious | off | none | Reports a Kubernetes manifest (kinds as in `kubernetes-no-read-only-root-fs`) with a container or init container that has no `resources.requests.cpu`. Equivalent: kube-linter unset-cpu-requirements. |
 | `kubernetes-unset-memory-requirements` | github-actions, yaml | suspicious | off | none | Reports a Kubernetes manifest (kinds as in `kubernetes-no-read-only-root-fs`) with a container or init container that has no `resources.limits.memory`. Equivalent: kube-linter unset-memory-requirements. |
 | `missing-permissions` | github-actions | suspicious | off | none | Reports a job with no `permissions`, in a workflow with no top-level `permissions`. |
-| `no-duplicate-anchors` | github-actions, yaml | suspicious | warn | none | Reports an anchor name that is defined again in the same document, on the second `&name`. Equivalent: yamllint anchors.forbid-duplicated-anchors. |
+| `no-duplicate-anchors` | github-actions, yaml | suspicious | warn | suggestion | Reports an anchor name that is defined again in the same document, on the second `&name`. Equivalent: yamllint anchors.forbid-duplicated-anchors. |
 | `no-empty-values` | github-actions, yaml | style | off | none | Reports a mapping key or sequence entry without a value (an implicit null), at the `:` or `-`. Options: `block_mappings` (default `true`): Check block mappings; `flow_mappings` (default `true`): Check flow mappings (`{a: }`); `block_sequences` (default `true`): Check block sequences. Equivalent: yamllint empty-values, yamllint empty-values.forbid-in-block-mappings / flow-mappings / block-sequences. |
 | `no-flow-mappings` | github-actions, yaml | style | off | none | Reports a flow mapping (`{a: 1}`), on its opening brace. Options: `allow_empty` (default `false`): Do not report empty collections (`{}`, `[]`). Equivalent: yamllint braces.forbid. |
 | `no-flow-sequences` | github-actions, yaml | style | off | none | Reports a flow sequence (`[a, b]`), on its opening bracket. Options: `allow_empty` (default `false`): Do not report empty collections (`{}`, `[]`). Equivalent: yamllint brackets.forbid. |
@@ -784,7 +784,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `no-abstract-role` | angular, html, svelte, vue | correctness | warn | none | Reports a `role` that is one of the abstract roles of the ARIA taxonomy (`widget`, `landmark`, `command`, ...). Equivalent: html-eslint no-abstract-roles, html-validate no-abstract-role. |
 | `no-ambiguous-ampersand` | angular, html, svelte, vue | style | off | none | Reports an `&` in text that starts no character reference (`a & b`), and a raw `<` in text where it is not a syntax error, such as the Hugo shortcode `{{<`. Equivalent: html-validate no-raw-characters (partial). |
 | `no-at-debug-tags` | angular, html, svelte, vue | suspicious | warn | none | Reports a `{@debug}` tag. Equivalent: eslint-plugin-svelte no-at-debug-tags. |
-| `no-at-html-tags` | angular, html, svelte, vue | suspicious | warn | none | Reports a `{@html}` tag. Equivalent: eslint-plugin-svelte no-at-html-tags. |
+| `no-at-html-tags` | angular, html, svelte, vue | suspicious | warn | suggestion | Reports a `{@html}` tag. Equivalent: eslint-plugin-svelte no-at-html-tags. |
 | `no-autofocus` | angular, html, svelte, vue | correctness | off | none | Reports an element with an `autofocus` attribute (or a bound `[autofocus]` on an HTML element; on a component it is one of its inputs). Equivalent: angular-eslint no-autofocus. |
 | `no-autoplay` | angular, html, svelte, vue | suspicious | off | none | Reports `<audio>` and `<video>` with `autoplay` and without `muted`. Equivalent: html-validate no-autoplay. |
 | `no-bind-value-on-checkable-inputs` | angular, html, svelte, vue | correctness | off | none | Reports `bind:value` on a checkbox or a radio button. Equivalent: eslint-plugin-svelte no-bind-value-on-checkable-inputs. |
@@ -807,7 +807,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `no-dupe-use-directives` | angular, html, svelte, vue | correctness | warn | unsafe | Reports two `use:` directives of one element that have the same action and the same parameter. Equivalent: eslint-plugin-svelte no-dupe-use-directives. |
 | `no-dupe-v-else-if` | angular, html, svelte, vue | correctness | warn | none | Reports a `v-else-if` whose condition is the same as an earlier `v-if` or `v-else-if` of the chain. Equivalent: eslint-plugin-vue no-dupe-v-else-if (partial). |
 | `no-duplicate-class` | angular, html, svelte, vue | suspicious | warn | none | Reports a class name written twice in one `class` attribute. Equivalent: html-eslint no-duplicate-class, html-validate no-dup-class. |
-| `no-duplicate-id` | angular, html, svelte, vue | correctness | warn | none | Reports an `id` that an earlier element of the document already has. Equivalent: html-eslint no-duplicate-id, html-validate no-dup-id (partial), htmlhint id-unique. |
+| `no-duplicate-id` | angular, html, svelte, vue | correctness | warn | suggestion | Reports an `id` that an earlier element of the document already has. Equivalent: html-eslint no-duplicate-id, html-validate no-dup-id (partial), htmlhint id-unique. |
 | `no-implicit-button-type` | angular, html, svelte, vue | suspicious | off | none | Reports a `<button>` with no `type`. Equivalent: angular-eslint button-has-type, eslint-plugin-svelte button-has-type (partial), eslint-plugin-vue html-button-has-type (partial), html-eslint require-button-type, html-validate no-implicit-button-type, htmlhint button-type-require. |
 | `no-implicit-close` | angular, html, svelte, vue | style | off | none | Reports an element whose end tag is left out and that the next sibling or the end tag of its parent closes (`<li>`, `<p>`, ...). Equivalent: html-validate no-implicit-close, htmlhint tag-pair (partial). |
 | `no-implicit-input-type` | angular, html, svelte, vue | style | off | none | Reports an `<input>` with no `type`. Equivalent: html-validate no-implicit-input-type. |
@@ -817,7 +817,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `no-multiple-main` | angular, html, svelte, vue | correctness | warn | none | Reports a second `<main>` element that is not `hidden`. Equivalent: html-validate no-multiple-main. |
 | `no-negated-async` | angular, html, svelte, vue | correctness | warn | none | Reports `!(x \| async)` and `(x \| async) === false` in an Angular template. Equivalent: angular-eslint no-negated-async (partial). |
 | `no-nested-style-tag` | angular, html, svelte, vue | suspicious | off | none | Reports a `<style>` that is inside an element. Equivalent: eslint-plugin-svelte no-nested-style-tag. |
-| `no-object-in-text-mustaches` | angular, html, svelte, vue | correctness | warn | none | Reports an object, an array, a function or a class written in `{ }` among text. Equivalent: eslint-plugin-svelte no-object-in-text-mustaches (partial). |
+| `no-object-in-text-mustaches` | angular, html, svelte, vue | correctness | warn | suggestion | Reports an object, an array, a function or a class written in `{ }` among text. Equivalent: eslint-plugin-svelte no-object-in-text-mustaches (partial). |
 | `no-raw-gt` | angular, html, svelte, vue | style | off | none | Reports a `>` in text (`a > b`). Equivalent: htmlhint spec-char-escape (partial). |
 | `no-raw-special-elements` | angular, html, svelte, vue | suspicious | warn | none | Reports `<head>`, `<body>`, `<window>`, `<document>`, `<element>` and `<options>`, which are plain elements in Svelte. Equivalent: eslint-plugin-svelte no-raw-special-elements. |
 | `no-redundant-for` | angular, html, svelte, vue | style | off | none | Reports a `<label>` whose `for` names a control that is inside the label. Equivalent: html-validate no-redundant-for. |
@@ -844,7 +844,7 @@ Twenty-four rules read the `///` and `/** */` comment of a declaration (StyleCop
 | `presentation-role-style` | angular, html, svelte, vue | style | off | none | Reports `role="presentation"`. Equivalent: html-validate presentation-role-style. |
 | `require-component-is` | angular, html, svelte, vue | correctness | warn | none | Reports a `<component>` element with no `:is` (`v-bind:is`). Equivalent: eslint-plugin-vue require-component-is. |
 | `require-default-prop` | angular, html, svelte, vue | suspicious | warn | suggestion | Reports a prop that is not required, has no `default` and is not a `Boolean` (`defineProps({ a: String })`). Equivalent: eslint-plugin-vue require-default-prop (partial). |
-| `require-each-key` | angular, html, svelte, vue | correctness | warn | none | Reports an `{#each}` block with no key (`{#each items as item}`). Equivalent: eslint-plugin-svelte require-each-key. |
+| `require-each-key` | angular, html, svelte, vue | correctness | warn | suggestion | Reports an `{#each}` block with no key (`{#each items as item}`). Equivalent: eslint-plugin-svelte require-each-key. |
 | `require-for-track` | angular, html, svelte, vue | correctness | error | none | Reports an `@for` block with no `track` expression. |
 | `require-li-container` | angular, html, svelte, vue | correctness | off | none | Reports an `<li>` whose parent is not a list (`<ul>`, `<ol>` or `<menu>`). Equivalent: html-eslint require-li-container. |
 | `require-prop-types` | angular, html, svelte, vue | suspicious | warn | none | Reports a prop in the array form (`defineProps(['a'])`), and an object with no `type` or `validator`. Equivalent: eslint-plugin-vue require-prop-types (partial). |

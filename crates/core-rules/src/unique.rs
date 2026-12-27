@@ -15,6 +15,7 @@ use core_syntax::{Grammar, SyntaxKind, SyntaxNode, TextRange, code_span_green};
 use rowan::GreenNodeData;
 use rustc_hash::FxHashMap as HashMap;
 use std::borrow::Cow;
+use std::collections::HashSet;
 use std::collections::hash_map::Entry;
 use std::hash::Hash;
 use std::sync::OnceLock;
@@ -83,11 +84,34 @@ impl<K: Hash + Eq + AsRef<str>> Repeats<K> {
         message: impl FnOnce() -> String,
         related: &str,
     ) {
+        self.check_name_fix(ctx, key, range, message, related, || None);
+    }
+
+    /// [`Repeats::check_name`] whose report of a repeat carries `fix()`.
+    pub fn check_name_fix(
+        &mut self,
+        ctx: &mut RuleContext<'_>,
+        key: K,
+        range: TextRange,
+        message: impl FnOnce() -> String,
+        related: &str,
+        fix: impl FnOnce() -> Option<(&'static str, Vec<Edit>)>,
+    ) {
         let name = key.as_ref();
         if name.is_empty() || !name.trim().is_empty() {
-            self.check(ctx, key, range, message, related);
+            self.check_fix(ctx, key, range, message, related, fix);
         }
     }
+}
+
+/// `name_2`, `name_3`, ...: the first of them that `taken` does not hold; it is added to `taken`.
+pub fn fresh_name(name: &str, taken: &mut HashSet<String>) -> String {
+    let new = (2..)
+        .map(|n| format!("{name}_{n}"))
+        .find(|c| !taken.contains(c))
+        .unwrap_or_default();
+    taken.insert(new.clone());
+    new
 }
 
 /// The key of the item before: [`Adjacent::repeats`] tells whether an item has the same key as the

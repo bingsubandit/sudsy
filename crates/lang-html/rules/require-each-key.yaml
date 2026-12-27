@@ -14,3 +14,7 @@ rule:
   kind: BlockTag
   regex: '^\{#each\b'
   not: { regex: '\)\s*\}$' }
+fix-regex: '^(?<H>\{#each[ \t\r\n][^{}]*?[ \t\r\n]as[ \t\r\n]+(?<I>[A-Za-z_$][A-Za-z0-9_$]*)(?:[ \t\r\n]*,[ \t\r\n]*[A-Za-z_$][A-Za-z0-9_$]*)?)[ \t\r\n]*\}$'
+fix: '$H ($I)}'
+fix-title: Key the block by the item
+fix-kind: suggestion

@@ -91,7 +91,7 @@ category: suspicious
 ---
 id: no-object-in-text-mustaches
 family: template
-params: { check: object-mustache, only: svelte }
+params: { check: object-mustache, only: svelte, fix-regex: '^\{\s*(?<E>[\[{][\s\S]*?)\s*\}$', fix: '{JSON.stringify($E)}', fix-title: Show it as JSON }
 message: "an {phrase} in a text mustache renders as `[object Object]` or its source: use it in an attribute or in code"
 description: >-
   Reports an object, an array, a function or a class written in `{ }` among text. It reads the first
@@ -105,6 +105,7 @@ why: >-
 example: "<p>{{ a: 1 }}</p>   <p>{a}</p>"
 severity: warn
 category: correctness
+fix-kind: suggestion
 ---
 id: shorthand-attribute
 family: template

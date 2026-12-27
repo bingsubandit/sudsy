@@ -1,3 +1,7 @@
 - &a 1
 - &a 2
 # ^^ no-duplicate-anchors
+- *a
+- &a 3
+# ^^ no-duplicate-anchors
+- *a

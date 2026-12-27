@@ -10,7 +10,7 @@
 //! reads: grammar:keys, tag:document
 
 use crate::rule;
-use crate::unique::Repeats;
+use crate::unique::{Repeats, fresh_name};
 use crate::{Edit, FileContext, RuleContext};
 use core_syntax::{TextRange, TextSize};
 use std::collections::{HashMap, HashSet};
@@ -104,8 +104,10 @@ rule! {
         id: "no-duplicate-anchors",
         category: Suspicious,
         default: Warn,
+        fix: Suggestion,
         description: "Reports an anchor name that is defined again in the same document, on the second \
-                  `&name`.",
+                  `&name`. The fix renames the second anchor to `name_2` (the first free number) \
+                  and the aliases that refer to it.",
         why: "An alias refers to the latest definition above it, so after a repeated anchor the \
                   same `*name` can mean two different nodes depending on its place, which is easy to \
                   misread.\n\
@@ -114,17 +116,47 @@ rule! {
     }
 
     fn check_file(&self, file: &FileContext<'_>, ctx: &mut RuleContext<'_>) {
+        let events = events(file, false);
+        let mut taken: HashSet<String> = HashSet::new();
         let mut first = Repeats::default();
         let mut document = None;
-        for e in events(file, false).into_iter().filter(|e| e.anchor) {
+        for (i, e) in events.iter().enumerate().filter(|(_, e)| e.anchor) {
             if e.document != document {
                 document = e.document;
                 first = Repeats::default();
             }
             let message = || format!("duplicate anchor `{}`", e.name);
-            first.check(ctx, e.name, e.range, message, "first defined here");
+            let fix = || {
+                if taken.is_empty() {
+                    taken.extend(events.iter().map(|e| e.name.to_string()));
+                }
+                rename_from(&events, i, &mut taken)
+            };
+            first.check_fix(ctx, e.name, e.range, message, "first defined here", fix);
         }
     }
+}
+
+/// Renames the anchor `events[i]` to a free name, with the aliases below it that refer to it (up
+/// to the next anchor of that name in the document).
+fn rename_from(
+    events: &[Event<'_>],
+    i: usize,
+    taken: &mut HashSet<String>,
+) -> Option<(&'static str, Vec<Edit>)> {
+    let e = &events[i];
+    let new = fresh_name(e.name, taken);
+    let name_of = |e: &Event<'_>| TextRange::new(e.range.start() + TextSize::new(1), e.range.end());
+    let mut edits = vec![Edit::replace(name_of(e), new.as_str())];
+    for a in events[i + 1..]
+        .iter()
+        .take_while(|a| a.document == e.document)
+        .filter(|a| a.name == e.name)
+        .take_while(|a| !a.anchor)
+    {
+        edits.push(Edit::replace(name_of(a), new.as_str()));
+    }
+    Some(("Rename the anchor", edits))
 }
 
 rule! {

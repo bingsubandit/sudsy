@@ -95,6 +95,8 @@ struct Simplify {
     whole_file: bool,
     /// `fix-regex` params: the fix of the checks that report a plain hit.
     fix: Option<TextFix>,
+    /// `fix-statement`: the fix of a plain hit deletes the statement the report covers.
+    delete_statement: bool,
 }
 
 fn words(p: &mut Params, key: &str) -> Vec<String> {
@@ -199,7 +201,11 @@ fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String
         tags,
         whole_file: p.flag("whole-file")?,
         fix: TextFix::read_for(&mut p, meta)?,
+        delete_statement: p.flag("fix-statement")?,
     };
+    if rule.delete_statement && meta.fix.is_none() {
+        return Err("`fix-statement` needs a `fix-kind`".into());
+    }
     p.done()?;
     Ok(Box::new(rule))
 }
@@ -303,10 +309,12 @@ impl Rule for Simplify {
         };
         if let Some(name) = hit {
             let r = range();
-            let edits = self
-                .fix
-                .as_ref()
-                .and_then(|f| f.edits(&ctx.file.text[r], r));
+            let file = ctx.file;
+            let edits = if self.delete_statement {
+                crate::remove_node::statement_at(file.root, r, g, file.text)
+            } else {
+                self.fix.as_ref().and_then(|f| f.edits(&file.text[r], r))
+            };
             self.report(ctx, r, &name, edits);
         }
     }

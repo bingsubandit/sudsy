@@ -204,7 +204,8 @@ category: correctness
 ---
 id: break-outside-loop
 family: simplify
-params: { check: jump-outside, jump: break, whole-file: true }
+params: { check: jump-outside, jump: break, whole-file: true, fix-statement: true }
+fix-kind: suggestion
 message: "`break` outside loop"
 description: >-
   Reports a `break` that no loop of its function or class contains.
@@ -219,7 +220,8 @@ category: correctness
 ---
 id: continue-outside-loop
 family: simplify
-params: { check: jump-outside, jump: continue, whole-file: true }
+params: { check: jump-outside, jump: continue, whole-file: true, fix-statement: true }
+fix-kind: suggestion
 message: "`continue` not properly in loop"
 description: >-
   Reports a `continue` that no loop of its function or class contains.
@@ -234,7 +236,8 @@ category: correctness
 ---
 id: yield-outside-function
 family: simplify
-params: { check: jump-outside, jump: "yield await", whole-file: true }
+params: { check: jump-outside, jump: "yield await", whole-file: true, fix-statement: true }
+fix-kind: suggestion
 message: "`yield` or `await` outside of a function"
 description: >-
   Reports a `yield`, `yield from` or `await` outside a function.
@@ -249,7 +252,8 @@ category: correctness
 ---
 id: return-outside-function
 family: simplify
-params: { check: jump-outside, jump: return, whole-file: true }
+params: { check: jump-outside, jump: return, whole-file: true, fix-statement: true }
+fix-kind: suggestion
 message: "`return` outside of a function"
 description: >-
   Reports a `return` that is not inside a function.
@@ -1363,7 +1367,8 @@ category: style
 ---
 id: bare-raise-outside-handler
 family: check
-params: { check: bare-raise-outside-handler }
+params: { check: bare-raise-outside-handler, fix-regex: '^raise$', fix: 'raise RuntimeError("No active exception to reraise")', fix-title: Raise the error it raises now }
+fix-kind: unsafe
 message: "bare `raise` is not inside an exception handler"
 description: >-
   Reports a `raise` with no exception in code that no `except` clause of its function contains.

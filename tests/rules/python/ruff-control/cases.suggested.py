@@ -44,7 +44,7 @@ def f(x):
 
 
 def f():
-    raise
+    raise RuntimeError("No active exception to reraise")
 
 
 

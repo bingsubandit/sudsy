@@ -12,3 +12,7 @@ example: '{@html comment.body}   {comment.body}'
 severity: warn
 category: suspicious
 rule: { kind: Mustache, regex: '^\{@html\b' }
+fix-regex: '^\{@html\s+(?<E>[\s\S]*?)\s*\}$'
+fix: '{$E}'
+fix-title: Write the value as text
+fix-kind: suggestion

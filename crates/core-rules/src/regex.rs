@@ -46,6 +46,8 @@ pub struct Re {
     /// `None` inside: the full form exceeds the regex size limit.
     full: OnceLock<Option<meta::Regex>>,
     local: OnceLock<bool>,
+    /// Built with the capture engines only ([`Re::lazy_lean`]).
+    lean: bool,
     /// The pattern is literal words, alone or split by `|`: the text holds one of them (no
     /// automaton is built). Empty when the pattern has other syntax.
     literals: Vec<String>,
@@ -63,7 +65,7 @@ impl Re {
             return Ok(re);
         }
         if re.literals.is_empty() && (re.ascii().is_none() || counts_more_than_a_literal(source)) {
-            let full = build(source, true)?;
+            let full = build(source, true, false)?;
             re.full.get_or_init(|| Some(full));
         }
         Ok(re)
@@ -83,8 +85,16 @@ impl Re {
             .build()
             .parse(source);
         if plain.is_err() {
-            build(source, true)?;
+            build(source, true, false)?;
         }
+        Ok(re)
+    }
+
+    /// [`Re::lazy`] for a regex that runs a few times, to read its groups (a fix): its automata
+    /// are built without the lazy DFA, which costs more to build than such a run saves.
+    pub fn lazy_lean(source: &str) -> Result<Re, String> {
+        let mut re = Self::lazy(source)?;
+        re.lean = true;
         Ok(re)
     }
 
@@ -103,6 +113,7 @@ impl Re {
             ascii: OnceLock::new(),
             full: OnceLock::new(),
             local: OnceLock::new(),
+            lean: false,
         }
     }
 
@@ -117,7 +128,7 @@ impl Re {
 
     fn ascii(&self) -> Option<&meta::Regex> {
         self.ascii
-            .get_or_init(|| build(&self.source, false).ok())
+            .get_or_init(|| build(&self.source, false, self.lean).ok())
             .as_ref()
     }
 
@@ -165,7 +176,7 @@ impl Re {
                 .collect(),
             None => self
                 .full
-                .get_or_init(|| build(&self.source, true).ok())
+                .get_or_init(|| build(&self.source, true, self.lean).ok())
                 .iter()
                 .flat_map(|re| {
                     re.group_info()
@@ -206,7 +217,10 @@ impl Re {
         {
             return spans(re, text);
         }
-        match self.full.get_or_init(|| build(&self.source, true).ok()) {
+        match self
+            .full
+            .get_or_init(|| build(&self.source, true, self.lean).ok())
+        {
             Some(full) => spans(full, text),
             None => spans(self.ascii()?, text),
         }
@@ -226,7 +240,10 @@ impl Re {
         {
             return re.find(text).map(|m| m.end());
         }
-        match self.full.get_or_init(|| build(&self.source, true).ok()) {
+        match self
+            .full
+            .get_or_init(|| build(&self.source, true, self.lean).ok())
+        {
             Some(full) => full.find(text),
             None => self.ascii()?.find(text),
         }
@@ -269,7 +286,10 @@ impl Re {
             }
         }
         // The syntax was checked; only the size limit can fail here.
-        match self.full.get_or_init(|| build(&self.source, true).ok()) {
+        match self
+            .full
+            .get_or_init(|| build(&self.source, true, self.lean).ok())
+        {
             Some(full) => full.is_match(text),
             None => self.ascii().is_some_and(|re| re.is_match(text)),
         }
@@ -283,15 +303,23 @@ pub type Meta = meta::Regex;
 /// Builds a [`Meta`]. Every regex of the workspace is built here (`clippy.toml` forbids
 /// `regex::Regex::new`).
 pub fn meta_regex(source: &str) -> Result<Meta, String> {
-    build(source, true)
+    build(source, true, false)
 }
 
 /// Builds with `regex-automata` directly, the full DFA off: another crate of the build
 /// (`fancy-regex`) turns that engine on for every regex, which costs construction time, and with
 /// it a pattern such as `(?:^|\s)\([^()]*\)\[[^\]]*\]` fails to match without Unicode.
-fn build(source: &str, unicode: bool) -> Result<meta::Regex, String> {
+fn build(source: &str, unicode: bool, lean: bool) -> Result<meta::Regex, String> {
+    let config = meta::Config::new().dfa(false);
+    // Only the capture engines: the lazy DFA and the one-pass table cost more to build than a
+    // regex that runs a few times needs (a fix reads its groups on a handful of texts).
+    let config = if lean {
+        config.hybrid(false).onepass(false)
+    } else {
+        config
+    };
     meta::Regex::builder()
-        .configure(meta::Config::new().dfa(false))
+        .configure(config)
         .syntax(syntax::Config::new().unicode(unicode).utf8(unicode))
         .build(source)
         .map_err(|e| e.to_string())

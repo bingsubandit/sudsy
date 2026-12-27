@@ -18,7 +18,8 @@ category: suspicious
 ---
 id: float-comparison
 family: check
-params: { check: float-comparison }
+params: { check: float-comparison, fix-regex: '^(?<L>[\s\S]+?)\s+(?<O>==|!=)\s+(?<R>[\s\S]+)$', fix-map-on: O, fix-map: '==:<|!=:>=', fix: '(($L) - ($R)).abs $O Float::EPSILON', fix-title: Compare within a tolerance }
+fix-kind: unsafe
 message: "comparing floats with `{name}` is unreliable: compare with a tolerance"
 description: >-
   Reports `==`, `!=`, `eql?` or `equal?` with a float on one side (a literal, `to_f`, arithmetic on

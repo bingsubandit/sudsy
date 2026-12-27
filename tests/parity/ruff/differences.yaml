@@ -71,7 +71,7 @@ files:
   sentinel-default/cases sudsy:multiple-statements-on-one-line-colon 21: def-one-line
   sentinel-default/cases.unsafe sudsy:multiple-statements-on-one-line-colon 31: def-one-line
   statements/cases sudsy:no-useless-expression 23: useless-print-chevron
-  statements/cases.suggested sudsy:no-useless-expression 25: useless-print-chevron
+  statements/cases.suggested sudsy:no-useless-expression 21: useless-print-chevron
   statements/cases.unsafe sudsy:no-useless-expression 25: useless-print-chevron
   corpus/black/src/black/__init__.py ruff:unsorted-imports 1: import-sorting
   corpus/black/src/black/files.py ruff:quoted-annotation 440: quoted-annotation-cases

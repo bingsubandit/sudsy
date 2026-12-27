@@ -190,7 +190,7 @@ impl TextFix {
         let (re, groups) = self
             .built
             .get_or_init(|| {
-                Re::lazy(&self.regex).ok().map(|re| {
+                Re::lazy_lean(&self.regex).ok().map(|re| {
                     let g = re.groups();
                     (re, g)
                 })

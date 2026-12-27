@@ -5,7 +5,7 @@ z = "a #{b}"
 /(?<a>x)(y)/
 /(?<a>x)(?:y)/
 c = d
-f == 0.1
+((f) - (0.1)).abs < Float::EPSILON
 f == 0
 begin
   x

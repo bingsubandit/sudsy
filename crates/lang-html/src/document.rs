@@ -19,8 +19,8 @@ use crate::generated::kind as k;
 use crate::meta;
 use core_rules::heading_outline::{self, Outline, Several};
 use core_rules::options::{Check, Opt, OptionDecl};
-use core_rules::unique::Repeats;
-use core_rules::{FileContext, Rule, RuleContext, rule};
+use core_rules::unique::{Repeats, fresh_name};
+use core_rules::{Edit, FileContext, Rule, RuleContext, rule};
 use core_syntax::{SyntaxNode, SyntaxNodeExt, TextRange, TextSize};
 use std::collections::HashSet;
 
@@ -54,12 +54,22 @@ pub static RULES: &[&dyn Rule] = &[
     &crate::access::NO_AUTOFOCUS,
 ];
 
+/// The values of the `id` attributes of the document.
+fn ids<'a>(file: &'a FileContext<'_>) -> impl Iterator<Item = String> + 'a {
+    dom::start_tags(file.root)
+        .flat_map(|tag| dom::attrs(&tag, file.text))
+        .filter(|a| a.name == "id")
+        .filter_map(|a| a.value.map(str::to_string))
+}
+
 rule! {
     NoDuplicateId {
         id: "no-duplicate-id",
         category: Correctness,
         default: Warn,
-        description: "Reports an `id` that an earlier element of the document already has.",
+        fix: Suggestion,
+        description: "Reports an `id` that an earlier element of the document already has. The fix \
+              renames the second one to `id_2` (the first free number); references to it stay.",
         why: "Ids must be unique. Scripts, links, labels and styles find the first element only, \
               so the second one is silently unreachable.\n\
               To fix, give the element another id.",
@@ -68,6 +78,7 @@ rule! {
 
     fn check_file(&self, file: &FileContext<'_>, ctx: &mut RuleContext<'_>) {
         let mut seen = Repeats::default();
+        let mut taken = HashSet::new();
         for tag in dom::start_tags(file.root) {
             for a in dom::attrs(&tag, file.text).into_iter().filter(|a| a.name == "id") {
                 let (Some(id), Some(range)) = (a.value, a.value_range) else {
@@ -76,7 +87,14 @@ rule! {
                 if core_syntax::template_actions::GO.occurs_in(id) {
                     continue;
                 }
-                seen.check_name(ctx, id, range, || format!("duplicate id `{id}`"), "first used here");
+                let fix = || {
+                    if id.is_empty() {
+                        return None;
+                    }
+                    taken.extend(ids(file));
+                    Some(("Rename the id", vec![Edit::replace(range, fresh_name(id, &mut taken))]))
+                };
+                seen.check_name_fix(ctx, id, range, || format!("duplicate id `{id}`"), "first used here", fix);
             }
         }
     }

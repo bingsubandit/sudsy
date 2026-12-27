@@ -48,7 +48,7 @@ except ValueError as e:
     raise e
 
 def f():
-    raise
+    raise RuntimeError("No active exception to reraise")
 
 exec("x = 1")
 

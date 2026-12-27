@@ -31,6 +31,7 @@ use crate::generated::kind as k;
 use crate::ng_checks;
 mod fixes;
 mod vue;
+use core_rules::text_fix::TextFix;
 use core_rules::{Edit, Family, Params, Rule, RuleContext, RuleMeta};
 use core_syntax::{SyntaxKind, SyntaxNode, SyntaxNodeExt, TextRange, TextSize};
 
@@ -137,6 +138,8 @@ struct Template {
     check: Check,
     message: String,
     only: Option<String>,
+    /// `fix-regex` params: the fix of the check `object-mustache`.
+    fix: Option<TextFix>,
 }
 
 fn list(text: Option<String>) -> Vec<String> {
@@ -283,6 +286,7 @@ fn build(meta: &'static RuleMeta, mut p: Params) -> Result<Box<dyn Rule>, String
         check,
         message: p.text("message")?,
         only: p.optional("only"),
+        fix: TextFix::read_for(&mut p, meta)?,
     };
     p.done()?;
     Ok(Box::new(rule))
@@ -671,7 +675,12 @@ impl Rule for Template {
                     _ => return,
                 };
                 let at = TextRange::at(start, TextSize::of(s));
-                ctx.report(at, self.message.replace("{phrase}", phrase));
+                TextFix::report(
+                    self.fix.as_ref(),
+                    ctx,
+                    at,
+                    self.message.replace("{phrase}", phrase),
+                );
             }
             Check::BananaInBox => {
                 if let Some(a) = Attr::parse(node, text)

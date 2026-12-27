@@ -6,10 +6,6 @@ __version__ = "1"
 x = 1
 import sys
 
-break
-
-
-
 
 
 def f():
@@ -32,7 +28,8 @@ def g(l: "int", O=1, *I):
     return {"k": 1, "k": 2, x: 1, x: 2}
 
 
-
+class I:
+    pass
 
 
 def O():
@@ -42,4 +39,4 @@ def O():
 
 
 
-
+*a, *b = range(3)
