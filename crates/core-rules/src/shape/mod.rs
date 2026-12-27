@@ -13,6 +13,7 @@
 use crate::hooks::RuleHooks;
 use crate::rule::FileContext;
 use core_syntax::{Grammar, SyntaxElement, SyntaxNode, SyntaxNodeExt, TextRange};
+use std::borrow::Cow;
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -707,9 +708,23 @@ pub fn check(
     }
 }
 
+/// One key of a path: the text of the file where it is a plain name, an index from [`index_key`].
+pub type Key<'t> = Cow<'t, str>;
+
+/// The key of sequence item `i`; no allocation below 32.
+pub fn index_key<'t>(i: usize) -> Key<'t> {
+    const SMALL: [&str; 32] = [
+        "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16",
+        "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31",
+    ];
+    SMALL
+        .get(i)
+        .map_or_else(|| Cow::Owned(i.to_string()), |s| Cow::Borrowed(*s))
+}
+
 /// A scalar of the file with its key path (sequence items are their index).
-pub struct Leaf {
-    pub path: Vec<String>,
+pub struct Leaf<'t> {
+    pub path: Vec<Key<'t>>,
     /// The scalar's text token.
     pub range: TextRange,
 }
@@ -722,13 +737,13 @@ static NO_ROWS: Shape = Shape {
     scoped: &[],
 };
 
-impl Walk<'_> {
+impl<'t> Walk<'t> {
     fn collect(
         &self,
         node: Option<SyntaxNode>,
-        path: &mut Vec<String>,
-        want: &dyn Fn(&[String], &str) -> bool,
-        out: &mut Vec<Leaf>,
+        path: &mut Vec<Key<'t>>,
+        want: &dyn Fn(&[Key<'_>], &str) -> bool,
+        out: &mut Vec<Leaf<'t>>,
     ) {
         let Some(node) = node else { return };
         let node = self.inner(&node);
@@ -738,7 +753,7 @@ impl Walk<'_> {
                 let Some(key) = g.slot(&entry, "key") else {
                     continue;
                 };
-                path.push(self.hooks.key_name(g, &key, self.text).into_owned());
+                path.push(self.hooks.key_name(g, &key, self.text));
                 self.collect(
                     g.slot(&entry, "value").and_then(|v| v.into_node()),
                     path,
@@ -754,7 +769,7 @@ impl Walk<'_> {
                 } else {
                     g.slot(&item, "value").and_then(|v| v.into_node())
                 };
-                path.push(i.to_string());
+                path.push(index_key(i));
                 self.collect(value, path, want, out);
                 path.pop();
             }
@@ -770,7 +785,10 @@ impl Walk<'_> {
 }
 
 /// The scalars of the file with their key path, those `want(path, text)` accepts.
-pub fn leaves(file: &FileContext<'_>, want: &dyn Fn(&[String], &str) -> bool) -> Vec<Leaf> {
+pub fn leaves<'t>(
+    file: &FileContext<'t>,
+    want: &dyn Fn(&[Key<'_>], &str) -> bool,
+) -> Vec<Leaf<'t>> {
     let g = file.grammar;
     let mut body = file.root.clone();
     while !(g.has_tag(body.kind(), "mapping") || g.has_tag(body.kind(), "sequence")) {

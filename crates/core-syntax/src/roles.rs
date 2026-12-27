@@ -332,11 +332,15 @@ pub fn code_tokens(node: &SyntaxNode) -> impl Iterator<Item = SyntaxToken> {
 /// without its whitespace and comments.
 pub fn code_text(node: &SyntaxNode) -> String {
     let g = crate::grammars::of(node.kind().lang());
-    node.descendants_with_tokens()
+    let mut out = String::new();
+    for t in node
+        .descendants_with_tokens()
         .filter_map(|e| e.into_token())
         .filter(|t| !g.is_some_and(|g| g.is_trivia(t.kind())))
-        .map(|t| t.text().to_owned())
-        .collect()
+    {
+        out.push_str(t.text());
+    }
+    out
 }
 
 /// Does the node have an own code token with this text?

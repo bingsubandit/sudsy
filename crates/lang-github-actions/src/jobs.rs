@@ -11,7 +11,7 @@
 use crate::view::{Entry, entries, get, items, root_mapping, scalar, scalar_list};
 use core_rules::rule;
 use core_rules::unknown_reference::{self, Item, Scope};
-use core_rules::{Check, FileContext, Meta, Opt, OptionDecl, RegexCache, RuleContext, meta_regex};
+use core_rules::{Check, FileContext, Opt, OptionDecl, Re, RegexCache, RuleContext};
 use core_syntax::{SyntaxNode, TextRange};
 use std::collections::HashMap;
 use std::sync::LazyLock;
@@ -180,12 +180,11 @@ rule! {
     }
 }
 
-static MATRIX_REF: LazyLock<Meta> =
-    LazyLock::new(|| meta_regex(r"^\$\{\{\s*matrix\.([\w-]+)\s*\}\}$").expect("a valid pattern"));
+static MATRIX_REF: LazyLock<Re> =
+    LazyLock::new(|| Re::new(r"^\$\{\{\s*matrix\.([\w-]+)\s*\}\}$").expect("a valid pattern"));
 
 fn matrix_ref(label: &str) -> Option<&str> {
-    let mut caps = MATRIX_REF.create_captures();
-    MATRIX_REF.captures(label, &mut caps);
+    let caps = MATRIX_REF.captures_iter(label).next()?;
     caps.get_group(1).map(|s| &label[s.range()])
 }
 

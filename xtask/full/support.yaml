@@ -300,11 +300,7 @@
     ]
   lint:
     [
-      {
-        tool: clang-tidy,
-        name: clang-tidy,
-        blocked: "no target: the default checks are compiler diagnostics that need a compile database and a C++ front end (development/parity.md)"
-      }
+      { tool: cppcheck, name: Cppcheck }
     ]
 - language: Ruby
   popularity: [{ name: Ruby, gh: 449257, so: 5.9 }]

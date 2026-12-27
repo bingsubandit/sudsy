@@ -202,10 +202,11 @@ fn is_keys_call(e: &SyntaxNode) -> bool {
 pub(super) fn in_dict_keys(c: &Check, n: &SyntaxNode, ctx: &mut RuleContext<'_>) {
     match n.kind() {
         k::EXPR_COMPARE => {
-            let ops = compare_ops(n);
-            if let [(_, op, right)] = &ops[..]
-                && matches!(op[..], [k::IN] | [k::NOT, k::IN])
-                && is_keys_call(right)
+            let mut ops = compare_ops(n);
+            if let Some((_, op, right)) = ops.next()
+                && ops.next().is_none()
+                && matches!(&*op, [k::IN] | [k::NOT, k::IN])
+                && is_keys_call(&right)
             {
                 c.hit(ctx, span(ctx, n), "");
             }

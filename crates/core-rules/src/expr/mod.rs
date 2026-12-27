@@ -13,7 +13,7 @@ mod scope;
 mod ty;
 
 use crate::rule::FileContext;
-use crate::shape::{Finding, Tree, leaves, tree};
+use crate::shape::{Finding, Key, Tree, leaves, tree};
 use core_syntax::{TextRange, embedded::size};
 use parse::{Kind, Lit, Node};
 pub use scope::{Scope, ScopeKind};
@@ -126,21 +126,21 @@ impl Spec {
     }
 
     /// Whether the key path holds a bare expression (no markers).
-    fn implicit(&self, path: &[String]) -> bool {
-        let last = path.last().map(String::as_str);
+    fn implicit(&self, path: &[Key<'_>]) -> bool {
+        let last = path.last().map(AsRef::as_ref);
         self.places
             .iter()
             .any(|p| p.implicit && p.path.split('|').any(|a| a.rsplit('.').next() == last))
             && self.place(path).is_some_and(|p| p.implicit)
     }
 
-    fn place(&self, path: &[String]) -> Option<&Place> {
+    fn place(&self, path: &[Key<'_>]) -> Option<&Place> {
         self.places.iter().find(|place| {
             place.path.split('|').any(|alt| {
                 let mut keys = path.iter();
                 alt.split('.')
                     .filter(|s| !s.is_empty())
-                    .all(|a| keys.next().is_some_and(|b| a == "*" || a == b))
+                    .all(|a| keys.next().is_some_and(|b| a == "*" || a == b.as_ref()))
             })
         })
     }
@@ -251,7 +251,7 @@ fn starred(n: &Node) -> bool {
 fn declared_mismatch(
     spec: &Spec,
     root: &crate::shape::Tree,
-    path: &[String],
+    path: &[Key<'_>],
     typed_by: &str,
     t: &Ty,
 ) -> Option<String> {
@@ -569,7 +569,7 @@ struct Run<'a, 'f> {
     spec: &'a Spec,
     file: &'a FileContext<'f>,
     tree: OnceCell<Tree>,
-    path: Vec<String>,
+    path: Vec<Key<'f>>,
     /// Where the header of the block scalar being read starts.
     header: Option<usize>,
     /// Also the classes that need the file's other keys.
@@ -649,7 +649,7 @@ impl Run<'_, '_> {
                 .any(|alt| alt.split('.').count() == path.len())
             && !p.accepts.iter().any(|a| t.assignable(&Ty::parse(a)))
         {
-            let key = path.last().map_or("", String::as_str);
+            let key = path.last().map_or("", AsRef::as_ref);
             checker.err(
                 Class::Types,
                 node.start,
@@ -764,7 +764,7 @@ pub fn findings(spec: &'static Spec, file: &FileContext<'_>, full: bool) -> Rc<V
             full,
             out: Vec::new(),
         };
-        let want = |path: &[String], text: &str| text.contains(spec.open) || spec.implicit(path);
+        let want = |path: &[Key<'_>], text: &str| text.contains(spec.open) || spec.implicit(path);
         for leaf in leaves(file, &want) {
             let text = &file.text[leaf.range];
             let place = spec.place(&leaf.path);

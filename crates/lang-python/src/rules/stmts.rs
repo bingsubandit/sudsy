@@ -282,8 +282,8 @@ fn is_type(cx: &Cx, e: &SyntaxNode) -> bool {
 /// E721: a type compared with `==`.
 pub(super) fn type_comparison(c: &Check, n: &SyntaxNode, ctx: &mut RuleContext<'_>) {
     let Some(cx) = model(ctx.file) else { return };
-    let types = compare_ops(n).iter().any(|(l, op, r)| {
-        matches!(cmp(op), Cmp::Eq | Cmp::NotEq) && (is_type(&cx, l) || is_type(&cx, r))
+    let types = compare_ops(n).any(|(l, op, r)| {
+        matches!(cmp(&op), Cmp::Eq | Cmp::NotEq) && (is_type(&cx, &l) || is_type(&cx, &r))
     });
     if types {
         c.hit(ctx, span(ctx, n), "");
@@ -384,16 +384,18 @@ pub(super) fn multiple_starred(c: &Check, n: &SyntaxNode, ctx: &mut RuleContext<
             _ => 0,
         }
     }
-    let targets: Vec<SyntaxNode> = match n.kind() {
-        k::STMT_ASSIGN => {
-            let all: Vec<SyntaxNode> = n.children().collect();
-            all[..all.len().saturating_sub(1)].to_vec()
+    // An assignment's targets are its children but the last (the value); else the first child.
+    let assign = n.kind() == k::STMT_ASSIGN;
+    let mut children = n.children().peekable();
+    while let Some(t) = children.next() {
+        if assign && children.peek().is_none() {
+            break;
         }
-        _ => n.children().take(1).collect(),
-    };
-    for t in targets {
         if count(&t) > 1 {
             c.hit(ctx, span(ctx, &t), "");
+        }
+        if !assign {
+            break;
         }
     }
 }

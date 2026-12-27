@@ -97,33 +97,43 @@ pub const STATEMENTS: &[core_syntax::SyntaxKind] = &[
     k::STMT_CONTINUE,
 ];
 
-/// The operator of a comparison between operands `i` and `i + 1`: the tokens between them.
-pub fn compare_ops(n: &SyntaxNode) -> Vec<(SyntaxNode, Vec<core_syntax::SyntaxKind>, SyntaxNode)> {
-    let operands: Vec<SyntaxNode> = n.children().collect();
-    let mut ops: Vec<Vec<core_syntax::SyntaxKind>> = Vec::new();
-    let mut current = Vec::new();
-    let mut seen = 0;
-    for e in n.children_with_tokens() {
-        match e {
-            core_syntax::SyntaxElement::Node(_) => {
-                if seen > 0 {
-                    ops.push(std::mem::take(&mut current));
-                }
-                seen += 1;
-            }
-            core_syntax::SyntaxElement::Token(t) => {
-                if !matches!(
-                    t.kind(),
-                    k::WHITESPACE | k::NEWLINE | k::COMMENT | k::CONTINUATION | k::LPAR | k::RPAR
-                ) {
-                    current.push(t.kind());
-                }
-            }
-        }
+/// The tokens of a comparison operator (`is not`, `not in`: at most three).
+#[derive(Clone, Copy)]
+pub struct Op {
+    kinds: [core_syntax::SyntaxKind; 3],
+    len: usize,
+}
+
+impl std::ops::Deref for Op {
+    type Target = [core_syntax::SyntaxKind];
+    fn deref(&self) -> &Self::Target {
+        &self.kinds[..self.len]
     }
-    operands
-        .windows(2)
-        .zip(ops)
-        .map(|(w, op)| (w[0].clone(), op, w[1].clone()))
-        .collect()
+}
+
+/// Each operator of a comparison with the operands on both sides: the tokens between them.
+pub fn compare_ops(n: &SyntaxNode) -> impl Iterator<Item = (SyntaxNode, Op, SyntaxNode)> {
+    let mut left: Option<SyntaxNode> = None;
+    let mut op = Op {
+        kinds: [k::WHITESPACE; 3],
+        len: 0,
+    };
+    n.children_with_tokens().filter_map(move |e| match e {
+        core_syntax::SyntaxElement::Node(node) => {
+            let out = left.replace(node.clone()).map(|l| (l, op, node));
+            op.len = 0;
+            out
+        }
+        core_syntax::SyntaxElement::Token(t) => {
+            if !matches!(
+                t.kind(),
+                k::WHITESPACE | k::NEWLINE | k::COMMENT | k::CONTINUATION | k::LPAR | k::RPAR
+            ) && op.len < 3
+            {
+                op.kinds[op.len] = t.kind();
+                op.len += 1;
+            }
+            None
+        }
+    })
 }

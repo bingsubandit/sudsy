@@ -7,15 +7,15 @@
 
 use core_rules::embed_keys::{KeyEmbed, KeyEmbeds, find};
 use core_rules::{FileContext, RuleContext};
-use core_rules::{Meta, meta_regex, rule};
+use core_rules::{Re, rule};
 use core_syntax::embedded::size;
 use core_syntax::{Embedded, Grammar, SyntaxNode, TextRange};
 use std::sync::LazyLock;
 
 const EXPRESSION_SOURCE: &str = r"(?s)\$\{\{(.*?)\}\}";
 
-static EXPRESSION: LazyLock<Meta> =
-    LazyLock::new(|| meta_regex(EXPRESSION_SOURCE).expect("a valid pattern"));
+static EXPRESSION: LazyLock<Re> =
+    LazyLock::new(|| Re::new(EXPRESSION_SOURCE).expect("a valid pattern"));
 
 /// A step's `shell` and the defaults of its job and of the file name the language; no shell
 /// means PowerShell on a Windows runner, else Shell. The JavaScript of `actions/github-script`
@@ -100,8 +100,8 @@ fn span(start: usize, len: usize) -> TextRange {
     TextRange::new(size(start), size(start + len))
 }
 
-static DEPRECATED: LazyLock<Meta> = LazyLock::new(|| {
-    meta_regex(r"::(set-output|save-state|set-env|add-path)\b").expect("a valid pattern")
+static DEPRECATED: LazyLock<Re> = LazyLock::new(|| {
+    Re::new(r"::(set-output|save-state|set-env|add-path)\b").expect("a valid pattern")
 });
 
 rule! {
@@ -159,9 +159,8 @@ const UNTRUSTED: &[&str] = &[
     "github.head_ref",
 ];
 
-static PATH: LazyLock<Meta> = LazyLock::new(|| {
-    meta_regex(r"[A-Za-z_][\w-]*(?:\.[\w*-]+|\[\s*(?:'[^']*'|\d+|\*)\s*\])*")
-        .expect("a valid pattern")
+static PATH: LazyLock<Re> = LazyLock::new(|| {
+    Re::new(r"[A-Za-z_][\w-]*(?:\.[\w*-]+|\[\s*(?:'[^']*'|\d+|\*)\s*\])*").expect("a valid pattern")
 });
 
 /// `a['b'][0]` as `a.b.*`, lowercase.

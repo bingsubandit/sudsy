@@ -5,7 +5,7 @@
 //! concept: none (infrastructure: expression language)
 
 use super::ty::Ty;
-use crate::shape::Tree;
+use crate::shape::{Key, Tree};
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum ScopeKind {
@@ -91,7 +91,7 @@ fn props(item: &str) -> Vec<(String, Ty)> {
 pub fn ty(
     scope: &Scope,
     root: &Tree,
-    path: &[String],
+    path: &[Key<'_>],
     eval: &dyn Fn(&str) -> Option<Ty>,
     marker: &str,
 ) -> Option<Ty> {
@@ -176,7 +176,7 @@ pub fn ty(
                     Some(Tree::Map(map)) => {
                         found = true;
                         for (k, v) in map {
-                            if before == Some(k) {
+                            if before.is_some_and(|b| b == k) {
                                 break;
                             }
                             if scope.skip.contains(&k.as_str()) {

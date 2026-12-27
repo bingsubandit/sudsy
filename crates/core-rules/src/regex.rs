@@ -269,6 +269,30 @@ impl Re {
             .is_some_and(|plain| plain.starts(text, limit, out))
     }
 
+    /// The form that matches `text`: the ASCII one for ASCII text, else the full one.
+    fn form(&self, text: &str) -> &meta::Regex {
+        if text.is_ascii()
+            && let Some(re) = self.ascii()
+        {
+            return re;
+        }
+        self.full
+            .get_or_init(|| build(&self.source, true, self.lean).ok())
+            .as_ref()
+            .or_else(|| self.ascii())
+            .expect("a pattern that was checked builds in one form")
+    }
+
+    /// The matches of the pattern in `text`, for a pattern of the code that finds every match.
+    pub fn find_iter<'r, 'h>(&'r self, text: &'h str) -> meta::FindMatches<'r, 'h> {
+        self.form(text).find_iter(text)
+    }
+
+    /// The matches of the pattern in `text` with their groups.
+    pub fn captures_iter<'r, 'h>(&'r self, text: &'h str) -> meta::CapturesMatches<'r, 'h> {
+        self.form(text).captures_iter(text)
+    }
+
     /// [`Re::is_match`] on text that is a part of a file known to be ASCII (`in_ascii_file`), so
     /// that it need not be scanned.
     pub fn is_match_in(&self, text: &str, in_ascii_file: bool) -> bool {
@@ -358,6 +382,23 @@ fn counts_more_than_a_literal(source: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::Re;
+
+    /// The iterators read ASCII text with the ASCII form and other text with the Unicode one: `\w`
+    /// matches `é` only in the second.
+    #[test]
+    fn iterators_pick_the_form_by_the_text() {
+        let re = Re::new(r"(\w+)=").unwrap();
+        let ascii: Vec<_> = re.find_iter("ab=1 cd=2").map(|m| m.range()).collect();
+        assert_eq!(ascii, [0..3, 5..8]);
+        let word = |t| {
+            re.captures_iter(t)
+                .next()
+                .and_then(|c| c.get_group(1))
+                .map(|g| g.range())
+        };
+        assert_eq!(word("é=1"), Some(0..2));
+        assert_eq!(word("x=1"), Some(0..1));
+    }
 
     /// A pattern with no regex syntax is a substring test: no automaton is built.
     #[test]
