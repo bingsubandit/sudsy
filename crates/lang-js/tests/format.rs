@@ -331,6 +331,23 @@ fn comments_between_a_statement_and_its_own_line_semicolon_stay_on_their_lines()
 }
 
 #[test]
+fn comments_around_a_statement_and_an_own_line_semicolon_all_survive() {
+    // A block comment after the `;` followed the line comment of the line before it: `// 2 /*3*/`.
+    let out = fmt("export {a} // 1\n// 2\n;/*3*/({})\n");
+    assert_eq!(out, "export { a }; /*3*/\n// 2\n// 1\n({});\n");
+    assert_eq!(fmt(&out), out);
+}
+
+#[test]
+fn a_line_comment_after_a_signature_member_without_a_return_type_is_kept_once() {
+    // The parameters and the member both held the comment after the `)`: it was printed twice.
+    assert_eq!(
+        fmt("interface a {\n  b() // t\n  c: 1\n}\n"),
+        "interface a {\n  b(); // t\n  c: 1;\n}\n"
+    );
+}
+
+#[test]
 fn comments_of_commas_and_stacked_line_comments_are_kept() {
     assert_eq!(
         fmt(

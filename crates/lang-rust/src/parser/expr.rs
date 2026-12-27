@@ -239,8 +239,10 @@ impl P<'_> {
                 self.leave();
             }
             k::POUND if matches!(self.nth(1), k::L_BRACKET | k::BANG) => {
+                let cp = self.cp();
                 self.attrs();
                 self.unary();
+                self.wrap(cp, k::ATTR_EXPR);
             }
             _ => {
                 let cp = self.cp();

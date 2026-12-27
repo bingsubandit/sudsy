@@ -115,7 +115,7 @@ The status and the numbers of every language are in the generated table "Languag
 
 <!-- generated:measured-markdown -->
 - **Measured:** Ready.
-  - Format, Prettier: 91% of the files identical (163 of 178 files).
+  - Format, Prettier: 90% of the files identical (163 of 180 files).
   - Lint, markdownlint: 99% of its findings also reported (1,965 of 1,985 findings).
 <!-- /generated -->
 
@@ -385,7 +385,7 @@ The status and the numbers of every language are in the generated table "Languag
 
 <!-- generated:measured-rust -->
 - **Measured:** Ready.
-  - Format, rustfmt: 85% of the files identical (781 of 918 files).
+  - Format, rustfmt: 85% of the files identical (774 of 907 files).
   - Lint: 30 rules, no reference tool to compare with.
 <!-- /generated -->
 
@@ -492,7 +492,7 @@ The status and the numbers of every language are in the generated table "Languag
 
 <!-- generated:measured-helm-templates -->
 - **Measured:** Ready.
-  - Format, stable: 100% of the files format stably, by the rules of the formatter (3,014 of 3,014 files).
+  - Format, stable: 100% of the files format stably, by the rules of the formatter (3,011 of 3,011 files).
   - Lint: 34 rules, no reference tool to compare with.
 <!-- /generated -->
 
@@ -533,7 +533,7 @@ The status and the numbers of every language are in the generated table "Languag
 
 <!-- generated:measured-procfile -->
 - **Measured:** Ready.
-  - Format, stable: 100% of the files format stably, by the rules of the formatter (835 of 835 files).
+  - Format, stable: 100% of the files format stably, by the rules of the formatter (829 of 829 files).
   - Lint: 37 rules, no reference tool to compare with.
 <!-- /generated -->
 

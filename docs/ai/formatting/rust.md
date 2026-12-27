@@ -3,6 +3,7 @@
 Reference tool for the format leg: rustfmt (default configuration, the file's edition). Evidence: [../design/rust.md](../design/rust.md).
 
 ## Parser
+
 Hand-written lexer and parser (`crates/lang-rust/src/lexer.rs`, `parser/`) on the kit `core_syntax::parse` (`Lexer`, `Parser`, trivia attachment, `climb` over the `precedence` rows of the grammar, depth guard, `bump_joined`). The user chose a hand-written parser because Sudsy competes with rustfmt on speed ([../design/rust.md](../design/rust.md)). Every edition's syntax is accepted (2015 to 2024: `async`, `dyn`, `try` and `gen` are names unless a construct follows, let chains, `unsafe extern`, `gen` blocks, `use<..>` bounds, async closures, `&raw`); an edition's rules are checks of ours, not parse errors.
 
 - Tokens: the keywords have a token kind each, the weak ones (`async`, `await`, `dyn`, `union`, `auto`, `default`, `macro_rules`, `try`, `raw`, `safe`) are `Identifier`s that the parser reads by text. `<`, `>`, `&`, `|` are single tokens and the parser joins them with what touches them (`<<`, `>>=`, `&&`, `||`, `>=`) into one `Operator` token (`Parser::bump_joined`): `Vec<Vec<u8>>` and `&&x` need no token splitting. After `.` a number is an integer of digits (`x.0.1`). `///`, `//!`, `/** */` are `DocComment`, other comments `Comment` (block comments nest). A byte that starts no token is `Unknown`; `~` is a token (macro bodies use it) and an error in an expression.
@@ -10,6 +11,7 @@ Hand-written lexer and parser (`crates/lang-rust/src/lexer.rs`, `parser/`) on th
 - Errors never stop the parse: a list element that takes no token is an `ERROR` node of one token, an unclosed bracket is reported on its opener, a `;` or closing bracket of an outer group ends a list. Nesting deeper than 200 constructs is one `ERROR` node of the rest of the file.
 
 ## Options
+
 <!-- generated:options -->
 | Option | Values | Default | Description |
 |---|---|---|---|
@@ -33,7 +35,7 @@ A call whose last argument is a closure with a braced body hugs it with the brac
 
 ## Parity with rustfmt
 
-Measured on the 918 corpus files that rustfmt formats with the file's own edition (Cargo.toml `edition`, the 2024 style for edition 2024; `scripts/parity.sh format rustfmt`, ratchet in `tests/parity/rustfmt/differences.yaml`): 781 identical, the second format differs on no file, none is refused (the share is in [../../languages.md](../../languages.md)). Format time in [../performance/numbers.md](../performance/numbers.md). Causes left, by hunks (about 570 in 137 files; each is a missing rustfmt rule, none is called out of reach):
+Measured on the 907 corpus files that rustfmt formats with the file's own edition (Cargo.toml `edition`, the 2024 style for edition 2024; `scripts/parity.sh format rustfmt`, ratchet in `tests/parity/rustfmt/differences.yaml`): 774 identical, the second format differs on no file, none is refused (the share is in [../../languages.md](../../languages.md)). Format time in [../performance/numbers.md](../performance/numbers.md). Causes left, by hunks (about 570 in 133 files; each is a missing rustfmt rule, none is called out of reach):
 
 1. Macro calls: `assert!(chain)` whose chain breaks (rustfmt hugs some and expands others); closure bodies in macro arguments without braces; the bodies of `macro_rules!` arms in braces (rustfmt formats them as blocks).
 2. Call arguments: last-argument overflow of a chain with several links, the width of the first line of a hugged call inside a hug.

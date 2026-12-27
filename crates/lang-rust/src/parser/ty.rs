@@ -314,7 +314,8 @@ impl P<'_> {
         while !self.at_eof() && !matches!(self.cur(), k::L_BRACE | k::SEMI | k::ASSIGN) {
             let before = self.p.pos;
             let cp = self.cp();
-            if self.at(k::FOR) {
+            let bound = self.at(k::FOR);
+            if bound {
                 self.for_lifetimes();
             }
             if self.at(k::LIFETIME) {
@@ -322,6 +323,9 @@ impl P<'_> {
             } else if self.starts_type() {
                 self.ty_no_plus();
             } else {
+                if bound {
+                    self.error("expected a type after `for<..>`");
+                }
                 break;
             }
             if self.expect(k::COLON, "`:`") {

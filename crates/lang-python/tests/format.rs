@@ -472,3 +472,12 @@ fn syntax_newer_than_the_target_version_is_formatted_and_not_written_anew() {
         "x = 1\nprint(f'{x[\"a\"]}')\nprint(f\"{x[\"a\"]}\")\n"
     );
 }
+
+/// A comment between `as` and the name needs the statement's parentheses: the output must parse.
+#[test]
+fn with_item_comment_after_as_keeps_the_parentheses() {
+    assert_eq!(
+        fmt("with (\n    a\n    as\n    # own\n    b\n): pass\n"),
+        "with (\n    a as\n    # own\n    b,\n):\n    pass\n"
+    );
+}

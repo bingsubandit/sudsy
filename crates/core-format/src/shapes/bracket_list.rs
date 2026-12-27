@@ -599,7 +599,8 @@ pub fn bracket_list_hugging(
     }
     // (the separator after the last item stays where the source has one)
     let kept: Option<Doc> = match &its[n - 1].comma {
-        Some(c) if style.keep_trailing => Some((p.tok)(c)),
+        Some(c) if style.keep_trailing || (style.single && n == 1) => Some((p.tok)(c)),
+        None if style.single && n == 1 => Some(doc::lit(",")),
         _ => None,
     };
     let mut flat = hug.clone();

@@ -512,7 +512,7 @@ Lint: target 36.3% (342 of 942, 600 missed, measured on 062a8f18); rules by miss
 
 ## prettier
 
-Format: unclassified 9 of 883 differing files (1%).
+Format: unclassified 9 of 885 differing files (1%).
 1. `yaml-multiline-fold` (375 files): a plain or quoted scalar after a key that does not fit the line; Prettier writes it below the key, Sudsy keeps its first line on the key (and keeps the quote style of the source)
 2. `yaml-blank-line` (189 files): Sudsy adds a blank line that Prettier does not write, or drops the blank line at the end of the file that Prettier keeps
 3. `yaml-flow-trailing-comma` (104 files): a flow sequence broken over lines ends its last item with a comma in Prettier; Sudsy writes none
@@ -526,8 +526,8 @@ Format: unclassified 9 of 883 differing files (1%).
 11. `yaml-multiline-quote` (8 files): a multi-line double-quoted scalar; Sudsy writes single quotes, Prettier keeps the double quotes
 12. `code-span-backticks` (3 files): a code span with three backticks (tree-sitter-md does not read it as code) is kept; Prettier writes one backtick
 13. `code-span-lines` (3 files): a code span over two lines in a list item keeps the text of the span; Prettier removes the indentation of the second line
-14. `json-comment-before-comma` (3 files): a block comment between a value and its comma; Prettier keeps the comma after the comment, Sudsy writes it before
-15. `code-span-padding` (2 files): a code span with one space at each end (` · `); Prettier drops the padding, Sudsy keeps the span as written
+14. `code-span-padding` (3 files): a code span with one space at each end (` · `); Prettier drops the padding, Sudsy keeps the span as written
+15. `json-comment-before-comma` (3 files): a block comment between a value and its comma; Prettier keeps the comma after the comment, Sudsy writes it before
 16. `tab-blocks` (2 files): a block with a tab is kept as written (the width of a tab depends on its column); Prettier re-indents the nested list
 17. `table-wide` (2 files): a table with a row wider than the print width; Prettier pads every cell to the width of its column, Sudsy writes the compact form
 18. `code-trailing-blanks` (1 files): trailing blanks inside a code block are code and stay; Prettier removes them
@@ -744,8 +744,8 @@ Lint: target 86.1% (2884 of 3342, 458 missed, measured on ); rules by missed fin
 
 ## rustfmt
 
-Format: unclassified 0 of 137 differing files (0%).
-1. `rest` (137 files): the causes of the files that differ, by hunk count, are listed in docs/ai/formatting/rust.md (macro call layout, call-argument overflow, closure and chain widths, comments after braces, attribute merging)
+Format: unclassified 0 of 133 differing files (0%).
+1. `rest` (133 files): the causes of the files that differ, by hunk count, are listed in docs/ai/formatting/rust.md (macro call layout, call-argument overflow, closure and chain widths, comments after braces, attribute merging)
 
 ## shellcheck
 

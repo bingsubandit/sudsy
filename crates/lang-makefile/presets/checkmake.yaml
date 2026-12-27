@@ -4,6 +4,9 @@ makefile:
     rules:
       min-phony: warn
       phony-declared: warn
-      timestamp-expanded: warn
+      timestamp-expanded:
+        level: warn
+        options:
+          any-date-text: true
       max-body-length: warn
       unique-targets: warn

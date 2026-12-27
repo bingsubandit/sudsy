@@ -371,6 +371,34 @@ fn a_module_is_judged_as_a_whole_and_only_the_named_files_are_reported() {
 }
 
 #[test]
+fn a_skipped_minified_file_does_not_hide_a_missing_class() {
+    let t = tempfile::tempdir().unwrap();
+    write(
+        t.path(),
+        "sudsy.yaml",
+        "languages: { php: on }\nphp:\n  lint:\n    rules:\n      class-not-found: warn\n",
+    );
+    write(
+        t.path(),
+        "composer.json",
+        r#"{"autoload": {"psr-4": {"App\\": "src/"}}}"#,
+    );
+    write(
+        t.path(),
+        "src/A.php",
+        "<?php\nnamespace App;\nclass A { function f(Missing $m) {} }\n",
+    );
+    write(t.path(), "src/data.min.php", "<?php\nreturn [];\n");
+    let walked = sudsy(t.path(), &["lint"]);
+    assert!(
+        err(&walked).contains("1 minified file(s) skipped"),
+        "{}",
+        err(&walked)
+    );
+    assert!(out(&walked).contains("Missing"), "{}", out(&walked));
+}
+
+#[test]
 fn minified_files_are_left_out_of_a_walk_but_not_when_named() {
     let t = tempfile::tempdir().unwrap();
     let dup = "a: 1\na: 2\n";

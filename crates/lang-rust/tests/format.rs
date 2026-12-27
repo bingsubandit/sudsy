@@ -423,3 +423,37 @@ fn a_closure_with_a_struct_body_does_not_make_its_call_hug() {
 }
 "#);
 }
+
+/// shared: bracket_list hug layout of a list with one item and `single`: the tuple keeps its comma
+#[test]
+fn a_one_element_tuple_hugging_a_block_keeps_its_comma() {
+    let out = fmt(
+        "fn f() {\n    let t = (\n        {\n            foo();\n            bar();\n        },\n    );\n}\n",
+    );
+    assert!(out.contains("},);"), "{out}");
+}
+
+/// shared: member chain, a dot written after a token that ends in a dot keeps its blank
+#[test]
+fn a_method_call_on_an_open_range_keeps_the_blank_after_the_dots() {
+    assert_eq!(
+        fmt("fn foo() {\n    || 1.. .method();\n    || .. .field;\n}\n"),
+        "fn foo() {\n    || 1.. .method();\n    || .. .field;\n}\n"
+    );
+}
+
+/// An attribute on the right operand of a binary expression stays with its operand.
+#[test]
+fn an_attribute_on_a_right_operand_keeps_the_operand() {
+    let out = fmt("fn f() {\n    (#[a] lhs? + #[b] rhs.await)\n}\n");
+    assert!(out.contains("rhs.await"), "{out}");
+}
+
+/// Nested open ranges keep a blank between their dots.
+#[test]
+fn nested_open_ranges_keep_a_blank_between_the_dots() {
+    assert_eq!(
+        fmt("fn f() {\n    g(.. .. ..);\n}\n"),
+        "fn f() {\n    g(.. .. ..);\n}\n"
+    );
+}

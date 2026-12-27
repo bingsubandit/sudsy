@@ -10,7 +10,11 @@ cd "$(dirname "$0")/.."
 crate=${1:?usage: scripts/conformance.sh lang-<language>}
 lang=${crate#lang-}
 case $lang in
-  csharp) fetches=(fetch-corpus.sh csharpier-baseline.sh) ;;
+  csharp)
+    fetches=(fetch-corpus.sh csharpier-baseline.sh)
+    # the baseline script and the test must name the same folder: cargo's [env] points TMPDIR into .cargo/tmp for the test only
+    export SUDSY_DIFF_DIR="${SUDSY_DIFF_DIR:-${PARITY_WORK:-/tmp}/sudsy-differential}"
+    ;;
   html) fetches=(fetch-html-corpus.sh fetch-angular-corpus.sh) ;;
   batch) fetches=(fetch-batchfile-corpus.sh) ;;
   protobuf) fetches=(fetch-proto-corpus.sh) ;;

@@ -67,7 +67,9 @@ def main():
         parity_format.run(["bash", script], ROOT)
     filters = Counter()
     files = parity_coverage.corpus_files(spec, filters)
-    work = Path(target).resolve() / "parity" / f"stability-{group}"
+    work = parity_format.outside(
+        Path(target).resolve() / "parity" / f"stability-{group}"
+    )
     shutil.rmtree(work, ignore_errors=True)
     copies = []
     for i, (name, source) in enumerate(files):

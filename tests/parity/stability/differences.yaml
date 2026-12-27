@@ -1,5 +1,8 @@
+# The single-blob batch of a corpus (helm, procfile) is pinned by blob sha, and a blob of a repository deleted since the pin answers
+# 404 (`gh api repos/<repo>/git/blobs/<sha>`): helm 3014 -> 3011 (tikloud/tikloud, rdavis542/kube-prom-server, xuantu55/helm-example),
+# procfile 835 -> 829 (omaralsakka/Bluugo-exercise, mikekavouras-organize/art, breedy231/Bostonography, ...). The floors follow that count.
 ratchet:
-  procfile: 835
+  procfile: 829
   batchfile: 719
   gradle: 6465
   dockerfile: 563
@@ -9,9 +12,9 @@ ratchet:
   editorconfig: 3
   gitignore: 118
   mako: 1029
-  helm: 3014
+  helm: 3011
 target-files:
-  procfile: 835
+  procfile: 829
   batchfile: 719
   gradle: 6465
   dockerfile: 563
@@ -21,7 +24,7 @@ target-files:
   editorconfig: 3
   gitignore: 118
   mako: 1029
-  helm: 3014
+  helm: 3011
 # Files the language's own parser or runtime rejects: not formatter inputs. They must still be refused
 # (scripts/parity_stability.py); each names the proof (`helm template` 3.16.4 on a chart holding only the file).
 invalid:

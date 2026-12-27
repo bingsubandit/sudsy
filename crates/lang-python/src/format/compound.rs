@@ -335,7 +335,10 @@ fn with_items_doc(
         .as_ref()
         .map_or_else(Vec::new, |c| comments::leading_comments(cx.grammar, c));
     let comma_comment = comments::any_token_has_comments(cx.grammar, &commas);
-    if items.len() == 1 && !open_comment && end.is_empty() && !comma_comment {
+    let item_comment = items
+        .iter()
+        .any(|i| comments::comment_outside_brackets(cx.grammar, i, &[k::LPAR, k::LSQB, k::LBRACE]));
+    if items.len() == 1 && !open_comment && end.is_empty() && !comma_comment && !item_comment {
         // `with ((a, b)):` is one item, `with (a, b):` two: the statement's parentheses stay.
         if open.is_some() && is_parenthesized_tuple(&items[0]) {
             return Ok(concat(vec![lit("("), expr::expr(cx, &items[0])?, lit(")")]));

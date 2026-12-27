@@ -154,6 +154,12 @@ rule! {
                   from it do not match.\n\
                   To fix, write `TS := $(shell date +%s)`, which runs once.",
         example: "STAMP = $(shell date +%s)   # use :=",
+        options: [OptionDecl {
+            name: "any-date-text",
+            default: Opt::Bool(false),
+            check: Check::Any,
+            description: "Also report a value that only has ` date` in its text (`date=now`, `dates`), as checkmake does.",
+        }],
         kinds: &[k::ASSIGN],
     }
 
@@ -169,7 +175,13 @@ rule! {
         ) else {
             return;
         };
-        if !matches!(op.text(), ":=" | "::=") && runs_date(value.text().trim()) {
+        let value = value.text().trim();
+        let date = if ctx.options.bool("any-date-text") {
+            value.contains(" date")
+        } else {
+            runs_date(value)
+        };
+        if !matches!(op.text(), ":=" | "::=") && date {
             ctx.report(
                 name.text_range(),
                 format!("variable `{}` possibly contains a timestamp and should be simply expanded", name.text()),

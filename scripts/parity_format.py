@@ -1148,6 +1148,14 @@ def style_files(config, folder, work):
     return out
 
 
+def outside(work):
+    """`work` moved to the folder PARITY_WORK names when it is set: a work folder inside the checkout (CI: `target/`) is
+    walked with the repository's .gitignore, which names `bin/` and `obj/` (Go, C# and PHP corpora hold such folders), so
+    Sudsy would leave out files the reference tool reads."""
+    base = os.environ.get("PARITY_WORK")
+    return Path(base) / "-".join(Path(work).parts[-2:]) if base else work
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     tool, sudsy, target = sys.argv[1:4]

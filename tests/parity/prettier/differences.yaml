@@ -30,7 +30,7 @@ target-files:
   ansible: 2631
   graphql: 124
   json: 4
-  markdown: 178
+  markdown: 180
   real-world-json: 3212
   real-world-yaml: 849
   yaml: 5
@@ -69,7 +69,7 @@ files:
   runtime-docs/coding-guidelines/vectorization-guidelines.md: code-trailing-blanks
   graphql/prettier/tests/format/graphql/interface/separator-detection.graphql: graphql-comment-position
   docs/ai/rules/builtin.md: emphasis-in-table
-  markdown: code-span-padding:2, code-span-lines:2, table-wide:2, code-span-backticks:1
+  markdown: code-span-padding:3, code-span-lines:2, table-wide:2, code-span-backticks:1
   real-world-json: json-number-fill:10, json-nested-arrays:14, json-comment-before-comma:3, json-trailing-comma:1
   ansible: yaml-blank-line:160, yaml-multiline-fold:48, yaml-flow-trailing-comma:24, yaml-multiline-plain:11, yaml-multiline-quote:8, yaml-comment-indent:8, yaml-multiline-indent:3, yaml-comment-position:2, yaml-flow-layout:2
   kubernetes: yaml-multiline-fold:327, yaml-flow-trailing-comma:67, yaml-comment-indent:64, yaml-blank-line:24, yaml-multiline-indent:27, yaml-multiline-plain:14, yaml-flow-layout:3, yaml-comment-position:1

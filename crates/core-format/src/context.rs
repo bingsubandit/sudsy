@@ -613,21 +613,16 @@ impl<'a> FormatCtx<'a> {
         let header = header.as_ref();
         // The text of the header around `node`, as one line: its signature may stand on several
         // lines in the source, and the one-line form is the shortest it can print.
-        let flat_len = |h: &SyntaxNode, from: u32, to: u32| {
+        let flat = |h: &SyntaxNode, from: u32, to: u32| {
             let text = h
                 .text()
                 .slice(TextRange::new(from.into(), to.into()))
                 .to_string();
-            match text
-                .split_whitespace()
-                .collect::<Vec<_>>()
-                .join(" ")
-                .chars()
-                .count()
-            {
-                0 => 0,
-                n => n + 1,
-            }
+            text.split_whitespace().collect::<Vec<_>>().join(" ")
+        };
+        let columns = |text: &str| match text.chars().count() {
+            0 => 0,
+            n => n + 1,
         };
         let (head, tail) = header.map_or((0, 0), |h| {
             let at = u32::from(node.text_range().start() - h.text_range().start());
@@ -636,7 +631,20 @@ impl<'a> FormatCtx<'a> {
             let first = self.first_token(h).map_or(0, |t| {
                 u32::from(t.text_range().start() - h.text_range().start())
             });
-            (flat_len(h, first, at), flat_len(h, end, all))
+            // A list the header breaks adds a trailing comma after its last element: one column
+            // more, unless the source has it (`), };`).
+            let tail = flat(h, end, all);
+            let closers = |c: char| c.is_whitespace() || matches!(c, ';' | ')' | ']');
+            let gains_comma = tail
+                .trim_end_matches(closers)
+                .strip_suffix('}')
+                .is_some_and(|rest| {
+                    !rest.trim_end_matches(closers).ends_with(',') && !rest.trim().is_empty()
+                });
+            (
+                columns(&flat(h, first, at)),
+                columns(&tail) + usize::from(gains_comma),
+            )
         });
         let width = node.text().to_string().trim().chars().count() + head + tail;
         let indent = self.options.uint(core_config::opt::INDENT_SIZE, 4) * depth;
@@ -1208,6 +1216,10 @@ impl<'a> FormatCtx<'a> {
         let Some(t) = tok else {
             return build();
         };
+        // (an enclosing call holds the comment already and puts it after everything)
+        if self.is_held(&t) {
+            return build();
+        }
         self.hold_trailing(&t);
         let d = build()?;
         Ok(doc::concat(vec![
@@ -1626,8 +1638,12 @@ pub fn comments_kept_after_doc(st: &CommentStyle, cs: &[Comment]) -> Doc {
     let at = cs.iter().position(own_line).unwrap_or(cs.len());
     let mut parts = vec![trailing_comments_doc(st, &cs[..at])];
     for c in &cs[at..] {
-        parts.push(doc::hardline());
-        parts.push(comment_doc_in(c, st));
+        // (a suffix: a comment after the `;` on this line must not end up behind a line comment)
+        parts.push(doc::line_suffix(doc::concat(vec![
+            doc::hardline(),
+            comment_doc_in(c, st),
+        ])));
+        parts.push(doc::break_parent());
     }
     doc::concat(parts)
 }
