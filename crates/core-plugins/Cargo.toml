@@ -13,7 +13,7 @@ core-syntax.workspace = true
 rmp-serde.workspace = true
 sha2.workspace = true
 thiserror.workspace = true
-wasmtime = { version = "50", default-features = false, features = [
+wasmtime = { version = "51", default-features = false, features = [
     "cranelift",
     "component-model",
     "runtime",
@@ -21,7 +21,7 @@ wasmtime = { version = "50", default-features = false, features = [
     "parallel-compilation",
     "cache",
 ] }
-wasmtime-wasi = { version = "50", default-features = false, features = ["p2"] }
+wasmtime-wasi = { version = "51", default-features = false, features = ["p2"] }
 
 [dev-dependencies]
 lang-csharp.workspace = true

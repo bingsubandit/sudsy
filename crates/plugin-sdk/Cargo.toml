@@ -15,7 +15,7 @@ core-rules.workspace = true
 core-semantics.workspace = true
 core-syntax.workspace = true
 rmp-serde.workspace = true
-wit-bindgen = "0.63"
+wit-bindgen = "0.64"
 # Only for `plugin_sdk::testing`, which runs a rule natively against a real provider.
 provider-api = { workspace = true, optional = true }
 lang-csharp = { workspace = true, optional = true }
